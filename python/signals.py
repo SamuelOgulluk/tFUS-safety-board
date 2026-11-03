@@ -78,13 +78,13 @@ def plot_spec(view, protocol, result, limits, capture=None):
             t, env = theory_train(protocol) if train_like else theory_pulse(protocol)
             top, bottom = env, -env
         else:
-            data = need(capture.get("train" if train_like else "pulse"), "This capture has no envelope record.")
+            data = need(capture.get("train" if train_like else "pulse"), "no envelope in this capture")
             if data is None:
                 return spec
             t, bottom, top = data
         if view == "Intensity":
             if scale <= 0:
-                spec["missing"] = "Needs the hydrophone sensitivity."
+                spec["missing"] = "needs the sensitivity"
                 return spec
             rho, c = limits["medium"]["rho_kg_m3"], limits["medium"]["c_m_s"]
             intensity = ((top - bottom) / 2 * scale) ** 2 / (2 * rho * c) / 1e4
@@ -102,13 +102,13 @@ def plot_spec(view, protocol, result, limits, capture=None):
         return spec
     if view in ("Carrier", "Pressure"):
         spec["xrange"] = carrier_window(protocol)
-        data = theory_carrier(protocol) if capture is None else need(capture.get("carrier"), "This capture is too slow to resolve the carrier.")
+        data = theory_carrier(protocol) if capture is None else need(capture.get("carrier"), "capture too slow for the carrier")
         if data is None:
             return spec
         t, v = data
         if view == "Pressure":
             if scale <= 0:
-                spec["missing"] = "Needs the hydrophone sensitivity."
+                spec["missing"] = "needs the sensitivity"
                 return spec
             spec["curves"] = [(t, v * scale)]
             spec["lines"] = [value * scale for value in volts]
@@ -121,10 +121,10 @@ def plot_spec(view, protocol, result, limits, capture=None):
     spec["x"] = ("frequency", "Hz")
     spec["y"] = ("magnitude", "dB")
     spec["xrange"] = (0, 4 * f)
-    data = theory_burst(protocol) if capture is None else need(capture.get("carrier"), "This capture is too slow to resolve the carrier.")
+    data = theory_burst(protocol) if capture is None else need(capture.get("carrier"), "capture too slow for the carrier")
     if data is None:
         return spec
-    result_db = need(spectrum(*data), "Signal too weak for a spectrum.")
+    result_db = need(spectrum(*data), "signal too weak")
     if result_db is not None:
         spec["curves"] = [result_db]
     return spec

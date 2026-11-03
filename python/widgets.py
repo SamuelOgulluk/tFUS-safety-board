@@ -101,7 +101,7 @@ class Ring(QWidget):
         self.track = QColor("#e5e9f0")
         self.text_color = QColor("#0f172a")
         self.sub_color = QColor("#64748b")
-        self.setMinimumSize(172, 172)
+        self.setMinimumSize(150, 150)
 
     def set_state(self, text, sub, fraction, color):
         self.text, self.sub, self.fraction, self.color = text, sub, fraction, QColor(color)

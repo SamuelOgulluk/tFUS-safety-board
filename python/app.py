@@ -8,10 +8,11 @@ import time
 from datetime import datetime
 
 from PySide6.QtCore import QLocale, Qt, QTimer
-from PySide6.QtGui import QColor, QFont, QKeySequence, QShortcut, QWindow
+from PySide6.QtGui import QColor, QFont, QWindow
 from PySide6.QtWidgets import (
-    QApplication, QButtonGroup, QCheckBox, QComboBox, QDoubleSpinBox, QFileDialog, QFrame, QGridLayout, QHBoxLayout,
-    QLabel, QLineEdit, QMainWindow, QPlainTextEdit, QPushButton, QTabWidget, QVBoxLayout, QWidget,
+    QApplication, QCheckBox, QComboBox, QDoubleSpinBox, QFileDialog, QFrame, QGridLayout, QHBoxLayout,
+    QLabel, QLineEdit, QMainWindow, QPlainTextEdit, QPushButton, QScrollArea, QSizePolicy, QTabWidget, QVBoxLayout,
+    QWidget,
 )
 import numpy as np
 import pyqtgraph as pg
@@ -33,6 +34,7 @@ TIPS = {
     "Pressure": "Acoustic pressure in water = sensitivity x drive.\nRed dashed: pressure at the circuit threshold.",
     "Intensity": "Instantaneous intensity p² / (2 rho c) in water.\nRed dashed: time average (ISPTA).",
 }
+PLOT_COLUMNS = 3
 PHASE_TONES = {"STANDBY": "info", "ARMED": "warn", "FIRING": "ok", "DONE": "info", "CUT": "bad"}
 
 
@@ -73,6 +75,7 @@ class Console(QMainWindow):
         self.measured = None
         self.log_lines = []
         self.field_tips = {}
+        self.focused = None
         self.setWindowTitle("tFUS safety console")
         self.resize(1600, 960)
         root = QWidget()
@@ -138,34 +141,43 @@ class Console(QMainWindow):
         page = QWidget()
         page.setObjectName("page")
         row = QHBoxLayout(page)
-        row.setContentsMargins(14, 14, 14, 14)
-        row.setSpacing(14)
-        left = QWidget()
-        left.setFixedWidth(320)
-        side = QVBoxLayout(left)
-        side.setContentsMargins(0, 0, 0, 0)
-        side.setSpacing(14)
-        side.addWidget(self.build_protocol())
-        side.addWidget(self.build_target())
-        side.addStretch(1)
+        row.setContentsMargins(12, 12, 12, 12)
+        row.setSpacing(12)
+        left = self.side_column(290, [self.build_protocol(), self.build_target()])
         center = QVBoxLayout()
-        center.setSpacing(14)
-        self.verdict = label("", "verdict", True, 11)
+        center.setSpacing(12)
+        self.verdict = label("", "verdict", True, 10)
+        self.verdict.setWordWrap(True)
         self.verdict.setFixedHeight(42)
         center.addWidget(self.verdict)
         center.addLayout(self.build_readouts())
         center.addWidget(self.build_signal(), 1)
-        right = QWidget()
-        right.setFixedWidth(330)
-        column = QVBoxLayout(right)
-        column.setContentsMargins(0, 0, 0, 0)
-        column.setSpacing(14)
-        column.addWidget(self.build_emission())
-        column.addWidget(self.build_session(), 1)
+        session = self.build_session()
+        right = self.side_column(310, [self.build_emission(), session], grow=session)
         row.addWidget(left)
         row.addLayout(center, 1)
         row.addWidget(right)
         return page
+
+    @staticmethod
+    def side_column(width, cards, grow=None):
+        """Fixed-width column that scrolls on short screens instead of squeezing its cards."""
+        inner = QWidget()
+        inner.setObjectName("page")
+        column = QVBoxLayout(inner)
+        column.setContentsMargins(0, 0, 0, 0)
+        column.setSpacing(12)
+        for frame in cards:
+            column.addWidget(frame, 1 if frame is grow else 0)
+        if grow is None:
+            column.addStretch(1)
+        scroll = QScrollArea()
+        scroll.setWidget(inner)
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QFrame.NoFrame)
+        scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        scroll.setFixedWidth(width)
+        return scroll
 
     def spin(self, value, low, high, decimals, step):
         box = QDoubleSpinBox()
@@ -247,8 +259,10 @@ class Console(QMainWindow):
                 grid.addWidget(label(text, tip=tip), row, 0)
                 widget.setToolTip(tip)
                 self.field_tips[widget] = tip
-                if not isinstance(widget, QLabel):
-                    widget.setFixedWidth(130)
+                if isinstance(widget, QComboBox):
+                    widget.setFixedWidth(150)
+                elif not isinstance(widget, QLabel):
+                    widget.setFixedWidth(120)
                 grid.addWidget(widget, row, 1, Qt.AlignRight)
                 row += 1
         grid.setColumnStretch(0, 1)
@@ -271,20 +285,20 @@ class Console(QMainWindow):
 
     def build_readouts(self):
         row = QHBoxLayout()
-        row.setSpacing(14)
+        row.setSpacing(10)
         self.readouts = {}
-        names = [("pressure", "Peak pressure", "MPa")] + \
+        names = [("pressure", "Pressure", "MPa")] + \
             [(key, self.limits["limits"][key]["label"], self.limits["limits"][key]["unit"]) for key in safety.KEYS] + \
             [("drive", "Drive", "V")]
         for key, title, unit in names:
             frame = card()
             box = QVBoxLayout(frame)
-            box.setContentsMargins(14, 12, 14, 12)
-            box.setSpacing(6)
+            box.setContentsMargins(12, 10, 12, 10)
+            box.setSpacing(5)
             box.addWidget(label(title, "section"))
             line = QHBoxLayout()
             line.setSpacing(4)
-            value = label("-", bold=True, size=20)
+            value = label("-", bold=True, size=17)
             line.addWidget(value)
             line.addWidget(label(unit.replace("cm2", "cm²"), "muted"), 0, Qt.AlignBottom)
             line.addStretch(1)
@@ -292,6 +306,9 @@ class Console(QMainWindow):
             gauge = Gauge()
             box.addWidget(gauge)
             foot = label("", "muted", size=8)
+            foot.setWordWrap(True)
+            foot.setMinimumHeight(2 * foot.fontMetrics().lineSpacing())
+            foot.setAlignment(Qt.AlignLeft | Qt.AlignTop)
             box.addWidget(foot)
             self.readouts[key] = {"frame": frame, "value": value, "gauge": gauge, "foot": foot}
             row.addWidget(frame, 1)
@@ -300,26 +317,19 @@ class Console(QMainWindow):
     def build_signal(self):
         frame = card()
         box = QVBoxLayout(frame)
-        box.setContentsMargins(16, 12, 16, 12)
+        box.setContentsMargins(14, 10, 14, 12)
         box.setSpacing(8)
         top = QHBoxLayout()
         top.setSpacing(0)
         top.addWidget(label("Waveforms", "section"))
-        top.addSpacing(16)
-        self.view_group = QButtonGroup(self)
-        for index, name in enumerate(signals.VIEWS):
-            button = QPushButton(name)
-            button.setCheckable(True)
-            button.setChecked(index == 0)
-            button.setProperty("role", "seg")
-            button.setProperty("pos", "first" if index == 0 else "last" if index == len(signals.VIEWS) - 1 else "mid")
-            button.setToolTip(f"{TIPS[name]}\nShortcut: Ctrl+{index + 1}")
-            self.view_group.addButton(button, index)
-            top.addWidget(button)
-            QShortcut(QKeySequence(f"Ctrl+{index + 1}"), self, activated=button.click)
-        self.view_group.idClicked.connect(self.render_plots)
-        top.addStretch(1)
+        top.addSpacing(14)
+        self.legend = label("", "muted")
+        self.legend.setTextFormat(Qt.RichText)
+        self.legend.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
+        top.addWidget(self.legend, 1)
+        top.addSpacing(8)
         self.source = QComboBox()
+        self.source.setSizeAdjustPolicy(QComboBox.AdjustToContents)
         self.source.addItems(SOURCES)
         self.source.setToolTip("Where the measured waveform comes from.")
         self.source.currentIndexChanged.connect(self.on_source)
@@ -343,22 +353,33 @@ class Console(QMainWindow):
         self.acquire_button.setVisible(False)
         box.addLayout(top)
         pg.setConfigOptions(antialias=True)
-        self.theory_plot = pg.PlotWidget()
-        self.measured_plot = pg.PlotWidget()
-        for plot in (self.theory_plot, self.measured_plot):
+        grid = QGridLayout()
+        grid.setSpacing(6)
+        self.plots = {}
+        ticks = QFont("Segoe UI", 7)
+        for index, view in enumerate(signals.VIEWS):
+            plot = pg.PlotWidget()
             plot.showGrid(x=True, y=True, alpha=0.15)
             plot.setMouseEnabled(x=True, y=False)
-            plot.setMinimumHeight(200)
-            plot.getAxis("left").setWidth(60)
-            box.addWidget(plot, 1)
-        self.theory_plot.sigXRangeChanged.connect(lambda _, span: self.sync_x(self.measured_plot, span))
-        self.measured_plot.sigXRangeChanged.connect(lambda _, span: self.sync_x(self.theory_plot, span))
+            plot.setMenuEnabled(False)
+            plot.setMinimumSize(160, 130)
+            plot.getPlotItem().setContentsMargins(2, 2, 6, 2)
+            for side in ("left", "bottom"):
+                plot.getAxis(side).setStyle(tickFont=ticks, tickTextOffset=3)
+            plot.getAxis("left").setWidth(34)
+            for side in ("left", "bottom"):
+                plot.getAxis(side).enableAutoSIPrefix(False)
+            plot.setToolTip(f"{TIPS[view]}\nMouse wheel: zoom in time. Double click: enlarge / restore.")
+            plot.scene().sigMouseClicked.connect(lambda event, name=view: self.toggle_plot(name) if event.double() else None)
+            grid.addWidget(plot, index // PLOT_COLUMNS, index % PLOT_COLUMNS)
+            self.plots[view] = plot
+        box.addLayout(grid, 1)
         return frame
 
-    @staticmethod
-    def sync_x(plot, span):
-        if not np.allclose(plot.viewRange()[0], span, rtol=1e-9, atol=0):
-            plot.setXRange(*span, padding=0)
+    def toggle_plot(self, view):
+        self.focused = None if self.focused == view else view
+        for name, plot in self.plots.items():
+            plot.setVisible(self.focused in (None, name))
 
     def build_emission(self):
         frame = card()
@@ -549,14 +570,14 @@ class Console(QMainWindow):
                 pmax = min(r["pmax_mpa"].values())
                 ratio = r["pressure_mpa"] / pmax
                 tile["value"].setText(f"{r['pressure_mpa']:.3f}")
-                tile["foot"].setText(f"max {pmax:.3f} MPa · {100 * ratio:.0f} %")
+                tile["foot"].setText(f"max {pmax:.3f}\u00a0MPa · {100 * ratio:.0f}\u00a0%")
                 tile["frame"].setToolTip(f"Peak pressure in water = sensitivity x drive.\nMax allowed by the tightest limit "
                                          f"({self.limits['limits'][r['binding']]['label']}): {pmax:.3f} MPa.")
             else:
                 lim = self.limits["limits"][key]
                 ratio = r["ratio"][key]
                 tile["value"].setText(fmt(r[key]))
-                tile["foot"].setText(f"limit {lim['max']:g} · {100 * ratio:.0f} %")
+                tile["foot"].setText(f"limit\u00a0{lim['max']:g} · {100 * ratio:.0f}\u00a0%")
                 tile["frame"].setToolTip(f"{FORMULAS[key]}\nMax drive for this limit: {r['vmax'][key]:.2f} V.")
             tile["value"].setStyleSheet(f"color: {self.level(ratio)}")
             tile["gauge"].set_value(ratio, self.level(ratio))
@@ -572,7 +593,7 @@ class Console(QMainWindow):
             ratio = drive / r["v_threshold"]
             tile["value"].setStyleSheet(f"color: {RED if ratio > 1 else self.level(ratio)}")
             tile["gauge"].set_value(ratio, RED if ratio > 1 else self.level(ratio))
-            tile["foot"].setText(f"threshold {r['v_threshold']:.2f} V · {100 * ratio:.0f} %")
+            tile["foot"].setText(f"threshold {r['v_threshold']:.2f}\u00a0V · {100 * ratio:.0f}\u00a0%")
             tile["frame"].setToolTip(f"Circuit threshold = tightest drive limit ({self.limits['limits'][r['binding']]['label']}, "
                                      f"{r['v_limit']:.2f} V) minus the {self.margin.value():g} % margin.")
 
@@ -600,7 +621,7 @@ class Console(QMainWindow):
             return
         try:
             if self.source.currentIndex() == 1:
-                self.title(self.measured_plot, "Measured", "acquiring...")
+                self.legend.setText("Acquiring from the AD3 scope...")
                 QApplication.processEvents()
                 self.capture = signals.Ad3Scope().capture(protocol, self.ratio.value())
             else:
@@ -626,54 +647,67 @@ class Console(QMainWindow):
 
     def render_plots(self, *_):
         c = self.colors
-        view = signals.VIEWS[self.view_group.checkedId()]
         protocol = self.protocol()
-        plots = (self.theory_plot, self.measured_plot)
-        for plot in plots:
+        valid = signals.valid(protocol)
+        self.paint_legend(protocol, valid)
+        for view, plot in self.plots.items():
             plot.clear()
-            plot.getAxis("left").enableAutoSIPrefix(view != "Spectrum")
-            plot.setToolTip(TIPS[view] + "\nMouse wheel: zoom in time. Right click: view options.")
-        if not signals.valid(protocol):
-            self.title(self.theory_plot, "Theory", "set f0, PRF and pulse")
-            self.title(self.measured_plot, "Measured")
-            return
-        theory = signals.plot_spec(view, protocol, self.result, self.limits)
-        measured = signals.plot_spec(view, protocol, self.result, self.limits, self.capture) if self.capture else None
-        self.draw(self.theory_plot, theory, pg.mkPen(c["primary"], width=2))
-        self.title(self.theory_plot, "Theory", theory["missing"])
-        if measured is None:
-            self.title(self.measured_plot, "Measured", self.capture_note or "no capture yet")
-        else:
-            self.draw(self.measured_plot, measured, pg.mkPen(ORANGE, width=1.5))
-            self.title(self.measured_plot, "Measured" + (" (demo)" if self.capture["source"] == "demo" else ""),
-                       measured["missing"] or self.measured_summary())
-            tip = self.measured_plot.toolTip().replace("\n", "<br>")
-            self.measured_plot.setToolTip(tip + "<br><br>" + self.measured_text(protocol))
-        for plot in plots:
-            plot.setLabel("bottom", theory["x"][0], units=theory["x"][1])
-            plot.setLabel("left", theory["y"][0], units=theory["y"][1])
-        if view == "Spectrum":
-            span = (-70, 5)
-        else:
-            values = [np.asarray(y) for spec in (theory, measured) if spec for _, y in spec["curves"]]
-            values += [np.asarray(spec["lines"]) for spec in (theory, measured) if spec and spec["lines"]]
-            top = max([float(np.abs(v).max()) for v in values if v.size] + [0]) * 1.15 or 1
-            low = min([float(v.min()) for v in values if v.size] + [0])
-            span = (-0.03 * top if low >= 0 else -top, top)
-        for plot in plots:
-            plot.setXRange(*theory["xrange"], padding=0)
+            if not valid:
+                self.title(plot, view)
+                continue
+            theory = signals.plot_spec(view, protocol, self.result, self.limits)
+            measured = signals.plot_spec(view, protocol, self.result, self.limits, self.capture) if self.capture else None
+            if view == "Spectrum":
+                span = (-70, 5)
+                ys, yp = 1, ""
+            else:
+                values = [np.asarray(y) for spec in (theory, measured) if spec for _, y in spec["curves"]]
+                values += [np.asarray(spec["lines"]) for spec in (theory, measured) if spec and spec["lines"]]
+                top = max([float(np.abs(v).max()) for v in values if v.size] + [0]) * 1.15 or 1
+                low = min([float(v.min()) for v in values if v.size] + [0])
+                ys, yp = pg.siScale(top)
+                span = ((-0.03 * top if low >= 0 else -top) * ys, top * ys)
+            xs, xp = pg.siScale(max(abs(value) for value in theory["xrange"]))
+            if measured is not None:
+                self.draw(plot, measured, pg.mkPen(ORANGE, width=1.3), ORANGE, xs, ys)
+            self.draw(plot, theory, pg.mkPen(c["primary"], width=2), RED, xs, ys)
+            self.title(plot, view, f"{xp}{theory['x'][1]} · {yp}{theory['y'][1]}")
+            plot.setXRange(*(value * xs for value in theory["xrange"]), padding=0)
             plot.setYRange(*span, padding=0)
+            note = theory["missing"] or (measured["missing"] if measured else "")
+            if note:
+                text = pg.TextItem(note, color=c["muted"], anchor=(0.5, 0.5))
+                text.setPos(sum(theory["xrange"]) / 2 * xs, sum(span) / 2)
+                plot.addItem(text)
 
-    def draw(self, plot, spec, pen, lines=True):
+    def paint_legend(self, protocol, valid):
+        c = self.colors
+        if not valid:
+            self.legend.setText("Set f0, PRF and pulse to draw the waveforms.")
+            self.legend.setToolTip("")
+            return
+        theory = f"<span style='color:{c['primary']}'>━━</span> Theory"
+        if self.capture is None:
+            measured = f"<span style='color:{ORANGE}'>━━</span> Measured: {self.capture_note or 'no capture yet'}"
+            self.legend.setToolTip("")
+        else:
+            demo = " (demo)" if self.capture["source"] == "demo" else ""
+            measured = f"<span style='color:{ORANGE}'>━━</span> Measured{demo}"
+            summary = self.measured_summary()
+            self.legend.setToolTip((f"<b>{summary}</b><br><br>" if summary else "") + self.measured_text(protocol))
+        self.legend.setText(f"{theory}&nbsp;&nbsp;&nbsp;{measured}")
+
+    @staticmethod
+    def draw(plot, spec, pen, line_color, xs, ys):
         for x, y in spec["curves"]:
-            plot.plot(x, y, pen=pen)
-        if lines:
-            for value in spec["lines"]:
-                plot.addItem(pg.InfiniteLine(pos=value, angle=0, movable=False, pen=pg.mkPen(RED, width=1, style=Qt.DashLine)))
+            plot.plot(np.asarray(x) * xs, np.asarray(y) * ys, pen=pen)
+        for value in spec["lines"]:
+            plot.addItem(pg.InfiniteLine(pos=value * ys, angle=0, movable=False,
+                                         pen=pg.mkPen(line_color, width=1, style=Qt.DashLine)))
 
     def title(self, plot, text, note=""):
         note = f"<span style='color:{self.colors['muted']}'>&nbsp;&nbsp;{note}</span>" if note else ""
-        plot.setTitle(f"<b>{text}</b>{note}", color=self.colors["text"], size="9.5pt")
+        plot.setTitle(f"<b>{text}</b>{note}", color=self.colors["text"], size="8.5pt")
 
     def measured_summary(self):
         m = self.measured
@@ -1014,13 +1048,11 @@ class Console(QMainWindow):
             QPushButton[role="ghost"]:hover {{ background: {c['hover']}; }}
             QPushButton[role="danger"] {{ background: {RED}; color: white; }}
             QPushButton[role="danger"]:hover {{ background: #b91c1c; }}
-            QPushButton[role="seg"] {{ background: {c['field']}; color: {c['muted']}; border: 1px solid {c['border']};
-                border-radius: 0; padding: 5px 12px; font-weight: normal; margin-left: -1px; }}
-            QPushButton[role="seg"][pos="first"] {{ border-top-left-radius: 6px; border-bottom-left-radius: 6px; }}
-            QPushButton[role="seg"][pos="last"] {{ border-top-right-radius: 6px; border-bottom-right-radius: 6px; }}
-            QPushButton[role="seg"]:hover {{ background: {c['hover']}; color: {c['text']}; }}
-            QPushButton[role="seg"]:checked {{ background: {c['primary']}; color: white; border-color: {c['primary']};
-                font-weight: bold; }}
+            QScrollArea {{ background: transparent; border: none; }}
+            QScrollBar:vertical {{ background: transparent; width: 8px; margin: 0; }}
+            QScrollBar::handle:vertical {{ background: {tint(c['muted'], 0.45)}; border-radius: 4px; min-height: 30px; }}
+            QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {{ height: 0; }}
+            QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical {{ background: none; }}
             QLineEdit, QDoubleSpinBox, QComboBox, QPlainTextEdit {{ background: {c['field']}; color: {c['text']};
                 border: 1px solid {c['border']}; border-radius: 6px; padding: 4px 6px; }}
             QLineEdit:focus, QDoubleSpinBox:focus, QComboBox:focus {{ border: 1px solid {c['primary']}; }}
@@ -1042,7 +1074,7 @@ class Console(QMainWindow):
 
     def style_plots(self):
         c = self.colors
-        for plot in (self.theory_plot, self.measured_plot):
+        for plot in self.plots.values():
             plot.setBackground(c["card"])
             for side in ("left", "bottom"):
                 plot.getAxis(side).setPen(c["border"])
