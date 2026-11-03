@@ -11,8 +11,8 @@ from PySide6.QtCore import QLocale, Qt, QTimer
 from PySide6.QtGui import QColor, QFont, QWindow
 from PySide6.QtWidgets import (
     QApplication, QCheckBox, QComboBox, QDoubleSpinBox, QFileDialog, QFrame, QGridLayout, QHBoxLayout,
-    QLabel, QLineEdit, QMainWindow, QPlainTextEdit, QPushButton, QScrollArea, QSizePolicy, QTabWidget, QVBoxLayout,
-    QWidget,
+    QLabel, QLineEdit, QMainWindow, QPlainTextEdit, QPushButton, QScrollArea, QSizePolicy, QSplitter, QTabWidget,
+    QVBoxLayout, QWidget,
 )
 import numpy as np
 import pyqtgraph as pg
@@ -21,7 +21,7 @@ import mbn
 import safety
 import signals
 import waveforms
-from widgets import AMBER, GREEN, ORANGE, PALETTES, RED, Gauge, Ring, card, fmt, label, repolish, tint
+from widgets import AMBER, GREEN, ORANGE, PALETTES, RED, Gauge, PlotGrid, card, fmt, label, repolish, tint
 
 SOURCES = ["Demo (simulated)", "AD3 scope CH1", "CSV file"]
 PROBES = [("CTX-500  0.50 MHz", 0.50), ("CTX-250  0.25 MHz", 0.25), ("CTX-1000  1.00 MHz", 1.00)]
@@ -34,7 +34,6 @@ TIPS = {
     "Pressure": "Acoustic pressure in water = sensitivity x drive.\nRed dashed: pressure at the circuit threshold.",
     "Intensity": "Instantaneous intensity p² / (2 rho c) in water.\nRed dashed: time average (ISPTA).",
 }
-PLOT_COLUMNS = 3
 PHASE_TONES = {"STANDBY": "info", "ARMED": "warn", "FIRING": "ok", "DONE": "info", "CUT": "bad"}
 
 
@@ -77,7 +76,8 @@ class Console(QMainWindow):
         self.field_tips = {}
         self.focused = None
         self.setWindowTitle("tFUS safety console")
-        self.resize(1600, 960)
+        screen = QApplication.primaryScreen().availableGeometry()
+        self.resize(min(1600, int(0.9 * screen.width())), min(960, int(0.9 * screen.height())))
         root = QWidget()
         root.setObjectName("page")
         layout = QVBoxLayout(root)
@@ -104,7 +104,7 @@ class Console(QMainWindow):
         bar = QFrame()
         bar.setObjectName("header")
         row = QHBoxLayout(bar)
-        row.setContentsMargins(16, 10, 16, 10)
+        row.setContentsMargins(14, 8, 14, 8)
         row.setSpacing(10)
         mark = label("tFUS", bold=True)
         mark.setObjectName("mark")
@@ -115,20 +115,21 @@ class Console(QMainWindow):
         titles.setSpacing(0)
         titles.addWidget(label("Safety console", bold=True, size=13))
         medium = self.limits["medium"]
-        titles.addWidget(label(f"FDA Track 3 · free-field {medium['name']} · simulated emission", "muted", size=8.5,
-                               tip=self.limits["source"]))
-        row.addLayout(titles)
-        row.addSpacing(24)
+        subtitle = label(f"FDA Track 3 · free-field {medium['name']} · simulated emission", "muted", size=8.5,
+                         tip=self.limits["source"])
+        subtitle.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
+        titles.addWidget(subtitle)
+        row.addLayout(titles, 1)
         self.subject = QLineEdit(placeholderText="Subject")
         self.operator = QLineEdit(placeholderText="Operator")
         for field, tip in ((self.subject, "Subject ID, for the report only."), (self.operator, "Operator, for the report only.")):
-            field.setFixedWidth(150)
+            field.setFixedWidth(130)
             field.setToolTip(tip)
             row.addWidget(field)
-        row.addStretch(1)
+        row.addSpacing(6)
         self.phase_label = label("STANDBY", bold=True)
         self.phase_label.setAlignment(Qt.AlignCenter)
-        self.phase_label.setFixedSize(130, 32)
+        self.phase_label.setFixedSize(110, 32)
         self.phase_label.setToolTip("Emission state.")
         row.addWidget(self.phase_label)
         self.theme_button = QPushButton(clicked=self.toggle_theme)
@@ -141,43 +142,81 @@ class Console(QMainWindow):
         page = QWidget()
         page.setObjectName("page")
         row = QHBoxLayout(page)
-        row.setContentsMargins(12, 12, 12, 12)
-        row.setSpacing(12)
-        left = self.side_column(290, [self.build_protocol(), self.build_target()])
-        center = QVBoxLayout()
-        center.setSpacing(12)
-        self.verdict = label("", "verdict", True, 10)
-        self.verdict.setWordWrap(True)
-        self.verdict.setFixedHeight(42)
-        center.addWidget(self.verdict)
-        center.addLayout(self.build_readouts())
-        center.addWidget(self.build_signal(), 1)
-        session = self.build_session()
-        right = self.side_column(310, [self.build_emission(), session], grow=session)
-        row.addWidget(left)
-        row.addLayout(center, 1)
-        row.addWidget(right)
+        row.setContentsMargins(10, 10, 10, 10)
+        left = self.side_column([self.build_protocol(), self.build_limits(), self.build_interlocks(), self.build_target()])
+        graphs = QWidget()
+        graphs.setObjectName("page")
+        column = QVBoxLayout(graphs)
+        column.setContentsMargins(0, 0, 0, 0)
+        column.setSpacing(10)
+        column.addLayout(self.build_command())
+        stack = QSplitter(Qt.Vertical)
+        stack.setHandleWidth(10)
+        stack.addWidget(self.build_signal())
+        stack.addWidget(self.build_log())
+        stack.setStretchFactor(0, 4)
+        stack.setStretchFactor(1, 1)
+        stack.setCollapsible(0, False)
+        column.addWidget(stack, 1)
+        split = QSplitter(Qt.Horizontal)
+        split.setHandleWidth(10)
+        split.addWidget(left)
+        split.addWidget(graphs)
+        split.setStretchFactor(1, 1)
+        split.setCollapsible(0, False)
+        split.setCollapsible(1, False)
+        split.setSizes([300, 1300])
+        row.addWidget(split)
         return page
 
     @staticmethod
-    def side_column(width, cards, grow=None):
-        """Fixed-width column that scrolls on short screens instead of squeezing its cards."""
+    def side_column(cards):
+        """Parameter column that scrolls on short screens instead of squeezing its cards."""
         inner = QWidget()
         inner.setObjectName("page")
         column = QVBoxLayout(inner)
         column.setContentsMargins(0, 0, 0, 0)
-        column.setSpacing(12)
+        column.setSpacing(10)
         for frame in cards:
-            column.addWidget(frame, 1 if frame is grow else 0)
-        if grow is None:
-            column.addStretch(1)
+            column.addWidget(frame)
+        column.addStretch(1)
         scroll = QScrollArea()
         scroll.setWidget(inner)
         scroll.setWidgetResizable(True)
         scroll.setFrameShape(QFrame.NoFrame)
         scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
-        scroll.setFixedWidth(width)
+        scroll.setMinimumWidth(290)
         return scroll
+
+    def build_command(self):
+        row = QHBoxLayout()
+        row.setSpacing(10)
+        self.verdict = label("", "verdict", True, 10)
+        self.verdict.setWordWrap(True)
+        self.verdict.setMinimumHeight(44)
+        self.verdict.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
+        row.addWidget(self.verdict, 1)
+        status = card()
+        status.setFixedWidth(200)
+        box = QVBoxLayout(status)
+        box.setContentsMargins(12, 6, 12, 8)
+        box.setSpacing(5)
+        self.emission_text = label()
+        self.emission_text.setTextFormat(Qt.RichText)
+        self.emission_text.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
+        self.emission_gauge = Gauge()
+        box.addWidget(self.emission_text)
+        box.addWidget(self.emission_gauge)
+        row.addWidget(status)
+        arm = QPushButton("Arm", clicked=self.arm)
+        arm.setToolTip("3 s countdown, then emission for the set duration.\nRefused if an interlock is red.")
+        stop = QPushButton("Stop", clicked=self.disarm)
+        stop.setToolTip("Cuts the emission immediately.")
+        stop.setProperty("role", "danger")
+        for button in (arm, stop):
+            button.setFixedSize(84, 44)
+            row.addWidget(button)
+        return row
 
     def spin(self, value, low, high, decimals, step):
         box = QDoubleSpinBox()
@@ -283,36 +322,34 @@ class Console(QMainWindow):
         grid.setColumnStretch(0, 1)
         return frame
 
-    def build_readouts(self):
-        row = QHBoxLayout()
-        row.setSpacing(10)
+    def build_limits(self):
+        frame = card()
+        grid = QGridLayout(frame)
+        grid.setContentsMargins(16, 14, 16, 14)
+        grid.setVerticalSpacing(7)
+        grid.setHorizontalSpacing(8)
+        tip = "Computed in free-field water from the sensitivity and the drive. Bar: fraction of the limit."
+        grid.addWidget(label("FDA limits", "section", tip=tip), 0, 0, 1, 5)
         self.readouts = {}
         names = [("pressure", "Pressure", "MPa")] + \
             [(key, self.limits["limits"][key]["label"], self.limits["limits"][key]["unit"]) for key in safety.KEYS] + \
             [("drive", "Drive", "V")]
-        for key, title, unit in names:
-            frame = card()
-            box = QVBoxLayout(frame)
-            box.setContentsMargins(12, 10, 12, 10)
-            box.setSpacing(5)
-            box.addWidget(label(title, "section"))
-            line = QHBoxLayout()
-            line.setSpacing(4)
-            value = label("-", bold=True, size=17)
-            line.addWidget(value)
-            line.addWidget(label(unit.replace("cm2", "cm²"), "muted"), 0, Qt.AlignBottom)
-            line.addStretch(1)
-            box.addLayout(line)
+        for row, (key, title, unit) in enumerate(names, start=1):
+            name = label(title)
+            value = label("-", bold=True)
+            value.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
+            units = label(unit.replace("cm2", "cm²"), "muted", size=8)
             gauge = Gauge()
-            box.addWidget(gauge)
             foot = label("", "muted", size=8)
-            foot.setWordWrap(True)
-            foot.setMinimumHeight(2 * foot.fontMetrics().lineSpacing())
-            foot.setAlignment(Qt.AlignLeft | Qt.AlignTop)
-            box.addWidget(foot)
-            self.readouts[key] = {"frame": frame, "value": value, "gauge": gauge, "foot": foot}
-            row.addWidget(frame, 1)
-        return row
+            foot.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
+            foot.setFixedWidth(36)
+            for column, widget in enumerate((name, value, units)):
+                grid.addWidget(widget, row, column)
+            grid.addWidget(gauge, row, 3, Qt.AlignVCenter)
+            grid.addWidget(foot, row, 4)
+            self.readouts[key] = {"row": (name, value, units, gauge, foot), "value": value, "gauge": gauge, "foot": foot}
+        grid.setColumnStretch(3, 1)
+        return frame
 
     def build_signal(self):
         frame = card()
@@ -353,27 +390,26 @@ class Console(QMainWindow):
         self.acquire_button.setVisible(False)
         box.addLayout(top)
         pg.setConfigOptions(antialias=True)
-        grid = QGridLayout()
-        grid.setSpacing(6)
         self.plots = {}
         ticks = QFont("Segoe UI", 7)
-        for index, view in enumerate(signals.VIEWS):
+        for view in signals.VIEWS:
             plot = pg.PlotWidget()
             plot.showGrid(x=True, y=True, alpha=0.15)
             plot.setMouseEnabled(x=True, y=False)
             plot.setMenuEnabled(False)
-            plot.setMinimumSize(160, 130)
+            plot.hideButtons()
+            plot.setMinimumSize(110, 80)
             plot.getPlotItem().setContentsMargins(2, 2, 6, 2)
             for side in ("left", "bottom"):
                 plot.getAxis(side).setStyle(tickFont=ticks, tickTextOffset=3)
             plot.getAxis("left").setWidth(34)
+            plot.getAxis("bottom").setStyle(maxTextLevel=0)
             for side in ("left", "bottom"):
                 plot.getAxis(side).enableAutoSIPrefix(False)
             plot.setToolTip(f"{TIPS[view]}\nMouse wheel: zoom in time. Double click: enlarge / restore.")
             plot.scene().sigMouseClicked.connect(lambda event, name=view: self.toggle_plot(name) if event.double() else None)
-            grid.addWidget(plot, index // PLOT_COLUMNS, index % PLOT_COLUMNS)
             self.plots[view] = plot
-        box.addLayout(grid, 1)
+        box.addWidget(PlotGrid(list(self.plots.values())), 1)
         return frame
 
     def toggle_plot(self, view):
@@ -381,28 +417,14 @@ class Console(QMainWindow):
         for name, plot in self.plots.items():
             plot.setVisible(self.focused in (None, name))
 
-    def build_emission(self):
+    def build_interlocks(self):
         frame = card()
         box = QVBoxLayout(frame)
-        box.setContentsMargins(16, 14, 16, 16)
-        box.setSpacing(10)
-        box.addWidget(label("Emission", "section", tip="Simulated emission: no RF is sent to the amplifier."))
-        self.ring = Ring()
-        box.addWidget(self.ring, 0, Qt.AlignHCenter)
-        buttons = QHBoxLayout()
-        arm = QPushButton("Arm", clicked=self.arm)
-        arm.setToolTip("3 s countdown, then emission for the set duration.\nRefused if an interlock is red.")
-        stop = QPushButton("Stop", clicked=self.disarm)
-        stop.setToolTip("Cuts the emission immediately.")
-        stop.setProperty("role", "danger")
-        for button in (arm, stop):
-            button.setMinimumHeight(42)
-            buttons.addWidget(button)
-        box.addLayout(buttons)
-        box.addSpacing(4)
+        box.setContentsMargins(16, 14, 16, 14)
+        box.setSpacing(8)
         box.addWidget(label("Interlocks", "section", tip="All must be green to arm. Any red one cuts the emission."))
         lights = QGridLayout()
-        lights.setVerticalSpacing(7)
+        lights.setVerticalSpacing(6)
         lights.setHorizontalSpacing(8)
         self.lights = {}
         names = [
@@ -425,9 +447,9 @@ class Console(QMainWindow):
             self.lights[key] = (lamp, state, name)
         lights.setColumnStretch(1, 1)
         box.addLayout(lights)
-        box.addSpacing(4)
+        box.addSpacing(2)
         self.estop_button = QPushButton(clicked=self.toggle_estop)
-        self.estop_button.setMinimumHeight(36)
+        self.estop_button.setMinimumHeight(32)
         box.addWidget(self.estop_button)
         faults = QHBoxLayout()
         self.fault_thermal = QCheckBox("Thermal fault")
@@ -438,29 +460,33 @@ class Console(QMainWindow):
             faults.addWidget(check)
         box.addLayout(faults)
         self.test_button = QPushButton(clicked=self.test_tir)
-        self.test_button.setMinimumHeight(34)
+        self.test_button.setMinimumHeight(30)
         self.test_button.setToolTip("Starts a 500 kHz, 1 V sine on AD3 wavegen 1 through WaveForms.")
         box.addWidget(self.test_button)
         return frame
 
-    def build_session(self):
+    def build_log(self):
         frame = card()
         box = QVBoxLayout(frame)
-        box.setContentsMargins(16, 14, 16, 16)
-        box.setSpacing(8)
-        box.addWidget(label("Session log", "section"))
-        self.log_view = QPlainTextEdit(readOnly=True)
-        self.log_view.setFont(QFont("Consolas", 8))
-        box.addWidget(self.log_view, 1)
-        files = QHBoxLayout()
+        box.setContentsMargins(14, 8, 14, 10)
+        box.setSpacing(6)
+        top = QHBoxLayout()
+        top.setSpacing(6)
+        top.addWidget(label("Session log", "section"))
+        top.addStretch(1)
         export = QPushButton("Export report", clicked=self.export_report)
         export.setToolTip("Saves the session as JSON in the reports folder.")
         folder = QPushButton("Open folder", clicked=self.open_reports)
         folder.setToolTip("Opens the reports folder.")
         folder.setProperty("role", "ghost")
-        files.addWidget(export)
-        files.addWidget(folder)
-        box.addLayout(files)
+        for button in (export, folder):
+            button.setProperty("size", "small")
+            top.addWidget(button)
+        box.addLayout(top)
+        self.log_view = QPlainTextEdit(readOnly=True)
+        self.log_view.setFont(QFont("Consolas", 8))
+        self.log_view.setMinimumHeight(50)
+        box.addWidget(self.log_view, 1)
         return frame
 
     def build_mbn(self):
@@ -481,9 +507,11 @@ class Console(QMainWindow):
         stop = QPushButton("Stop MATLAB", clicked=self.stop_mbn)
         stop.setProperty("role", "ghost")
         self.target = QComboBox()
-        self.target.setFixedWidth(220)
+        self.target.setFixedWidth(180)
         read = QPushButton("Read MBN results", clicked=self.read_mbn)
         self.mbn_status = label("MATLAB is not running. Display only, the safety check stays in water.")
+        self.mbn_status.setWordWrap(True)
+        self.mbn_status.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
         for widget in (self.mbn_start, stop, self.target, read):
             bar.addWidget(widget)
         bar.addWidget(self.mbn_status, 1)
@@ -558,44 +586,40 @@ class Console(QMainWindow):
         c = self.colors
         calibrated = self.sens.value() > 0 and not r["errors"]
         for key in ("pressure",) + safety.KEYS:
-            tile = self.readouts[key]
             if not calibrated:
-                tile["value"].setText("-")
-                tile["value"].setStyleSheet(f"color: {c['muted']}")
-                tile["gauge"].set_value(0, c["ok"])
-                tile["foot"].setText("needs calibration" if self.sens.value() <= 0 else "incomplete protocol")
-                tile["frame"].setToolTip("")
+                why = "Needs the hydrophone sensitivity." if self.sens.value() <= 0 else "Incomplete protocol."
+                self.paint_readout(key, "-", c["muted"], None, why)
                 continue
             if key == "pressure":
                 pmax = min(r["pmax_mpa"].values())
                 ratio = r["pressure_mpa"] / pmax
-                tile["value"].setText(f"{r['pressure_mpa']:.3f}")
-                tile["foot"].setText(f"max {pmax:.3f}\u00a0MPa · {100 * ratio:.0f}\u00a0%")
-                tile["frame"].setToolTip(f"Peak pressure in water = sensitivity x drive.\nMax allowed by the tightest limit "
-                                         f"({self.limits['limits'][r['binding']]['label']}): {pmax:.3f} MPa.")
+                self.paint_readout(key, f"{r['pressure_mpa']:.3f}", self.level(ratio), ratio,
+                                   f"Peak pressure in water = sensitivity x drive.\nMax allowed by the tightest limit "
+                                   f"({self.limits['limits'][r['binding']]['label']}): {pmax:.3f} MPa.")
             else:
                 lim = self.limits["limits"][key]
                 ratio = r["ratio"][key]
-                tile["value"].setText(fmt(r[key]))
-                tile["foot"].setText(f"limit\u00a0{lim['max']:g} · {100 * ratio:.0f}\u00a0%")
-                tile["frame"].setToolTip(f"{FORMULAS[key]}\nMax drive for this limit: {r['vmax'][key]:.2f} V.")
-            tile["value"].setStyleSheet(f"color: {self.level(ratio)}")
-            tile["gauge"].set_value(ratio, self.level(ratio))
-        tile = self.readouts["drive"]
+                self.paint_readout(key, fmt(r[key]), self.level(ratio), ratio,
+                                   f"{FORMULAS[key]}\nLimit {lim['max']:g} {lim['unit']}.\n"
+                                   f"Max drive for this limit: {r['vmax'][key]:.2f} V.")
         drive = self.drive.value()
-        tile["value"].setText(f"{drive:.2f}")
         if r["errors"]:
-            tile["value"].setStyleSheet(f"color: {c['text']}")
-            tile["gauge"].set_value(0, c["ok"])
-            tile["foot"].setText("threshold -")
-            tile["frame"].setToolTip("")
+            self.paint_readout("drive", f"{drive:.2f}", c["text"], None, "Circuit threshold unknown: incomplete protocol.")
         else:
             ratio = drive / r["v_threshold"]
-            tile["value"].setStyleSheet(f"color: {RED if ratio > 1 else self.level(ratio)}")
-            tile["gauge"].set_value(ratio, RED if ratio > 1 else self.level(ratio))
-            tile["foot"].setText(f"threshold {r['v_threshold']:.2f}\u00a0V · {100 * ratio:.0f}\u00a0%")
-            tile["frame"].setToolTip(f"Circuit threshold = tightest drive limit ({self.limits['limits'][r['binding']]['label']}, "
-                                     f"{r['v_limit']:.2f} V) minus the {self.margin.value():g} % margin.")
+            self.paint_readout("drive", f"{drive:.2f}", RED if ratio > 1 else self.level(ratio), ratio,
+                               f"Circuit threshold {r['v_threshold']:.2f} V = tightest drive limit "
+                               f"({self.limits['limits'][r['binding']]['label']}, {r['v_limit']:.2f} V) "
+                               f"minus the {self.margin.value():g} % margin.")
+
+    def paint_readout(self, key, text, color, ratio, tip):
+        row = self.readouts[key]
+        row["value"].setText(text)
+        row["value"].setStyleSheet(f"color: {color}")
+        row["gauge"].set_value(ratio or 0, color)
+        row["foot"].setText("" if ratio is None else f"{100 * ratio:.0f} %")
+        for widget in row["row"]:
+            widget.setToolTip(tip)
 
     def on_source(self):
         index = self.source.currentIndex()
@@ -743,7 +767,7 @@ class Console(QMainWindow):
             tone, text, tip = "warn", "!   Incomplete protocol: " + r["errors"][0], "\n".join(r["errors"])
         elif r["ok"]:
             tone = "ok"
-            text = f"✓   Within FDA limits in water  ·  circuit threshold {r['v_threshold']:.2f} V"
+            text = f"✓   Within FDA limits  ·  threshold {r['v_threshold']:.2f} V"
             tip = "MI, ISPPA and ISPTA are all below their FDA limits at this drive."
         else:
             over = [self.limits["limits"][key]["label"] for key in safety.KEYS if r["ratio"][key] > 1]
@@ -809,9 +833,9 @@ class Console(QMainWindow):
         self.test_button.setText("Stop test tir" if self.test_on else "Test tir  (AD3, 500 kHz)")
         self.test_button.setProperty("role", "danger" if self.test_on else "ghost")
         repolish(self.test_button)
-        self.paint_ring(elapsed)
+        self.paint_status(elapsed)
 
-    def paint_ring(self, elapsed=0.0):
+    def paint_status(self, elapsed=0.0):
         c = self.colors
         total = self.duration.value()
         pulses = self.result["pulses"] if self.result else 0
@@ -828,8 +852,11 @@ class Console(QMainWindow):
             text, sub, fraction, color = "Refused", self.note, 0, RED
         else:
             text, sub, fraction, color = "Ready", f"{total:g} s · {pulses} pulses", 0, c["primary"]
-        self.ring.set_state(text, sub, fraction, color)
-        self.ring.setToolTip(self.note if self.phase == "CUT" or self.refused else "Simulated emission: no RF is sent to the amplifier.")
+        self.emission_text.setText(f"<span style='font-size:12pt; font-weight:bold; color:{color}'>{text}</span>"
+                                   f"&nbsp;&nbsp;<span style='color:{c['muted']}'>{sub}</span>")
+        self.emission_gauge.set_value(fraction, color)
+        tip = self.note if self.phase == "CUT" or self.refused else "Simulated emission: no RF is sent to the amplifier."
+        self.emission_text.setToolTip(f"{text}: {sub}\n{tip}")
 
     def arm_block(self):
         r = self.result
@@ -893,7 +920,7 @@ class Console(QMainWindow):
         elapsed = time.monotonic() - self.t0
         if self.counting:
             if elapsed < 3:
-                self.paint_ring(elapsed)
+                self.paint_status(elapsed)
                 return
             self.counting = False
             self.firing = True
@@ -910,7 +937,7 @@ class Console(QMainWindow):
             self.log(f"Emission completed: {total:g} s, {self.result['pulses']} pulses.")
             self.paint_emission()
         else:
-            self.paint_ring(elapsed)
+            self.paint_status(elapsed)
 
     def toggle_estop(self):
         self.estop = not self.estop
@@ -1048,6 +1075,8 @@ class Console(QMainWindow):
             QPushButton[role="ghost"]:hover {{ background: {c['hover']}; }}
             QPushButton[role="danger"] {{ background: {RED}; color: white; }}
             QPushButton[role="danger"]:hover {{ background: #b91c1c; }}
+            QPushButton[size="small"] {{ padding: 3px 10px; font-weight: normal; }}
+            QSplitter::handle {{ background: transparent; }}
             QScrollArea {{ background: transparent; border: none; }}
             QScrollBar:vertical {{ background: transparent; width: 8px; margin: 0; }}
             QScrollBar::handle:vertical {{ background: {tint(c['muted'], 0.45)}; border-radius: 4px; min-height: 30px; }}
@@ -1066,9 +1095,8 @@ class Console(QMainWindow):
             QTabBar::tab:hover {{ color: {c['text']}; }}
             QToolTip {{ background: {c['card']}; color: {c['text']}; border: 1px solid {c['border']}; padding: 6px; }}
         """)
-        self.ring.set_palette(c)
-        for tile in self.readouts.values():
-            tile["gauge"].track = QColor(c["track"])
+        for gauge in [row["gauge"] for row in self.readouts.values()] + [self.emission_gauge]:
+            gauge.track = QColor(c["track"])
         self.style_plots()
         self.recompute()
 

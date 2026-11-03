@@ -1,8 +1,10 @@
 """Palettes and painted widgets of the safety console."""
 
+import math
+
 from PySide6.QtCore import QRectF, Qt
-from PySide6.QtGui import QColor, QFont, QFontMetrics, QPainter, QPen
-from PySide6.QtWidgets import QFrame, QLabel, QWidget
+from PySide6.QtGui import QColor, QFont, QPainter
+from PySide6.QtWidgets import QFrame, QGridLayout, QLabel, QWidget
 
 PALETTES = {
     "light": {"page": "#eef1f5", "card": "#ffffff", "border": "#dde3ea", "text": "#0f172a", "muted": "#64748b",
@@ -89,53 +91,34 @@ class Gauge(QWidget):
             painter.drawRoundedRect(QRectF(0, 0, max(6, self.width() * min(self.ratio, 1)), 6), 3, 3)
 
 
-class Ring(QWidget):
-    """Progress ring with a large centre text, used for the emission state."""
+class PlotGrid(QWidget):
+    """Plots in 1, 2, 3 or 6 columns, whichever keeps the cells closest to a 3:2 shape."""
 
-    def __init__(self):
+    def __init__(self, plots):
         super().__init__()
-        self.fraction = 0
-        self.text = ""
-        self.sub = ""
-        self.color = QColor(GREEN)
-        self.track = QColor("#e5e9f0")
-        self.text_color = QColor("#0f172a")
-        self.sub_color = QColor("#64748b")
-        self.setMinimumSize(150, 150)
+        self.plots = plots
+        self.columns = 0
+        self.grid = QGridLayout(self)
+        self.grid.setContentsMargins(0, 0, 0, 0)
+        self.grid.setSpacing(6)
+        self.arrange(3)
 
-    def set_state(self, text, sub, fraction, color):
-        self.text, self.sub, self.fraction, self.color = text, sub, fraction, QColor(color)
-        self.update()
+    def arrange(self, columns):
+        if columns == self.columns:
+            return
+        self.columns = columns
+        for plot in self.plots:
+            self.grid.removeWidget(plot)
+        for index, plot in enumerate(self.plots):
+            self.grid.addWidget(plot, index // columns, index % columns)
 
-    def set_palette(self, colors):
-        self.track = QColor(colors["track"])
-        self.text_color = QColor(colors["text"])
-        self.sub_color = QColor(colors["muted"])
-        self.update()
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        count = len(self.plots)
+        width, height = max(self.width(), 1), max(self.height(), 1)
 
-    def paintEvent(self, event):
-        painter = QPainter(self)
-        painter.setRenderHint(QPainter.Antialiasing)
-        side = min(self.width(), self.height()) - 16
-        rect = QRectF((self.width() - side) / 2, (self.height() - side) / 2, side, side)
-        pen = QPen(self.track, 11, Qt.SolidLine, Qt.RoundCap)
-        painter.setPen(pen)
-        painter.drawArc(rect, 0, 360 * 16)
-        if self.fraction > 0:
-            pen.setColor(self.color)
-            painter.setPen(pen)
-            painter.drawArc(rect, 90 * 16, -int(360 * 16 * min(self.fraction, 1)))
-        font = self.font()
-        font.setPointSizeF(24)
-        font.setBold(True)
-        painter.setFont(font)
-        painter.setPen(self.text_color)
-        middle = rect.center().y()
-        painter.drawText(QRectF(rect.left(), middle - 34, rect.width(), 44), Qt.AlignCenter, self.text)
-        font.setPointSizeF(8.5)
-        font.setBold(False)
-        painter.setFont(font)
-        painter.setPen(self.sub_color)
-        inner = rect.width() * 0.72
-        sub = QFontMetrics(font).elidedText(self.sub, Qt.ElideRight, int(inner))
-        painter.drawText(QRectF(rect.center().x() - inner / 2, middle + 12, inner, 20), Qt.AlignCenter, sub)
+        def misfit(columns):
+            rows = math.ceil(count / columns)
+            return abs(math.log((width / columns) / (height / rows) / 1.5))
+
+        self.arrange(min((c for c in (1, 2, 3, 6) if c <= count), key=misfit))
