@@ -21,7 +21,7 @@ import mbn
 import safety
 import signals
 import waveforms
-from widgets import AMBER, GREEN, ORANGE, PALETTES, RED, Gauge, PlotGrid, card, fmt, label, repolish, tint
+from widgets import AMBER, GREEN, PALETTES, RED, Gauge, PlotGrid, card, fmt, label, repolish, tint
 
 SOURCES = ["Demo (simulated)", "AD3 scope CH1", "CSV file"]
 PROBES = [("CTX-500  0.50 MHz", 0.50), ("CTX-250  0.25 MHz", 0.25), ("CTX-1000  1.00 MHz", 1.00)]
@@ -33,6 +33,8 @@ TIPS = {
     "Spectrum": "Carrier spectrum normalised to its peak.\nHarmonics reveal distortion.",
     "Pressure": "Acoustic pressure in water = sensitivity x drive.\nRed dashed: pressure at the circuit threshold.",
     "Intensity": "Instantaneous intensity p² / (2 rho c) in water.\nRed dashed: time average (ISPTA).",
+    "Emission": "Peak drive over the sonication, sampled every 100 ms while firing.\n"
+                "Blue: planned drive. Red dashed: circuit threshold. Green: elapsed time.",
 }
 PHASE_TONES = {"STANDBY": "info", "ARMED": "warn", "FIRING": "ok", "DONE": "info", "CUT": "bad"}
 
@@ -75,6 +77,9 @@ class Console(QMainWindow):
         self.log_lines = []
         self.field_tips = {}
         self.focused = None
+        self.trace = []
+        self.seed = 0
+        self.elapsed = 0.0
         self.setWindowTitle("tFUS safety console")
         screen = QApplication.primaryScreen().availableGeometry()
         self.resize(min(1600, int(0.9 * screen.width())), min(960, int(0.9 * screen.height())))
@@ -391,10 +396,10 @@ class Console(QMainWindow):
         box.addLayout(top)
         pg.setConfigOptions(antialias=True)
         self.plots = {}
-        ticks = QFont("Segoe UI", 7)
-        for view in signals.VIEWS:
+        self.layers = {}
+        ticks = QFont("Segoe UI", 7.5)
+        for view in signals.VIEWS + ("Emission",):
             plot = pg.PlotWidget()
-            plot.showGrid(x=True, y=True, alpha=0.15)
             plot.setMouseEnabled(x=True, y=False)
             plot.setMenuEnabled(False)
             plot.hideButtons()
@@ -406,10 +411,15 @@ class Console(QMainWindow):
             plot.getAxis("bottom").setStyle(maxTextLevel=0)
             for side in ("left", "bottom"):
                 plot.getAxis(side).enableAutoSIPrefix(False)
+            plot.setDownsampling(auto=True, mode="peak")
+            plot.setClipToView(True)
             plot.setToolTip(f"{TIPS[view]}\nMouse wheel: zoom in time. Double click: enlarge / restore.")
             plot.scene().sigMouseClicked.connect(lambda event, name=view: self.toggle_plot(name) if event.double() else None)
+            note = pg.TextItem("", anchor=(0.5, 0.5))
+            plot.addItem(note, ignoreBounds=True)
+            self.layers[view] = {"note": note}
             self.plots[view] = plot
-        box.addWidget(PlotGrid(list(self.plots.values())), 1)
+        box.addWidget(PlotGrid([self.plots[view] for view in signals.VIEWS], self.plots["Emission"]), 1)
         return frame
 
     def toggle_plot(self, view):
@@ -529,6 +539,8 @@ class Console(QMainWindow):
         self.refused = False
         if self.counting or self.firing:
             self.cutoff("Protocol changed during emission")
+        else:
+            self.trace = []
         self.recompute()
 
     def on_probe(self):
@@ -561,6 +573,7 @@ class Console(QMainWindow):
         self.paint_verdict(r)
         self.paint_lights(r)
         self.paint_emission()
+        self.render_emission()
 
     def paint_fields(self, r):
         p = self.protocol()
@@ -664,7 +677,8 @@ class Console(QMainWindow):
         protocol = self.protocol()
         valid = signals.valid(protocol)
         if self.source.currentIndex() == 0:
-            self.capture = signals.demo_capture(protocol) if valid and protocol["drive_v"] > 0 else None
+            seed = self.seed if self.firing else 0
+            self.capture = signals.demo_capture(protocol, seed) if valid and protocol["drive_v"] > 0 else None
             self.capture_note = "drive is 0 V" if valid else ""
         self.measured = signals.analyze(self.capture, protocol) if valid and self.capture else None
         self.render_plots()
@@ -674,9 +688,14 @@ class Console(QMainWindow):
         protocol = self.protocol()
         valid = signals.valid(protocol)
         self.paint_legend(protocol, valid)
-        for view, plot in self.plots.items():
-            plot.clear()
+        empty = {"curves": [], "lines": []}
+        for view in signals.VIEWS:
+            plot = self.plots[view]
+            note = self.layers[view]["note"]
             if not valid:
+                self.draw(view, "measured", empty, None, None, 1, 1)
+                self.draw(view, "theory", empty, None, None, 1, 1)
+                note.setText("")
                 self.title(plot, view)
                 continue
             theory = signals.plot_spec(view, protocol, self.result, self.limits)
@@ -692,17 +711,14 @@ class Console(QMainWindow):
                 ys, yp = pg.siScale(top)
                 span = ((-0.03 * top if low >= 0 else -top) * ys, top * ys)
             xs, xp = pg.siScale(max(abs(value) for value in theory["xrange"]))
-            if measured is not None:
-                self.draw(plot, measured, pg.mkPen(ORANGE, width=1.3), ORANGE, xs, ys)
-            self.draw(plot, theory, pg.mkPen(c["primary"], width=2), RED, xs, ys)
+            self.draw(view, "measured", measured or empty, pg.mkPen(c["measured"], width=1.5), c["measured"], xs, ys)
+            self.draw(view, "theory", theory, pg.mkPen(c["primary"], width=2), RED, xs, ys)
             self.title(plot, view, f"{xp}{theory['x'][1]} · {yp}{theory['y'][1]}")
             plot.setXRange(*(value * xs for value in theory["xrange"]), padding=0)
             plot.setYRange(*span, padding=0)
-            note = theory["missing"] or (measured["missing"] if measured else "")
-            if note:
-                text = pg.TextItem(note, color=c["muted"], anchor=(0.5, 0.5))
-                text.setPos(sum(theory["xrange"]) / 2 * xs, sum(span) / 2)
-                plot.addItem(text)
+            note.setText(theory["missing"] or (measured["missing"] if measured else ""))
+            note.setColor(c["muted"])
+            note.setPos(sum(theory["xrange"]) / 2 * xs, sum(span) / 2)
 
     def paint_legend(self, protocol, valid):
         c = self.colors
@@ -710,24 +726,81 @@ class Console(QMainWindow):
             self.legend.setText("Set f0, PRF and pulse to draw the waveforms.")
             self.legend.setToolTip("")
             return
-        theory = f"<span style='color:{c['primary']}'>━━</span> Theory"
+        swatch = "<span style='color:{}; font-size:13pt; font-weight:bold'>▬</span>"
+        theory = f"{swatch.format(c['primary'])} Theory"
         if self.capture is None:
-            measured = f"<span style='color:{ORANGE}'>━━</span> Measured: {self.capture_note or 'no capture yet'}"
+            measured = f"{swatch.format(c['measured'])} Measured: {self.capture_note or 'no capture yet'}"
             self.legend.setToolTip("")
         else:
-            demo = " (demo)" if self.capture["source"] == "demo" else ""
-            measured = f"<span style='color:{ORANGE}'>━━</span> Measured{demo}"
+            demo = " (demo, live while firing)" if self.capture["source"] == "demo" else ""
+            measured = f"{swatch.format(c['measured'])} Measured{demo}"
             summary = self.measured_summary()
             self.legend.setToolTip((f"<b>{summary}</b><br><br>" if summary else "") + self.measured_text(protocol))
         self.legend.setText(f"{theory}&nbsp;&nbsp;&nbsp;{measured}")
 
-    @staticmethod
-    def draw(plot, spec, pen, line_color, xs, ys):
-        for x, y in spec["curves"]:
-            plot.plot(np.asarray(x) * xs, np.asarray(y) * ys, pen=pen)
-        for value in spec["lines"]:
-            plot.addItem(pg.InfiniteLine(pos=value * ys, angle=0, movable=False,
-                                         pen=pg.mkPen(line_color, width=1, style=Qt.DashLine)))
+    def draw(self, view, layer, spec, pen, line_color, xs, ys):
+        """Moves the data of one reusable layer, so live frames do not rebuild the plot items."""
+        plot = self.plots[view]
+        pool = self.layers[view].setdefault(layer, {"curves": [], "lines": []})
+        while len(pool["curves"]) < len(spec["curves"]):
+            curve = plot.plot(antialias=layer == "theory")
+            curve.setZValue(2 if layer == "theory" else 1)
+            pool["curves"].append(curve)
+        while len(pool["lines"]) < len(spec["lines"]):
+            line = pg.InfiniteLine(angle=0, movable=False)
+            plot.addItem(line)
+            pool["lines"].append(line)
+        for index, curve in enumerate(pool["curves"]):
+            curve.setVisible(index < len(spec["curves"]))
+            if index < len(spec["curves"]):
+                x, y = spec["curves"][index]
+                curve.setData(np.asarray(x) * xs, np.asarray(y) * ys)
+                curve.setPen(pen)
+        for index, line in enumerate(pool["lines"]):
+            line.setVisible(index < len(spec["lines"]))
+            if index < len(spec["lines"]):
+                line.setPos(spec["lines"][index] * ys)
+                line.setPen(pg.mkPen(line_color, width=1.3, style=Qt.DashLine))
+
+    def render_emission(self):
+        c = self.colors
+        plot = self.plots["Emission"]
+        items = self.layers["Emission"]
+        if "plan" not in items:
+            items["trace"] = plot.plot()
+            items["plan"] = plot.plot()
+            items["threshold"] = pg.InfiniteLine(angle=0, movable=False)
+            items["now"] = pg.InfiniteLine(angle=90, movable=False)
+            plot.addItem(items["threshold"])
+            plot.addItem(items["now"])
+        protocol = self.protocol()
+        total = max(protocol["duration_s"], 1e-9)
+        drive = protocol["drive_v"]
+        threshold = self.result["v_threshold"] if self.result and math.isfinite(self.result["v_threshold"]) else 0
+        items["plan"].setData([0, total], [drive, drive], pen=pg.mkPen(c["primary"], width=2))
+        items["threshold"].setVisible(bool(threshold))
+        items["threshold"].setPos(threshold)
+        items["threshold"].setPen(pg.mkPen(RED, width=1.3, style=Qt.DashLine))
+        peaks = [0.0]
+        if self.trace:
+            t, v = np.array(self.trace).T
+            items["trace"].setData(t, v, pen=pg.mkPen(c["measured"], width=1.5))
+            peaks.append(float(v.max()))
+        else:
+            items["trace"].setData([], [])
+        items["now"].setVisible(self.phase in ("FIRING", "DONE", "CUT"))
+        items["now"].setPos(self.elapsed)
+        items["now"].setPen(pg.mkPen(RED if self.phase == "CUT" else GREEN, width=2))
+        plot.setXRange(0, total, padding=0)
+        plot.setYRange(0, max([drive, threshold] + peaks) * 1.25 or 1, padding=0)
+        if self.phase == "FIRING":
+            pulses = self.result["pulses"]
+            note = f"pulse {min(int(self.elapsed * protocol['prf_hz']) + 1, pulses)} / {pulses}"
+        elif self.phase in ("DONE", "CUT"):
+            note = f"{self.phase.lower()} at {self.elapsed:.1f} s"
+        else:
+            note = f"planned {total:g} s at {drive:.2f} V"
+        self.title(plot, "Emission", f"s · V  ·  {note}")
 
     def title(self, plot, text, note=""):
         note = f"<span style='color:{self.colors['muted']}'>&nbsp;&nbsp;{note}</span>" if note else ""
@@ -886,6 +959,9 @@ class Console(QMainWindow):
         self.refused = False
         self.counting = True
         self.t0 = time.monotonic()
+        self.trace = []
+        self.seed = 0
+        self.elapsed = 0.0
         self.phase = "ARMED"
         self.outcome = ""
         self.log(f"Armed: {self.drive.value():.2f} V, threshold {self.result['v_threshold']:.2f} V, {self.duration.value():g} s.")
@@ -902,6 +978,7 @@ class Console(QMainWindow):
     def cutoff(self, why):
         elapsed = time.monotonic() - self.t0
         self.cut_fraction = elapsed / max(self.duration.value(), 1e-9) if self.firing else 0
+        self.elapsed = elapsed if self.firing else 0.0
         self.counting = False
         self.firing = False
         self.phase = "CUT"
@@ -909,6 +986,7 @@ class Console(QMainWindow):
         self.outcome = "Cut: " + why
         self.log("Emission cut: " + why)
         self.paint_emission()
+        self.render_emission()
 
     def on_tick(self):
         if not (self.counting or self.firing):
@@ -932,12 +1010,26 @@ class Console(QMainWindow):
         total = self.duration.value()
         if elapsed >= total:
             self.firing = False
+            self.elapsed = total
             self.phase = "DONE"
             self.outcome = "Completed within limits"
             self.log(f"Emission completed: {total:g} s, {self.result['pulses']} pulses.")
             self.paint_emission()
+            self.render_emission()
         else:
             self.paint_status(elapsed)
+            self.sample_live(elapsed)
+
+    def sample_live(self, elapsed):
+        """One 100 ms frame of the simulated emission: fresh demo capture, peak drive appended to the trace."""
+        self.seed += 1
+        self.elapsed = elapsed
+        if self.source.currentIndex() == 0:
+            self.update_signal()
+            if self.measured is not None and self.measured["vpk"] is not None:
+                self.trace.append((elapsed, self.measured["vpk"]))
+            self.paint_lights(self.result)
+        self.render_emission()
 
     def toggle_estop(self):
         self.estop = not self.estop
@@ -1104,8 +1196,10 @@ class Console(QMainWindow):
         c = self.colors
         for plot in self.plots.values():
             plot.setBackground(c["card"])
+            plot.setStyleSheet(f"border: 1px solid {c['border']}; border-radius: 6px;")
+            plot.showGrid(x=True, y=True, alpha=c["grid"])
             for side in ("left", "bottom"):
-                plot.getAxis(side).setPen(c["border"])
+                plot.getAxis(side).setPen(pg.mkPen(c["muted"], width=1))
                 plot.getAxis(side).setTextPen(c["muted"])
 
     def closeEvent(self, event):

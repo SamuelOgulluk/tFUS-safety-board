@@ -7,17 +7,18 @@ from PySide6.QtGui import QColor, QFont, QPainter
 from PySide6.QtWidgets import QFrame, QGridLayout, QLabel, QWidget
 
 PALETTES = {
-    "light": {"page": "#eef1f5", "card": "#ffffff", "border": "#dde3ea", "text": "#0f172a", "muted": "#64748b",
-              "primary": "#2563eb", "field": "#f8fafc", "track": "#e5e9f0", "ok": "#16a34a", "hover": "#eef2f7",
-              "ok_bg": "#e7f6ec", "ok_fg": "#15803d", "bad_bg": "#fdecec", "bad_fg": "#b91c1c",
-              "warn_bg": "#fff3dc", "warn_fg": "#b45309", "info_bg": "#e8effd", "info_fg": "#1d4ed8"},
-    "dark": {"page": "#0b1020", "card": "#131a2a", "border": "#232c40", "text": "#e5e9f0", "muted": "#8b95a8",
-             "primary": "#3b82f6", "field": "#0d1322", "track": "#232c40", "ok": "#22c55e", "hover": "#1a2336",
+    "light": {"page": "#dfe5ec", "card": "#ffffff", "border": "#c3ccd8", "text": "#0b1220", "muted": "#475569",
+              "primary": "#1d4ed8", "field": "#f5f7fa", "track": "#d5dce5", "ok": "#15803d", "hover": "#e6ebf2",
+              "measured": "#ea580c", "grid": 0.3,
+              "ok_bg": "#dcf3e4", "ok_fg": "#166534", "bad_bg": "#fde2e2", "bad_fg": "#b91c1c",
+              "warn_bg": "#ffedc7", "warn_fg": "#9a4a06", "info_bg": "#dfe8fc", "info_fg": "#1e40af"},
+    "dark": {"page": "#0b1020", "card": "#131a2a", "border": "#2a3550", "text": "#e5e9f0", "muted": "#9aa4b6",
+             "primary": "#3b82f6", "field": "#0d1322", "track": "#2a3550", "ok": "#22c55e", "hover": "#1a2336",
+             "measured": "#fb923c", "grid": 0.22,
              "ok_bg": "#0f2a1c", "ok_fg": "#4ade80", "bad_bg": "#3a1518", "bad_fg": "#f87171",
              "warn_bg": "#36290f", "warn_fg": "#fbbf24", "info_bg": "#13234a", "info_fg": "#93b4ff"},
 }
 RED = "#dc2626"
-ORANGE = "#ea7a2e"
 AMBER = "#d97706"
 GREEN = "#16a34a"
 
@@ -92,11 +93,12 @@ class Gauge(QWidget):
 
 
 class PlotGrid(QWidget):
-    """Plots in 1, 2, 3 or 6 columns, whichever keeps the cells closest to a 3:2 shape."""
+    """Plots in 1, 2, 3 or 6 columns, whichever keeps the cells closest to a 3:2 shape, plus one full-width plot below."""
 
-    def __init__(self, plots):
+    def __init__(self, plots, wide):
         super().__init__()
         self.plots = plots
+        self.wide = wide
         self.columns = 0
         self.grid = QGridLayout(self)
         self.grid.setContentsMargins(0, 0, 0, 0)
@@ -107,10 +109,11 @@ class PlotGrid(QWidget):
         if columns == self.columns:
             return
         self.columns = columns
-        for plot in self.plots:
+        for plot in self.plots + [self.wide]:
             self.grid.removeWidget(plot)
         for index, plot in enumerate(self.plots):
             self.grid.addWidget(plot, index // columns, index % columns)
+        self.grid.addWidget(self.wide, math.ceil(len(self.plots) / columns), 0, 1, columns)
 
     def resizeEvent(self, event):
         super().resizeEvent(event)
@@ -118,7 +121,7 @@ class PlotGrid(QWidget):
         width, height = max(self.width(), 1), max(self.height(), 1)
 
         def misfit(columns):
-            rows = math.ceil(count / columns)
+            rows = math.ceil(count / columns) + 1
             return abs(math.log((width / columns) / (height / rows) / 1.5))
 
         self.arrange(min((c for c in (1, 2, 3, 6) if c <= count), key=misfit))

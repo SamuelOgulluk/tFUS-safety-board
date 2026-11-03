@@ -167,11 +167,11 @@ def _ring_envelope(t, width, tau):
     return env
 
 
-def demo_capture(protocol):
+def demo_capture(protocol, seed=0):
     """Simulated scope capture: gain error, ring-up/down, 2nd harmonic, offset and noise."""
-    rng = np.random.default_rng(0)
+    rng = np.random.default_rng(seed)
     f = protocol["f0_mhz"] * 1e6 * 1.002
-    amplitude = protocol["drive_v"] * 0.97
+    amplitude = protocol["drive_v"] * 0.97 * (1 + (0.006 * rng.normal() if seed else 0))
     width = protocol["pulse_ms"] / 1000
     tau = 2 / f
     fs = 50 * f
