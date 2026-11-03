@@ -4,7 +4,7 @@ function report = simulation_kwave(shot)
         shot = [];
     end
     here = fileparts(mfilename("fullpath"));
-    gui = fileparts(fileparts(here));
+    gui = fileparts(here);
     addpath(here);
     addpath(fullfile(gui, "vendor", "tFUS_neuronavigation", "Library"));
     addpath("~\Documents\MATLAB\k-Wave");

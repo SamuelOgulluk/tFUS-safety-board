@@ -1,7 +1,7 @@
 function app = open_interface
-% Adds the interface folder and opens the operator window.
+% Adds the matlab folder and opens the operator window.
     root = fileparts(mfilename("fullpath"));
-    addpath(fullfile(root, "interface"));
+    addpath(fullfile(root, "matlab"));
     if nargout == 0
         tfus_operator;
     else

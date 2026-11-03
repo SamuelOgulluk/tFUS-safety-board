@@ -7,7 +7,7 @@ function report = simulation_run(shot, reflection_order)
         reflection_order = 0;
     end
     here = fileparts(mfilename("fullpath"));
-    gui = fileparts(fileparts(here));
+    gui = fileparts(here);
     addpath(here);
     addpath(fullfile(gui, "vendor", "tFUS_neuronavigation", "mSOUNDv03"));
     addpath(fullfile(gui, "vendor", "tFUS_neuronavigation", "Library"));

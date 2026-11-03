@@ -3,5 +3,11 @@ __pycache__/
 .venv/
 venv/
 
+# sorties generees par les interfaces et la simulation
+reports/
+
+# IRM des sujets, jamais versionnees
+data/
+
 # depot git separe (clone de github.com/bastpg/tFUS_neuronavigation)
 vendor/tFUS_neuronavigation/

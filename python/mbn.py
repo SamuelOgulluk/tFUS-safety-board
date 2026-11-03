@@ -8,7 +8,7 @@ import tempfile
 from ctypes import wintypes
 from pathlib import Path
 
-INTERFACE = Path(__file__).resolve().parent.parent / "interface"
+MATLAB_DIR = Path(__file__).resolve().parent.parent / "matlab"
 TITLE = "tFUS MBN bridge"
 
 
@@ -67,7 +67,7 @@ class MbnBridge:
             return "MATLAB was not found."
         self.stop_file.unlink(missing_ok=True)
         self.status_file.unlink(missing_ok=True)
-        command = f"addpath('{INTERFACE}'); mbn_bridge('{self.status_file}', '{self.stop_file}')"
+        command = f"addpath('{MATLAB_DIR}'); mbn_bridge('{self.status_file}', '{self.stop_file}')"
         self.process = subprocess.Popen([exe, "-batch", command], creationflags=subprocess.CREATE_NO_WINDOW)
         return "Starting MATLAB. The MBN window appears here in about 30 s."
 

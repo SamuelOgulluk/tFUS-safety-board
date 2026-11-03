@@ -4,7 +4,7 @@ import subprocess
 from pathlib import Path
 
 EXE = Path(r"C:\Program Files\Digilent\WaveForms3\WaveForms.exe")
-SCRIPTS = Path(__file__).resolve().parent.parent / "interface"
+SCRIPTS = Path(__file__).resolve().parent.parent / "matlab"
 
 
 def _running():
