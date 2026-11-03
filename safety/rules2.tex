@@ -1,0 +1,325 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage[landscape,margin=12mm]{geometry}
+\usepackage{amsmath,amssymb,array,longtable,multirow}
+\usepackage[table]{xcolor}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,urlcolor=blue,linkcolor=blue}
+\setlength{\parindent}{0pt}
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.3}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\ns}{Non précisée dans le texte fourni.}
+\newcommand{\fd}{\hyperlink{src:fda}{FDA}, \S\S\,5.2.7--5.2.8 et annexe A.}
+\newcommand{\ai}{\hyperlink{src:aium}{AIUM}, recommandations de durée selon le TI affiché.}
+\newcommand{\itru}{\hyperlink{src:itrusst}{ITRUSST (2025)}, consensus sur la sécurité biophysique.}
+\newcommand{\iec}{\hyperlink{src:iec}{IEC 60601-1, éd.\ 3.2}}
+\newcommand{\sectionrow}[1]{\rowcolor{gray!18}\multicolumn{4}{|l|}{\textbf{#1}}\\\hline}
+\begin{document}
+\begin{center}
+{\Large\bfseries Tableau des contraintes acoustiques et électriques}
+\end{center}
+\small
+Transcription dérivée de \texttt{safety/provenance.json}.
+Ce fichier n'est pas la source des seuils du logiciel : le GUI lit
+\texttt{provenance.json} et refuse une émission si une preuve mesurée,
+une incertitude ou un rapport externe manque.
+La colonne « tolérance » distingue les corrections et conditions d'application
+des tolérances de mesure, qui ne sont pas chiffrées dans le texte.
+Les seuils diagnostiques, recommandations AIUM et niveaux de risque ITRUSST
+s'appliquent selon la catégorie et les hypothèses du dispositif ; ils ne
+constituent pas une garantie d'approbation IRB.
+
+\begin{longtable}{|P{3.6cm}|P{12.1cm}|P{3.6cm}|P{6.0cm}|}
+\hline
+\rowcolor{gray!25}\textbf{Critère} & \textbf{Limite} & \textbf{Tolérance} & \textbf{Source de l'information}\\\hline
+\endfirsthead
+\hline
+\rowcolor{gray!25}\textbf{Critère} & \textbf{Limite} & \textbf{Tolérance} & \textbf{Source de l'information}\\\hline
+\endhead
+\multicolumn{4}{r}{\footnotesize Suite à la page suivante}\\
+\endfoot
+\endlastfoot
+
+\sectionrow{1. Contraintes acoustiques diagnostiques}
+\multirow[t]{2}{3.6cm}{\textbf{MI}\\Mechanical Index}
+& \textbf{Diagnostic :} $MI\leq 1{,}9$.
+  \[MI=\frac{p_{r.3}/(1\,\mathrm{MPa})}{\sqrt{f_c/(1\,\mathrm{MHz})}},
+  \qquad p_r=\max_t[-p(t)].\]
+& \ns\ Pression corrigée « .3 » ; évaluation au point prescrit par la méthode normative.
+& \fd\\*\cline{2-4}
+& \textbf{Ophtalmique :} $MI\leq 0{,}23$.
+& Même définition et correction « .3 ».
+& \fd\\\hline
+
+\multirow[t]{2}{3.6cm}{\textbf{ISPPA}\\Spatial-Peak Pulse-Average Intensity}
+& \textbf{Diagnostic non ophtalmique :}
+  $I_{SPPA.3}\leq190\,\mathrm{W/cm^2}=1{,}90\times10^6\,\mathrm{W/m^2}$.
+  \[I_{SPPA}=\max_{\mathbf{x}}\left[
+  \frac{1}{\tau_p(\mathbf{x})}\int_{\mathrm{impulsion}}
+  \frac{p^2(\mathbf{x},t)}{\rho c}\,dt\right].\]
+& \ns\ Correction « .3 » ; onde progressive localement plane pour l'expression $p^2/(\rho c)$.
+& \fd\\*\cline{2-4}
+& \textbf{Ophtalmique, Track 1 :}
+  $I_{SPPA.3}\leq28\,\mathrm{W/cm^2}=2{,}80\times10^5\,\mathrm{W/m^2}$.
+& Même définition et correction « .3 ».
+& \fd\\\hline
+
+\multirow[t]{6}{3.6cm}{\textbf{ISPTA}\\Spatial-Peak Temporal-Average Intensity}
+& \textbf{Track 3, hors œil :}
+  $I_{SPTA.3}\leq720\,\mathrm{mW/cm^2}=7200\,\mathrm{W/m^2}$.
+  \[I_{SPTA}=\max_{\mathbf{x}}\left[
+  \frac{1}{T_r}\int_0^{T_r}\frac{p^2(\mathbf{x},t)}{\rho c}\,dt\right].\]
+& \ns\ Correction « .3 » ; onde progressive localement plane pour $p^2/(\rho c)$.
+& \fd\\*\cline{2-4}
+& \textbf{Track 3, œil :} $I_{SPTA.3}\leq50\,\mathrm{mW/cm^2}=500\,\mathrm{W/m^2}$.
+& Même définition et correction « .3 ».
+& \fd\\*\cline{2-4}
+& \textbf{Track 1, périphérique :} $I_{SPTA.3}\leq720\,\mathrm{mW/cm^2}=7200\,\mathrm{W/m^2}$.
+& Même définition et correction « .3 ».
+& \fd\\*\cline{2-4}
+& \textbf{Track 1, cardiaque :} $I_{SPTA.3}\leq430\,\mathrm{mW/cm^2}=4300\,\mathrm{W/m^2}$.
+& Même définition et correction « .3 ».
+& \fd\\*\cline{2-4}
+& \textbf{Track 1, fœtal / autres :} $I_{SPTA.3}\leq94\,\mathrm{mW/cm^2}=940\,\mathrm{W/m^2}$.
+& Même définition et correction « .3 ».
+& \fd\\*\cline{2-4}
+& \textbf{Track 1, œil :} $I_{SPTA.3}\leq17\,\mathrm{mW/cm^2}=170\,\mathrm{W/m^2}$.
+& Même définition et correction « .3 ».
+& \fd\\\hline
+
+\multirow[t]{2}{3.6cm}{\textbf{TI}\\Thermal Index}
+& \textbf{Ophtalmique, Track 3 :} $\max(TIS_{as},TIC)\leq1$.
+  \[TI=\frac{W_{\mathrm{acoustique,\ modèle}}}
+  {W_{+1\,^{\circ}\mathrm{C},\ modèle}}.\]
+& \ns\ Indice fondé sur le modèle thermique.
+& \fd\\*\cline{2-4}
+& \textbf{Autres usages :} contrainte conjointe de TI et de durée (lignes suivantes).
+& Selon l'usage et le TI affiché.
+& \ai\\\hline
+
+\textbf{Correction acoustique « .3 »}
+& \[p_{.3}=p_{\mathrm{eau}}\,10^{-0{,}3f_{\mathrm{MHz}}z_{\mathrm{cm}}/20}\]
+  \[I_{.3}=I_{\mathrm{eau}}\,10^{-0{,}3f_{\mathrm{MHz}}z_{\mathrm{cm}}/10}.\]
+& $\mathbf{0{,}3\,\mathrm{dB/(cm\cdot MHz)}}$.
+  Correction conventionnelle à appliquer \textbf{avant} la recherche des maxima ; ce n'est pas une tolérance de mesure.
+& \fd\\\hline
+
+\textbf{Conversion des intensités}
+& $I\,[\mathrm{W/cm^2}]=I\,[\mathrm{W/m^2}]/10^4$ ;
+  $1\,\mathrm{W/cm^2}=10^4\,\mathrm{W/m^2}$ ;
+  $1\,\mathrm{mW/cm^2}=10\,\mathrm{W/m^2}$.
+& Les intégrales en unités SI donnent des $\mathrm{W/m^2}$.
+& Texte fourni, note sous les expressions acoustiques ; conversions d'unités.\\\hline
+
+\textbf{Combinaison des plafonds diagnostiques}
+& Respect de \textbf{ISPTA et soit MI, soit ISPPA}.
+& Selon la catégorie du dispositif.
+& \fd\\\hline
+
+\sectionrow{2. Contraintes thermiques complémentaires : TI affiché et durée}
+\multirow[t]{8}{3.6cm}{\textbf{TI / durée}\\Diagnostic adulte : transcrânien, abdominal, vasculaire et autres hors œil}
+& $TI\leq1{,}5$ : aucune durée maximale spécifiée ; ALARA applicable.
+& \ns
+& \ai\\*\cline{2-4}
+& $1{,}5<TI\leq2$ : durée $<120\,\mathrm{min}$.
+& \ns & \ai\\*\cline{2-4}
+& $2<TI\leq2{,}5$ : durée $<60\,\mathrm{min}$.
+& \ns & \ai\\*\cline{2-4}
+& $2{,}5<TI\leq3$ : durée $<15\,\mathrm{min}$.
+& \ns & \ai\\*\cline{2-4}
+& $3<TI\leq4$ : durée $<4\,\mathrm{min}$.
+& \ns & \ai\\*\cline{2-4}
+& $4<TI\leq5$ : durée $<1\,\mathrm{min}$.
+& \ns & \ai\\*\cline{2-4}
+& $5<TI\leq6$ : durée $<15\,\mathrm{s}$.
+& \ns & \ai\\*\cline{2-4}
+& $TI>6$ : non recommandé.
+& Aucun seuil de durée fourni. & \ai\\\hline
+
+\multirow[t]{7}{3.6cm}{\textbf{TI / durée}\\Obstétrique ; néonatal transcrânien / spinal}
+& $TI\leq0{,}7$ : aucune durée maximale spécifiée.
+& \ns & \ai\\*\cline{2-4}
+& $0{,}7<TI\leq1$ : durée $<60\,\mathrm{min}$.
+& \ns & \ai\\*\cline{2-4}
+& $1<TI\leq1{,}5$ : durée $<30\,\mathrm{min}$.
+& \ns & \ai\\*\cline{2-4}
+& $1{,}5<TI\leq2$ : durée $<15\,\mathrm{min}$.
+& \ns & \ai\\*\cline{2-4}
+& $2<TI\leq2{,}5$ : durée $<4\,\mathrm{min}$.
+& \ns & \ai\\*\cline{2-4}
+& $2{,}5<TI\leq3$ : durée $<1\,\mathrm{min}$.
+& \ns & \ai\\*\cline{2-4}
+& $TI>3$ : non recommandé.
+& Aucun seuil de durée fourni. & \ai\\\hline
+
+\textbf{Réduction des durées : ARFI / Doppler pulsé}
+& Réduire les durées ci-dessus de \textbf{33\,\%} :
+  $t_{\mathrm{réduit}}=(1-0{,}33)t_{\mathrm{référence}}=0{,}67t_{\mathrm{référence}}$.
+& Applicable avec \textbf{os près du foyer}.
+& \ai\\\hline
+
+\sectionrow{3. Neuromodulation transcrânienne : consensus ITRUSST}
+\textbf{Indice mécanique}
+& $MI\leq1{,}9\quad\text{ou}\quad MI_{tc}\leq1{,}9$.
+& \ns\ Sous les hypothèses du consensus.
+& \itru\\\hline
+
+\multirow[t]{2}{3.6cm}{\textbf{Température maximale}\\Voie thermique par température}
+& \textbf{Élévation :} $\Delta T_{\max}\leq2\,^{\circ}\mathrm{C}$.
+& Alternative à la température absolue ; $T_0=37\,^{\circ}\mathrm{C}$.
+& \itru\\*\cline{2-4}
+& \textbf{Température absolue :} $T_{\max}\leq39\,^{\circ}\mathrm{C}$.
+& Alternative à l'élévation de température ; $T_0=37\,^{\circ}\mathrm{C}$.
+& \itru\\\hline
+
+\multirow[t]{3}{3.6cm}{\textbf{Dose thermique CEM43}\\Voie thermique par dose}
+& \textbf{Cerveau :} $\max_{\mathbf{x}\in\mathrm{cerveau}}CEM43(\mathbf{x})\leq2\,\mathrm{CEM43}$.
+  \[CEM43(\mathbf{x})=\int R^{43-T(\mathbf{x},t)}\,dt,
+  \qquad R=\begin{cases}
+  0{,}25 & T<43\,^{\circ}\mathrm{C},\\
+  0{,}5 & T\geq43\,^{\circ}\mathrm{C}.
+  \end{cases}\]
+& $t$ en \textbf{minutes} ; $T$ exprimée en degrés Celsius dans l'exposant.
+& \itru\\*\cline{2-4}
+& \textbf{Os :} $\max_{\mathbf{x}\in\mathrm{os}}CEM43(\mathbf{x})\leq16\,\mathrm{CEM43}$.
+& Même intégrale et coefficients $R$.
+& \itru\\*\cline{2-4}
+& \textbf{Peau :} $\max_{\mathbf{x}\in\mathrm{peau}}CEM43(\mathbf{x})\leq21\,\mathrm{CEM43}$.
+& Même intégrale et coefficients $R$.
+& \itru\\\hline
+
+\textbf{Choix de la voie thermique}
+& Voie fondée sur \textbf{température, dose ou TI / durée}.
+& Niveaux de risque biophysique proposés ; pas de plafonds réglementaires universels.
+  Le texte ne détaille pas les seuils de la voie ITRUSST TI / durée.
+& \itru\\\hline
+
+\sectionrow{4. Sécurité électrique : IEC 60601-1}
+\multirow[t]{2}{3.6cm}{\textbf{Courant de contact}\\Partie accessible}
+& \textbf{NC :} $\leq100\,\mu\mathrm{A}$.
+& \ns\ Réseau de mesure normatif.
+& \iec, \S\,8.7.3(c) ; \hyperlink{src:contact}{rapport contact / terre}.\\*\cline{2-4}
+& \textbf{SFC :} $\leq500\,\mu\mathrm{A}$.
+& Même méthode de mesure.
+& \iec, \S\,8.7.3(c).\\\hline
+
+\multirow[t]{2}{3.6cm}{\textbf{Courant de fuite à la terre}\\Cas général}
+& \textbf{NC :} $\leq5\,\mathrm{mA}$.
+& \ns\ Réseau de mesure normatif.
+& \iec, \S\,8.7.3(d) ; \hyperlink{src:contact}{rapport contact / terre}.\\*\cline{2-4}
+& \textbf{SFC :} $\leq10\,\mathrm{mA}$.
+& Même méthode de mesure.
+& \iec, \S\,8.7.3(d).\\\hline
+
+\multirow[t]{6}{3.6cm}{\textbf{Courant de fuite patient}}
+& \textbf{B / BF, AC, NC :} $\leq100\,\mu\mathrm{A}$.
+& \ns\ Réseau de mesure normatif avec pondération fréquentielle.
+& \iec, \S\,8.7, tableau 3 ; \hyperlink{src:patient}{rapport fuites patient}.\\*\cline{2-4}
+& \textbf{B / BF, AC, SFC :} $\leq500\,\mu\mathrm{A}$.
+& Même méthode de mesure. & \iec, \S\,8.7, tableau 3.\\*\cline{2-4}
+& \textbf{B / BF, DC, NC :} $\leq10\,\mu\mathrm{A}$.
+& Même méthode de mesure. & \iec, \S\,8.7, tableau 3.\\*\cline{2-4}
+& \textbf{B / BF, DC, SFC :} $\leq50\,\mu\mathrm{A}$.
+& Même méthode de mesure. & \iec, \S\,8.7, tableau 3.\\*\cline{2-4}
+& \textbf{CF, AC ou DC, NC :} $\leq10\,\mu\mathrm{A}$.
+& Même méthode de mesure. & \iec, \S\,8.7, tableau 3.\\*\cline{2-4}
+& \textbf{CF, AC ou DC, SFC :} $\leq50\,\mu\mathrm{A}$.
+& Même méthode de mesure. & \iec, \S\,8.7, tableau 3.\\\hline
+
+\multirow[t]{6}{3.6cm}{\textbf{Courant auxiliaire patient}\\Si applicable}
+& \textbf{B / BF, AC, NC :} $\leq100\,\mu\mathrm{A}$.
+& \ns\ Mêmes limites B / BF / CF que ci-dessus.
+& \iec, \S\,8.7, tableau 3.\\*\cline{2-4}
+& \textbf{B / BF, AC, SFC :} $\leq500\,\mu\mathrm{A}$.
+& Si applicable. & \iec, \S\,8.7, tableau 3.\\*\cline{2-4}
+& \textbf{B / BF, DC, NC :} $\leq10\,\mu\mathrm{A}$.
+& Si applicable. & \iec, \S\,8.7, tableau 3.\\*\cline{2-4}
+& \textbf{B / BF, DC, SFC :} $\leq50\,\mu\mathrm{A}$.
+& Si applicable. & \iec, \S\,8.7, tableau 3.\\*\cline{2-4}
+& \textbf{CF, AC ou DC, NC :} $\leq10\,\mu\mathrm{A}$.
+& Si applicable. & \iec, \S\,8.7, tableau 3.\\*\cline{2-4}
+& \textbf{CF, AC ou DC, SFC :} $\leq50\,\mu\mathrm{A}$.
+& Si applicable. & \iec, \S\,8.7, tableau 3.\\\hline
+
+\multirow[t]{2}{3.6cm}{\textbf{Isolation / moyens de protection du patient}}
+& \textbf{NC :} moyens de protection adaptés aux tensions et chemins électriques.
+& Pas de valeur chiffrée unique fournie.
+& \iec, \S\,8.5.\\*\cline{2-4}
+& \textbf{SFC :} protection maintenue selon les défauts prescrits.
+& Selon les défauts d'essai prescrits.
+& \iec, \S\,8.5.\\\hline
+
+\textbf{Tenue diélectrique}
+& Valeur d'essai dépendant de la tension de travail et de l'isolation ;
+  pas de valeur unique applicable à tous les montages.
+& Pas de tolérance ni de seuil chiffrés fournis.
+& \iec, \S\,8.8.\\\hline
+
+\textbf{Distances d'isolement / lignes de fuite}
+& Dépendent de la tension, de l'isolation, du matériau, de l'environnement
+  et de l'altitude ; pas de distance universelle.
+& Pas de tolérance ni de distance chiffrées fournies.
+& \iec, \S\,8.9.\\\hline
+
+\textbf{Continuité de terre}
+& Essai de liaison de protection requis selon la configuration.
+& Si \textbf{classe I} ; aucune valeur chiffrée fournie ; SFC non précisée.
+& \iec, \S\,8.6.\\\hline
+
+\textbf{Tension / courant RF de fonctionnement}
+& Limites du transducteur, des composants et de la calibration.
+  \textbf{Aucun plafond universel en V ou A.}
+& Ne correspond pas aux courants de fuite ; aucune limite SFC donnée.
+& Texte fourni, ligne « Tension/courant RF de fonctionnement » ; pas de référence particulière citée.\\\hline
+
+\textbf{Mesure des fuites / essais complémentaires}
+& Réseau de mesure normatif avec pondération fréquentielle.
+  Essais supplémentaires selon les connexions : tension externe sur partie
+  appliquée et fuites cumulées.
+& Aucun seuil supplémentaire chiffré dans le texte ; les valeurs précédentes
+  ne remplacent pas la série complète d'essais.
+& \iec\ ; note de mesure du texte fourni.\\\hline
+\end{longtable}
+
+\textbf{Notations.}
+$p(\mathbf{x},t)$ : pression acoustique ; $\rho$ : masse volumique ;
+$c$ : vitesse du son ; $\tau_p$ : durée acoustique d'impulsion ;
+$T_r$ : période de répétition ; $f_c$ : fréquence centrale ;
+$f_{\mathrm{MHz}}$ : fréquence en MHz ; $z_{\mathrm{cm}}$ : profondeur en cm.
+NC : fonctionnement normal ; SFC : condition de premier défaut ;
+B / BF / CF : classifications des parties appliquées au patient ;
+AC / DC : composante alternative / continue.
+Les courants de fuite visent le patient, les surfaces accessibles ou la terre,
+et ne désignent pas le courant RF normal dans le câble ampli--transducteur.
+
+\medskip
+\textbf{Références fournies dans le texte d'origine.}
+Les paragraphes sont indiqués lorsqu'ils figurent dans ce texte ;
+aucune section plus précise n'est ajoutée sans vérification.
+\begin{enumerate}
+\item \hypertarget{src:fda}{\textbf{FDA}} : document cité pour les plafonds diagnostiques,
+  \S\S\,5.2.7--5.2.8 et annexe A.
+  \href{https://www.fda.gov/media/71100/download}{Document FDA (71100).}
+\item \hypertarget{src:aium}{\textbf{AIUM}} :
+  \emph{Recommended Maximum Scanning Times for Displayed Thermal Index (TI) Values}.
+  \href{https://www.aium.org/resources/official-statements/view/recommended-maximum-scanning-times-for-displayed-thermal-index-%28ti%29-values}{Recommandations AIUM.}
+  Section / paragraphe non précisé dans le texte fourni.
+\item \hypertarget{src:itrusst}{\textbf{ITRUSST (2025)}} : consensus cité pour la
+  neuromodulation transcrânienne.
+  \href{https://pmc.ncbi.nlm.nih.gov/articles/PMC12644226/}{Article PMC12644226.}
+  Section / paragraphe non précisé dans le texte fourni.
+\item \hypertarget{src:iec}{\textbf{IEC 60601-1, édition 3.2}} :
+  \href{https://webstore.iec.ch/en/iec_catalog/product/preview/?id=L3B1Yi9wZGYvcHJldmlldy9pbmZvX2llYzYwNjAxLTF7ZWQzLjJ9ZW4ucGRm}{Aperçu normatif IEC.}
+  Références : \S\S\,8.5, 8.6, 8.7, 8.8, 8.9 et tableau 3.
+\item \hypertarget{src:contact}{\textbf{Rapport d'essais contact / terre}} :
+  \href{https://imda.moh.gov.vn/documents/10182/63343545/upload_00006132_1735902669021.pdf?fileId=63383426&version=1.0}{Rapport déposé auprès de l'autorité sanitaire.}
+  Page non précisée dans le texte fourni.
+\item \hypertarget{src:patient}{\textbf{Rapport d'essais fuites patient B / BF / CF}} :
+  \href{https://imda.moh.gov.vn/documents/10182/65026345/upload_00000123_1740781721916.pdf?fileId=65026915&version=1.0}{Rapport déposé auprès de l'autorité sanitaire.}
+  Page non précisée dans le texte fourni.
+\end{enumerate}
+\end{document}
+

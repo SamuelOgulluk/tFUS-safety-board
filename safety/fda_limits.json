@@ -1,0 +1,14 @@
+{
+  "source": "FDA (2023), Marketing Clearance of Diagnostic Ultrasound Systems and Transducers, Track 3, non-ophthalmic",
+  "rule": "All three ceilings are enforced together, which is stricter than ISPTA and (MI or ISPPA).",
+  "medium": {
+    "name": "water",
+    "rho_kg_m3": 998,
+    "c_m_s": 1482
+  },
+  "limits": {
+    "mi": {"label": "MI", "max": 1.9, "unit": ""},
+    "isppa": {"label": "ISPPA", "max": 190, "unit": "W/cm2"},
+    "ispta": {"label": "ISPTA", "max": 720, "unit": "mW/cm2"}
+  }
+}

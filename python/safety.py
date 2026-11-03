@@ -1,0 +1,73 @@
+"""FDA acoustic limits in free-field water, independent of the subject (mirror of safety_eval.m)."""
+
+import json
+import math
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+LIMITS_FILE = ROOT / "safety" / "fda_limits.json"
+KEYS = ("mi", "isppa", "ispta")
+
+
+def load_limits(path=LIMITS_FILE):
+    with open(path, encoding="utf-8") as handle:
+        return json.load(handle)
+
+
+def evaluate(protocol, limits):
+    """Metrics, drive ceilings and verdict for one protocol in water."""
+    rho = limits["medium"]["rho_kg_m3"]
+    c = limits["medium"]["c_m_s"]
+    lim = limits["limits"]
+    f = protocol["f0_mhz"]
+    k = protocol["sensitivity_kpa_v"]
+    duty = protocol["prf_hz"] * protocol["pulse_ms"] / 1000
+    pressure = k * protocol["drive_v"] / 1000
+    isppa = (pressure * 1e6) ** 2 / (2 * rho * c) / 1e4
+    values = {
+        "mi": pressure / math.sqrt(max(f, 1e-12)),
+        "isppa": isppa,
+        "ispta": isppa * duty * 1000,
+    }
+    pmax = {
+        "mi": lim["mi"]["max"] * math.sqrt(max(f, 0)),
+        "isppa": math.sqrt(lim["isppa"]["max"] * 1e4 * 2 * rho * c) / 1e6,
+        "ispta": math.sqrt(lim["ispta"]["max"] / 1000 * 1e4 * 2 * rho * c / duty) / 1e6 if duty > 0 else math.inf,
+    }
+    vmax = {key: pmax[key] * 1000 / k if k > 0 else math.inf for key in KEYS}
+    ratio = {key: values[key] / lim[key]["max"] for key in KEYS}
+    binding = min(KEYS, key=lambda key: vmax[key])
+    v_limit = vmax[binding]
+    v_threshold = v_limit * (1 - protocol["margin_pct"] / 100)
+    errors = []
+    if f <= 0:
+        errors.append("f0 must be positive.")
+    if k <= 0:
+        errors.append("Enter the hydrophone sensitivity measured in water.")
+    if protocol["prf_hz"] <= 0 or protocol["pulse_ms"] <= 0:
+        errors.append("PRF and pulse duration must be positive.")
+    elif duty > 1:
+        errors.append("The pulse is longer than the PRF period.")
+    if not 0 <= protocol["margin_pct"] < 100:
+        errors.append("The margin must be between 0 and 100 %.")
+    failures = []
+    for key in KEYS:
+        if values[key] > lim[key]["max"]:
+            failures.append(f"{lim[key]['label']} {values[key]:.4g} exceeds {lim[key]['max']:.4g} {lim[key]['unit']}.")
+    if not errors and protocol["drive_v"] > v_threshold:
+        failures.append(f"Drive {protocol['drive_v']:.2f} V is above the circuit threshold {v_threshold:.2f} V.")
+    return {
+        "duty": duty,
+        "pressure_mpa": pressure,
+        **values,
+        "pulses": round(protocol["prf_hz"] * protocol["duration_s"]),
+        "ratio": ratio,
+        "pmax_mpa": pmax,
+        "vmax": vmax,
+        "binding": binding,
+        "v_limit": v_limit,
+        "v_threshold": v_threshold,
+        "errors": errors,
+        "failures": failures,
+        "ok": not errors and not failures,
+    }
