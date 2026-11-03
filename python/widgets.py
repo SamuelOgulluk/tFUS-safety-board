@@ -5,16 +5,17 @@ import math
 from PySide6.QtCore import QRectF, Qt
 from PySide6.QtGui import QColor, QFont, QPainter
 from PySide6.QtWidgets import QFrame, QGridLayout, QLabel, QWidget
+import pyqtgraph as pg
 
 PALETTES = {
-    "light": {"page": "#dfe5ec", "card": "#ffffff", "border": "#c3ccd8", "text": "#0b1220", "muted": "#475569",
-              "primary": "#1d4ed8", "field": "#f5f7fa", "track": "#d5dce5", "ok": "#15803d", "hover": "#e6ebf2",
-              "measured": "#ea580c", "grid": 0.3,
-              "ok_bg": "#dcf3e4", "ok_fg": "#166534", "bad_bg": "#fde2e2", "bad_fg": "#b91c1c",
-              "warn_bg": "#ffedc7", "warn_fg": "#9a4a06", "info_bg": "#dfe8fc", "info_fg": "#1e40af"},
-    "dark": {"page": "#0b1020", "card": "#131a2a", "border": "#2a3550", "text": "#e5e9f0", "muted": "#9aa4b6",
-             "primary": "#3b82f6", "field": "#0d1322", "track": "#2a3550", "ok": "#22c55e", "hover": "#1a2336",
-             "measured": "#fb923c", "grid": 0.22,
+    "light": {"page": "#bcc5d1", "card": "#f8fafc", "border": "#7d8a9c", "text": "#05080f", "muted": "#2b3648",
+              "primary": "#1d4ed8", "field": "#ffffff", "track": "#c2cad6", "ok": "#15803d", "hover": "#dde4ee",
+              "measured": "#e04f00", "grid": 0.4, "section": "#1e3a8a", "plot": "#ffffff",
+              "ok_bg": "#d3f0dd", "ok_fg": "#14532d", "bad_bg": "#fcd9d9", "bad_fg": "#991b1b",
+              "warn_bg": "#fde6b0", "warn_fg": "#7c3a03", "info_bg": "#d6e2fb", "info_fg": "#1e40af"},
+    "dark": {"page": "#070b16", "card": "#121a2b", "border": "#3a4766", "text": "#eef2f7", "muted": "#aeb8c9",
+             "primary": "#3b82f6", "field": "#0b1120", "track": "#2f3a55", "ok": "#22c55e", "hover": "#1c2740",
+             "measured": "#fb923c", "grid": 0.25, "section": "#93b4ff", "plot": "#0d1424",
              "ok_bg": "#0f2a1c", "ok_fg": "#4ade80", "bad_bg": "#3a1518", "bad_fg": "#f87171",
              "warn_bg": "#36290f", "warn_fg": "#fbbf24", "info_bg": "#13234a", "info_fg": "#93b4ff"},
 }
@@ -47,7 +48,7 @@ def label(text="", role="text", bold=False, size=None, tip=""):
     if size:
         font.setPointSizeF(size)
     if role == "section":
-        font.setPointSizeF(7.5)
+        font.setPointSizeF(8)
         font.setBold(True)
         font.setLetterSpacing(QFont.AbsoluteSpacing, 1.2)
         widget.setText(text.upper())
@@ -93,27 +94,25 @@ class Gauge(QWidget):
 
 
 class PlotGrid(QWidget):
-    """Plots in 1, 2, 3 or 6 columns, whichever keeps the cells closest to a 3:2 shape, plus one full-width plot below."""
+    """Plots in a row, a column or a grid, whichever keeps the cells closest to a 3:2 shape."""
 
-    def __init__(self, plots, wide):
+    def __init__(self, plots):
         super().__init__()
         self.plots = plots
-        self.wide = wide
         self.columns = 0
         self.grid = QGridLayout(self)
         self.grid.setContentsMargins(0, 0, 0, 0)
-        self.grid.setSpacing(6)
-        self.arrange(3)
+        self.grid.setSpacing(8)
+        self.arrange(len(plots))
 
     def arrange(self, columns):
         if columns == self.columns:
             return
         self.columns = columns
-        for plot in self.plots + [self.wide]:
+        for plot in self.plots:
             self.grid.removeWidget(plot)
         for index, plot in enumerate(self.plots):
             self.grid.addWidget(plot, index // columns, index % columns)
-        self.grid.addWidget(self.wide, math.ceil(len(self.plots) / columns), 0, 1, columns)
 
     def resizeEvent(self, event):
         super().resizeEvent(event)
@@ -121,7 +120,37 @@ class PlotGrid(QWidget):
         width, height = max(self.width(), 1), max(self.height(), 1)
 
         def misfit(columns):
-            rows = math.ceil(count / columns) + 1
-            return abs(math.log((width / columns) / (height / rows) / 1.5))
+            return abs(math.log((width / columns) / (height / math.ceil(count / columns)) / 1.5))
 
-        self.arrange(min((c for c in (1, 2, 3, 6) if c <= count), key=misfit))
+        self.arrange(min((c for c in range(1, count + 1) if count % c == 0), key=misfit))
+
+
+class Dimension:
+    """Double-headed arrow with a label starting at its left end, to dimension a duration on a plot."""
+
+    def __init__(self, plot):
+        self.line = pg.PlotCurveItem()
+        self.heads = [pg.ArrowItem(angle=0, headLen=8, tipAngle=35, tailLen=0),
+                      pg.ArrowItem(angle=180, headLen=8, tipAngle=35, tailLen=0)]
+        self.text = pg.TextItem(anchor=(0.5, 1.05))
+        self.text.setFont(QFont("Segoe UI", 8, QFont.Bold))
+        self.items = [self.line, *self.heads, self.text]
+        for item in self.items:
+            item.setZValue(5)
+            plot.addItem(item, ignoreBounds=True)
+
+    def set(self, x1, x2, y, text, color, fill, below=False):
+        self.line.setData([x1, x2], [y, y], pen=pg.mkPen(color, width=1.4))
+        for head, x in zip(self.heads, (x1, x2)):
+            head.setPos(x, y)
+            head.setStyle(brush=pg.mkBrush(color), pen=pg.mkPen(color))
+        self.text.setAnchor((0, -0.05 if below else 1.05))
+        self.text.setText(text)
+        self.text.setColor(color)
+        self.text.fill = pg.mkBrush(fill)
+        self.text.setPos(x1, y)
+        self.show(True)
+
+    def show(self, visible):
+        for item in self.items:
+            item.setVisible(visible)

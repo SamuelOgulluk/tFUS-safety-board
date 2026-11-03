@@ -10,9 +10,9 @@ from datetime import datetime
 from PySide6.QtCore import QLocale, Qt, QTimer
 from PySide6.QtGui import QColor, QFont, QWindow
 from PySide6.QtWidgets import (
-    QApplication, QCheckBox, QComboBox, QDoubleSpinBox, QFileDialog, QFrame, QGridLayout, QHBoxLayout,
-    QLabel, QLineEdit, QMainWindow, QPlainTextEdit, QPushButton, QScrollArea, QSizePolicy, QSplitter, QTabWidget,
-    QVBoxLayout, QWidget,
+    QApplication, QButtonGroup, QCheckBox, QComboBox, QDoubleSpinBox, QFileDialog, QFrame, QGridLayout, QHBoxLayout,
+    QLabel, QLineEdit, QMainWindow, QPlainTextEdit, QPushButton, QScrollArea, QSizePolicy, QSplitter, QStackedWidget,
+    QTabWidget, QVBoxLayout, QWidget,
 )
 import numpy as np
 import pyqtgraph as pg
@@ -21,7 +21,7 @@ import mbn
 import safety
 import signals
 import waveforms
-from widgets import AMBER, GREEN, PALETTES, RED, Gauge, PlotGrid, card, fmt, label, repolish, tint
+from widgets import AMBER, GREEN, PALETTES, RED, Dimension, Gauge, PlotGrid, card, fmt, label, repolish, tint
 
 SOURCES = ["Demo (simulated)", "AD3 scope CH1", "CSV file"]
 PROBES = [("CTX-500  0.50 MHz", 0.50), ("CTX-250  0.25 MHz", 0.25), ("CTX-1000  1.00 MHz", 1.00)]
@@ -36,6 +36,19 @@ TIPS = {
     "Emission": "Peak drive over the sonication, sampled every 100 ms while firing.\n"
                 "Blue: planned drive. Red dashed: circuit threshold. Green: elapsed time.",
 }
+TITLES = {
+    "Train": "Pulse train",
+    "Pulse": "One pulse",
+    "Carrier": "Carrier cycles",
+    "Spectrum": "Drive spectrum",
+    "Pressure": "Pressure in water",
+    "Intensity": "Intensity in water",
+    "Emission": "Sonication: peak drive over time",
+}
+PAGES = {"Drive waveform": ("Train", "Pulse", "Carrier"), "Acoustic output": ("Pressure", "Intensity", "Spectrum")}
+LINE_NAMES = {"Train": "threshold", "Pulse": "threshold", "Carrier": "threshold", "Pressure": "at threshold",
+              "Intensity": "ISPTA"}
+DRIVE_VIEWS = ("Train", "Pulse", "Carrier")
 PHASE_TONES = {"STANDBY": "info", "ARMED": "warn", "FIRING": "ok", "DONE": "info", "CUT": "bad"}
 
 
@@ -363,7 +376,18 @@ class Console(QMainWindow):
         box.setSpacing(8)
         top = QHBoxLayout()
         top.setSpacing(0)
-        top.addWidget(label("Waveforms", "section"))
+        self.page_group = QButtonGroup(self)
+        for index, name in enumerate(PAGES):
+            button = QPushButton(name)
+            button.setCheckable(True)
+            button.setChecked(index == 0)
+            button.setProperty("role", "seg")
+            button.setProperty("pos", "first" if index == 0 else "last")
+            button.setToolTip("Prepared drive sent to the amplifier." if index == 0 else
+                              "Pressure and intensity in water, and the drive spectrum.")
+            self.page_group.addButton(button, index)
+            top.addWidget(button)
+        self.page_group.idClicked.connect(lambda index: self.pages.setCurrentIndex(index))
         top.addSpacing(14)
         self.legend = label("", "muted")
         self.legend.setTextFormat(Qt.RichText)
@@ -397,17 +421,17 @@ class Console(QMainWindow):
         pg.setConfigOptions(antialias=True)
         self.plots = {}
         self.layers = {}
-        ticks = QFont("Segoe UI", 7.5)
+        ticks = QFont("Segoe UI", 8)
         for view in signals.VIEWS + ("Emission",):
             plot = pg.PlotWidget()
             plot.setMouseEnabled(x=True, y=False)
             plot.setMenuEnabled(False)
             plot.hideButtons()
-            plot.setMinimumSize(110, 80)
-            plot.getPlotItem().setContentsMargins(2, 2, 6, 2)
+            plot.setMinimumSize(160, 120)
+            plot.getPlotItem().setContentsMargins(4, 4, 10, 4)
             for side in ("left", "bottom"):
-                plot.getAxis(side).setStyle(tickFont=ticks, tickTextOffset=3)
-            plot.getAxis("left").setWidth(34)
+                plot.getAxis(side).setStyle(tickFont=ticks, tickTextOffset=4)
+            plot.getAxis("left").setWidth(58)
             plot.getAxis("bottom").setStyle(maxTextLevel=0)
             for side in ("left", "bottom"):
                 plot.getAxis(side).enableAutoSIPrefix(False)
@@ -417,15 +441,30 @@ class Console(QMainWindow):
             plot.scene().sigMouseClicked.connect(lambda event, name=view: self.toggle_plot(name) if event.double() else None)
             note = pg.TextItem("", anchor=(0.5, 0.5))
             plot.addItem(note, ignoreBounds=True)
-            self.layers[view] = {"note": note}
+            count = (2 if view == "Train" else 1) if view in DRIVE_VIEWS else 0
+            self.layers[view] = {"note": note, "dims": [Dimension(plot) for _ in range(count)]}
             self.plots[view] = plot
-        box.addWidget(PlotGrid([self.plots[view] for view in signals.VIEWS], self.plots["Emission"]), 1)
+        self.plots["Emission"].setMinimumHeight(150)
+        self.pages = QStackedWidget()
+        for views in PAGES.values():
+            self.pages.addWidget(PlotGrid([self.plots[view] for view in views]))
+        stack = QSplitter(Qt.Vertical)
+        stack.setHandleWidth(8)
+        stack.addWidget(self.pages)
+        stack.addWidget(self.plots["Emission"])
+        stack.setStretchFactor(0, 5)
+        stack.setStretchFactor(1, 2)
+        stack.setCollapsible(0, False)
+        box.addWidget(stack, 1)
         return frame
 
     def toggle_plot(self, view):
+        if view == "Emission":
+            return
         self.focused = None if self.focused == view else view
-        for name, plot in self.plots.items():
-            plot.setVisible(self.focused in (None, name))
+        for views in PAGES.values():
+            for name in views:
+                self.plots[name].setVisible(self.focused is None or self.focused == name or self.focused not in views)
 
     def build_interlocks(self):
         frame = card()
@@ -689,36 +728,99 @@ class Console(QMainWindow):
         valid = signals.valid(protocol)
         self.paint_legend(protocol, valid)
         empty = {"curves": [], "lines": []}
+        shape_only = valid and protocol["drive_v"] <= 0
+        preview = dict(protocol, drive_v=1.0) if shape_only else protocol
         for view in signals.VIEWS:
             plot = self.plots[view]
-            note = self.layers[view]["note"]
+            layer = self.layers[view]
             if not valid:
                 self.draw(view, "measured", empty, None, None, 1, 1)
                 self.draw(view, "theory", empty, None, None, 1, 1)
-                note.setText("")
-                self.title(plot, view)
+                for dim in layer["dims"]:
+                    dim.show(False)
+                plot.setXRange(0, 1, padding=0)
+                plot.setYRange(0, 1, padding=0)
+                layer["note"].setText("Set f0, PRF and pulse duration")
+                layer["note"].setColor(c["muted"])
+                layer["note"].setPos(0.5, 0.5)
+                self.label_plot(view, "", "")
                 continue
-            theory = signals.plot_spec(view, protocol, self.result, self.limits)
+            drive_view = view in DRIVE_VIEWS
+            theory = signals.plot_spec(view, preview if drive_view else protocol, self.result, self.limits)
+            if shape_only and drive_view:
+                theory["lines"] = []
             measured = signals.plot_spec(view, protocol, self.result, self.limits, self.capture) if self.capture else None
+            if measured is not None and view != "Intensity":
+                measured["lines"] = []
             if view == "Spectrum":
                 span = (-70, 5)
                 ys, yp = 1, ""
             else:
                 values = [np.asarray(y) for spec in (theory, measured) if spec for _, y in spec["curves"]]
                 values += [np.asarray(spec["lines"]) for spec in (theory, measured) if spec and spec["lines"]]
-                top = max([float(np.abs(v).max()) for v in values if v.size] + [0]) * 1.15 or 1
+                top = max([float(np.abs(v).max()) for v in values if v.size] + [0]) * 1.3 or 1
+                if drive_view:
+                    top = max(top, preview["drive_v"] * 1.7)
                 low = min([float(v.min()) for v in values if v.size] + [0])
                 ys, yp = pg.siScale(top)
                 span = ((-0.03 * top if low >= 0 else -top) * ys, top * ys)
             xs, xp = pg.siScale(max(abs(value) for value in theory["xrange"]))
-            self.draw(view, "measured", measured or empty, pg.mkPen(c["measured"], width=1.5), c["measured"], xs, ys)
-            self.draw(view, "theory", theory, pg.mkPen(c["primary"], width=2), RED, xs, ys)
-            self.title(plot, view, f"{xp}{theory['x'][1]} · {yp}{theory['y'][1]}")
+            unit = "dB re peak" if view == "Spectrum" else f"{yp}{theory['y'][1]}"
+            labels = [f"{LINE_NAMES[view]} {theory['lines'][0] * ys:.3g} {unit}"] if theory["lines"] else []
+            measured_labels = [f"measured ISPTA {measured['lines'][0] * ys:.3g} {unit}"] if measured and measured["lines"] else []
+            self.draw(view, "measured", measured or empty, pg.mkPen(c["measured"], width=1.5), c["measured"], xs, ys,
+                      measured_labels)
+            self.draw(view, "theory", theory, pg.mkPen(c["primary"], width=2.2), RED, xs, ys, labels)
             plot.setXRange(*(value * xs for value in theory["xrange"]), padding=0)
             plot.setYRange(*span, padding=0)
-            note.setText(theory["missing"] or (measured["missing"] if measured else ""))
-            note.setColor(c["muted"])
-            note.setPos(sum(theory["xrange"]) / 2 * xs, sum(span) / 2)
+            layer["note"].setText(theory["missing"] or (measured["missing"] if measured else ""))
+            layer["note"].setColor(c["muted"])
+            layer["note"].setPos(sum(theory["xrange"]) / 2 * xs, sum(span) / 2)
+            if shape_only and drive_view:
+                unit = "shape at 1 V"
+            self.label_plot(view, f"{theory['x'][0].capitalize()} ({xp}{theory['x'][1]})",
+                            f"{theory['y'][0].capitalize()} ({unit})", "preview" if shape_only and drive_view else "")
+            self.annotate(view, preview, xs, ys, not shape_only)
+
+    def annotate(self, view, protocol, xs, ys, calibrated):
+        """Dimension arrows on the drive views: pulse duration, PRI, carrier period."""
+        if view not in DRIVE_VIEWS:
+            return
+        c = self.colors
+        dims = self.layers[view]["dims"]
+        fill = QColor(c["plot"])
+        fill.setAlpha(225)
+        a = protocol["drive_v"]
+        width = protocol["pulse_ms"] / 1000
+        if view == "Train":
+            period = 1 / protocol["prf_hz"]
+            duty = 100 * protocol["prf_hz"] * width
+            dims[0].set(0, width * xs, 1.12 * a * ys, f"{protocol['pulse_ms']:g} ms", c["text"], fill)
+            dims[1].set(0, period * xs, -1.22 * a * ys, f"PRI {1000 * period:g} ms  ·  PRF {protocol['prf_hz']:g} Hz  ·  "
+                        f"duty {duty:.3g} %", c["text"], fill, below=True)
+        elif view == "Pulse":
+            amplitude = f"  ·  {a:.2f} Vpk" if calibrated else ""
+            dims[0].set(0, width * xs, -1.22 * a * ys, f"pulse {protocol['pulse_ms']:g} ms{amplitude}", c["text"], fill,
+                        below=True)
+        else:
+            cycle = 1 / (protocol["f0_mhz"] * 1e6)
+            dims[0].set(0, cycle * xs, -1.22 * a * ys, f"T = {cycle * 1e6:.3g} µs  ·  f0 = {protocol['f0_mhz']:.3g} MHz",
+                        c["text"], fill, below=True)
+
+    def label_plot(self, view, bottom, left, note=""):
+        """Title and axis names, only touched when they change so live frames stay cheap."""
+        c = self.colors
+        key = (bottom, left, note, c["text"])
+        if self.layers[view].get("labels") == key:
+            return
+        self.layers[view]["labels"] = key
+        plot = self.plots[view]
+        extra = f"<span style='color:{c['muted']}; font-weight:normal'>&nbsp;&nbsp;·&nbsp;&nbsp;{note}</span>" if note else ""
+        plot.setTitle(f"<b>{TITLES[view]}</b>{extra}", color=c["text"], size="10pt")
+        plot.getPlotItem().titleLabel.setMinimumWidth(0)
+        style = {"color": c["text"], "font-size": "9pt"}
+        plot.setLabel("bottom", bottom, **style)
+        plot.setLabel("left", left, **style)
 
     def paint_legend(self, protocol, valid):
         c = self.colors
@@ -727,7 +829,8 @@ class Console(QMainWindow):
             self.legend.setToolTip("")
             return
         swatch = "<span style='color:{}; font-size:13pt; font-weight:bold'>▬</span>"
-        theory = f"{swatch.format(c['primary'])} Theory"
+        theory = f"{swatch.format(c['primary'])} " + ("Planned wave (drawn at 1 V until Drive is set)"
+                                                      if protocol["drive_v"] <= 0 else "Planned wave")
         if self.capture is None:
             measured = f"{swatch.format(c['measured'])} Measured: {self.capture_note or 'no capture yet'}"
             self.legend.setToolTip("")
@@ -738,7 +841,22 @@ class Console(QMainWindow):
             self.legend.setToolTip((f"<b>{summary}</b><br><br>" if summary else "") + self.measured_text(protocol))
         self.legend.setText(f"{theory}&nbsp;&nbsp;&nbsp;{measured}")
 
-    def draw(self, view, layer, spec, pen, line_color, xs, ys):
+    def threshold_line(self, plot):
+        line = pg.InfiniteLine(angle=0, movable=False, label=" ", labelOpts={"position": 0.98, "anchors": [(1, 1), (1, 1)]})
+        line.label.setFont(QFont("Segoe UI", 8, QFont.Bold))
+        plot.addItem(line)
+        return line
+
+    def paint_line(self, line, value, color, text):
+        fill = QColor(self.colors["plot"])
+        fill.setAlpha(225)
+        line.setPos(value)
+        line.setPen(pg.mkPen(color, width=1.4, style=Qt.DashLine))
+        line.label.setFormat(text)
+        line.label.setColor(color)
+        line.label.fill = pg.mkBrush(fill)
+
+    def draw(self, view, layer, spec, pen, line_color, xs, ys, labels=()):
         """Moves the data of one reusable layer, so live frames do not rebuild the plot items."""
         plot = self.plots[view]
         pool = self.layers[view].setdefault(layer, {"curves": [], "lines": []})
@@ -747,9 +865,7 @@ class Console(QMainWindow):
             curve.setZValue(2 if layer == "theory" else 1)
             pool["curves"].append(curve)
         while len(pool["lines"]) < len(spec["lines"]):
-            line = pg.InfiniteLine(angle=0, movable=False)
-            plot.addItem(line)
-            pool["lines"].append(line)
+            pool["lines"].append(self.threshold_line(plot))
         for index, curve in enumerate(pool["curves"]):
             curve.setVisible(index < len(spec["curves"]))
             if index < len(spec["curves"]):
@@ -759,8 +875,7 @@ class Console(QMainWindow):
         for index, line in enumerate(pool["lines"]):
             line.setVisible(index < len(spec["lines"]))
             if index < len(spec["lines"]):
-                line.setPos(spec["lines"][index] * ys)
-                line.setPen(pg.mkPen(line_color, width=1.3, style=Qt.DashLine))
+                self.paint_line(line, spec["lines"][index] * ys, line_color, labels[index] if index < len(labels) else "")
 
     def render_emission(self):
         c = self.colors
@@ -769,18 +884,16 @@ class Console(QMainWindow):
         if "plan" not in items:
             items["trace"] = plot.plot()
             items["plan"] = plot.plot()
-            items["threshold"] = pg.InfiniteLine(angle=0, movable=False)
+            items["threshold"] = self.threshold_line(plot)
             items["now"] = pg.InfiniteLine(angle=90, movable=False)
-            plot.addItem(items["threshold"])
             plot.addItem(items["now"])
         protocol = self.protocol()
         total = max(protocol["duration_s"], 1e-9)
         drive = protocol["drive_v"]
         threshold = self.result["v_threshold"] if self.result and math.isfinite(self.result["v_threshold"]) else 0
-        items["plan"].setData([0, total], [drive, drive], pen=pg.mkPen(c["primary"], width=2))
+        items["plan"].setData([0, total], [drive, drive], pen=pg.mkPen(c["primary"], width=2.2))
         items["threshold"].setVisible(bool(threshold))
-        items["threshold"].setPos(threshold)
-        items["threshold"].setPen(pg.mkPen(RED, width=1.3, style=Qt.DashLine))
+        self.paint_line(items["threshold"], threshold, RED, f"threshold {threshold:.2f} V")
         peaks = [0.0]
         if self.trace:
             t, v = np.array(self.trace).T
@@ -792,19 +905,15 @@ class Console(QMainWindow):
         items["now"].setPos(self.elapsed)
         items["now"].setPen(pg.mkPen(RED if self.phase == "CUT" else GREEN, width=2))
         plot.setXRange(0, total, padding=0)
-        plot.setYRange(0, max([drive, threshold] + peaks) * 1.25 or 1, padding=0)
+        plot.setYRange(0, max([drive, threshold] + peaks) * 1.45 or 1, padding=0)
         if self.phase == "FIRING":
             pulses = self.result["pulses"]
-            note = f"pulse {min(int(self.elapsed * protocol['prf_hz']) + 1, pulses)} / {pulses}"
+            note = f"{self.elapsed:.1f} s, pulse {min(int(self.elapsed * protocol['prf_hz']) + 1, pulses)} / {pulses}"
         elif self.phase in ("DONE", "CUT"):
             note = f"{self.phase.lower()} at {self.elapsed:.1f} s"
         else:
             note = f"planned {total:g} s at {drive:.2f} V"
-        self.title(plot, "Emission", f"s · V  ·  {note}")
-
-    def title(self, plot, text, note=""):
-        note = f"<span style='color:{self.colors['muted']}'>&nbsp;&nbsp;{note}</span>" if note else ""
-        plot.setTitle(f"<b>{text}</b>{note}", color=self.colors["text"], size="8.5pt")
+        self.label_plot("Emission", "Time since start (s)", "Peak drive (V)", note)
 
     def measured_summary(self):
         m = self.measured
@@ -1155,9 +1264,10 @@ class Console(QMainWindow):
         self.setStyleSheet(f"""
             QMainWindow, QWidget#page {{ background: {c['page']}; }}
             QFrame#header {{ background: {c['card']}; border-bottom: 1px solid {c['border']}; }}
-            QFrame#card {{ background: {c['card']}; border: 1px solid {c['border']}; border-radius: 10px; }}
+            QFrame#card {{ background: {c['card']}; border: 1px solid {c['border']}; border-radius: 8px; }}
             QLabel {{ color: {c['text']}; background: transparent; border: none; }}
-            QLabel[role="muted"], QLabel[role="section"] {{ color: {c['muted']}; }}
+            QLabel[role="muted"] {{ color: {c['muted']}; }}
+            QLabel[role="section"] {{ color: {c['section']}; }}
             QLabel#mark {{ background: {c['primary']}; color: white; border-radius: 8px; }}
             QCheckBox {{ color: {c['text']}; }}
             QPushButton {{ background: {c['primary']}; color: white; border: none; padding: 7px 14px; border-radius: 6px;
@@ -1168,6 +1278,13 @@ class Console(QMainWindow):
             QPushButton[role="danger"] {{ background: {RED}; color: white; }}
             QPushButton[role="danger"]:hover {{ background: #b91c1c; }}
             QPushButton[size="small"] {{ padding: 3px 10px; font-weight: normal; }}
+            QPushButton[role="seg"] {{ background: {c['field']}; color: {c['text']}; border: 1px solid {c['border']};
+                border-radius: 0; padding: 5px 14px; font-weight: normal; }}
+            QPushButton[role="seg"][pos="first"] {{ border-top-left-radius: 6px; border-bottom-left-radius: 6px; }}
+            QPushButton[role="seg"][pos="last"] {{ border-top-right-radius: 6px; border-bottom-right-radius: 6px;
+                border-left: none; }}
+            QPushButton[role="seg"]:hover {{ background: {c['hover']}; }}
+            QPushButton[role="seg"]:checked {{ background: {c['primary']}; color: white; border-color: {c['primary']}; }}
             QSplitter::handle {{ background: transparent; }}
             QScrollArea {{ background: transparent; border: none; }}
             QScrollBar:vertical {{ background: transparent; width: 8px; margin: 0; }}
@@ -1195,12 +1312,12 @@ class Console(QMainWindow):
     def style_plots(self):
         c = self.colors
         for plot in self.plots.values():
-            plot.setBackground(c["card"])
+            plot.setBackground(c["plot"])
             plot.setStyleSheet(f"border: 1px solid {c['border']}; border-radius: 6px;")
             plot.showGrid(x=True, y=True, alpha=c["grid"])
             for side in ("left", "bottom"):
-                plot.getAxis(side).setPen(pg.mkPen(c["muted"], width=1))
-                plot.getAxis(side).setTextPen(c["muted"])
+                plot.getAxis(side).setPen(pg.mkPen(c["text"], width=1))
+                plot.getAxis(side).setTextPen(c["text"])
 
     def closeEvent(self, event):
         self.clock.stop()
