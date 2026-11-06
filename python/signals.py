@@ -198,6 +198,51 @@ def demo_capture(protocol, seed=0):
             "pulse": _demo_envelope(tp, single, amplitude, rng)}
 
 
+PULSE_SPREAD = np.random.default_rng(7).normal(0, 1, 4096)
+
+
+def pulse_amplitudes(protocol, index, simulated):
+    """Drive of pulses `index`: as commanded, or as the simulated amplifier delivers it pulse by pulse."""
+    if not simulated:
+        return np.full(np.shape(index), protocol["drive_v"], dtype=float)
+    return protocol["drive_v"] * 0.97 * (1 + 0.006 * PULSE_SPREAD[np.asarray(index, dtype=int) % PULSE_SPREAD.size])
+
+
+def shot_timeline(protocol, until, simulated, bins=4000):
+    """Peak drive in each time bin of the sonication, from 0 to `until`: bin edges and values, pulse by pulse."""
+    duration = protocol["duration_s"]
+    edges = np.linspace(0, duration, bins + 1)
+    count = int(np.clip(np.searchsorted(edges, until, side="right") - 1, 0, bins))
+    edges = edges[:count + 1]
+    lo, hi = edges[:-1], edges[1:]
+    prf = protocol["prf_hz"]
+    width = protocol["pulse_ms"] / 1000
+    index = np.floor(hi * prf)
+    on = ((index / prf + width > lo) | (hi - lo >= 1 / prf)) & (index < round(prf * duration))
+    return edges, np.where(on, pulse_amplitudes(protocol, index, simulated), 0.0)
+
+
+def shot_window(protocol, start, stop, simulated):
+    """Envelope of the pulses sent between start and stop, the pulse in progress cut at stop."""
+    prf = protocol["prf_hz"]
+    width = protocol["pulse_ms"] / 1000
+    total = round(prf * protocol["duration_s"])
+    first = max(int(np.ceil((start - width) * prf)), 0)
+    last = min(int(np.floor(stop * prf)), total - 1)
+    t, env = [start], [0.0]
+    for k in range(first, last + 1):
+        on = max(k / prf, start)
+        off = min(k / prf + width, stop)
+        if off <= on:
+            continue
+        amplitude = float(pulse_amplitudes(protocol, k, simulated))
+        t += [on, on, off, off]
+        env += [0.0, amplitude, amplitude, 0.0]
+    t.append(stop)
+    env.append(0.0)
+    return np.array(t), np.array(env)
+
+
 def simulate_line(protocol, state, seed=0):
     """Simulated scope on the amplifier output: noise when idle, the planned bursts when firing, the test tone."""
     if state == "firing":
