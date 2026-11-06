@@ -87,8 +87,10 @@ def test_firmware_client():
     client = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(client)
     rng = random.Random(3)
-    assert (client.STATUS, client.STOP, client.CLEAR, client.MSG_STATUS, client.ACK, client.ERROR) == \
-           (board.STATUS, board.STOP, board.CLEAR, board.MSG_STATUS, board.ACK, board.ERROR)
+    assert (client.STATUS, client.STOP, client.CLEAR, client.ESTOP, client.MSG_STATUS, client.ACK, client.ERROR) == \
+           (board.STATUS, board.STOP, board.CLEAR, board.ESTOP, board.MSG_STATUS, board.ACK, board.ERROR)
+    header = (FIRMWARE_CLIENT.parents[1] / "include" / "safety_core.h").read_text()
+    assert "F_STOP=1u<<17" in header and board.FAULTS[17][0] == "STOP" and board.F_STOP == 1 << 17
     for _ in range(300):
         kind, seq, sid, payload = rng.randrange(256), rng.getrandbits(32), rng.getrandbits(32), rng.randbytes(rng.randrange(129))
         assert client.encode(kind, seq, sid, payload) == board.encode(kind, seq, sid, payload)
@@ -170,6 +172,17 @@ def test_simulator():
     link.scene = {**link.scene, "phase": "CUT"}
     sim.step(time.monotonic())
     assert sim.state == 1 and sim.faults == 0
+    for phase in ("STANDBY", "ARMED", "FIRING"):
+        link.scene = {**link.scene, "phase": phase}
+        sim.step(time.monotonic())
+    assert exchange(sim, board.STOP, 5)["ok"] and exchange(sim, board.ESTOP, 5)["ok"]
+    assert sim.state == 6 and sim.faults == board.F_STOP and not sim.configured
+    link.scene = {**link.scene, "phase": "ARMED"}
+    sim.step(time.monotonic())
+    assert sim.state == 6, "a latched emergency stop must survive a new arming attempt"
+    link.scene = {**link.scene, "phase": "STANDBY"}
+    sim.step(time.monotonic())
+    assert exchange(sim, board.CLEAR, 42)["ok"] and sim.state == 1 and sim.faults == 0
 
 
 def test_link():

@@ -79,6 +79,7 @@ class BoardPanel(QWidget):
         self.window = 60
         self.stop_since = None
         self.stop_tries = 0
+        self.stop_acked = False
         self.stop_check = None
         self.paused = False
         self.record = None
@@ -430,12 +431,13 @@ class BoardPanel(QWidget):
         self.log(f"Safety board: {board.COMMANDS[kind]} sent.")
 
     def emergency(self):
-        """Firmware STOP: Out and CONFIG_VALID low, so CONFIG_OK then CLEAR_N fall and clear the ARMED latch."""
+        """STOP cuts on any firmware, then ESTOP latches the STOP fault until CLEAR."""
         if self.link is None:
             self.link_note.setText("Emergency stop: board not connected, nothing sent.")
             return False
         self.stop_since = time.monotonic()
         self.stop_tries = 0
+        self.stop_acked = False
         self.stop_check = None
         self.send_stop()
         return True
@@ -444,40 +446,71 @@ class BoardPanel(QWidget):
         self.stop_tries += 1
         if self.link is not None:
             self.link.send(board.STOP)
+            self.link.send(board.ESTOP)
 
     def watch_stop(self):
-        """STOP is idempotent, so it is resent every tick until acknowledged."""
+        """STOP and ESTOP are idempotent, so both are resent every tick until ESTOP is answered."""
         if self.stop_since is None:
             return
         if self.stop_tries < 5:
             self.send_stop()
             return
         self.stop_since = None
+        if self.stop_acked:
+            self.stop_check = (time.monotonic(), False)
+            self.log("Emergency stop: STOP acknowledged but no answer to ESTOP, the stop is NOT latched.")
+            return
         self.link_note.setText("Emergency stop NOT acknowledged by the board.")
         self.log("EMERGENCY STOP NOT ACKNOWLEDGED after 5 tries: use the physical stop and check the link.")
 
     def check_stop(self, status):
-        if self.stop_check is None or status["received"] <= self.stop_check:
+        if self.stop_check is None or status["received"] <= self.stop_check[0]:
             return
+        latched = self.stop_check[1]
         self.stop_check = None
         state = board.state_name(status["state"])
-        if not status["configured"] and state in ("BOOT", "SAFE", "FAULT") and not status["inputs"] & 16:
-            self.log(f"Safety board telemetry confirms the stop: {state}, not configured, GATE_OUT low.")
+        stopped = not status["configured"] and state in ("BOOT", "SAFE", "FAULT") and not status["inputs"] & 16
+        if stopped and (not latched or (state == "FAULT" and status["faults"] & board.F_STOP)):
+            extra = ", STOP fault latched" if latched else ""
+            self.log(f"Safety board telemetry confirms the stop: {state}, not configured, GATE_OUT low{extra}.")
         else:
-            self.log(f"WARNING: telemetry after STOP still shows {state}, configured={status['configured']}, "
-                     f"inputs=0x{status['inputs']:02x}.")
+            self.log(f"WARNING: telemetry after the emergency stop shows {state}, configured={status['configured']}, "
+                     f"faults=0x{status['faults']:05x}, inputs=0x{status['inputs']:02x}.")
+
+    def on_stop_reply(self, reply):
+        delay = (time.monotonic() - self.stop_since) * 1000
+        state = board.state_name(reply["state"])
+        if reply["command"] == board.STOP:
+            if self.stop_acked:
+                return
+            self.stop_acked = True
+            self.log(f"Emergency stop: STOP acknowledged in {delay:.0f} ms, state {state}. Out and CONFIG_VALID are "
+                     "low: CLEAR_N clears ARMED, the gate is blanked.")
+            return
+        self.stop_since = None
+        self.stop_check = (time.monotonic(), reply["ok"])
+        if reply["ok"]:
+            text = f"Emergency stop latched in {delay:.0f} ms: FAULT until Clear faults."
+            self.log(f"{text} The external watchdog is no longer serviced while the fault lasts.")
+        else:
+            text = "ESTOP refused: this firmware does not latch the stop, reflash the board."
+            self.log(f"Emergency stop: {text} The STOP itself was applied.")
+        self.link_note.setText(text)
+
+    def arm_block(self):
+        """Arming refused while a connected, live board reports FAULT."""
+        s = self.last
+        if self.link is None or s is None or time.monotonic() - s["received"] > 0.5 or s["state"] != 6:
+            return ""
+        return f"Safety board in FAULT ({', '.join(board.fault_names(s['faults']))}): Clear faults in its tab first."
 
     def on_reply(self, reply):
         name = board.COMMANDS.get(reply["command"], str(reply["command"]))
         if reply["command"] == board.HEARTBEAT:
             return
-        if reply["command"] == board.STOP and self.stop_since is not None:
-            delay = (time.monotonic() - self.stop_since) * 1000
-            self.stop_since = None
-            self.stop_check = time.monotonic()
-            text = f"Emergency stop acknowledged in {delay:.0f} ms, state {board.state_name(reply['state'])}."
-            self.link_note.setText(text)
-            self.log(f"{text} Out and CONFIG_VALID are low: CLEAR_N clears ARMED, the gate is blanked.")
+        if reply["command"] in (board.STOP, board.ESTOP):
+            if self.stop_since is not None:
+                self.on_stop_reply(reply)
             return
         verdict = "accepted" if reply["ok"] else "refused"
         state = board.state_name(reply["state"])

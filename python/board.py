@@ -15,10 +15,11 @@ SYNC = b"\xa5\x5a"
 VERSION = 1
 MAX_PAYLOAD = 128
 BAUD = 115200
-STATUS, SESSION, CONFIG, START, STOP, HEARTBEAT, CLEAR = range(1, 8)
+STATUS, SESSION, CONFIG, START, STOP, HEARTBEAT, CLEAR, ESTOP = range(1, 9)
 MSG_STATUS, ACK, ERROR = 0x80, 0x81, 0x82
 COMMANDS = {STATUS: "STATUS", SESSION: "SESSION", CONFIG: "CONFIG", START: "START", STOP: "STOP",
-            HEARTBEAT: "HEARTBEAT", CLEAR: "CLEAR"}
+            HEARTBEAT: "HEARTBEAT", CLEAR: "CLEAR", ESTOP: "ESTOP"}
+F_STOP = 1 << 17
 SIMULATOR = "Simulator"
 
 STATES = ["BOOT", "SAFE", "PREPARING", "WAIT_ACK", "READY", "FIRING", "FAULT"]
@@ -52,7 +53,7 @@ FAULTS = [
     ("UART", "Serial overrun, framing or noise error, or receive buffer full."),
     ("INTERNAL", "Internal check failed: non-finite value, dose bookkeeping or output mismatch."),
     ("TIMING", "Main loop or 1 ms tick late, or impossible gate on time."),
-    ("STOP", "Reserved, not raised by the current firmware."),
+    ("STOP", "Emergency stop (ESTOP command) from the console, latched until CLEAR."),
     ("DETECTOR", "RMS detector stuck high or low, or fast comparator path blind."),
 ]
 INPUTS = [
@@ -304,6 +305,10 @@ class SimBoard:
             self.configured = False
             if self.state not in (0, 6):
                 self.state = 1
+            self.answer(kind, True)
+        elif kind == ESTOP:
+            self.faults |= F_STOP
+            self.configured, self.state = False, 6
             self.answer(kind, True)
         elif kind == STATUS:
             self.emit(MSG_STATUS, pack_status(self.snapshot()))

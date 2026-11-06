@@ -200,10 +200,10 @@ class Console(QMainWindow):
         emergency = QPushButton("EMERGENCY STOP", clicked=self.emergency)
         emergency.setObjectName("emergency")
         emergency.setFixedHeight(34)
-        emergency.setToolTip("Esc. Sends STOP to the safety board firmware (resent until acknowledged): Out and "
+        emergency.setToolTip("Esc. Sends STOP then ESTOP to the safety board firmware (resent until answered): Out and "
                              "CONFIG_VALID go low,\nso CLEAR_N falls, the ARMED latch clears and the gate is blanked. "
-                             "Also stops the console emission.\nRe-arming needs a new configuration and the physical "
-                             "arm key.")
+                             "The board stays in FAULT (STOP) until Clear faults.\nAlso stops the console emission. "
+                             "Re-arming then needs a new configuration and the physical arm key.")
         row.addWidget(emergency)
         QShortcut(QKeySequence(Qt.Key_Escape), self, activated=self.emergency, context=Qt.ApplicationShortcut)
         self.theme_button = QPushButton(clicked=self.toggle_theme)
@@ -1278,7 +1278,7 @@ class Console(QMainWindow):
             return "Subject e-stop is open."
         if self.fault_thermal.isChecked() or self.fault_over.isChecked():
             return "Amplifier reports a fault."
-        return ""
+        return self.board.arm_block()
 
     def arm(self):
         if self.counting or self.firing:
@@ -1321,7 +1321,7 @@ class Console(QMainWindow):
         sent = self.board.emergency()
         self.stop_tone()
         if sent:
-            self.log("EMERGENCY STOP: STOP sent to the safety board, waiting for its acknowledgement.")
+            self.log("EMERGENCY STOP: STOP and ESTOP sent to the safety board, waiting for its answer.")
         else:
             self.log("EMERGENCY STOP: safety board not connected, hardware stop NOT sent. Use the physical stop.")
         if self.counting or self.firing:
