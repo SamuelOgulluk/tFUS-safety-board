@@ -77,6 +77,9 @@ class BoardPanel(QWidget):
         self.seen = 0
         self.extremes = [[math.inf, -math.inf] for _ in range(8)]
         self.window = 60
+        self.stop_since = None
+        self.stop_tries = 0
+        self.stop_check = None
         self.paused = False
         self.record = None
         self.writer = None
@@ -240,16 +243,10 @@ class BoardPanel(QWidget):
         self.fault_note = label("", "muted")
         self.fault_note.setWordWrap(True)
         layout.addWidget(self.fault_note)
-        row = QHBoxLayout()
-        self.stop_button = QPushButton("STOP board", clicked=lambda: self.command(board.STOP))
-        self.stop_button.setProperty("role", "danger")
-        self.stop_button.setToolTip("Outputs off and configuration dropped; always honoured by the firmware.")
         self.clear_button = QPushButton("Clear faults", clicked=lambda: self.command(board.CLEAR))
         self.clear_button.setProperty("role", "ghost")
         self.clear_button.setToolTip("Accepted only in FAULT, rails good and no RF or gate; dose history is kept.")
-        row.addWidget(self.stop_button)
-        row.addWidget(self.clear_button)
-        layout.addLayout(row)
+        layout.addWidget(self.clear_button)
         return frame
 
     def build_channels(self):
@@ -432,9 +429,55 @@ class BoardPanel(QWidget):
             return
         self.log(f"Safety board: {board.COMMANDS[kind]} sent.")
 
+    def emergency(self):
+        """Firmware STOP: Out and CONFIG_VALID low, so CONFIG_OK then CLEAR_N fall and clear the ARMED latch."""
+        if self.link is None:
+            self.link_note.setText("Emergency stop: board not connected, nothing sent.")
+            return False
+        self.stop_since = time.monotonic()
+        self.stop_tries = 0
+        self.stop_check = None
+        self.send_stop()
+        return True
+
+    def send_stop(self):
+        self.stop_tries += 1
+        if self.link is not None:
+            self.link.send(board.STOP)
+
+    def watch_stop(self):
+        """STOP is idempotent, so it is resent every tick until acknowledged."""
+        if self.stop_since is None:
+            return
+        if self.stop_tries < 5:
+            self.send_stop()
+            return
+        self.stop_since = None
+        self.link_note.setText("Emergency stop NOT acknowledged by the board.")
+        self.log("EMERGENCY STOP NOT ACKNOWLEDGED after 5 tries: use the physical stop and check the link.")
+
+    def check_stop(self, status):
+        if self.stop_check is None or status["received"] <= self.stop_check:
+            return
+        self.stop_check = None
+        state = board.state_name(status["state"])
+        if not status["configured"] and state in ("BOOT", "SAFE", "FAULT") and not status["inputs"] & 16:
+            self.log(f"Safety board telemetry confirms the stop: {state}, not configured, GATE_OUT low.")
+        else:
+            self.log(f"WARNING: telemetry after STOP still shows {state}, configured={status['configured']}, "
+                     f"inputs=0x{status['inputs']:02x}.")
+
     def on_reply(self, reply):
         name = board.COMMANDS.get(reply["command"], str(reply["command"]))
         if reply["command"] == board.HEARTBEAT:
+            return
+        if reply["command"] == board.STOP and self.stop_since is not None:
+            delay = (time.monotonic() - self.stop_since) * 1000
+            self.stop_since = None
+            self.stop_check = time.monotonic()
+            text = f"Emergency stop acknowledged in {delay:.0f} ms, state {board.state_name(reply['state'])}."
+            self.link_note.setText(text)
+            self.log(f"{text} Out and CONFIG_VALID are low: CLEAR_N clears ARMED, the gate is blanked.")
             return
         verdict = "accepted" if reply["ok"] else "refused"
         state = board.state_name(reply["state"])
@@ -457,6 +500,7 @@ class BoardPanel(QWidget):
             self.log(f"Safety board: telemetry received, state {board.state_name(status['state'])}.")
         else:
             self.watch_changes(previous, status)
+        self.check_stop(status)
         valid = status["profile_usable"] != 0
         nan = math.nan
         values = [*(status["rms_w"] if valid else (nan, nan)), *(status["mean_w"] if valid else (nan, nan)),
@@ -531,6 +575,7 @@ class BoardPanel(QWidget):
         self.paint()
 
     def on_tick(self):
+        self.watch_stop()
         if self.link is not None:
             self.link.scene = self.scene()
         if self.isVisible() and self.colors:
@@ -566,8 +611,7 @@ class BoardPanel(QWidget):
         self.connect_button.setText("Disconnect" if self.link else "Connect")
         self.connect_button.setProperty("role", "ghost" if self.link else "")
         repolish(self.connect_button)
-        for button in (self.stop_button, self.clear_button):
-            button.setEnabled(self.link is not None)
+        self.clear_button.setEnabled(self.link is not None)
         if self.link is None:
             name, tone = "OFFLINE", "info"
         elif status is None:

@@ -338,18 +338,18 @@ class SimBoard:
         phase = scene.get("phase", "STANDBY")
         drive_w = scene.get("drive_w", 0.0)
         duty = min(max(scene.get("duty", 0.0), 0.0), 1.0)
-        if phase == "CUT" and self.last_phase != "CUT" and self.state in (4, 5):
-            self.faults |= 1
-            self.state = 6
-            self.configured = False
-        self.last_phase = phase
-        if self.state not in (0, 6):
-            if phase == "ARMED":
-                self.configured, self.state = True, 4
-            elif phase == "FIRING":
-                self.configured, self.state = True, 5
-            elif self.state in (4, 5):
-                self.configured, self.state = False, 1
+        if phase != self.last_phase:
+            if phase == "CUT" and self.state in (4, 5):
+                self.faults |= 1
+                self.configured, self.state = False, 6
+            elif self.state not in (0, 6):
+                if phase == "ARMED":
+                    self.configured, self.state = True, 4
+                elif phase == "FIRING" and self.state == 4:
+                    self.state = 5
+                elif self.state in (4, 5):
+                    self.configured, self.state = False, 1
+            self.last_phase = phase
         firing = self.state == 5
         pulse = firing and random.random() < duty
         self.forward = max(drive_w * random.gauss(1, 0.01), 0.0) if pulse else 0.0

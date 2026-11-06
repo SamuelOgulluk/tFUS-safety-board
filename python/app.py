@@ -8,7 +8,7 @@ import time
 from datetime import datetime
 
 from PySide6.QtCore import QLocale, Qt, QThread, QTimer, Signal
-from PySide6.QtGui import QColor, QFont, QWindow
+from PySide6.QtGui import QColor, QFont, QKeySequence, QShortcut, QWindow
 from PySide6.QtWidgets import (
     QApplication, QButtonGroup, QCheckBox, QComboBox, QDoubleSpinBox, QFileDialog, QFrame, QGridLayout, QHBoxLayout,
     QLabel, QLineEdit, QMainWindow, QPlainTextEdit, QPushButton, QScrollArea, QSizePolicy, QSplitter, QStackedWidget,
@@ -197,6 +197,15 @@ class Console(QMainWindow):
         self.phase_label.setFixedSize(110, 32)
         self.phase_label.setToolTip("Emission state.")
         row.addWidget(self.phase_label)
+        emergency = QPushButton("EMERGENCY STOP", clicked=self.emergency)
+        emergency.setObjectName("emergency")
+        emergency.setFixedHeight(34)
+        emergency.setToolTip("Esc. Sends STOP to the safety board firmware (resent until acknowledged): Out and "
+                             "CONFIG_VALID go low,\nso CLEAR_N falls, the ARMED latch clears and the gate is blanked. "
+                             "Also stops the console emission.\nRe-arming needs a new configuration and the physical "
+                             "arm key.")
+        row.addWidget(emergency)
+        QShortcut(QKeySequence(Qt.Key_Escape), self, activated=self.emergency, context=Qt.ApplicationShortcut)
         self.theme_button = QPushButton(clicked=self.toggle_theme)
         self.theme_button.setProperty("role", "ghost")
         self.theme_button.setFixedWidth(70)
@@ -276,7 +285,8 @@ class Console(QMainWindow):
         arm = QPushButton("Arm", clicked=self.arm)
         arm.setToolTip("3 s countdown, then emission for the set duration.\nRefused if an interlock is red.")
         stop = QPushButton("Stop", clicked=self.disarm)
-        stop.setToolTip("Cuts the emission immediately.")
+        stop.setToolTip("Stops the emission (console shot and AD3 test tone).\n"
+                        "The safety board is not commanded: use EMERGENCY STOP for a hardware stop.")
         stop.setProperty("role", "danger")
         for button in (arm, stop):
             button.setFixedSize(84, 44)
@@ -1298,12 +1308,30 @@ class Console(QMainWindow):
         self.paint_emission()
 
     def disarm(self):
+        self.stop_tone()
         if self.counting or self.firing:
             self.cutoff("Stopped by the operator")
             return
         self.phase = "STANDBY"
         self.refused = False
         self.paint_emission()
+
+    def emergency(self):
+        """Hardware stop first, through the safety board firmware, then the software emission."""
+        sent = self.board.emergency()
+        self.stop_tone()
+        if sent:
+            self.log("EMERGENCY STOP: STOP sent to the safety board, waiting for its acknowledgement.")
+        else:
+            self.log("EMERGENCY STOP: safety board not connected, hardware stop NOT sent. Use the physical stop.")
+        if self.counting or self.firing:
+            self.cutoff("Emergency stop" + ("" if sent else " (safety board not connected)"))
+
+    def stop_tone(self):
+        if self.test_on:
+            self.log("Test tir: " + waveforms.sine("stop")[0])
+            self.test_on = False
+            self.paint_emission()
 
     def cutoff(self, why):
         elapsed = time.monotonic() - self.t0
@@ -1504,6 +1532,10 @@ class Console(QMainWindow):
             QPushButton[role="danger"] {{ background: {RED}; color: white; }}
             QPushButton[role="danger"]:hover {{ background: #b91c1c; }}
             QPushButton[size="small"] {{ padding: 3px 10px; font-weight: normal; }}
+            QPushButton#emergency {{ background: #b91c1c; color: white; border: 2px solid #7f1d1d; border-radius: 6px;
+                padding: 4px 16px; font-weight: bold; letter-spacing: 1px; }}
+            QPushButton#emergency:hover {{ background: #991b1b; }}
+            QPushButton#emergency:pressed {{ background: #7f1d1d; }}
             QPushButton[role="seg"] {{ background: {c['field']}; color: {c['text']}; border: 1px solid {c['border']};
                 border-radius: 0; padding: 5px 14px; font-weight: normal; }}
             QPushButton[role="seg"][pos="first"] {{ border-top-left-radius: 6px; border-bottom-left-radius: 6px; }}

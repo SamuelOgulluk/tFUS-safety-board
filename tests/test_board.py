@@ -158,6 +158,18 @@ def test_simulator():
     assert sim.state == 6 and sim.faults == 1 and not sim.configured
     assert exchange(sim, board.CLEAR, 42)["ok"] and sim.state == 1 and sim.faults == 0
     assert exchange(sim, board.STOP, 999)["ok"]
+    for phase in ("STANDBY", "ARMED", "FIRING"):
+        link.scene = {**link.scene, "phase": phase}
+        sim.step(time.monotonic())
+    assert sim.state == 5
+    stop = exchange(sim, board.STOP, 12345)
+    assert stop["ok"] and stop["state"] == 1 and not sim.configured
+    sim.step(time.monotonic())
+    sim.step(time.monotonic())
+    assert sim.state == 1 and not sim.inputs & 16, "a stale FIRING phase must not restart the shot"
+    link.scene = {**link.scene, "phase": "CUT"}
+    sim.step(time.monotonic())
+    assert sim.state == 1 and sim.faults == 0
 
 
 def test_link():
