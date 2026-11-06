@@ -32,6 +32,9 @@ function out = safety_eval(protocol, limits)
     end
     [vLimit, at] = min([vmax.mi, vmax.isppa, vmax.ispta]);
     vThreshold = vLimit * (1 - protocol.margin_pct / 100);
+    if isfinite(vThreshold)
+        vThreshold = floor(round(vThreshold * 100, 6)) / 100;
+    end
     errors = strings(1, 0);
     if f <= 0
         errors(end + 1) = "f0 must be positive.";
@@ -43,6 +46,9 @@ function out = safety_eval(protocol, limits)
         errors(end + 1) = "PRF and pulse duration must be positive.";
     elseif duty > 1
         errors(end + 1) = "The pulse is longer than the PRF period.";
+    end
+    if protocol.duration_s <= 0
+        errors(end + 1) = "The sonication duration must be positive.";
     end
     if protocol.margin_pct < 0 || protocol.margin_pct >= 100
         errors(end + 1) = "The margin must be between 0 and 100 %.";

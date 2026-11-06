@@ -39,6 +39,8 @@ def evaluate(protocol, limits):
     binding = min(KEYS, key=lambda key: vmax[key])
     v_limit = vmax[binding]
     v_threshold = v_limit * (1 - protocol["margin_pct"] / 100)
+    if math.isfinite(v_threshold):
+        v_threshold = math.floor(round(v_threshold * 100, 6)) / 100
     errors = []
     if f <= 0:
         errors.append("f0 must be positive.")
@@ -48,6 +50,8 @@ def evaluate(protocol, limits):
         errors.append("PRF and pulse duration must be positive.")
     elif duty > 1:
         errors.append("The pulse is longer than the PRF period.")
+    if protocol["duration_s"] <= 0:
+        errors.append("The sonication duration must be positive.")
     if not 0 <= protocol["margin_pct"] < 100:
         errors.append("The margin must be between 0 and 100 %.")
     failures = []
