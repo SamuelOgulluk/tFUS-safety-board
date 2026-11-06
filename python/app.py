@@ -31,7 +31,7 @@ TIPS = {
     "Pulse": "Envelope of a single pulse, with ring-up and ring-down.\nRed dashed: ± circuit threshold.",
     "Carrier": "First carrier cycles at the start of a pulse.\nRed dashed: ± circuit threshold.",
     "Spectrum": "Carrier spectrum normalised to its peak.\nHarmonics reveal distortion.",
-    "Pressure": "Acoustic pressure in water = sensitivity x drive.\nRed dashed: pressure at the circuit threshold.",
+    "Pressure": "Acoustic pressure in water = pressure per volt x drive.\nRed dashed: pressure at the circuit threshold.",
     "Intensity": "Instantaneous intensity p² / (2 rho c) in water.\nRed dashed: time average (ISPTA).",
     "Emission": "Peak drive over the sonication, sampled every 100 ms while firing.\n"
                 "Blue: planned drive. Red dashed: circuit threshold. Green: elapsed time.",
@@ -270,8 +270,6 @@ class Console(QMainWindow):
         self.prf = self.spin(10, 0, 1e5, 1, 1)
         self.duration = self.spin(40, 0, 3600, 1, 1)
         self.margin = self.spin(12, 0, 99, 1, 1)
-        self.hydrophone = QLineEdit(placeholderText="ID")
-        self.cal_date = QLineEdit(placeholderText="YYYY-MM-DD")
         self.pri_read = self.read()
         self.duty_read = self.read()
         self.pulses_read = self.read()
@@ -280,7 +278,8 @@ class Console(QMainWindow):
             ("Transducer", [
                 ("Model", self.probe, "Selecting a transducer sets the frequency."),
                 ("Frequency (MHz)", self.f0, "Carrier frequency f0."),
-                ("Sensitivity (kPa/V)", self.sens, "Hydrophone calibration in water: peak pressure per drive volt."),
+                ("Pressure per volt (kPa/V)", self.sens, "Peak pressure at the focus in water, measured with the hydrophone,\n"
+                 "divided by the drive amplitude. Every limit is computed from it."),
             ]),
             ("Pulsing", [
                 ("Drive (Vpk)", self.drive, "Peak drive amplitude at the transducer."),
@@ -296,10 +295,6 @@ class Console(QMainWindow):
             ("Circuit", [
                 ("Margin (%)", self.margin, "The circuit threshold sits this far below the tightest FDA drive limit."),
                 ("Threshold (V)", self.threshold_read, "Drive above which the safety circuit cuts the emission."),
-            ]),
-            ("Calibration", [
-                ("Hydrophone", self.hydrophone, "Hydrophone ID, for the report only."),
-                ("Calibrated on", self.cal_date, "Hydrophone calibration date, for the report only."),
             ]),
         ]
         row = 0
@@ -346,7 +341,7 @@ class Console(QMainWindow):
         grid.setContentsMargins(16, 14, 16, 14)
         grid.setVerticalSpacing(7)
         grid.setHorizontalSpacing(8)
-        tip = "Computed in free-field water from the sensitivity and the drive. Bar: fraction of the limit."
+        tip = "Computed in free-field water from the pressure per volt and the drive. Bar: fraction of the limit."
         grid.addWidget(label("FDA limits", "section", tip=tip), 0, 0, 1, 5)
         self.readouts = {}
         names = [("pressure", "Pressure", "MPa")] + \
@@ -620,7 +615,7 @@ class Console(QMainWindow):
         if p["f0_mhz"] <= 0:
             issues[self.f0] = "Must be positive."
         if p["sensitivity_kpa_v"] <= 0:
-            issues[self.sens] = "Enter the hydrophone sensitivity measured in water."
+            issues[self.sens] = "Enter the pressure per volt measured with the hydrophone."
         for box, key in ((self.prf, "prf_hz"), (self.pulse, "pulse_ms"), (self.duration, "duration_s")):
             if p[key] <= 0:
                 issues[box] = "Must be positive."
@@ -639,14 +634,14 @@ class Console(QMainWindow):
         calibrated = self.sens.value() > 0 and not r["errors"]
         for key in ("pressure",) + safety.KEYS:
             if not calibrated:
-                why = "Needs the hydrophone sensitivity." if self.sens.value() <= 0 else "Incomplete protocol."
+                why = "Needs the pressure per volt." if self.sens.value() <= 0 else "Incomplete protocol."
                 self.paint_readout(key, "-", c["muted"], None, why)
                 continue
             if key == "pressure":
                 pmax = min(r["pmax_mpa"].values())
                 ratio = r["pressure_mpa"] / pmax
                 self.paint_readout(key, f"{r['pressure_mpa']:.3f}", self.level(ratio), ratio,
-                                   f"Peak pressure in water = sensitivity x drive.\nMax allowed by the tightest limit "
+                                   f"Peak pressure in water = pressure per volt x drive.\nMax allowed by the tightest limit "
                                    f"({self.limits['limits'][r['binding']]['label']}): {pmax:.3f} MPa.")
             else:
                 lim = self.limits["limits"][key]
@@ -1235,7 +1230,7 @@ class Console(QMainWindow):
             "app": "python", "time": now.isoformat(timespec="seconds"),
             "subject": self.subject.text(), "operator": self.operator.text(),
             "phase": self.phase, "outcome": self.outcome, "limits": self.limits, "protocol": self.protocol(),
-            "calibration": {"hydrophone": self.hydrophone.text(), "date": self.cal_date.text(), "transducer": self.probe.currentText()},
+            "transducer": self.probe.currentText(),
             "result": {key: value for key, value in r.items() if key not in ("errors", "failures")},
             "errors": r["errors"], "failures": r["failures"], "mbn": self.mbn,
             "signal": {"source": self.capture["source"] if self.capture else None, "probe_ratio": self.ratio.value(), "measured": self.measured},

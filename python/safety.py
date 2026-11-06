@@ -45,7 +45,7 @@ def evaluate(protocol, limits):
     if f <= 0:
         errors.append("f0 must be positive.")
     if k <= 0:
-        errors.append("Enter the hydrophone sensitivity measured in water.")
+        errors.append("Enter the pressure per volt measured with the hydrophone.")
     if protocol["prf_hz"] <= 0 or protocol["pulse_ms"] <= 0:
         errors.append("PRF and pulse duration must be positive.")
     elif duty > 1:

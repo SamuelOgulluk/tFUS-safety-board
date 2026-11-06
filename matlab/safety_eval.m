@@ -40,7 +40,7 @@ function out = safety_eval(protocol, limits)
         errors(end + 1) = "f0 must be positive.";
     end
     if k <= 0
-        errors(end + 1) = "Enter the hydrophone sensitivity measured in water.";
+        errors(end + 1) = "Enter the pressure per volt measured with the hydrophone.";
     end
     if protocol.prf_hz <= 0 || protocol.pulse_ms <= 0
         errors(end + 1) = "PRF and pulse duration must be positive.";

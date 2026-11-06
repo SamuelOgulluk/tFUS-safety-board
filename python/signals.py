@@ -84,7 +84,7 @@ def plot_spec(view, protocol, result, limits, capture=None):
             t, bottom, top = data
         if view == "Intensity":
             if scale <= 0:
-                spec["missing"] = "needs the sensitivity"
+                spec["missing"] = "needs the pressure per volt"
                 return spec
             rho, c = limits["medium"]["rho_kg_m3"], limits["medium"]["c_m_s"]
             intensity = ((top - bottom) / 2 * scale) ** 2 / (2 * rho * c) / 1e4
@@ -108,7 +108,7 @@ def plot_spec(view, protocol, result, limits, capture=None):
         t, v = data
         if view == "Pressure":
             if scale <= 0:
-                spec["missing"] = "needs the sensitivity"
+                spec["missing"] = "needs the pressure per volt"
                 return spec
             spec["curves"] = [(t, v * scale)]
             spec["lines"] = [value * scale for value in volts]

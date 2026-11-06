@@ -29,8 +29,6 @@ classdef tfus_operator < matlab.apps.AppBase
         Duration
         PulsesRead
         Margin
-        Hydrophone
-        CalDate
         Tiles
         Thresholds
         Verdict
@@ -146,14 +144,14 @@ classdef tfus_operator < matlab.apps.AppBase
         end
 
         function buildInputs(app, lay)
-            form = uigridlayout(lay, [15 2]);
+            form = uigridlayout(lay, [13 2]);
             form.Layout.Column = 1;
             form.ColumnWidth = {"1x", 140};
-            form.RowHeight = [{24}, repmat({28}, 1, 12), {64}, {"1x"}];
+            form.RowHeight = [{24}, repmat({28}, 1, 10), {64}, {"1x"}];
             form.RowSpacing = 6;
             form.Padding = [12 12 12 12];
             form.UserData = "card";
-            app.heading(form, "Protocol and calibration", 1);
+            app.heading(form, "Protocol", 1);
             app.caption(form, "Transducer", 2);
             app.Probe = uidropdown(form, "Items", ["CTX-500  0.50 MHz", "CTX-250  0.25 MHz", "CTX-1000  1.00 MHz"], "ItemsData", [0.50, 0.25, 1.00]);
             app.Probe.Layout.Row = 2;
@@ -162,26 +160,16 @@ classdef tfus_operator < matlab.apps.AppBase
             app.Probe.ValueChangedFcn = @(~, ~) app.onProbe();
             app.F0 = app.numRow(form, "f0 (MHz)", 0.50, 3, [0.01 10]);
             app.Drive = app.numRow(form, "Drive amplitude (Vpk)", 0, 4, [0 1000]);
-            app.Sens = app.numRow(form, "Hydrophone sensitivity (kPa/V)", 0, 5, [0 1e5]);
+            app.Sens = app.numRow(form, "Pressure per volt (kPa/V)", 0, 5, [0 1e5]);
             app.Prf = app.numRow(form, "PRF (Hz)", 10, 6, [0 1e5]);
             app.Pulse = app.numRow(form, "Pulse duration (ms)", 10, 7, [0 1e4]);
             app.DutyRead = app.readRow(form, "Duty cycle", 8);
             app.Duration = app.numRow(form, "Sonication duration (s)", 40, 9, [0 3600]);
             app.PulsesRead = app.readRow(form, "Pulses", 10);
             app.Margin = app.numRow(form, "Circuit margin (%)", 12, 11, [0 99]);
-            app.caption(form, "Hydrophone ID", 12);
-            app.Hydrophone = uieditfield(form, "text", "Placeholder", "e.g. HNR-0500");
-            app.Hydrophone.Layout.Row = 12;
-            app.Hydrophone.Layout.Column = 2;
-            app.Hydrophone.UserData = "field";
-            app.caption(form, "Calibration date", 13);
-            app.CalDate = uieditfield(form, "text", "Placeholder", "YYYY-MM-DD");
-            app.CalDate.Layout.Row = 13;
-            app.CalDate.Layout.Column = 2;
-            app.CalDate.UserData = "field";
             m = app.Limits.medium;
-            note = uilabel(form, "Text", sprintf("Free-field %s, rho = %g kg/m3, c = %g m/s. Peak pressure = sensitivity x drive. No derating, no skull, no subject data.", m.name, m.rho_kg_m3, m.c_m_s), "WordWrap", "on");
-            note.Layout.Row = 14;
+            note = uilabel(form, "Text", sprintf("Free-field %s, rho = %g kg/m3, c = %g m/s. Peak pressure = pressure per volt (hydrophone, focus) x drive. No derating, no skull, no subject data.", m.name, m.rho_kg_m3, m.c_m_s), "WordWrap", "on");
+            note.Layout.Row = 12;
             note.Layout.Column = [1 2];
             note.UserData = "muted";
         end
@@ -456,7 +444,7 @@ classdef tfus_operator < matlab.apps.AppBase
                     tile.value.Text = "-";
                     tile.value.FontColor = c.muted;
                     tile.gauge.Value = 0;
-                    tile.ratio.Text = "Needs the hydrophone sensitivity";
+                    tile.ratio.Text = "Needs the pressure per volt";
                     row.v.Text = "-";
                 end
                 row.p.Text = tfus_operator.fmtP(r.pmax_mpa.(key));
@@ -472,7 +460,7 @@ classdef tfus_operator < matlab.apps.AppBase
                 app.Thresholds.limit.Text = sprintf("Circuit threshold: %.2f V  (%.2f V x (1 - %g %%))", r.v_threshold, r.v_limit, app.Margin.Value);
                 app.Thresholds.drive.Text = sprintf("Drive %.2f V  ->  peak pressure %.3f MPa in water", app.Drive.Value, r.pressure_mpa);
             else
-                app.Thresholds.limit.Text = "Circuit threshold: enter the hydrophone sensitivity.";
+                app.Thresholds.limit.Text = "Circuit threshold: enter the pressure per volt.";
                 app.Thresholds.drive.Text = sprintf("Drive %.2f V", app.Drive.Value);
             end
             app.paintVerdict(r);
@@ -691,7 +679,7 @@ classdef tfus_operator < matlab.apps.AppBase
                 "subject", app.Subject.Value, "operator", app.Operator.Value, ...
                 "phase", app.State.phase, "outcome", app.State.outcome, ...
                 "limits", app.Limits, "protocol", app.protocol(), ...
-                "calibration", struct("hydrophone", app.Hydrophone.Value, "date", app.CalDate.Value, "transducer", app.Probe.Items{app.Probe.ItemsData == app.Probe.Value}), ...
+                "transducer", app.Probe.Items{app.Probe.ItemsData == app.Probe.Value}, ...
                 "result", rmfield(r, ["errors", "failures"]), "errors", {cellstr(r.errors)}, "failures", {cellstr(r.failures)}, ...
                 "mbn", app.State.mbn, "log", {app.LogArea.Value});
             fid = fopen(file, "w");
