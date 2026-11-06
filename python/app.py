@@ -35,8 +35,6 @@ TIPS = {
     "Spectrum": "Carrier spectrum normalised to its peak.\nHarmonics reveal distortion.",
     "Pressure": "Acoustic pressure in water = pressure per volt x drive.\nRed dashed: pressure at the circuit threshold.",
     "Intensity": "Instantaneous intensity p² / (2 rho c) in water.\nRed dashed: time average (ISPTA).",
-    "Emission": "Peak drive over the sonication, sampled every 100 ms while firing.\n"
-                "Blue: planned drive. Red dashed: circuit threshold. Green: elapsed time.",
 }
 TITLES = {
     "Train": "Pulse train",
@@ -45,7 +43,6 @@ TITLES = {
     "Spectrum": "Drive spectrum",
     "Pressure": "Pressure in water",
     "Intensity": "Intensity in water",
-    "Emission": "Sonication: peak drive over time",
 }
 PAGES = {"Drive waveform": ("Train", "Pulse", "Carrier"), "Acoustic output": ("Pressure", "Intensity", "Spectrum")}
 LINE_NAMES = {"Train": "threshold", "Pulse": "threshold", "Carrier": "threshold", "Pressure": "at threshold",
@@ -121,7 +118,6 @@ class Console(QMainWindow):
         self.log_lines = []
         self.field_tips = {}
         self.focused = None
-        self.trace = []
         self.seed = 0
         self.elapsed = 0.0
         self.watch = "Live"
@@ -471,7 +467,7 @@ class Console(QMainWindow):
         self.plots = {}
         self.layers = {}
         ticks = QFont("Segoe UI", 8)
-        for view in signals.VIEWS + ("Emission",):
+        for view in signals.VIEWS:
             plot = pg.PlotWidget()
             plot.setMouseEnabled(x=True, y=False)
             plot.setMenuEnabled(False)
@@ -493,23 +489,13 @@ class Console(QMainWindow):
             count = (2 if view == "Train" else 1) if view in DRIVE_VIEWS else 0
             self.layers[view] = {"note": note, "dims": [Dimension(plot) for _ in range(count)]}
             self.plots[view] = plot
-        self.plots["Emission"].setMinimumHeight(150)
         self.pages = QStackedWidget()
         for views in PAGES.values():
             self.pages.addWidget(PlotGrid([self.plots[view] for view in views]))
-        stack = QSplitter(Qt.Vertical)
-        stack.setHandleWidth(8)
-        stack.addWidget(self.pages)
-        stack.addWidget(self.plots["Emission"])
-        stack.setStretchFactor(0, 5)
-        stack.setStretchFactor(1, 2)
-        stack.setCollapsible(0, False)
-        box.addWidget(stack, 1)
+        box.addWidget(self.pages, 1)
         return frame
 
     def toggle_plot(self, view):
-        if view == "Emission":
-            return
         self.focused = None if self.focused == view else view
         for views in PAGES.values():
             for name in views:
@@ -629,7 +615,6 @@ class Console(QMainWindow):
         if self.counting or self.firing:
             self.cutoff("Protocol changed during emission")
         else:
-            self.trace = []
             if self.watch == "On fire" and self.source.currentIndex() != 2 and self.capture is not None:
                 self.capture = None
                 self.capture_note = "protocol changed since the last shot"
@@ -665,7 +650,6 @@ class Console(QMainWindow):
         self.paint_verdict(r)
         self.paint_lights(r)
         self.paint_emission()
-        self.render_emission()
 
     def paint_fields(self, r):
         p = self.protocol()
@@ -831,8 +815,6 @@ class Console(QMainWindow):
         if self.firing:
             self.shot_time = datetime.now()
         self.measured = signals.analyze(capture, protocol) if signals.valid(protocol) else None
-        if self.firing and self.measured is not None and self.measured["vpk"] is not None:
-            self.trace.append((self.elapsed, self.measured["vpk"]))
         self.render_plots()
         self.paint_lights(self.result)
 
@@ -1015,44 +997,6 @@ class Console(QMainWindow):
             if index < len(spec["lines"]):
                 self.paint_line(line, spec["lines"][index] * ys, line_color, labels[index] if index < len(labels) else "")
 
-    def render_emission(self):
-        c = self.colors
-        plot = self.plots["Emission"]
-        items = self.layers["Emission"]
-        if "plan" not in items:
-            items["trace"] = plot.plot()
-            items["plan"] = plot.plot()
-            items["threshold"] = self.threshold_line(plot)
-            items["now"] = pg.InfiniteLine(angle=90, movable=False)
-            plot.addItem(items["now"])
-        protocol = self.protocol()
-        total = max(protocol["duration_s"], 1e-9)
-        drive = protocol["drive_v"]
-        threshold = self.result["v_threshold"] if self.result and math.isfinite(self.result["v_threshold"]) else 0
-        items["plan"].setData([0, total], [drive, drive], pen=pg.mkPen(c["primary"], width=2.2))
-        items["threshold"].setVisible(bool(threshold))
-        self.paint_line(items["threshold"], threshold, RED, f"threshold {threshold:.2f} V")
-        peaks = [0.0]
-        if self.trace:
-            t, v = np.array(self.trace).T
-            items["trace"].setData(t, v, pen=pg.mkPen(c["measured"], width=1.5))
-            peaks.append(float(v.max()))
-        else:
-            items["trace"].setData([], [])
-        items["now"].setVisible(self.phase in ("FIRING", "DONE", "CUT"))
-        items["now"].setPos(self.elapsed)
-        items["now"].setPen(pg.mkPen(RED if self.phase == "CUT" else GREEN, width=2))
-        plot.setXRange(0, total, padding=0)
-        plot.setYRange(0, max([drive, threshold] + peaks) * 1.45 or 1, padding=0)
-        if self.phase == "FIRING":
-            pulses = self.result["pulses"]
-            note = f"{self.elapsed:.1f} s, pulse {min(int(self.elapsed * protocol['prf_hz']) + 1, pulses)} / {pulses}"
-        elif self.phase in ("DONE", "CUT"):
-            note = f"{self.phase.lower()} at {self.elapsed:.1f} s"
-        else:
-            note = f"planned {total:g} s at {drive:.2f} V"
-        self.label_plot("Emission", "Time since start (s)", "Peak drive (V)", note)
-
     def measured_summary(self):
         m = self.measured
         parts = []
@@ -1206,7 +1150,6 @@ class Console(QMainWindow):
         self.refused = False
         self.counting = True
         self.t0 = time.monotonic()
-        self.trace = []
         self.seed = 0
         self.elapsed = 0.0
         self.phase = "ARMED"
@@ -1276,18 +1219,14 @@ class Console(QMainWindow):
         self.paint_emission()
         self.sync_scope()
         self.render_plots()
-        self.render_emission()
 
     def sample_live(self, elapsed):
-        """One 100 ms frame of the sonication: fresh simulated record, peak drive appended to the trace."""
+        """One 100 ms frame of the sonication with a fresh simulated record."""
         self.seed += 1
         self.elapsed = elapsed
         if self.source.currentIndex() == 0:
             self.update_signal()
-            if self.measured is not None and self.measured["vpk"] is not None:
-                self.trace.append((elapsed, self.measured["vpk"]))
             self.paint_lights(self.result)
-        self.render_emission()
 
     def toggle_estop(self):
         self.estop = not self.estop
