@@ -7,6 +7,9 @@ import numpy as np
 
 TRAIN_POINTS = 2000
 CARRIER_POINTS = 2048
+TEST_TONE_HZ = 500e3
+LINE_NOISE_V = 0.004
+QUIET_V = 0.05
 VIEWS = ("Train", "Pulse", "Carrier", "Spectrum", "Pressure", "Intensity")
 
 
@@ -124,6 +127,9 @@ def plot_spec(view, protocol, result, limits, capture=None):
     data = theory_burst(protocol) if capture is None else need(capture.get("carrier"), "capture too slow for the carrier")
     if data is None:
         return spec
+    if capture is not None and np.ptp(data[1]) < 2 * QUIET_V:
+        spec["missing"] = "no signal on the line"
+        return spec
     result_db = need(spectrum(*data), "signal too weak")
     if result_db is not None:
         spec["curves"] = [result_db]
@@ -188,8 +194,29 @@ def demo_capture(protocol, seed=0):
         pulse_env = np.maximum(pulse_env, _ring_envelope(tt - k * period, width, tau))
     tp = np.linspace(*pulse_window(protocol), TRAIN_POINTS)
     single = _ring_envelope(tp, width, tau)
-    return {"source": "demo", "carrier": (t, v), "train": _demo_envelope(tt, pulse_env, amplitude, rng),
+    return {"source": "sim", "carrier": (t, v), "train": _demo_envelope(tt, pulse_env, amplitude, rng),
             "pulse": _demo_envelope(tp, single, amplitude, rng)}
+
+
+def simulate_line(protocol, state, seed=0):
+    """Simulated scope on the amplifier output: noise when idle, the planned bursts when firing, the test tone."""
+    if state == "firing":
+        return demo_capture(protocol, seed)
+    rng = np.random.default_rng(seed)
+    level = 1.0 if state == "test" else 0.0
+    fs = 50 * protocol["f0_mhz"] * 1e6
+    t = (np.arange(CARRIER_POINTS) - 0.15 * CARRIER_POINTS) / fs
+    phase = rng.uniform(0, 2 * np.pi)
+    v = level * np.sin(2 * np.pi * TEST_TONE_HZ * t + phase) + rng.normal(0, LINE_NOISE_V, t.size)
+    tt = np.linspace(*train_window(protocol), TRAIN_POINTS)
+    tp = np.linspace(*pulse_window(protocol), TRAIN_POINTS)
+    return {"source": "sim", "carrier": (t, v), "train": _flat(tt, level, rng), "pulse": _flat(tp, level, rng)}
+
+
+def _flat(t, level, rng):
+    """Min/max record of a constant amplitude with noise."""
+    spread = np.abs(rng.normal(0, LINE_NOISE_V, (2, t.size))) + 2 * LINE_NOISE_V
+    return t, -level - spread[1], level + spread[0]
 
 
 def _demo_envelope(t, env, amplitude, rng):
@@ -256,6 +283,8 @@ def analyze(capture, protocol):
     if train is not None:
         t, bottom, top = train
         out["vpk"] = float(max(top.max(), -bottom.min()))
+        if out["vpk"] < QUIET_V:
+            return out
         env = (top - bottom) / 2
         on = env > 0.5 * env.max()
         rises = np.where(on[1:] & ~on[:-1])[0] + 1
@@ -271,7 +300,8 @@ def analyze(capture, protocol):
         peak = np.abs(v).max()
         if out["vpk"] is None:
             out["vpk"] = float(peak)
-        out["f_mhz"] = _carrier_mhz(t, v)
+        if peak >= QUIET_V:
+            out["f_mhz"] = _carrier_mhz(t, v)
     return out
 
 
@@ -293,33 +323,39 @@ class Ad3Scope:
 
     def __init__(self):
         self.dwf = ctypes.cdll.LoadLibrary("dwf.dll")
+        self.handle = None
 
     def error(self):
         text = ctypes.create_string_buffer(512)
         self.dwf.FDwfGetLastErrorMsg(text)
         return " ".join(text.value.decode(errors="ignore").split()) or "unknown error"
 
-    def capture(self, protocol, ratio):
-        dwf = self.dwf
+    def open(self):
         handle = ctypes.c_int()
-        dwf.FDwfDeviceOpen(ctypes.c_int(-1), ctypes.byref(handle))
+        self.dwf.FDwfDeviceOpen(ctypes.c_int(-1), ctypes.byref(handle))
         if handle.value == 0:
             raise RuntimeError("AD3 not available (close WaveForms or stop the test tir): " + self.error())
-        try:
-            expected = max(protocol["drive_v"] / ratio, 0.05)
-            f = protocol["f0_mhz"] * 1e6
-            fast = self._acquire(handle, min(50 * f, 100e6), CARRIER_POINTS, 0, expected, 0.35, 1.0)
-            t, v = fast
-            period = 1 / protocol["prf_hz"]
-            rate = 2 * TRAIN_POINTS / (2.5 * period)
-            slow = self._acquire(handle, rate, 2 * TRAIN_POINTS, 2, expected, 0.4, 2 * period + 0.5)
-            train = self._pairs(slow, ratio)
-            width = protocol["pulse_ms"] / 1000
-            rate = min(2 * TRAIN_POINTS / (1.6 * width), 100e6)
-            pulse = self._acquire(handle, rate, 2 * TRAIN_POINTS, 2, expected, 0.375, period + 0.5)
-            return {"source": "ad3", "carrier": (t, v * ratio), "train": train, "pulse": self._pairs(pulse, ratio)}
-        finally:
-            dwf.FDwfDeviceClose(handle)
+        self.handle = handle
+
+    def close(self):
+        if self.handle is not None:
+            self.dwf.FDwfDeviceClose(self.handle)
+            self.handle = None
+
+    def capture(self, protocol, ratio):
+        """Carrier, pulse train and single pulse records, the device being already open."""
+        handle = self.handle
+        expected = max(protocol["drive_v"] / ratio, 0.05)
+        f = protocol["f0_mhz"] * 1e6
+        t, v = self._acquire(handle, min(50 * f, 100e6), CARRIER_POINTS, 0, expected, 0.35, 1.0)
+        period = 1 / protocol["prf_hz"]
+        rate = 2 * TRAIN_POINTS / (2.5 * period)
+        slow = self._acquire(handle, rate, 2 * TRAIN_POINTS, 2, expected, 0.4, 2 * period + 0.5)
+        width = protocol["pulse_ms"] / 1000
+        rate = min(2 * TRAIN_POINTS / (1.6 * width), 100e6)
+        pulse = self._acquire(handle, rate, 2 * TRAIN_POINTS, 2, expected, 0.375, period + 0.5)
+        return {"source": "ad3", "carrier": (t, v * ratio), "train": self._pairs(slow, ratio),
+                "pulse": self._pairs(pulse, ratio)}
 
     @staticmethod
     def _pairs(record, ratio):

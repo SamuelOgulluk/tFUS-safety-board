@@ -7,7 +7,7 @@ import sys
 import time
 from datetime import datetime
 
-from PySide6.QtCore import QLocale, Qt, QTimer
+from PySide6.QtCore import QLocale, Qt, QThread, QTimer, Signal
 from PySide6.QtGui import QColor, QFont, QWindow
 from PySide6.QtWidgets import (
     QApplication, QButtonGroup, QCheckBox, QComboBox, QDoubleSpinBox, QFileDialog, QFrame, QGridLayout, QHBoxLayout,
@@ -23,7 +23,9 @@ import signals
 import waveforms
 from widgets import AMBER, GREEN, PALETTES, RED, Dimension, Gauge, PlotGrid, card, fmt, label, repolish, tint
 
-SOURCES = ["Demo (simulated)", "AD3 scope CH1", "CSV file"]
+SOURCES = ["Simulation", "AD3 scope CH1", "CSV file"]
+WATCH = {"Live": "The scope runs all the time and shows what is on the amplifier output right now.",
+         "On fire": "The scope records only during the sonication, then keeps the last shot on screen."}
 PROBES = [("CTX-500  0.50 MHz", 0.50), ("CTX-250  0.25 MHz", 0.25), ("CTX-1000  1.00 MHz", 1.00)]
 FORMULAS = {"mi": "MI = p / sqrt(f0)", "isppa": "ISPPA = p² / (2 rho c)", "ispta": "ISPTA = ISPPA x duty cycle"}
 TIPS = {
@@ -61,6 +63,35 @@ def finite(value):
     return value
 
 
+class ScopeWorker(QThread):
+    """AD3 acquisitions in a loop, off the interface thread; protocol and ratio can be swapped while it runs."""
+    captured = Signal(object)
+    failed = Signal(str)
+
+    def __init__(self, protocol, ratio):
+        super().__init__()
+        self.protocol = protocol
+        self.ratio = ratio
+
+    def run(self):
+        try:
+            scope = signals.Ad3Scope()
+            scope.open()
+        except (OSError, RuntimeError) as err:
+            self.failed.emit(str(err))
+            return
+        try:
+            while not self.isInterruptionRequested():
+                if signals.valid(self.protocol):
+                    self.captured.emit(scope.capture(self.protocol, self.ratio))
+                else:
+                    self.msleep(200)
+        except (OSError, RuntimeError) as err:
+            self.failed.emit(str(err))
+        finally:
+            scope.close()
+
+
 class Console(QMainWindow):
 
     def __init__(self):
@@ -93,6 +124,10 @@ class Console(QMainWindow):
         self.trace = []
         self.seed = 0
         self.elapsed = 0.0
+        self.watch = "Live"
+        self.shot_time = None
+        self.scope = None
+        self.retired = []
         self.setWindowTitle("tFUS safety console")
         screen = QApplication.primaryScreen().availableGeometry()
         self.resize(min(1600, int(0.9 * screen.width())), min(960, int(0.9 * screen.height())))
@@ -109,6 +144,8 @@ class Console(QMainWindow):
         self.setCentralWidget(root)
         self.clock = QTimer(self, interval=100, timeout=self.on_tick)
         self.clock.start()
+        self.scope_clock = QTimer(self, interval=200, timeout=self.refresh_live)
+        self.scope_clock.start()
         self.mbn_clock = QTimer(self, interval=1000, timeout=self.poll_mbn)
         self.mbn_clock.start()
         self.apply_theme("light")
@@ -392,6 +429,20 @@ class Console(QMainWindow):
         self.legend.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
         top.addWidget(self.legend, 1)
         top.addSpacing(8)
+        self.watch_group = QButtonGroup(self)
+        self.watch_buttons = []
+        for index, (name, tip) in enumerate(WATCH.items()):
+            button = QPushButton(name)
+            button.setCheckable(True)
+            button.setChecked(name == self.watch)
+            button.setProperty("role", "seg")
+            button.setProperty("pos", "first" if index == 0 else "last")
+            button.setToolTip(tip)
+            self.watch_group.addButton(button, index)
+            self.watch_buttons.append(button)
+            top.addWidget(button)
+        self.watch_group.idClicked.connect(self.on_watch)
+        top.addSpacing(8)
         self.source = QComboBox()
         self.source.setSizeAdjustPolicy(QComboBox.AdjustToContents)
         self.source.addItems(SOURCES)
@@ -411,7 +462,7 @@ class Console(QMainWindow):
         self.ratio.valueChanged.connect(self.on_ratio)
         top.addWidget(self.ratio)
         top.addSpacing(6)
-        self.acquire_button = QPushButton("Acquire", clicked=self.acquire)
+        self.acquire_button = QPushButton("Load CSV", clicked=self.acquire)
         top.addWidget(self.acquire_button)
         self.ratio.setVisible(False)
         self.acquire_button.setVisible(False)
@@ -477,7 +528,8 @@ class Console(QMainWindow):
         names = [
             ("fda", "FDA limits", "MI, ISPPA and ISPTA within the FDA limits in water."),
             ("drive", "Drive", "Drive amplitude against the circuit threshold."),
-            ("measured", "Measured", "Measured peak amplitude against the circuit threshold."),
+            ("measured", "Measured", "Peak amplitude on the scope against the circuit threshold.\n"
+                                     "Above it during a sonication, the emission is cut."),
             ("estop", "Subject e-stop", "Subject e-stop: must be closed to arm."),
             ("amp", "Amplifier", "Amplifier fault inputs."),
             ("mbn", "MBN frequency", "MBN simulation frequency against f0. Information only."),
@@ -578,6 +630,9 @@ class Console(QMainWindow):
             self.cutoff("Protocol changed during emission")
         else:
             self.trace = []
+            if self.watch == "On fire" and self.source.currentIndex() != 2 and self.capture is not None:
+                self.capture = None
+                self.capture_note = "protocol changed since the last shot"
         self.recompute()
 
     def on_probe(self):
@@ -674,17 +729,31 @@ class Console(QMainWindow):
     def on_source(self):
         index = self.source.currentIndex()
         self.capture = None
+        self.shot_time = None
         self.capture_note = ""
-        self.acquire_button.setText(["", "Acquire", "Load CSV"][index])
-        self.acquire_button.setVisible(index != 0)
+        self.acquire_button.setVisible(index == 2)
         self.ratio.setVisible(index != 0)
+        for button in self.watch_buttons:
+            button.setEnabled(index != 2)
         self.log("Signal source: " + self.source.currentText() + ".")
+        self.sync_scope()
+        self.recompute()
+
+    def on_watch(self, index):
+        self.watch = list(WATCH)[index]
+        self.capture = None
+        self.shot_time = None
+        self.capture_note = ""
+        self.log(f"Scope view: {self.watch}.")
+        self.sync_scope()
         self.recompute()
 
     def on_ratio(self):
-        if self.capture is not None and self.capture["source"] != "demo":
+        if self.scope is not None:
+            self.scope.ratio = self.ratio.value()
+        if self.capture is not None and self.capture["source"] == "csv":
             self.capture = None
-            self.capture_note = "probe ratio changed, acquire again"
+            self.capture_note = "probe ratio changed, load the file again"
         self.recompute()
 
     def acquire(self):
@@ -693,31 +762,87 @@ class Console(QMainWindow):
             self.capture_note = "set f0, PRF and pulse first"
             self.render_plots()
             return
+        path, _ = QFileDialog.getOpenFileName(self, "Scope export", str(safety.ROOT), "CSV (*.csv *.txt)")
+        if not path:
+            return
         try:
-            if self.source.currentIndex() == 1:
-                self.legend.setText("Acquiring from the AD3 scope...")
-                QApplication.processEvents()
-                self.capture = signals.Ad3Scope().capture(protocol, self.ratio.value())
-            else:
-                path, _ = QFileDialog.getOpenFileName(self, "Scope export", str(safety.ROOT), "CSV (*.csv *.txt)")
-                if not path:
-                    return
-                self.capture = signals.load_csv(path, protocol, self.ratio.value())
-            self.log(f"Signal captured from {self.source.currentText()}.")
-        except (OSError, RuntimeError, ValueError) as err:
+            self.capture = signals.load_csv(path, protocol, self.ratio.value())
+            self.log(f"Signal loaded from {path}.")
+        except (OSError, ValueError) as err:
             self.capture = None
-            self.capture_note = "capture failed, see the log"
-            self.log(f"Capture failed: {err}")
+            self.capture_note = "file not readable, see the log"
+            self.log(f"CSV load failed: {err}")
         self.recompute()
+
+    def watching(self):
+        """True when the scope should be recording now: always in Live, only during the sonication in On fire."""
+        return self.watch == "Live" or self.firing
+
+    def line_state(self):
+        return "firing" if self.firing else "test" if self.test_on else "idle"
 
     def update_signal(self):
         protocol = self.protocol()
         valid = signals.valid(protocol)
-        if self.source.currentIndex() == 0:
-            seed = self.seed if self.firing else 0
-            self.capture = signals.demo_capture(protocol, seed) if valid and protocol["drive_v"] > 0 else None
-            self.capture_note = "drive is 0 V" if valid else ""
+        if self.scope is not None:
+            self.scope.protocol = protocol
+        if self.source.currentIndex() == 0 and self.watching():
+            self.capture = signals.simulate_line(protocol, self.line_state(), self.seed) if valid else None
+            if self.firing:
+                self.shot_time = datetime.now()
         self.measured = signals.analyze(self.capture, protocol) if valid and self.capture else None
+        self.render_plots()
+
+    def refresh_live(self):
+        """Live view between sonications; during one, on_tick drives the refresh at its own pace."""
+        if self.firing or self.result is None or self.source.currentIndex() != 0 or self.watch != "Live":
+            return
+        self.seed += 1
+        self.update_signal()
+        self.paint_lights(self.result)
+
+    def sync_scope(self):
+        """Runs the AD3 acquisition thread only while the selected view needs it."""
+        wanted = self.source.currentIndex() == 1 and self.watching()
+        if wanted and self.scope is None:
+            for old in self.retired:
+                old.wait()
+            self.retired = []
+            self.scope = ScopeWorker(self.protocol(), self.ratio.value())
+            self.scope.captured.connect(self.on_scope)
+            self.scope.failed.connect(self.on_scope_error)
+            self.scope.start()
+        elif not wanted and self.scope is not None:
+            self.stop_scope()
+
+    def stop_scope(self):
+        """Asks the thread to stop after its current record, without blocking the interface."""
+        scope, self.scope = self.scope, None
+        if scope is not None:
+            scope.captured.disconnect(self.on_scope)
+            scope.failed.disconnect(self.on_scope_error)
+            scope.requestInterruption()
+            self.retired = [old for old in self.retired if old.isRunning()] + [scope]
+
+    def on_scope(self, capture):
+        protocol = self.protocol()
+        self.capture = capture
+        self.capture_note = ""
+        if self.firing:
+            self.shot_time = datetime.now()
+        self.measured = signals.analyze(capture, protocol) if signals.valid(protocol) else None
+        if self.firing and self.measured is not None and self.measured["vpk"] is not None:
+            self.trace.append((self.elapsed, self.measured["vpk"]))
+        self.render_plots()
+        self.paint_lights(self.result)
+
+    def on_scope_error(self, message):
+        if self.scope is not None:
+            self.retired.append(self.scope)
+        self.scope = None
+        self.capture = None
+        self.capture_note = "AD3 unavailable, see the log"
+        self.log("AD3 scope: " + message)
         self.render_plots()
 
     def render_plots(self, *_):
@@ -828,17 +953,31 @@ class Console(QMainWindow):
             self.legend.setToolTip("")
             return
         swatch = "<span style='color:{}; font-size:13pt; font-weight:bold'>▬</span>"
-        theory = f"{swatch.format(c['primary'])} " + ("Planned wave (drawn at 1 V until Drive is set)"
-                                                      if protocol["drive_v"] <= 0 else "Planned wave")
-        if self.capture is None:
-            measured = f"{swatch.format(c['measured'])} Measured: {self.capture_note or 'no capture yet'}"
+        theory = f"{swatch.format(c['primary'])} " + ("Planned (shape at 1 V)" if protocol["drive_v"] <= 0 else "Planned")
+        name = "Simulated" if self.source.currentIndex() == 0 else "Measured"
+        measured = f"{swatch.format(c['measured'])} {name}: <b>{self.scope_status()}</b>"
+        if self.measured is None:
             self.legend.setToolTip("")
         else:
-            demo = " (demo, live while firing)" if self.capture["source"] == "demo" else ""
-            measured = f"{swatch.format(c['measured'])} Measured{demo}"
             summary = self.measured_summary()
             self.legend.setToolTip((f"<b>{summary}</b><br><br>" if summary else "") + self.measured_text(protocol))
         self.legend.setText(f"{theory}&nbsp;&nbsp;&nbsp;{measured}")
+
+    def scope_status(self):
+        source = self.source.currentIndex()
+        if source == 2:
+            return "CSV file" if self.capture is not None else self.capture_note or "load a scope export"
+        if self.capture is None and self.capture_note:
+            return self.capture_note
+        if self.watch == "Live":
+            if source == 1:
+                return "live" if self.capture is not None else "live, waiting for the AD3"
+            return {"idle": "live, line idle", "test": "live, test tone 500 kHz", "firing": "live, firing"}[self.line_state()]
+        if self.firing:
+            return "recording the shot"
+        if self.capture is not None and self.shot_time is not None:
+            return f"last shot at {self.shot_time:%H:%M:%S}"
+        return "waiting for a shot"
 
     def threshold_line(self, plot):
         line = pg.InfiniteLine(angle=0, movable=False, label=" ", labelOpts={"position": 0.98, "anchors": [(1, 1), (1, 1)]})
@@ -980,8 +1119,8 @@ class Console(QMainWindow):
         if self.measured is None or self.measured["vpk"] is None:
             self.paint_light("measured", "idle", "no capture")
         else:
-            demo = " (demo)" if self.capture["source"] == "demo" else ""
-            self.paint_light("measured", "bad" if self.measured_over() else "ok", f"{self.measured['vpk']:.2f} V{demo}")
+            sim = " (sim)" if self.capture["source"] == "sim" else ""
+            self.paint_light("measured", "bad" if self.measured_over() else "ok", f"{self.measured['vpk']:.2f} V{sim}")
         self.paint_light("estop", "ok" if self.estop else "bad", "closed" if self.estop else "open")
         amp_ok = not self.fault_thermal.isChecked() and not self.fault_over.isChecked()
         self.paint_light("amp", "ok" if amp_ok else "bad", "ready" if amp_ok else "fault")
@@ -1045,7 +1184,7 @@ class Console(QMainWindow):
             return r["errors"][0]
         if not r["ok"]:
             return r["failures"][0]
-        if self.measured_over():
+        if self.firing and self.measured_over():
             return f"Measured amplitude {self.measured['vpk']:.2f} V is above the circuit threshold {r['v_threshold']:.2f} V."
         if not self.estop:
             return "Subject e-stop is open."
@@ -1072,6 +1211,11 @@ class Console(QMainWindow):
         self.elapsed = 0.0
         self.phase = "ARMED"
         self.outcome = ""
+        if self.watch == "On fire" and self.source.currentIndex() != 2:
+            self.capture = None
+            self.shot_time = None
+            self.capture_note = ""
+            self.update_signal()
         self.log(f"Armed: {self.drive.value():.2f} V, threshold {self.result['v_threshold']:.2f} V, {self.duration.value():g} s.")
         self.paint_emission()
 
@@ -1093,8 +1237,7 @@ class Console(QMainWindow):
         self.note = why
         self.outcome = "Cut: " + why
         self.log("Emission cut: " + why)
-        self.paint_emission()
-        self.render_emission()
+        self.end_shot()
 
     def on_tick(self):
         if not (self.counting or self.firing):
@@ -1114,6 +1257,7 @@ class Console(QMainWindow):
             self.phase = "FIRING"
             self.log("Emission started (simulated).")
             self.paint_emission()
+            self.sync_scope()
             return
         total = self.duration.value()
         if elapsed >= total:
@@ -1122,14 +1266,20 @@ class Console(QMainWindow):
             self.phase = "DONE"
             self.outcome = "Completed within limits"
             self.log(f"Emission completed: {total:g} s, {self.result['pulses']} pulses.")
-            self.paint_emission()
-            self.render_emission()
+            self.end_shot()
         else:
             self.paint_status(elapsed)
             self.sample_live(elapsed)
 
+    def end_shot(self):
+        """Back to the idle line in Live, last shot kept on screen in On fire."""
+        self.paint_emission()
+        self.sync_scope()
+        self.render_plots()
+        self.render_emission()
+
     def sample_live(self, elapsed):
-        """One 100 ms frame of the simulated emission: fresh demo capture, peak drive appended to the trace."""
+        """One 100 ms frame of the sonication: fresh simulated record, peak drive appended to the trace."""
         self.seed += 1
         self.elapsed = elapsed
         if self.source.currentIndex() == 0:
@@ -1321,7 +1471,11 @@ class Console(QMainWindow):
 
     def closeEvent(self, event):
         self.clock.stop()
+        self.scope_clock.stop()
         self.mbn_clock.stop()
+        self.stop_scope()
+        for scope in self.retired:
+            scope.wait()
         if self.test_on:
             waveforms.sine("stop")
         self.bridge.stop()
