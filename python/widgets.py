@@ -2,20 +2,20 @@
 
 import math
 
-from PySide6.QtCore import QRectF, Qt
+from PySide6.QtCore import QRectF, QSize, Qt
 from PySide6.QtGui import QColor, QFont, QPainter
 from PySide6.QtWidgets import QFrame, QGridLayout, QLabel, QWidget
 import pyqtgraph as pg
 
 PALETTES = {
-    "light": {"page": "#bcc5d1", "card": "#f8fafc", "border": "#7d8a9c", "text": "#05080f", "muted": "#2b3648",
-              "primary": "#1d4ed8", "field": "#ffffff", "track": "#c2cad6", "ok": "#15803d", "hover": "#dde4ee",
-              "measured": "#e04f00", "grid": 0.4, "section": "#1e3a8a", "plot": "#ffffff",
+    "light": {"page": "#97a3b5", "card": "#f8fafc", "border": "#4a5668", "text": "#05080f", "muted": "#2b3648",
+              "primary": "#1d4ed8", "field": "#ffffff", "track": "#b8c1ce", "ok": "#15803d", "hover": "#dde4ee",
+              "measured": "#e04f00", "grid": 0.45, "section": "#1e3a8a", "plot": "#ffffff", "rule": "#9aa5b5",
               "ok_bg": "#d3f0dd", "ok_fg": "#14532d", "bad_bg": "#fcd9d9", "bad_fg": "#991b1b",
               "warn_bg": "#fde6b0", "warn_fg": "#7c3a03", "info_bg": "#d6e2fb", "info_fg": "#1e40af"},
-    "dark": {"page": "#070b16", "card": "#121a2b", "border": "#3a4766", "text": "#eef2f7", "muted": "#aeb8c9",
-             "primary": "#3b82f6", "field": "#0b1120", "track": "#2f3a55", "ok": "#22c55e", "hover": "#1c2740",
-             "measured": "#fb923c", "grid": 0.25, "section": "#93b4ff", "plot": "#0d1424",
+    "dark": {"page": "#02040a", "card": "#151e33", "border": "#5a6990", "text": "#eef2f7", "muted": "#aeb8c9",
+             "primary": "#3b82f6", "field": "#0a1020", "track": "#2f3a55", "ok": "#22c55e", "hover": "#1f2b47",
+             "measured": "#fb923c", "grid": 0.3, "section": "#93b4ff", "plot": "#0c1322", "rule": "#34405e",
              "ok_bg": "#0f2a1c", "ok_fg": "#4ade80", "bad_bg": "#3a1518", "bad_fg": "#f87171",
              "warn_bg": "#36290f", "warn_fg": "#fbbf24", "info_bg": "#13234a", "info_fg": "#93b4ff"},
 }
@@ -116,6 +116,19 @@ class PlotGrid(QWidget):
 
     def resizeEvent(self, event):
         super().resizeEvent(event)
+        self.fit()
+
+    def showEvent(self, event):
+        super().showEvent(event)
+        self.fit()
+        self.updateGeometry()
+
+    def minimumSizeHint(self):
+        return super().minimumSizeHint() if self.isVisible() else QSize(0, 0)
+
+    def fit(self):
+        if not self.isVisible():
+            return
         count = len(self.plots)
         width, height = max(self.width(), 1), max(self.height(), 1)
 

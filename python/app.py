@@ -203,7 +203,7 @@ class Console(QMainWindow):
         scroll.setWidgetResizable(True)
         scroll.setFrameShape(QFrame.NoFrame)
         scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
-        scroll.setMinimumWidth(290)
+        scroll.setMinimumWidth(inner.minimumSizeHint().width() + 10)
         return scroll
 
     def build_command(self):
@@ -300,7 +300,10 @@ class Console(QMainWindow):
         row = 0
         for index, (title, rows) in enumerate(sections):
             if index:
-                grid.setRowMinimumHeight(row, 6)
+                rule = QFrame(objectName="rule")
+                rule.setFixedHeight(1)
+                grid.addWidget(rule, row, 0, 1, 2, Qt.AlignVCenter)
+                grid.setRowMinimumHeight(row, 14)
                 row += 1
             medium = self.limits["medium"]
             tip = (f"Safety is computed in free-field {medium['name']} (rho = {medium['rho_kg_m3']} kg/m3, "
@@ -314,7 +317,7 @@ class Console(QMainWindow):
                 if isinstance(widget, QComboBox):
                     widget.setFixedWidth(150)
                 elif not isinstance(widget, QLabel):
-                    widget.setFixedWidth(120)
+                    widget.setFixedWidth(100)
                 grid.addWidget(widget, row, 1, Qt.AlignRight)
                 row += 1
         grid.setColumnStretch(0, 1)
@@ -761,7 +764,8 @@ class Console(QMainWindow):
                 span = ((-0.03 * top if low >= 0 else -top) * ys, top * ys)
             xs, xp = pg.siScale(max(abs(value) for value in theory["xrange"]))
             unit = "dB re peak" if view == "Spectrum" else f"{yp}{theory['y'][1]}"
-            labels = [f"{LINE_NAMES[view]} {theory['lines'][0] * ys:.3g} {unit}"] if theory["lines"] else []
+            digits = ".2f" if unit == "V" else ".3g"
+            labels = [f"{LINE_NAMES[view]} {theory['lines'][0] * ys:{digits}} {unit}"] if theory["lines"] else []
             measured_labels = [f"measured ISPTA {measured['lines'][0] * ys:.3g} {unit}"] if measured and measured["lines"] else []
             self.draw(view, "measured", measured or empty, pg.mkPen(c["measured"], width=1.5), c["measured"], xs, ys,
                       measured_labels)
@@ -1258,8 +1262,9 @@ class Console(QMainWindow):
         self.theme_button.setText("Dark" if name == "light" else "Light")
         self.setStyleSheet(f"""
             QMainWindow, QWidget#page {{ background: {c['page']}; }}
-            QFrame#header {{ background: {c['card']}; border-bottom: 1px solid {c['border']}; }}
+            QFrame#header {{ background: {c['card']}; border-bottom: 2px solid {c['border']}; }}
             QFrame#card {{ background: {c['card']}; border: 1px solid {c['border']}; border-radius: 8px; }}
+            QFrame#rule {{ background: {c['rule']}; border: none; }}
             QLabel {{ color: {c['text']}; background: transparent; border: none; }}
             QLabel[role="muted"] {{ color: {c['muted']}; }}
             QLabel[role="section"] {{ color: {c['section']}; }}
