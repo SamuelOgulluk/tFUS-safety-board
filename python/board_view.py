@@ -77,9 +77,7 @@ class BoardPanel(QWidget):
         self.seen = 0
         self.extremes = [[math.inf, -math.inf] for _ in range(8)]
         self.window = 60
-        self.stop_since = None
-        self.stop_tries = 0
-        self.stop_acked = False
+        self.pending = {}
         self.stop_check = None
         self.paused = False
         self.record = None
@@ -431,37 +429,34 @@ class BoardPanel(QWidget):
         self.log(f"Safety board: {board.COMMANDS[kind]} sent.")
 
     def emergency(self):
-        """STOP cuts on any firmware, then ESTOP latches the STOP fault until CLEAR."""
+        """Immediate firmware STOP: works on any firmware, Out and CONFIG_VALID low so CLEAR_N falls."""
+        return self.urge(board.STOP)
+
+    def latch(self):
+        """ESTOP: latches the STOP fault, the board stays in FAULT until CLEAR."""
+        return self.urge(board.ESTOP)
+
+    def urge(self, kind):
         if self.link is None:
-            self.link_note.setText("Emergency stop: board not connected, nothing sent.")
+            self.link_note.setText(f"{board.COMMANDS[kind]}: board not connected, nothing sent.")
             return False
-        self.stop_since = time.monotonic()
-        self.stop_tries = 0
-        self.stop_acked = False
         self.stop_check = None
-        self.send_stop()
+        self.pending[kind] = [time.monotonic(), 1]
+        self.link.send(kind)
         return True
 
-    def send_stop(self):
-        self.stop_tries += 1
-        if self.link is not None:
-            self.link.send(board.STOP)
-            self.link.send(board.ESTOP)
-
     def watch_stop(self):
-        """STOP and ESTOP are idempotent, so both are resent every tick until ESTOP is answered."""
-        if self.stop_since is None:
-            return
-        if self.stop_tries < 5:
-            self.send_stop()
-            return
-        self.stop_since = None
-        if self.stop_acked:
-            self.stop_check = (time.monotonic(), False)
-            self.log("Emergency stop: STOP acknowledged but no answer to ESTOP, the stop is NOT latched.")
-            return
-        self.link_note.setText("Emergency stop NOT acknowledged by the board.")
-        self.log("EMERGENCY STOP NOT ACKNOWLEDGED after 5 tries: use the physical stop and check the link.")
+        """STOP and ESTOP are idempotent, so they are resent every tick until answered."""
+        for kind, entry in list(self.pending.items()):
+            if entry[1] < 5:
+                entry[1] += 1
+                if self.link is not None:
+                    self.link.send(kind)
+                continue
+            del self.pending[kind]
+            name = board.COMMANDS[kind]
+            self.link_note.setText(f"{name} NOT acknowledged by the board.")
+            self.log(f"EMERGENCY {name} NOT ACKNOWLEDGED after 5 tries: use the physical stop and check the link.")
 
     def check_stop(self, status):
         if self.stop_check is None or status["received"] <= self.stop_check[0]:
@@ -478,16 +473,16 @@ class BoardPanel(QWidget):
                      f"faults=0x{status['faults']:05x}, inputs=0x{status['inputs']:02x}.")
 
     def on_stop_reply(self, reply):
-        delay = (time.monotonic() - self.stop_since) * 1000
+        kind = reply["command"]
+        delay = (time.monotonic() - self.pending.pop(kind)[0]) * 1000
         state = board.state_name(reply["state"])
-        if reply["command"] == board.STOP:
-            if self.stop_acked:
-                return
-            self.stop_acked = True
-            self.log(f"Emergency stop: STOP acknowledged in {delay:.0f} ms, state {state}. Out and CONFIG_VALID are "
-                     "low: CLEAR_N clears ARMED, the gate is blanked.")
+        if kind == board.STOP:
+            text = f"Emergency stop: STOP acknowledged in {delay:.0f} ms, state {state}."
+            self.link_note.setText(text)
+            self.log(f"{text} Out and CONFIG_VALID are low: CLEAR_N clears ARMED, the gate is blanked.")
+            if board.ESTOP not in self.pending:
+                self.stop_check = (time.monotonic(), False)
             return
-        self.stop_since = None
         self.stop_check = (time.monotonic(), reply["ok"])
         if reply["ok"]:
             text = f"Emergency stop latched in {delay:.0f} ms: FAULT until Clear faults."
@@ -509,7 +504,7 @@ class BoardPanel(QWidget):
         if reply["command"] == board.HEARTBEAT:
             return
         if reply["command"] in (board.STOP, board.ESTOP):
-            if self.stop_since is not None:
+            if reply["command"] in self.pending:
                 self.on_stop_reply(reply)
             return
         verdict = "accepted" if reply["ok"] else "refused"

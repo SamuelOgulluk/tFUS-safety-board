@@ -11,7 +11,7 @@ from PySide6.QtCore import QLocale, Qt, QThread, QTimer, Signal
 from PySide6.QtGui import QColor, QFont, QKeySequence, QShortcut, QWindow
 from PySide6.QtWidgets import (
     QApplication, QButtonGroup, QCheckBox, QComboBox, QDoubleSpinBox, QFileDialog, QFrame, QGridLayout, QHBoxLayout,
-    QLabel, QLineEdit, QMainWindow, QPlainTextEdit, QPushButton, QScrollArea, QSizePolicy, QSplitter, QStackedWidget,
+    QLabel, QLineEdit, QMainWindow, QMessageBox, QPlainTextEdit, QPushButton, QScrollArea, QSizePolicy, QSplitter, QStackedWidget,
     QTabWidget, QVBoxLayout, QWidget,
 )
 import numpy as np
@@ -136,6 +136,7 @@ class Console(QMainWindow):
         self.shot_time = None
         self.scope = None
         self.retired = []
+        self.confirming = False
         self.setWindowTitle("tFUS safety console")
         screen = QApplication.primaryScreen().availableGeometry()
         self.resize(min(1600, int(0.9 * screen.width())), min(960, int(0.9 * screen.height())))
@@ -200,12 +201,12 @@ class Console(QMainWindow):
         emergency = QPushButton("EMERGENCY STOP", clicked=self.emergency)
         emergency.setObjectName("emergency")
         emergency.setFixedHeight(34)
-        emergency.setToolTip("Esc. Sends STOP then ESTOP to the safety board firmware (resent until answered): Out and "
-                             "CONFIG_VALID go low,\nso CLEAR_N falls, the ARMED latch clears and the gate is blanked. "
-                             "The board stays in FAULT (STOP) until Clear faults.\nAlso stops the console emission. "
-                             "Re-arming then needs a new configuration and the physical arm key.")
+        emergency.setToolTip("Esc. Stops at once: firmware STOP (resent until acknowledged), Out and CONFIG_VALID low,\n"
+                             "so CLEAR_N falls, the ARMED latch clears and the gate is blanked; the console emission "
+                             "stops too.\nThen asks for confirmation to latch the board in FAULT (ESTOP) until Clear "
+                             "faults.")
         row.addWidget(emergency)
-        QShortcut(QKeySequence(Qt.Key_Escape), self, activated=self.emergency, context=Qt.ApplicationShortcut)
+        QShortcut(QKeySequence(Qt.Key_Escape), self, activated=self.emergency, context=Qt.WindowShortcut)
         self.theme_button = QPushButton(clicked=self.toggle_theme)
         self.theme_button.setProperty("role", "ghost")
         self.theme_button.setFixedWidth(70)
@@ -1317,15 +1318,41 @@ class Console(QMainWindow):
         self.paint_emission()
 
     def emergency(self):
-        """Hardware stop first, through the safety board firmware, then the software emission."""
+        """Cut at once (firmware STOP, then the console), and only then ask whether to latch the board."""
         sent = self.board.emergency()
         self.stop_tone()
-        if sent:
-            self.log("EMERGENCY STOP: STOP and ESTOP sent to the safety board, waiting for its answer.")
-        else:
-            self.log("EMERGENCY STOP: safety board not connected, hardware stop NOT sent. Use the physical stop.")
         if self.counting or self.firing:
             self.cutoff("Emergency stop" + ("" if sent else " (safety board not connected)"))
+        if self.confirming:
+            return
+        self.confirming = True
+        try:
+            if not sent:
+                self.log("EMERGENCY STOP: safety board not connected, hardware stop NOT sent. Use the physical stop.")
+                QMessageBox.warning(self, "Emergency stop", "The console emission is stopped.\n\nThe safety board is "
+                                    "NOT connected: no hardware stop was sent. Use the physical stop if needed.")
+                return
+            self.log("EMERGENCY STOP: emission stopped, STOP sent to the safety board.")
+            box = QMessageBox(QMessageBox.Warning, "Emergency stop", "Emission stopped. The safety board received "
+                              "STOP: Out and CONFIG_VALID are low, CLEAR_N has dropped the arming.", parent=self)
+            box.setInformativeText("Are you sure you want an emergency stop?\nThe board will stay in FAULT and refuse "
+                                   "any configuration until Clear faults in the Safety board tab.")
+            latch = box.addButton("Yes, emergency stop", QMessageBox.DestructiveRole)
+            plain = box.addButton("No, plain stop", QMessageBox.RejectRole)
+            latch.setProperty("role", "danger")
+            plain.setProperty("role", "ghost")
+            for button in (latch, plain):
+                repolish(button)
+            box.setDefaultButton(plain)
+            box.setEscapeButton(plain)
+            box.exec()
+            if box.clickedButton() is latch:
+                self.log("EMERGENCY STOP confirmed: ESTOP sent, the board latches in FAULT.")
+                self.board.latch()
+            else:
+                self.log("Emergency stop not latched: plain STOP only, the board can be configured again.")
+        finally:
+            self.confirming = False
 
     def stop_tone(self):
         if self.test_on:
@@ -1561,6 +1588,7 @@ class Console(QMainWindow):
                 border-bottom: 2px solid transparent; }}
             QTabBar::tab:selected {{ color: {c['text']}; border-bottom: 2px solid {c['primary']}; font-weight: bold; }}
             QTabBar::tab:hover {{ color: {c['text']}; }}
+            QMessageBox {{ background: {c['card']}; }}
             QToolTip {{ background: {c['card']}; color: {c['text']}; border: 1px solid {c['border']}; padding: 6px; }}
         """)
         for gauge in [row["gauge"] for row in self.readouts.values()] + [self.emission_gauge]:
