@@ -19,6 +19,7 @@ import pyqtgraph as pg
 
 import mbn
 import safety
+from board_view import BoardPanel
 import signals
 import waveforms
 from widgets import AMBER, GREEN, PALETTES, RED, Dimension, Gauge, PlotGrid, card, fmt, label, repolish, tint
@@ -147,6 +148,8 @@ class Console(QMainWindow):
         self.tabs = QTabWidget()
         self.tabs.addTab(self.build_safety(), "Console")
         self.tabs.addTab(self.build_mbn(), "Neuronavigation (MBN)")
+        self.board = BoardPanel(self.board_scene, self.log)
+        self.tabs.addTab(self.board, "Safety board (STM32)")
         layout.addWidget(self.tabs)
         self.setCentralWidget(root)
         self.clock = QTimer(self, interval=100, timeout=self.on_tick)
@@ -641,6 +644,11 @@ class Console(QMainWindow):
             "prf_hz": self.prf.value(), "pulse_ms": self.pulse.value(), "duration_s": self.duration.value(),
             "margin_pct": self.margin.value(),
         }
+
+    def board_scene(self):
+        """What the simulated safety board sees: shot phase, peak power into 50 ohm and duty cycle."""
+        p = self.protocol()
+        return {"phase": self.phase, "drive_w": p["drive_v"] ** 2 / 100, "duty": p["prf_hz"] * p["pulse_ms"] / 1000}
 
     def on_input(self):
         self.refused = False
@@ -1526,6 +1534,7 @@ class Console(QMainWindow):
         for gauge in [row["gauge"] for row in self.readouts.values()] + [self.emission_gauge]:
             gauge.track = QColor(c["track"])
         self.style_plots()
+        self.board.apply_theme(c)
         self.recompute()
 
     def style_plots(self):
@@ -1542,6 +1551,7 @@ class Console(QMainWindow):
         self.clock.stop()
         self.scope_clock.stop()
         self.mbn_clock.stop()
+        self.board.shutdown()
         self.stop_scope()
         for scope in self.retired:
             scope.wait()

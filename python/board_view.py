@@ -1,0 +1,699 @@
+"""Monitoring tab of the STM32 safety board: link, state, faults, inputs, MCP3208 channels and telemetry plots."""
+
+import csv
+import math
+import time
+from datetime import datetime
+
+from PySide6.QtCore import Qt, QTimer
+from PySide6.QtGui import QFont
+from PySide6.QtWidgets import (
+    QButtonGroup, QComboBox, QFrame, QGridLayout, QHBoxLayout, QLabel, QPushButton, QScrollArea, QVBoxLayout, QWidget,
+)
+import numpy as np
+import pyqtgraph as pg
+
+import board
+import safety
+from widgets import AMBER, RED, Gauge, PlotGrid, card, label, repolish, tint
+
+WINDOWS = {"10 s": 10, "1 min": 60, "5 min": 300}
+KEEP = 3000
+COLUMNS = ["rms0", "rms1", "mean0", "mean1", "peak0", "peak1", *(f"ch{i}" for i in range(8)), "adc_age", "mon_age"]
+COL = {name: index for index, name in enumerate(COLUMNS)}
+BLUE, ORANGE, PURPLE, TEAL, PINK, LIME = "#2563eb", "#ea580c", "#7c3aed", "#0d9488", "#db2777", "#65a30d"
+PLOTS = {
+    "power": ("RF power, upper bound", "Power (W)",
+              "Firmware upper bound from the internal ADC (PA0/PA1, 200 k pairs/s), sampled at each telemetry frame.\n"
+              "Dashed: instantaneous ceilings of the active configuration (0 when not configured).",
+              [("rms0", "Forward J1", BLUE, None), ("rms1", "Reflected J2", ORANGE, None),
+               ("peak0", "Ceiling J1", BLUE, Qt.DashLine), ("peak1", "Ceiling J2", ORANGE, Qt.DashLine)]),
+    "mean": ("Average power", "Power (W)",
+             "Dose history kept by the firmware, 1 ms bins.\nAfter a reset it starts at the 100 W worst case and "
+             "decays over 10 s.", [("mean0", "Short window", PURPLE, None), ("mean1", "10 s", TEAL, None)]),
+    "rms": ("RMS detectors, MCP3208 CH0-CH1", "Pin voltage (V)",
+            "Detector outputs read by the external MCP3208 (3.000 V reference, 12 bits).",
+            [("ch0", "CH0 J1", BLUE, None), ("ch1", "CH1 J2", ORANGE, None)]),
+    "thresholds": ("Comparator thresholds, CH2-CH5", "Pin voltage (V)",
+                   "Threshold DAC outputs read back by the MCP3208.\nWhile configured, the firmware faults (DAC) "
+                   "beyond the readback tolerance.",
+                   [("ch2", "J1 high", BLUE, None), ("ch3", "J1 low", BLUE, Qt.DashLine),
+                    ("ch4", "J2 high", ORANGE, None), ("ch5", "J2 low", ORANGE, Qt.DashLine)]),
+    "rails": ("Supply rails, CH6-CH7", "Rail voltage (V)",
+              "Rails through 1:2 dividers, shown at their real value.\nDotted: firmware window (RAIL fault while "
+              "configured).", [("ch6", "5 V", PINK, None), ("ch7", "3.3 V", LIME, None)]),
+    "ages": ("Data age at telemetry", "Age (ms)",
+             "Age of the latest internal ADC block and MCP3208 frame.\nFirmware faults (ADC_STALE) above 1.5 ms "
+             "and 30 ms (configured).", [("adc_age", "Internal ADC", BLUE, None), ("mon_age", "MCP3208", PURPLE, None)]),
+}
+
+
+def watts(value):
+    if value is None or not math.isfinite(value):
+        return "n/a"
+    return f"{value * 1000:.1f} mW" if value < 1 else f"{value:.2f} W"
+
+
+def lamp():
+    widget = QLabel()
+    widget.setFixedSize(10, 10)
+    return widget
+
+
+class BoardPanel(QWidget):
+    """Read-only monitor: never configures nor starts the board; STOP and CLEAR are the only commands."""
+
+    def __init__(self, scene, log):
+        super().__init__()
+        self.setObjectName("page")
+        self.scene = scene
+        self.log = log
+        self.colors = None
+        self.link = None
+        self.last = None
+        self.times = []
+        self.rows = []
+        self.arrivals = []
+        self.seen = 0
+        self.extremes = [[math.inf, -math.inf] for _ in range(8)]
+        self.window = 60
+        self.paused = False
+        self.record = None
+        self.writer = None
+        row = QHBoxLayout(self)
+        row.setContentsMargins(10, 10, 10, 10)
+        row.setSpacing(10)
+        row.addWidget(self.side([self.build_link(), self.build_board(), self.build_inputs(), self.build_faults()]))
+        right = QVBoxLayout()
+        right.setSpacing(10)
+        top = QHBoxLayout()
+        top.setSpacing(10)
+        top.addWidget(self.build_channels(), 3)
+        top.addWidget(self.build_power(), 2)
+        right.addLayout(top)
+        right.addWidget(self.build_plots(), 1)
+        row.addLayout(right, 1)
+        self.scan()
+        self.clock = QTimer(self, interval=100, timeout=self.on_tick)
+        self.clock.start()
+
+    @staticmethod
+    def side(cards):
+        inner = QWidget()
+        inner.setObjectName("page")
+        column = QVBoxLayout(inner)
+        column.setContentsMargins(0, 0, 0, 0)
+        column.setSpacing(10)
+        for frame in cards:
+            column.addWidget(frame)
+        column.addStretch(1)
+        scroll = QScrollArea()
+        scroll.setWidget(inner)
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QFrame.NoFrame)
+        scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        scroll.setMinimumWidth(inner.minimumSizeHint().width() + 10)
+        scroll.setMaximumWidth(inner.minimumSizeHint().width() + 60)
+        return scroll
+
+    @staticmethod
+    def box(frame, title, tip=""):
+        layout = QVBoxLayout(frame)
+        layout.setContentsMargins(16, 12, 16, 12)
+        layout.setSpacing(8)
+        layout.addWidget(label(title, "section", tip=tip))
+        return layout
+
+    @staticmethod
+    def pairs(layout, names):
+        """Name / value rows; returns the value labels by key."""
+        grid = QGridLayout()
+        grid.setHorizontalSpacing(12)
+        grid.setVerticalSpacing(4)
+        values = {}
+        for index, (key, text, tip) in enumerate(names):
+            grid.addWidget(label(text, "muted", tip=tip), index, 0)
+            value = label("-", tip=tip)
+            value.setFont(QFont("Consolas", 9))
+            value.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
+            grid.addWidget(value, index, 1)
+            values[key] = value
+        grid.setColumnStretch(1, 1)
+        layout.addLayout(grid)
+        return values
+
+    def build_link(self):
+        frame = card()
+        layout = self.box(frame, "Safety board link", "USART2 through the ST-LINK virtual COM port, 115200 8N1.")
+        row = QHBoxLayout()
+        row.setSpacing(6)
+        self.port = QComboBox()
+        self.port.setMinimumWidth(150)
+        self.port.setToolTip("Serial port of the Nucleo, or the simulated board.")
+        row.addWidget(self.port, 1)
+        scan = QPushButton("Scan", clicked=self.scan)
+        scan.setProperty("role", "ghost")
+        scan.setProperty("size", "small")
+        scan.setToolTip("List the serial ports again.")
+        row.addWidget(scan)
+        layout.addLayout(row)
+        self.connect_button = QPushButton("Connect", clicked=self.toggle_link)
+        self.connect_button.setMinimumHeight(30)
+        layout.addWidget(self.connect_button)
+        self.link_note = label("Not connected.", "muted")
+        self.link_note.setWordWrap(True)
+        layout.addWidget(self.link_note)
+        self.link_values = self.pairs(layout, [
+            ("rate", "Telemetry", "Status frames per second (firmware sends 10 Hz)."),
+            ("age", "Last frame", "Time since the last status frame."),
+            ("frames", "Frames", "Valid frames received."),
+            ("crc", "Rejected", "Bytes skipped for bad version, length or CRC."),
+            ("lost", "Lost", "Frames missing in the board sequence numbers."),
+            ("session", "Session", "Session id of the telemetry; ours is required for CLEAR."),
+        ])
+        return frame
+
+    def build_board(self):
+        frame = card()
+        layout = self.box(frame, "Board state")
+        self.state_badge = label("OFFLINE", bold=True, size=12)
+        self.state_badge.setAlignment(Qt.AlignCenter)
+        self.state_badge.setMinimumHeight(36)
+        layout.addWidget(self.state_badge)
+        self.board_values = self.pairs(layout, [
+            ("clock", "MCU clock", "time_us of the board, wraps every 71.6 min."),
+            ("profile", "Profile", "Calibration profile compiled into the firmware."),
+            ("kind", "Profile type", "Qualified, or synthetic bench profile (never for humans)."),
+            ("usable", "Measurements", "Power estimates are valid only with a usable profile."),
+            ("configured", "Configured", "A configuration is loaded (only the main console may send one)."),
+            ("digest", "Config digest", "CRC32 of the active configuration."),
+            ("adc_age", "Internal ADC age", "Age of the latest PA0/PA1 block; ADC_STALE above 1.5 ms."),
+            ("mon_age", "MCP3208 age", "Age of the latest MCP3208 frame; ADC_STALE above 30 ms when configured."),
+        ])
+        history = QHBoxLayout()
+        history.addWidget(label("Dose history", "muted", tip="The board needs 10 s of history before leaving BOOT."))
+        self.history_gauge = Gauge()
+        history.addWidget(self.history_gauge, 1)
+        self.history_value = label("-")
+        self.history_value.setFont(QFont("Consolas", 9))
+        history.addWidget(self.history_value)
+        layout.addLayout(history)
+        return frame
+
+    def build_inputs(self):
+        frame = card()
+        layout = self.box(frame, "Inputs", "Logic inputs read by the MCU at each status frame.")
+        grid = QGridLayout()
+        grid.setHorizontalSpacing(8)
+        grid.setVerticalSpacing(5)
+        self.input_lamps = []
+        for index, (name, tip) in enumerate(board.INPUTS):
+            light = lamp()
+            grid.addWidget(light, index // 2, (index % 2) * 2)
+            grid.addWidget(label(name, tip=tip), index // 2, (index % 2) * 2 + 1)
+            self.input_lamps.append(light)
+        grid.setColumnStretch(1, 1)
+        grid.setColumnStretch(3, 1)
+        layout.addLayout(grid)
+        self.range_values = self.pairs(layout, [
+            ("j1", "Range J1", "Requested by the firmware / relay feedback."),
+            ("j2", "Range J2", "Requested by the firmware / relay feedback."),
+        ])
+        return frame
+
+    def build_faults(self):
+        frame = card()
+        layout = self.box(frame, "Faults", "Red: latched now. Amber: seen since connecting. Faults latch until CLEAR.")
+        grid = QGridLayout()
+        grid.setHorizontalSpacing(8)
+        grid.setVerticalSpacing(4)
+        self.fault_lamps = []
+        for index, (name, tip) in enumerate(board.FAULTS):
+            light = lamp()
+            text = label(name, tip=f"Bit {index}: {tip}")
+            grid.addWidget(light, index // 2, (index % 2) * 2)
+            grid.addWidget(text, index // 2, (index % 2) * 2 + 1)
+            self.fault_lamps.append((light, text))
+        grid.setColumnStretch(1, 1)
+        grid.setColumnStretch(3, 1)
+        layout.addLayout(grid)
+        self.fault_note = label("", "muted")
+        self.fault_note.setWordWrap(True)
+        layout.addWidget(self.fault_note)
+        row = QHBoxLayout()
+        self.stop_button = QPushButton("STOP board", clicked=lambda: self.command(board.STOP))
+        self.stop_button.setProperty("role", "danger")
+        self.stop_button.setToolTip("Outputs off and configuration dropped; always honoured by the firmware.")
+        self.clear_button = QPushButton("Clear faults", clicked=lambda: self.command(board.CLEAR))
+        self.clear_button.setProperty("role", "ghost")
+        self.clear_button.setToolTip("Accepted only in FAULT, rails good and no RF or gate; dose history is kept.")
+        row.addWidget(self.stop_button)
+        row.addWidget(self.clear_button)
+        layout.addLayout(row)
+        return frame
+
+    def build_channels(self):
+        frame = card()
+        layout = self.box(frame, "MCP3208 monitor ADC", "External 12-bit ADC, 3.000 V reference, read by the MCU.")
+        grid = QGridLayout()
+        grid.setHorizontalSpacing(14)
+        grid.setVerticalSpacing(3)
+        for column, text in enumerate(("Ch", "Signal", "Code", "Pin", "Value", "Min", "Max", "")):
+            head = label(text, "muted", bold=True, size=8)
+            head.setAlignment(Qt.AlignLeft if column < 2 else Qt.AlignRight)
+            grid.addWidget(head, 0, column)
+        self.channel_cells = []
+        mono = QFont("Consolas", 9)
+        for index, (ch, name, tip, scale, window) in enumerate(board.CHANNELS):
+            cells = [label(ch, "muted", tip=tip), label(name, tip=tip)]
+            for _ in range(5):
+                cell = label("-")
+                cell.setFont(mono)
+                cell.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
+                cells.append(cell)
+            cells.append(label("", "state"))
+            for column, cell in enumerate(cells):
+                grid.addWidget(cell, index + 1, column)
+            self.channel_cells.append(cells)
+        grid.setColumnStretch(1, 1)
+        layout.addLayout(grid)
+        layout.addStretch(1)
+        return frame
+
+    def build_power(self):
+        frame = card()
+        layout = self.box(frame, "Firmware power estimate", "Values computed on the board from its calibration profile.")
+        self.power_values = self.pairs(layout, [
+            ("rms0", "Forward J1", "RMS upper bound, internal ADC PA0."),
+            ("rms1", "Reflected J2", "RMS upper bound, internal ADC PA1."),
+            ("ratio", "Reflected / forward", "Mismatch indicator; only meaningful during RF."),
+            ("mean0", "Mean, short window", "Average over the configured short window (100 ms by default)."),
+            ("mean1", "Mean, 10 s", "Average over the last 10 s."),
+            ("peak0", "Ceiling J1", "Instantaneous forward ceiling of the configuration."),
+            ("peak1", "Ceiling J2", "Instantaneous reflected ceiling of the configuration."),
+        ])
+        layout.addStretch(1)
+        return frame
+
+    def build_plots(self):
+        frame = card()
+        layout = QVBoxLayout(frame)
+        layout.setContentsMargins(14, 10, 14, 12)
+        layout.setSpacing(8)
+        top = QHBoxLayout()
+        top.setSpacing(0)
+        top.addWidget(label("Telemetry", "section", tip="One point per status frame, newest on the right."))
+        top.addStretch(1)
+        self.window_group = QButtonGroup(self)
+        for index, name in enumerate(WINDOWS):
+            button = QPushButton(name)
+            button.setCheckable(True)
+            button.setChecked(WINDOWS[name] == self.window)
+            button.setProperty("role", "seg")
+            button.setProperty("pos", "first" if index == 0 else "last" if index == len(WINDOWS) - 1 else "middle")
+            self.window_group.addButton(button, index)
+            top.addWidget(button)
+        self.window_group.idClicked.connect(self.on_window)
+        top.addSpacing(10)
+        self.pause_button = QPushButton("Pause", clicked=self.toggle_pause)
+        self.pause_button.setCheckable(True)
+        self.pause_button.setToolTip("Freeze the plots; frames keep being recorded.")
+        self.record_button = QPushButton("Record CSV", clicked=self.toggle_record)
+        self.record_button.setCheckable(True)
+        self.record_button.setToolTip("Write every status frame to reports/board_*.csv.")
+        clear = QPushButton("Clear", clicked=self.clear_history)
+        clear.setToolTip("Forget the plotted history and min / max.")
+        for button in (self.pause_button, self.record_button, clear):
+            button.setProperty("role", "ghost")
+            button.setProperty("size", "small")
+            top.addSpacing(6)
+            top.addWidget(button)
+        layout.addLayout(top)
+        self.plots = {}
+        self.curves = {}
+        self.bands = []
+        ticks = QFont("Segoe UI", 8)
+        for key, (title, unit, tip, series) in PLOTS.items():
+            plot = pg.PlotWidget()
+            plot.setMouseEnabled(x=False, y=False)
+            plot.setMenuEnabled(False)
+            plot.hideButtons()
+            plot.setMinimumSize(160, 110)
+            plot.getPlotItem().setContentsMargins(4, 4, 10, 4)
+            for side in ("left", "bottom"):
+                plot.getAxis(side).setStyle(tickFont=ticks, tickTextOffset=4)
+                plot.getAxis(side).enableAutoSIPrefix(False)
+            plot.getAxis("left").setWidth(52)
+            plot.setToolTip(tip)
+            for name, text, color, style in series:
+                pen = pg.mkPen(color, width=1.6, style=style or Qt.SolidLine)
+                self.curves[name] = plot.plot([], [], pen=pen)
+            if key == "rails":
+                for low, high in [w for *_, w in board.CHANNELS if w]:
+                    for value in (low, high):
+                        line = pg.InfiniteLine(value, angle=0, pen=pg.mkPen(RED, width=1, style=Qt.DotLine))
+                        plot.addItem(line, ignoreBounds=True)
+            self.plots[key] = plot
+        layout.addWidget(PlotGrid(list(self.plots.values())), 1)
+        return frame
+
+    def apply_theme(self, colors):
+        self.colors = c = colors
+        self.history_gauge.track = pg.mkColor(c["track"])
+        for key, plot in self.plots.items():
+            title, unit, _, series = PLOTS[key]
+            plot.setBackground(c["plot"])
+            plot.setStyleSheet(f"border: 1px solid {c['border']}; border-radius: 6px;")
+            plot.showGrid(x=True, y=True, alpha=c["grid"])
+            keys = "&nbsp;&nbsp;".join(f"<span style='color:{color}; font-size:8pt'>{'- -' if style else '—'} {text}</span>"
+                                       for _, text, color, style in series)
+            plot.setTitle(f"<b>{title}</b><br>{keys}", color=c["text"], size="10pt")
+            plot.getPlotItem().titleLabel.setMinimumWidth(0)
+            style = {"color": c["text"], "font-size": "9pt"}
+            plot.setLabel("bottom", "Time (s)", **style)
+            plot.setLabel("left", unit, **style)
+            for side in ("left", "bottom"):
+                plot.getAxis(side).setPen(pg.mkPen(c["text"], width=1))
+                plot.getAxis(side).setTextPen(c["text"])
+        self.paint()
+        self.draw(force=True)
+
+    def scan(self):
+        current = self.port.currentData()
+        self.port.clear()
+        for device, text in board.ports():
+            self.port.addItem(f"{device}  {text.replace(f'({device})', '').strip()}", device)
+        self.port.addItem("Simulated board", board.SIMULATOR)
+        index = self.port.findData(current)
+        self.port.setCurrentIndex(max(index, 0))
+
+    def toggle_link(self):
+        if self.link is None:
+            self.open_link(self.port.currentData())
+        else:
+            self.close_link("Disconnected.")
+
+    def open_link(self, port):
+        self.reset_stats()
+        self.link = board.BoardLink(port)
+        self.link.status.connect(self.on_status)
+        self.link.reply.connect(self.on_reply)
+        self.link.failed.connect(self.on_failed)
+        self.link.scene = self.scene()
+        self.link.start()
+        self.port.setEnabled(False)
+        self.link_note.setText(f"Listening on {self.port.currentText().strip()}..." if port != board.SIMULATOR
+                               else "Simulated board: follows the console's simulated shots.")
+        self.log(f"Safety board: connecting to {port}.")
+        self.paint()
+
+    def close_link(self, why):
+        link, self.link = self.link, None
+        if link is not None:
+            link.requestInterruption()
+            link.wait(1000)
+            self.log(f"Safety board: {why}")
+        self.port.setEnabled(True)
+        self.link_note.setText(why)
+        self.last = None
+        self.paint()
+
+    def reset_stats(self):
+        self.arrivals = []
+        self.seen = 0
+        self.last = None
+
+    def command(self, kind):
+        if self.link is None:
+            self.link_note.setText("Connect the board first.")
+            return
+        if not self.link.send(kind):
+            self.link_note.setText(f"{board.COMMANDS[kind]} not sent: port not open.")
+            return
+        self.log(f"Safety board: {board.COMMANDS[kind]} sent.")
+
+    def on_reply(self, reply):
+        name = board.COMMANDS.get(reply["command"], str(reply["command"]))
+        if reply["command"] == board.HEARTBEAT:
+            return
+        verdict = "accepted" if reply["ok"] else "refused"
+        state = board.state_name(reply["state"])
+        text = f"{name} {verdict}, state {state}, faults 0x{reply['faults']:05x}."
+        if name == "SESSION" and not reply["ok"]:
+            text += " Monitoring works, CLEAR will be refused."
+        self.link_note.setText(text)
+        self.log("Safety board: " + text)
+
+    def on_failed(self, message):
+        self.close_link(f"Link lost: {message}")
+        self.link_note.setText(f"Link lost: {message}")
+
+    def on_status(self, status):
+        previous = self.last
+        self.last = status
+        self.arrivals.append(status["received"])
+        self.seen |= status["faults"]
+        if previous is None:
+            self.log(f"Safety board: telemetry received, state {board.state_name(status['state'])}.")
+        else:
+            self.watch_changes(previous, status)
+        valid = status["profile_usable"] != 0
+        nan = math.nan
+        values = [*(status["rms_w"] if valid else (nan, nan)), *(status["mean_w"] if valid else (nan, nan)),
+                  *status["peak_w"], *(board.channel_value(i, code) for i, code in enumerate(status["codes"])),
+                  status["adc_age_us"] / 1000, status["monitor_age_us"] / 1000]
+        for index in range(8):
+            value = values[COL[f"ch{index}"]]
+            low, high = self.extremes[index]
+            self.extremes[index] = [min(low, value), max(high, value)]
+        self.times.append(status["received"])
+        self.rows.append(values)
+        if len(self.times) > KEEP:
+            del self.times[:len(self.times) - KEEP]
+            del self.rows[:len(self.rows) - KEEP]
+        if self.writer is not None:
+            self.writer.writerow([f"{time.time():.3f}", status["time_us"], board.state_name(status["state"]),
+                                  f"0x{status['faults']:05x}", status["inputs"], status["ranges"],
+                                  status["profile_usable"], int(status["configured"]), status["history_ms"],
+                                  *status["codes"], *(f"{v:.6g}" for v in values)])
+
+    def watch_changes(self, old, new):
+        if old["state"] != new["state"]:
+            self.log(f"Safety board: {board.state_name(old['state'])} -> {board.state_name(new['state'])}.")
+        raised = new["faults"] & ~old["faults"]
+        if raised:
+            self.log("Safety board fault: " + ", ".join(board.fault_names(raised)) + ".")
+        if old["faults"] and not new["faults"]:
+            self.log("Safety board: faults cleared.")
+        if ((new["time_us"] - old["time_us"]) & 0xFFFFFFFF) > 60_000_000:
+            self.log("Safety board: MCU clock jumped, the board probably reset.")
+
+    def on_window(self, index):
+        self.window = list(WINDOWS.values())[index]
+        self.draw(force=True)
+
+    def toggle_pause(self):
+        self.paused = self.pause_button.isChecked()
+        self.pause_button.setText("Resume" if self.paused else "Pause")
+        self.draw(force=True)
+
+    def toggle_record(self):
+        if self.record is None:
+            folder = safety.ROOT / "reports"
+            folder.mkdir(exist_ok=True)
+            path = folder / f"board_{datetime.now():%Y%m%d_%H%M%S}.csv"
+            self.record = open(path, "w", newline="", encoding="utf-8")
+            self.writer = csv.writer(self.record)
+            self.writer.writerow(["pc_time_s", "mcu_time_us", "state", "faults", "inputs", "ranges", "profile_usable",
+                                  "configured", "history_ms", *(f"code_ch{i}" for i in range(8)),
+                                  "rms_j1_w", "rms_j2_w", "mean_short_w", "mean_10s_w", "ceiling_j1_w",
+                                  "ceiling_j2_w", *(f"{c[1].replace(' ', '_').lower()}_v" for c in board.CHANNELS),
+                                  "adc_age_ms", "mcp_age_ms"])
+            self.log(f"Safety board: recording to {path}")
+        else:
+            self.stop_record()
+        self.record_button.setChecked(self.record is not None)
+        self.record_button.setText("Stop recording" if self.record else "Record CSV")
+
+    def stop_record(self):
+        if self.record is not None:
+            self.log(f"Safety board: recording saved to {self.record.name}")
+            self.record.close()
+        self.record = None
+        self.writer = None
+
+    def clear_history(self):
+        self.times = []
+        self.rows = []
+        self.seen = self.last["faults"] if self.last else 0
+        self.extremes = [[math.inf, -math.inf] for _ in range(8)]
+        self.draw(force=True)
+        self.paint()
+
+    def on_tick(self):
+        if self.link is not None:
+            self.link.scene = self.scene()
+        if self.isVisible() and self.colors:
+            self.paint()
+            self.draw()
+
+    def draw(self, force=False):
+        if not self.colors or (self.paused and not force) or not self.isVisible():
+            return
+        now = time.monotonic() if not self.paused or not self.times else self.times[-1]
+        if self.times:
+            x = np.asarray(self.times) - now
+            keep = x >= -self.window - 1
+            x = x[keep]
+            data = np.asarray(self.rows)[keep]
+        else:
+            x = np.zeros(0)
+            data = np.zeros((0, len(COLUMNS)))
+        for name, curve in self.curves.items():
+            curve.setData(x, data[:, COL[name]] if len(x) else [], connect="finite")
+        for plot in self.plots.values():
+            plot.setXRange(-self.window, 0, padding=0.01)
+
+    def paint(self):
+        if not self.colors:
+            return
+        c = self.colors
+        tones = {"ok": c["ok"], "bad": RED, "warn": AMBER, "idle": c["track"]}
+        status = self.last
+        now = time.monotonic()
+        self.arrivals = [t for t in self.arrivals if now - t < 2]
+        live = status is not None and now - status["received"] < 0.5
+        self.connect_button.setText("Disconnect" if self.link else "Connect")
+        self.connect_button.setProperty("role", "ghost" if self.link else "")
+        repolish(self.connect_button)
+        for button in (self.stop_button, self.clear_button):
+            button.setEnabled(self.link is not None)
+        if self.link is None:
+            name, tone = "OFFLINE", "info"
+        elif status is None:
+            name, tone = "WAITING", "warn"
+        elif not live:
+            name, tone = "NO TELEMETRY", "bad"
+        else:
+            name = board.state_name(status["state"])
+            tone = board.STATE_TONES.get(name, "warn")
+        self.state_badge.setText(name)
+        self.state_badge.setToolTip(board.STATE_TIPS.get(name, ""))
+        self.state_badge.setStyleSheet(f"background: {c[tone + '_bg']}; color: {c[tone + '_fg']}; border-radius: 8px; "
+                                       f"border: 1px solid {tint(c[tone + '_fg'], 0.4)}")
+        link = self.link
+        self.link_values["rate"].setText(f"{len(self.arrivals) / 2:.1f} Hz" if link else "-")
+        self.link_values["age"].setText(f"{(now - status['received']) * 1000:.0f} ms" if status else "-")
+        self.link_values["frames"].setText(str(link.frames) if link else "-")
+        self.link_values["crc"].setText(str(link.decoder.errors) if link else "-")
+        self.link_values["lost"].setText(str(link.lost) if link else "-")
+        mine = link is not None and status is not None and status["sid"] == link.session
+        self.link_values["session"].setText(f"0x{status['sid']:08x}{' (ours)' if mine else ''}" if status else "-")
+        for key in ("rate", "age"):
+            self.link_values[key].setStyleSheet(f"color: {RED}; font-weight: bold" if link and not live else "")
+        self.paint_board(status, tones)
+        self.paint_faults(status, tones)
+        self.paint_channels(status, tones)
+        self.paint_power(status)
+
+    def paint_board(self, s, tones):
+        v = self.board_values
+        if s is None:
+            for value in v.values():
+                value.setText("-")
+            self.history_value.setText("-")
+            self.history_gauge.set_value(0, tones["idle"])
+            for light in self.input_lamps:
+                light.setStyleSheet(f"background: {tones['idle']}; border-radius: 5px")
+            for value in self.range_values.values():
+                value.setText("-")
+            return
+        flags = s["profile_flags"]
+        v["clock"].setText(f"{s['time_us'] / 1e6:.3f} s")
+        v["profile"].setText(f"0x{s['profile_id']:08x}")
+        kind = "qualified" if flags & 1 else "bench, synthetic" if flags & 2 else "none"
+        v["kind"].setText(kind)
+        v["kind"].setStyleSheet(f"color: {tones['ok'] if flags & 1 else AMBER}; font-weight: bold")
+        v["usable"].setText("valid" if s["profile_usable"] else "profile rejected")
+        v["usable"].setStyleSheet("" if s["profile_usable"] else f"color: {RED}; font-weight: bold")
+        v["configured"].setText("yes" if s["configured"] else "no")
+        v["digest"].setText(f"0x{s['config_digest']:08x}" if s["config_digest"] else "-")
+        for key, field, limit in (("adc_age", "adc_age_us", 1500), ("mon_age", "monitor_age_us", 30000)):
+            age = s[field]
+            v[key].setText(f"{age} µs")
+            v[key].setStyleSheet(f"color: {RED}; font-weight: bold" if age > limit else "")
+        ratio = s["history_ms"] / board.HISTORY_MS
+        self.history_value.setText(f"{s['history_ms'] / 1000:.1f} / 10 s")
+        self.history_gauge.set_value(ratio, tones["ok"] if ratio >= 1 else AMBER)
+        for bit, light in enumerate(self.input_lamps):
+            on = s["inputs"] >> bit & 1
+            color = tones["idle"]
+            if on:
+                color = RED if board.INPUTS[bit][0] == "OV" else tones["ok"]
+            light.setStyleSheet(f"background: {color}; border-radius: 5px")
+        for index, key in enumerate(("j1", "j2")):
+            wanted = s["ranges"] >> index & 1
+            actual = s["inputs"] >> (5 + index) & 1
+            text = f"{'sensitive' if wanted else 'normal'} / {'sensitive' if actual else 'normal'}"
+            self.range_values[key].setText(text)
+            self.range_values[key].setStyleSheet(f"color: {AMBER}; font-weight: bold" if wanted != actual else "")
+
+    def paint_faults(self, s, tones):
+        active = s["faults"] if s else 0
+        for bit, (light, text) in enumerate(self.fault_lamps):
+            color = RED if active >> bit & 1 else AMBER if self.seen >> bit & 1 else tones["idle"]
+            light.setStyleSheet(f"background: {color}; border-radius: 5px")
+            text.setStyleSheet(f"color: {RED}; font-weight: bold" if active >> bit & 1 else "")
+        if s is None:
+            self.fault_note.setText("")
+        elif active:
+            self.fault_note.setText(f"Latched: 0x{active:05x} ({', '.join(board.fault_names(active))}).")
+        else:
+            seen = board.fault_names(self.seen)
+            self.fault_note.setText("No fault latched." + (f" Seen earlier: {', '.join(seen)}." if seen else ""))
+
+    def paint_channels(self, s, tones):
+        for index, cells in enumerate(self.channel_cells):
+            window = board.CHANNELS[index][4]
+            if s is None:
+                for cell in cells[2:]:
+                    cell.setText("-" if cell is not cells[7] else "")
+                continue
+            code = s["codes"][index]
+            value = board.channel_value(index, code)
+            low, high = self.extremes[index]
+            cells[2].setText(str(code))
+            cells[3].setText(f"{board.volts(code):.4f} V")
+            cells[4].setText(f"{value:.4f} V")
+            cells[5].setText(f"{low:.3f}" if math.isfinite(low) else "-")
+            cells[6].setText(f"{high:.3f}" if math.isfinite(high) else "-")
+            if code >= 4090:
+                verdict, color = "saturated", RED
+            elif window and not window[0] <= value <= window[1]:
+                verdict, color = "out of window", RED
+            elif window:
+                verdict, color = "ok", tones["ok"]
+            else:
+                verdict, color = "", tones["idle"]
+            cells[7].setText(verdict)
+            cells[7].setStyleSheet(f"color: {color}; font-weight: bold")
+
+    def paint_power(self, s):
+        v = self.power_values
+        if s is None:
+            for value in v.values():
+                value.setText("-")
+            return
+        valid = s["profile_usable"] != 0
+        for index in range(2):
+            v[f"rms{index}"].setText(watts(s["rms_w"][index]) if valid else "n/a")
+            v[f"mean{index}"].setText(watts(s["mean_w"][index]) if valid else "n/a")
+            v[f"peak{index}"].setText(watts(s["peak_w"][index]) if s["configured"] else "not configured")
+        forward, reflected = s["rms_w"]
+        rf = s["inputs"] & 4 and valid and forward > 0.1
+        v["ratio"].setText(f"{100 * reflected / forward:.1f} %" if rf else "-")
+
+    def shutdown(self):
+        self.clock.stop()
+        self.close_link("Console closed.")
+        self.stop_record()
