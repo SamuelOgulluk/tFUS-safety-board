@@ -10,7 +10,35 @@ CARRIER_POINTS = 2048
 TEST_TONE_HZ = 500e3
 LINE_NOISE_V = 0.004
 QUIET_V = 0.05
-VIEWS = ("Train", "Pulse", "Carrier", "Spectrum", "Pressure", "Intensity")
+VIEWS = ("Train", "Spectrum", "Pressure", "Intensity")
+WINDOWS = ("Rectangular", "Hann", "Hamming", "Blackman", "Tukey 50 %")
+
+
+def shape(name, x):
+    """Pulse window at x = fraction of the pulse elapsed, 0 to 1."""
+    x = np.clip(np.asarray(x, dtype=float), 0, 1)
+    if name == "Hann":
+        return 0.5 - 0.5 * np.cos(2 * np.pi * x)
+    if name == "Hamming":
+        return 0.54 - 0.46 * np.cos(2 * np.pi * x)
+    if name == "Blackman":
+        return 0.42 - 0.5 * np.cos(2 * np.pi * x) + 0.08 * np.cos(4 * np.pi * x)
+    if name == "Tukey 50 %":
+        edge = np.minimum(x, 1 - x) / 0.25
+        return np.where(edge < 1, 0.5 - 0.5 * np.cos(np.pi * edge), 1.0)
+    return np.ones_like(x)
+
+
+def _pulse(on, width, amplitude, window, start, stop):
+    """Envelope of one windowed pulse starting at `on`, cut to [start, stop], with zero steps at its edges."""
+    lo, hi = max(on, start), min(on + width, stop)
+    if hi <= lo:
+        return [], []
+    x = np.linspace(0, 1, 2 if window == "Rectangular" else 129)
+    t = on + width * x
+    t = np.concatenate(([lo], t[(t > lo) & (t < hi)], [hi]))
+    env = amplitude * shape(window, (t - on) / width)
+    return [lo, *t, hi], [0.0, *env, 0.0]
 
 
 def valid(protocol):
@@ -31,13 +59,6 @@ def carrier_window(protocol):
 def pulse_window(protocol):
     width = protocol["pulse_ms"] / 1000
     return -0.2 * width, 1.4 * width
-
-
-def theory_pulse(protocol):
-    width = protocol["pulse_ms"] / 1000
-    start, stop = pulse_window(protocol)
-    amplitude = protocol["drive_v"]
-    return np.array([start, 0, 0, width, width, stop]), np.array([0, 0, amplitude, amplitude, 0, 0])
 
 
 def theory_burst(protocol):
@@ -74,14 +95,13 @@ def plot_spec(view, protocol, result, limits, capture=None):
             spec["missing"] = text
         return data
 
-    if view in ("Train", "Pulse", "Intensity"):
-        train_like = view != "Pulse"
-        spec["xrange"] = train_window(protocol) if train_like else pulse_window(protocol)
+    if view in ("Train", "Intensity"):
+        spec["xrange"] = train_window(protocol)
         if capture is None:
-            t, env = theory_train(protocol) if train_like else theory_pulse(protocol)
+            t, env = theory_train(protocol)
             top, bottom = env, -env
         else:
-            data = need(capture.get("train" if train_like else "pulse"), "no envelope in this capture")
+            data = need(capture.get("train"), "no envelope in this capture")
             if data is None:
                 return spec
             t, bottom, top = data
@@ -137,19 +157,16 @@ def plot_spec(view, protocol, result, limits, capture=None):
 
 
 def theory_train(protocol):
-    """Envelope of the pulse train as steps, over 2.5 PRF periods."""
+    """Envelope of the windowed pulse train over 2.5 PRF periods."""
     period = 1 / protocol["prf_hz"]
     width = protocol["pulse_ms"] / 1000
-    amplitude = protocol["drive_v"]
     start, stop = train_window(protocol)
     t = [start]
     env = [0.0]
     for k in range(3):
-        on, off = k * period, min(k * period + width, stop)
-        if on >= stop:
-            break
-        t += [on, on, off, off]
-        env += [0.0, amplitude, amplitude, 0.0]
+        times, values = _pulse(k * period, width, protocol["drive_v"], protocol.get("window", "Rectangular"), start, stop)
+        t += times
+        env += values
     t.append(stop)
     env.append(0.0)
     return np.array(t), np.array(env)
@@ -190,8 +207,10 @@ def demo_capture(protocol, seed=0):
     start, stop = train_window(protocol)
     tt = np.linspace(start, stop, TRAIN_POINTS)
     pulse_env = np.zeros_like(tt)
+    window = protocol.get("window", "Rectangular")
     for k in range(3):
-        pulse_env = np.maximum(pulse_env, _ring_envelope(tt - k * period, width, tau))
+        local = tt - k * period
+        pulse_env = np.maximum(pulse_env, _ring_envelope(local, width, tau) * shape(window, local / width))
     tp = np.linspace(*pulse_window(protocol), TRAIN_POINTS)
     single = _ring_envelope(tp, width, tau)
     return {"source": "sim", "carrier": (t, v), "train": _demo_envelope(tt, pulse_env, amplitude, rng),
@@ -229,15 +248,12 @@ def shot_window(protocol, start, stop, simulated):
     total = round(prf * protocol["duration_s"])
     first = max(int(np.ceil((start - width) * prf)), 0)
     last = min(int(np.floor(stop * prf)), total - 1)
+    window = protocol.get("window", "Rectangular")
     t, env = [start], [0.0]
     for k in range(first, last + 1):
-        on = max(k / prf, start)
-        off = min(k / prf + width, stop)
-        if off <= on:
-            continue
-        amplitude = float(pulse_amplitudes(protocol, k, simulated))
-        t += [on, on, off, off]
-        env += [0.0, amplitude, amplitude, 0.0]
+        times, values = _pulse(k / prf, width, float(pulse_amplitudes(protocol, k, simulated)), window, start, stop)
+        t += times
+        env += values
     t.append(stop)
     env.append(0.0)
     return np.array(t), np.array(env)

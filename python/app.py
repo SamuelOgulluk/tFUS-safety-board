@@ -31,9 +31,7 @@ WATCH = {"Live": "The scope runs all the time and shows what is on the amplifier
 PROBES = [("CTX-500  0.50 MHz", 0.50), ("CTX-250  0.25 MHz", 0.25), ("CTX-1000  1.00 MHz", 1.00)]
 FORMULAS = {"mi": "MI = p / sqrt(f0)", "isppa": "ISPPA = p² / (2 rho c)", "ispta": "ISPTA = ISPPA x duty cycle"}
 TIPS = {
-    "Train": "Drive envelope over 2.5 PRF periods.\nRed dashed: ± circuit threshold.",
-    "Pulse": "Envelope of a single pulse, with ring-up and ring-down.\nRed dashed: ± circuit threshold.",
-    "Carrier": "First carrier cycles at the start of a pulse.\nRed dashed: ± circuit threshold.",
+    "Train": "Drive envelope over 2.5 PRF periods, shaped by the pulse window.\nRed dashed: ± circuit threshold.",
     "Spectrum": "Carrier spectrum normalised to its peak.\nHarmonics reveal distortion.",
     "Pressure": "Acoustic pressure in water = pressure per volt x drive.\nRed dashed: pressure at the circuit threshold.",
     "Intensity": "Instantaneous intensity p² / (2 rho c) in water.\nRed dashed: time average (ISPTA).",
@@ -45,8 +43,6 @@ TIPS = {
 }
 TITLES = {
     "Train": "Pulse train",
-    "Pulse": "One pulse",
-    "Carrier": "Carrier cycles",
     "Spectrum": "Drive spectrum",
     "Pressure": "Pressure in water",
     "Intensity": "Intensity in water",
@@ -56,13 +52,12 @@ TITLES = {
     "Experiment": "Exp. timing",
 }
 SHOT_VIEWS = ("Timeline", "Window", "Now")
-PAGES = {"Drive": ("Train", "Pulse", "Carrier"), "Acoustic": ("Pressure", "Intensity", "Spectrum"), "Shot": SHOT_VIEWS}
+PAGES = {"Drive": ("Train",), "Acoustic": ("Pressure", "Intensity", "Spectrum"), "Shot": SHOT_VIEWS}
 PAGE_TIPS = {"Drive": "Prepared drive sent to the amplifier.",
              "Acoustic": "Pressure and intensity in water, and the drive spectrum.",
              "Shot": "What is sent during the sonication, in real time."}
-LINE_NAMES = {"Train": "threshold", "Pulse": "threshold", "Carrier": "threshold", "Pressure": "at threshold",
-              "Intensity": "ISPTA"}
-DRIVE_VIEWS = ("Train", "Pulse", "Carrier")
+LINE_NAMES = {"Train": "threshold", "Pressure": "at threshold", "Intensity": "ISPTA"}
+DRIVE_VIEWS = ("Train",)
 PHASE_TONES = {"STANDBY": "info", "ARMED": "warn", "FIRING": "ok", "DONE": "info", "CUT": "bad"}
 
 
@@ -361,6 +356,9 @@ class Console(QMainWindow):
         self.pulse_order = ["on_ms", "prf_hz"]
         self.drive = self.spin(0, 0, 1000, 2, 0.1)
         self.pulses_read = self.read()
+        self.window_box = QComboBox()
+        self.window_box.addItems(signals.WINDOWS)
+        self.window_box.currentIndexChanged.connect(self.on_input)
         frame = card()
         row = QHBoxLayout(frame)
         row.setContentsMargins(16, 8, 16, 8)
@@ -372,11 +370,12 @@ class Console(QMainWindow):
                 ("Ton (ms)", self.pulse, "Duration of one pulse."),
                 ("Toff (ms)", self.off, "Silence between two pulses."),
                 ("DC (%)", self.duty, "Duty cycle = Ton / (Ton + Toff)."),
+                ("Window", self.window_box, "Envelope of each pulse. The FDA limits still assume a rectangular pulse."),
                 ("PC", self.pulses_read, "Pulse count in one ON block = PRF x block Ton."),
                 ("Amp (Vpk)", self.drive, "Peak drive amplitude at the transducer.")):
             widget.setToolTip(hint)
             self.field_tips[widget] = hint
-            widget.setFixedWidth(40 if widget is self.pulses_read else 72)
+            widget.setFixedWidth({self.pulses_read: 40, self.window_box: 105}.get(widget, 72))
             row.addSpacing(14)
             row.addWidget(label(text, tip=hint))
             row.addWidget(widget)
@@ -761,7 +760,7 @@ class Console(QMainWindow):
         return {
             "f0_mhz": self.f0.value(), "drive_v": self.drive.value(), "sensitivity_kpa_v": self.sens.value(),
             "prf_hz": self.prf.value(), "pulse_ms": self.pulse.value(), "duration_s": self.duration.value(),
-            "rest_s": self.rest.value(), "margin_pct": self.margin.value(),
+            "rest_s": self.rest.value(), "margin_pct": self.margin.value(), "window": self.window_box.currentText(),
         }
 
     def board_scene(self):
@@ -1149,20 +1148,12 @@ class Console(QMainWindow):
         fill.setAlpha(225)
         a = protocol["drive_v"]
         width = protocol["pulse_ms"] / 1000
-        if view == "Train":
-            period = 1 / protocol["prf_hz"]
-            duty = 100 * protocol["prf_hz"] * width
-            dims[0].set(0, width * xs, 1.12 * a * ys, f"{protocol['pulse_ms']:g} ms", c["text"], fill)
-            dims[1].set(0, period * xs, -1.22 * a * ys, f"PRI {1000 * period:g} ms  ·  PRF {protocol['prf_hz']:g} Hz  ·  "
-                        f"duty {duty:.3g} %", c["text"], fill, below=True)
-        elif view == "Pulse":
-            amplitude = f"  ·  {a:.2f} Vpk" if calibrated else ""
-            dims[0].set(0, width * xs, -1.22 * a * ys, f"pulse {protocol['pulse_ms']:g} ms{amplitude}", c["text"], fill,
-                        below=True)
-        else:
-            cycle = 1 / (protocol["f0_mhz"] * 1e6)
-            dims[0].set(0, cycle * xs, -1.22 * a * ys, f"T = {cycle * 1e6:.3g} µs  ·  f0 = {protocol['f0_mhz']:.3g} MHz",
-                        c["text"], fill, below=True)
+        period = 1 / protocol["prf_hz"]
+        duty = 100 * protocol["prf_hz"] * width
+        amplitude = f"  ·  {a:.2f} Vpk" if calibrated else ""
+        dims[0].set(0, width * xs, 1.12 * a * ys, f"{protocol['pulse_ms']:g} ms  ·  {protocol['window']}", c["text"], fill)
+        dims[1].set(0, period * xs, -1.22 * a * ys, f"PRI {1000 * period:g} ms  ·  PRF {protocol['prf_hz']:g} Hz  ·  "
+                    f"duty {duty:.3g} %{amplitude}", c["text"], fill, below=True)
 
     def label_plot(self, view, bottom, left, note=""):
         """Title and axis names, only touched when they change so live frames stay cheap."""
