@@ -176,7 +176,7 @@ class Console(QMainWindow):
         bar = QFrame()
         bar.setObjectName("header")
         row = QHBoxLayout(bar)
-        row.setContentsMargins(6, 0, 10, 0)
+        row.setContentsMargins(6, 4, 10, 1)
         row.setSpacing(8)
         row.addWidget(self.tab_bar, 0, Qt.AlignBottom)
         row.addStretch(1)
@@ -1671,7 +1671,7 @@ class Console(QMainWindow):
         c = self.colors
         self.setStyleSheet(f"""
             QMainWindow, QWidget#page {{ background: {c['page']}; }}
-            QFrame#header {{ background: {c['card']}; border-bottom: 2px solid {c['border']}; }}
+            QFrame#header {{ background: {c['card']}; border: none; border-bottom: 1px solid {c['border']}; }}
             QFrame#card {{ background: {c['card']}; border: 1px solid {c['border']}; border-radius: 8px; }}
             QFrame#rule {{ background: {c['rule']}; border: none; }}
             QLabel {{ color: {c['text']}; background: transparent; border: none; }}
@@ -1714,8 +1714,8 @@ class Console(QMainWindow):
                 font-style: italic; border-style: dashed; }}
             QDoubleSpinBox[invalid="true"] {{ border: 1px solid {RED}; background: {c['bad_bg']}; }}
             QComboBox QAbstractItemView {{ background: {c['card']}; color: {c['text']}; border: 1px solid {c['border']}; }}
-            QTabBar {{ background: {c['card']}; }}
-            QTabBar::tab {{ background: {c['card']}; color: {c['muted']}; padding: 8px 18px; border: none;
+            QTabBar {{ background: transparent; }}
+            QTabBar::tab {{ background: transparent; color: {c['muted']}; padding: 8px 18px; border: none;
                 border-bottom: 2px solid transparent; }}
             QTabBar::tab:selected {{ color: {c['text']}; border-bottom: 2px solid {c['primary']}; font-weight: bold; }}
             QTabBar::tab:hover {{ color: {c['text']}; }}
