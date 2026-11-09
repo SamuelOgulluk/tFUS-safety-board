@@ -415,6 +415,15 @@ class Console(QMainWindow):
         row.addWidget(label("Pulse", "section", tip="PRF, T_RF, T_gap and duty cycle are linked: editing one "
                                                     "recomputes the others,\nkeeping the one edited just before."))
         self.window_box.setSizeAdjustPolicy(QComboBox.AdjustToContents)
+        linked = QFrame()
+        linked.setObjectName("linked")
+        linked.setToolTip("Linked: set any two, the other two are computed (shown in italics).")
+        group = QHBoxLayout(linked)
+        group.setContentsMargins(8, 3, 10, 3)
+        group.setSpacing(6)
+        group.addWidget(label("linked", "link", tip=linked.toolTip()))
+        row.addSpacing(12)
+        row.addWidget(linked)
         for text, widget, unit, hint in (
                 ("PRF", self.prf, " Hz", "Pulse repetition frequency = 1 / (T_RF + T_gap)."),
                 ("T<sub>RF</sub>", self.pulse, " ms", "RF burst duration: one pulse."),
@@ -430,11 +439,31 @@ class Console(QMainWindow):
                 widget.setSuffix(unit)
                 widget.setDecimals(1 if widget is self.duty else 2)
                 widget.setFixedWidth(widget.fontMetrics().horizontalAdvance(f"0000.00{unit}") + 14)
-            row.addSpacing(12)
-            row.addWidget(label(text, tip=hint))
-            row.addWidget(widget)
+            target = group if widget in self.pulse_boxes().values() else row
+            if widget is self.prf:
+                target.addSpacing(4)
+            elif widget in (self.pulse, self.off, self.duty):
+                target.addWidget(label("·", "link"))
+            else:
+                target.addSpacing(12)
+            target.addWidget(label(text, tip=hint))
+            target.addWidget(widget)
         row.addStretch(1)
+        self.pulse_hints = {key: self.field_tips[box] for key, box in self.pulse_boxes().items()}
+        self.paint_pulse_links()
         return frame
+
+    def paint_pulse_links(self):
+        """Italicise the two linked fields computed from the two set last."""
+        names = {"prf_hz": "PRF", "on_ms": "T_RF", "off_ms": "T_gap", "duty_pct": "DC"}
+        inputs = self.pulse_order[:2]
+        for key, box in self.pulse_boxes().items():
+            derived = key not in inputs
+            box.setProperty("derived", derived)
+            repolish(box)
+            note = f"Computed from {names[inputs[0]]} and {names[inputs[1]]}." if derived else "Set by you."
+            self.field_tips[box] = f"{self.pulse_hints[key]}\n{note}"
+            box.setToolTip(self.field_tips[box])
 
     def pulse_spin(self, key, value, low, high, decimals):
         box = QDoubleSpinBox()
@@ -463,6 +492,7 @@ class Console(QMainWindow):
                     box.setValue(result[name])
                     box.blockSignals(False)
             self.pulse_order = [key] + [name for name in self.pulse_order if name != key]
+            self.paint_pulse_links()
         self.on_input()
 
     def build_target(self):
@@ -1775,6 +1805,11 @@ class Console(QMainWindow):
                 border: 1px solid {c['border']}; border-radius: 6px; padding: 4px 6px; }}
             QLineEdit:focus, QDoubleSpinBox:focus, QComboBox:focus {{ border: 1px solid {c['primary']}; }}
             QDoubleSpinBox[compact="true"], QComboBox[compact="true"] {{ padding: 1px 5px; border-radius: 4px; }}
+            QFrame#linked {{ background: {tint(c['primary'], 0.07)}; border: 1px solid {tint(c['primary'], 0.45)};
+                border-radius: 6px; }}
+            QLabel[role="link"] {{ color: {c['primary']}; font-style: italic; }}
+            QDoubleSpinBox[derived="true"] {{ background: {tint(c['primary'], 0.04)}; color: {c['muted']};
+                font-style: italic; border-style: dashed; }}
             QDoubleSpinBox[invalid="true"] {{ border: 1px solid {RED}; background: {c['bad_bg']}; }}
             QComboBox QAbstractItemView {{ background: {c['card']}; color: {c['text']}; border: 1px solid {c['border']}; }}
             QTabWidget::pane {{ border: none; }}
