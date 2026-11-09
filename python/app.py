@@ -19,6 +19,7 @@ import pyqtgraph as pg
 
 import mbn
 import safety
+import timing
 from board_view import BoardPanel
 import signals
 import waveforms
@@ -40,6 +41,7 @@ TIPS = {
                 "Blue: commanded drive. Orange: simulated or measured drive. Red dashed: circuit threshold.",
     "Window": "The last pulses sent, scrolling in real time; the right edge is now.",
     "Now": "Carrier on the amplifier output right now (Live) or during the last shot (On fire).",
+    "Experiment": "Experiment design: ON blocks of pulsed sonication separated by OFF rests.",
 }
 TITLES = {
     "Train": "Pulse train",
@@ -51,6 +53,7 @@ TITLES = {
     "Timeline": "Shot: every pulse sent",
     "Window": "Last pulses, real time",
     "Now": "Carrier now",
+    "Experiment": "Exp. timing",
 }
 SHOT_VIEWS = ("Timeline", "Window", "Now")
 PAGES = {"Drive": ("Train", "Pulse", "Carrier"), "Acoustic": ("Pressure", "Intensity", "Spectrum"), "Shot": SHOT_VIEWS}
@@ -218,20 +221,23 @@ class Console(QMainWindow):
         page.setObjectName("page")
         row = QHBoxLayout(page)
         row.setContentsMargins(10, 10, 10, 10)
-        left = self.side_column([self.build_protocol(), self.build_limits(), self.build_interlocks(), self.build_target()])
+        left = self.side_column([self.build_transducer(), self.build_exp(), self.build_limits(), self.build_interlocks(),
+                                 self.build_target()])
         graphs = QWidget()
         graphs.setObjectName("page")
         column = QVBoxLayout(graphs)
         column.setContentsMargins(0, 0, 0, 0)
         column.setSpacing(10)
         column.addLayout(self.build_command())
+        column.addWidget(self.build_pulse())
         stack = QSplitter(Qt.Vertical)
         stack.setHandleWidth(10)
         stack.addWidget(self.build_signal())
+        stack.addWidget(self.build_experiment())
         stack.addWidget(self.build_log())
-        stack.setStretchFactor(0, 4)
-        stack.setStretchFactor(1, 1)
-        stack.setCollapsible(0, False)
+        for index, factor in enumerate((5, 2, 1)):
+            stack.setStretchFactor(index, factor)
+            stack.setCollapsible(index, index == 2)
         column.addWidget(stack, 1)
         split = QSplitter(Qt.Horizontal)
         split.setHandleWidth(10)
@@ -311,75 +317,112 @@ class Console(QMainWindow):
         widget.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
         return widget
 
-    def build_protocol(self):
+    def form(self, title, columns, tip="", head=(), width=100):
+        """Card with a section title, full-width rows, then label / field rows in side-by-side columns."""
         frame = card()
         grid = QGridLayout(frame)
-        grid.setContentsMargins(16, 14, 16, 16)
+        grid.setContentsMargins(16, 14, 16, 14)
         grid.setVerticalSpacing(6)
         grid.setHorizontalSpacing(8)
+        span = 3 * len(columns) - 1
+        grid.addWidget(label(title, "section", tip=tip), 0, 0, 1, span)
+
+        def field(widget, text):
+            widget.setToolTip(text)
+            self.field_tips[widget] = text
+            if not isinstance(widget, (QComboBox, QLabel)):
+                widget.setFixedWidth(width)
+
+        for row, (text, widget, hint) in enumerate(head, start=1):
+            field(widget, hint)
+            grid.addWidget(label(text, tip=hint), row, 0)
+            grid.addWidget(widget, row, 1, 1, span - 1)
+        for index, rows in enumerate(columns):
+            for row, (text, widget, hint) in enumerate(rows, start=1 + len(head)):
+                field(widget, hint)
+                grid.addWidget(label(text, tip=hint), row, 3 * index)
+                grid.addWidget(widget, row, 3 * index + 1, Qt.AlignRight)
+            grid.setColumnStretch(3 * index, 1)
+            if index:
+                grid.setColumnMinimumWidth(3 * index - 1, 18)
+        return frame
+
+    def build_transducer(self):
         self.probe = QComboBox()
         for name, mhz in PROBES:
             self.probe.addItem(name, mhz)
         self.probe.currentIndexChanged.connect(self.on_probe)
         self.f0 = self.spin(0.5, 0.01, 10, 3, 0.05)
         self.sens = self.spin(0, 0, 1e5, 1, 1)
-        self.drive = self.spin(0, 0, 1000, 2, 0.1)
-        self.pulse = self.spin(10, 0, 1e4, 3, 1)
-        self.prf = self.spin(10, 0, 1e5, 1, 1)
+        self.focal = self.spin(0, 0, 500, 1, 1)
+        self.aperture = self.spin(0, 0, 500, 1, 1)
+        for box in (self.focal, self.aperture):
+            box.setSpecialValueText("-")
+        medium = self.limits["medium"]
+        tip = (f"Safety is computed in free-field {medium['name']} (rho = {medium['rho_kg_m3']} kg/m3, "
+               f"c = {medium['c_m_s']} m/s): no derating, no skull, no subject data.")
+        return self.form("TD (transducer)", [
+            [("f (MHz)", self.f0, "Carrier frequency f0."),
+             ("Pa/V (kPa/V)", self.sens, "Peak pressure at the focus in water, measured with the hydrophone,\n"
+                                         "divided by the drive amplitude. Every limit is computed from it.")],
+            [("F (mm)", self.focal, "Focal distance. Information only."),
+             ("Ap (mm)", self.aperture, "Aperture diameter. Information only.")],
+        ], tip, head=[("Name", self.probe, "Selecting a transducer sets the frequency.")], width=72)
+
+    def build_exp(self):
         self.duration = self.spin(40, 0, 3600, 1, 1)
-        self.margin = self.spin(12, 0, 99, 1, 1)
-        self.pri_read = self.read()
-        self.duty_read = self.read()
+        self.rest = self.spin(0, 0, 3600, 1, 1)
+        return self.form("Exp. timing", [[
+            ("Ton (s)", self.duration, "Sonication time of one ON block."),
+            ("Toff (s)", self.rest, "Rest between two ON blocks (0: a single block)."),
+        ]], "Experiment design: ON blocks of sonication separated by OFF rests.")
+
+    def build_pulse(self):
+        self.prf = self.pulse_spin("prf_hz", 10, 0, 1e5, 3)
+        self.pulse = self.pulse_spin("on_ms", 10, 0, 1e5, 3)
+        self.off = self.pulse_spin("off_ms", 90, 0, 1e6, 3)
+        self.duty = self.pulse_spin("duty_pct", 10, 0, 100, 2)
+        self.pulse_order = ["on_ms", "prf_hz"]
+        self.drive = self.spin(0, 0, 1000, 2, 0.1)
         self.pulses_read = self.read()
-        self.threshold_read = self.read()
-        sections = [
-            ("Transducer", [
-                ("Model", self.probe, "Selecting a transducer sets the frequency."),
-                ("Frequency (MHz)", self.f0, "Carrier frequency f0."),
-                ("Pressure per volt (kPa/V)", self.sens, "Peak pressure at the focus in water, measured with the hydrophone,\n"
-                 "divided by the drive amplitude. Every limit is computed from it."),
-            ]),
-            ("Pulsing", [
-                ("Drive (Vpk)", self.drive, "Peak drive amplitude at the transducer."),
-                ("Pulse duration (ms)", self.pulse, "Duration of one pulse."),
-                ("PRF (Hz)", self.prf, "Pulse repetition frequency."),
-                ("PRI (ms)", self.pri_read, "Pulse repetition interval = 1 / PRF."),
-                ("Duty cycle", self.duty_read, "Duty cycle = PRF x pulse duration."),
-            ]),
-            ("Sonication", [
-                ("Duration (s)", self.duration, "Total sonication time."),
-                ("Pulses", self.pulses_read, "Number of pulses delivered."),
-            ]),
-            ("Circuit", [
-                ("Margin (%)", self.margin, "The circuit threshold sits this far below the tightest FDA drive limit."),
-                ("Threshold (V)", self.threshold_read, "Drive above which the safety circuit cuts the emission."),
-            ]),
-        ]
-        row = 0
-        for index, (title, rows) in enumerate(sections):
-            if index:
-                rule = QFrame(objectName="rule")
-                rule.setFixedHeight(1)
-                grid.addWidget(rule, row, 0, 1, 2, Qt.AlignVCenter)
-                grid.setRowMinimumHeight(row, 14)
-                row += 1
-            medium = self.limits["medium"]
-            tip = (f"Safety is computed in free-field {medium['name']} (rho = {medium['rho_kg_m3']} kg/m3, "
-                   f"c = {medium['c_m_s']} m/s): no derating, no skull, no subject data.") if index == 0 else ""
-            grid.addWidget(label(title, "section", tip=tip), row, 0, 1, 2)
-            row += 1
-            for text, widget, tip in rows:
-                grid.addWidget(label(text, tip=tip), row, 0)
-                widget.setToolTip(tip)
-                self.field_tips[widget] = tip
-                if isinstance(widget, QComboBox):
-                    widget.setFixedWidth(150)
-                elif not isinstance(widget, QLabel):
-                    widget.setFixedWidth(100)
-                grid.addWidget(widget, row, 1, Qt.AlignRight)
-                row += 1
-        grid.setColumnStretch(0, 1)
-        return frame
+        return self.form("Pulse", [
+            [("PRF (Hz)", self.prf, "Pulse repetition frequency = 1 / (Ton + Toff)."),
+             ("Ton (ms)", self.pulse, "Duration of one pulse."),
+             ("Toff (ms)", self.off, "Silence between two pulses.")],
+            [("Duty cycle (%)", self.duty, "Ton / (Ton + Toff)."),
+             ("Pulse count", self.pulses_read, "Pulses in one ON block = PRF x block Ton."),
+             ("Amplitude (Vpk)", self.drive, "Peak drive amplitude at the transducer.")],
+        ], "PRF, Ton, Toff and duty cycle are linked: editing one recomputes the others,\n"
+           "keeping the one edited just before.")
+
+    def pulse_spin(self, key, value, low, high, decimals):
+        box = QDoubleSpinBox()
+        box.setLocale(QLocale.c())
+        box.setButtonSymbols(QDoubleSpinBox.NoButtons)
+        box.setRange(low, high)
+        box.setDecimals(decimals)
+        box.setValue(value)
+        box.setAlignment(Qt.AlignRight)
+        box.setKeyboardTracking(False)
+        box.valueChanged.connect(lambda _, name=key: self.on_pulse(name))
+        return box
+
+    def pulse_boxes(self):
+        return {"prf_hz": self.prf, "on_ms": self.pulse, "off_ms": self.off, "duty_pct": self.duty}
+
+    def on_pulse(self, key):
+        """Keep PRF, Ton, Toff and duty cycle consistent after one of them is edited."""
+        boxes = self.pulse_boxes()
+        current = {name: box.value() for name, box in boxes.items()}
+        result = timing.update(current, key, current[key], self.pulse_order)[0]
+        if result is not None:
+            for name, box in boxes.items():
+                if name != key:
+                    box.blockSignals(True)
+                    box.setValue(result[name])
+                    box.blockSignals(False)
+            self.pulse_order = [key] + [name for name in self.pulse_order if name != key]
+        self.on_input()
 
     def build_target(self):
         frame = card()
@@ -403,7 +446,7 @@ class Console(QMainWindow):
         grid.setVerticalSpacing(7)
         grid.setHorizontalSpacing(8)
         tip = "Computed in free-field water from the pressure per volt and the drive. Bar: fraction of the limit."
-        grid.addWidget(label("FDA limits", "section", tip=tip), 0, 0, 1, 5)
+        grid.addWidget(label("Safety · FDA limits", "section", tip=tip), 0, 0, 1, 5)
         self.readouts = {}
         names = [("pressure", "Pressure", "MPa")] + \
             [(key, self.limits["limits"][key]["label"], self.limits["limits"][key]["unit"]) for key in safety.KEYS] + \
@@ -422,6 +465,22 @@ class Console(QMainWindow):
             grid.addWidget(gauge, row, 3, Qt.AlignVCenter)
             grid.addWidget(foot, row, 4)
             self.readouts[key] = {"row": (name, value, units, gauge, foot), "value": value, "gauge": gauge, "foot": foot}
+        row = len(names) + 1
+        rule = QFrame(objectName="rule")
+        rule.setFixedHeight(1)
+        grid.addWidget(rule, row, 0, 1, 5, Qt.AlignVCenter)
+        grid.setRowMinimumHeight(row, 14)
+        self.margin = self.spin(12, 0, 99, 1, 1)
+        self.margin.setFixedWidth(72)
+        self.threshold_read = self.read()
+        for row, (text, widget, hint) in enumerate((
+                ("Margin (%)", self.margin, "The circuit threshold sits this far below the tightest FDA drive limit."),
+                ("Threshold (V)", self.threshold_read, "Drive above which the safety circuit cuts the emission.")),
+                start=row + 1):
+            widget.setToolTip(hint)
+            self.field_tips[widget] = hint
+            grid.addWidget(label(text, tip=hint), row, 0, 1, 3)
+            grid.addWidget(widget, row, 3, 1, 2, Qt.AlignRight)
         grid.setColumnStretch(3, 1)
         return frame
 
@@ -486,38 +545,99 @@ class Console(QMainWindow):
         top.addWidget(self.acquire_button)
         self.ratio.setVisible(False)
         self.acquire_button.setVisible(False)
+        box.addWidget(label("Pulse shape", "section", tip="Prepared drive, acoustic estimate and live shot."))
         box.addLayout(top)
         pg.setConfigOptions(antialias=True)
         self.plots = {}
         self.layers = {}
-        ticks = QFont("Segoe UI", 8)
         for view in signals.VIEWS + SHOT_VIEWS:
-            plot = pg.PlotWidget()
-            plot.setMouseEnabled(x=True, y=False)
-            plot.setMenuEnabled(False)
-            plot.hideButtons()
-            plot.setMinimumSize(160, 120)
-            plot.getPlotItem().setContentsMargins(4, 4, 10, 4)
-            for side in ("left", "bottom"):
-                plot.getAxis(side).setStyle(tickFont=ticks, tickTextOffset=4)
-            plot.getAxis("left").setWidth(58)
-            plot.getAxis("bottom").setStyle(maxTextLevel=0)
-            for side in ("left", "bottom"):
-                plot.getAxis(side).enableAutoSIPrefix(False)
-            plot.setDownsampling(auto=True, mode="peak")
-            plot.setClipToView(True)
-            plot.setToolTip(f"{TIPS[view]}\nMouse wheel: zoom in time. Double click: enlarge / restore.")
-            plot.scene().sigMouseClicked.connect(lambda event, name=view: self.toggle_plot(name) if event.double() else None)
-            note = pg.TextItem("", anchor=(0.5, 0.5))
-            plot.addItem(note, ignoreBounds=True)
-            count = (2 if view == "Train" else 1) if view in DRIVE_VIEWS else 0
-            self.layers[view] = {"note": note, "dims": [Dimension(plot) for _ in range(count)]}
-            self.plots[view] = plot
+            self.make_plot(view)
+            self.plots[view].scene().sigMouseClicked.connect(
+                lambda event, name=view: self.toggle_plot(name) if event.double() else None)
         self.pages = QStackedWidget()
         for name, views in PAGES.items():
             self.pages.addWidget(self.build_shot() if name == "Shot" else PlotGrid([self.plots[view] for view in views]))
         box.addWidget(self.pages, 1)
         return frame
+
+    def make_plot(self, view):
+        plot = pg.PlotWidget()
+        plot.setMouseEnabled(x=True, y=False)
+        plot.setMenuEnabled(False)
+        plot.hideButtons()
+        plot.setMinimumSize(160, 120)
+        plot.getPlotItem().setContentsMargins(4, 4, 10, 4)
+        ticks = QFont("Segoe UI", 8)
+        for side in ("left", "bottom"):
+            plot.getAxis(side).setStyle(tickFont=ticks, tickTextOffset=4)
+            plot.getAxis(side).enableAutoSIPrefix(False)
+        plot.getAxis("left").setWidth(58)
+        plot.getAxis("bottom").setStyle(maxTextLevel=0)
+        plot.setDownsampling(auto=True, mode="peak")
+        plot.setClipToView(True)
+        plot.setToolTip(f"{TIPS[view]}\nMouse wheel: zoom in time. Double click: enlarge / restore.")
+        note = pg.TextItem("", anchor=(0.5, 0.5))
+        plot.addItem(note, ignoreBounds=True)
+        count = (2 if view == "Train" else 1) if view in DRIVE_VIEWS else 0
+        self.layers[view] = {"note": note, "dims": [Dimension(plot) for _ in range(count)]}
+        self.plots[view] = plot
+        return plot
+
+    def build_experiment(self):
+        frame = card()
+        box = QVBoxLayout(frame)
+        box.setContentsMargins(14, 10, 14, 12)
+        box.setSpacing(8)
+        plot = self.make_plot("Experiment")
+        plot.setToolTip(TIPS["Experiment"] + "\nMouse wheel: zoom in time.")
+        plot.setMinimumHeight(150)
+        plot.getAxis("left").setTicks([[(0, "OFF"), (1, "ON")]])
+        plot.setYRange(-0.25, 1.25, padding=0)
+        layer = self.layers["Experiment"]
+        layer["curve"] = plot.plot()
+        layer["texts"] = []
+        for _ in range(6):
+            text = pg.TextItem("", anchor=(0.5, 0.5))
+            plot.addItem(text, ignoreBounds=True)
+            layer["texts"].append(text)
+        box.addWidget(plot, 1)
+        return frame
+
+    def draw_experiment(self):
+        """ON / OFF square wave of the experiment design, three cycles when there are rests."""
+        c = self.colors
+        layer = self.layers["Experiment"]
+        on, off = self.duration.value(), self.rest.value()
+        for text in layer["texts"]:
+            text.setText("")
+        if on <= 0:
+            layer["curve"].setData([], [])
+            self.plots["Experiment"].setXRange(0, 1, padding=0)
+            layer["note"].setPos(0.5, 0.6)
+            layer["note"].setText("Set the experiment Ton.", color=c["muted"])
+            self.label_plot("Experiment", "Time (s)", "Emission")
+            return
+        layer["note"].setText("")
+        cycles = 3 if off > 0 else 1
+        end = cycles * (on + off) if off > 0 else on * 1.25
+        t, y = [-0.04 * end], [0]
+        for k in range(cycles):
+            start = k * (on + off)
+            t += [start, start, start + on, start + on]
+            y += [0, 1, 1, 0]
+            blocks = [(start + on / 2, f"ON {on:g} s")] + ([(start + on + off / 2, f"OFF {off:g} s")] if off > 0 else [])
+            for (x, text), item in zip(blocks, layer["texts"][2 * k:2 * k + 2]):
+                item.setText(text, color=c["text"] if text.startswith("ON") else c["muted"])
+                item.setPos(x, 0.5)
+        t.append(end)
+        y.append(0)
+        color = QColor(c["primary"])
+        fill = QColor(color)
+        fill.setAlpha(60)
+        layer["curve"].setData(t, y, pen=pg.mkPen(color, width=2), fillLevel=0, brush=fill)
+        self.plots["Experiment"].setXRange(t[0], end * 1.02, padding=0)
+        sequence = "single ON block" if off <= 0 else f"cycle {on + off:g} s, {100 * on / (on + off):.0f} % ON"
+        self.label_plot("Experiment", "Time (s)", "Emission", sequence)
 
     def build_shot(self):
         """Whole sonication on top, the rolling window and the carrier side by side below."""
@@ -653,7 +773,7 @@ class Console(QMainWindow):
         return {
             "f0_mhz": self.f0.value(), "drive_v": self.drive.value(), "sensitivity_kpa_v": self.sens.value(),
             "prf_hz": self.prf.value(), "pulse_ms": self.pulse.value(), "duration_s": self.duration.value(),
-            "margin_pct": self.margin.value(),
+            "rest_s": self.rest.value(), "margin_pct": self.margin.value(),
         }
 
     def board_scene(self):
@@ -694,14 +814,12 @@ class Console(QMainWindow):
     def recompute(self):
         r = safety.evaluate(self.protocol(), self.limits)
         self.result = r
-        prf = self.prf.value()
-        self.pri_read.setText(f"{1000 / prf:.1f}" if prf > 0 else "-")
-        self.duty_read.setText(f"{r['duty'] * 100:.1f} %")
         self.pulses_read.setText(str(r["pulses"]))
         self.threshold_read.setText(f"{r['v_threshold']:.2f}" if math.isfinite(r["v_threshold"]) else "-")
         self.paint_fields(r)
         self.paint_readouts(r)
         self.update_signal()
+        self.draw_experiment()
         self.paint_verdict(r)
         self.paint_lights(r)
         self.paint_emission()
@@ -720,7 +838,8 @@ class Console(QMainWindow):
             issues[self.pulse] = issues[self.prf] = "The pulse is longer than the PRF period."
         if not r["errors"] and p["drive_v"] > r["v_threshold"]:
             issues[self.drive] = f"Above the circuit threshold {r['v_threshold']:.2f} V."
-        for box in (self.f0, self.sens, self.drive, self.pulse, self.prf, self.duration, self.margin):
+        for box in (self.f0, self.sens, self.drive, self.pulse, self.prf, self.off, self.duty, self.duration, self.rest,
+                    self.margin):
             issue = issues.get(box, "")
             box.setProperty("invalid", bool(issue))
             box.setToolTip(f"{self.field_tips[box]}\n\n⚠ {issue}" if issue else self.field_tips[box])
