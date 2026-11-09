@@ -152,16 +152,16 @@ class Dimension:
             item.setZValue(5)
             plot.addItem(item, ignoreBounds=True)
 
-    def set(self, x1, x2, y, text, color, fill, below=False):
+    def set(self, x1, x2, y, text, color, fill, below=False, center=False):
+        """Text may hold rich text such as T<sub>RF</sub>."""
         self.line.setData([x1, x2], [y, y], pen=pg.mkPen(color, width=1.4))
         for head, x in zip(self.heads, (x1, x2)):
             head.setPos(x, y)
             head.setStyle(brush=pg.mkBrush(color), pen=pg.mkPen(color))
-        self.text.setAnchor((0, -0.05 if below else 1.05))
-        self.text.setText(text)
-        self.text.setColor(color)
+        self.text.setAnchor((0.5 if center else 0, -0.05 if below else 1.05))
+        self.text.setHtml(f"<span style='color:{color}'>{text}</span>")
         self.text.fill = pg.mkBrush(fill)
-        self.text.setPos(x1, y)
+        self.text.setPos((x1 + x2) / 2 if center else x1, y)
         self.show(True)
 
     def show(self, visible):

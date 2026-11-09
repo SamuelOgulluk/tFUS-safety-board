@@ -47,8 +47,9 @@ def valid(protocol):
 
 
 def train_window(protocol):
+    """Three whole pulses with the same margin on both sides."""
     period = 1 / protocol["prf_hz"]
-    return -0.1 * period, 2.4 * period
+    return -0.08 * period, 2.08 * period + protocol["pulse_ms"] / 1000
 
 
 def carrier_window(protocol):

@@ -349,8 +349,8 @@ class Console(QMainWindow):
         self.duration = self.spin(40, 0, 3600, 1, 1)
         self.rest = self.spin(0, 0, 3600, 1, 1)
         return self.form("Exp. timing", [[
-            ("Ton (s)", self.duration, "Sonication time of one ON block."),
-            ("Toff (s)", self.rest, "Rest between two ON blocks (0: a single block)."),
+            ("T<sub>on</sub> (s)", self.duration, "Sonication time of one ON block."),
+            ("T<sub>off</sub> (s)", self.rest, "Rest between two ON blocks (0: a single block)."),
         ]], "Experiment design: ON blocks of sonication separated by OFF rests.")
 
     def build_pulse(self):
@@ -368,16 +368,16 @@ class Console(QMainWindow):
         row = QHBoxLayout(frame)
         row.setContentsMargins(16, 8, 16, 8)
         row.setSpacing(6)
-        row.addWidget(label("Pulse", "section", tip="PRF, Ton, Toff and duty cycle are linked: editing one recomputes "
-                                                    "the others,\nkeeping the one edited just before."))
+        row.addWidget(label("Pulse", "section", tip="PRF, T_RF, T_gap and duty cycle are linked: editing one "
+                                                    "recomputes the others,\nkeeping the one edited just before."))
         for text, widget, hint in (
-                ("PRF (Hz)", self.prf, "Pulse repetition frequency = 1 / (Ton + Toff)."),
-                ("Ton (ms)", self.pulse, "Duration of one pulse."),
-                ("Toff (ms)", self.off, "Silence between two pulses."),
-                ("DC (%)", self.duty, "Duty cycle = Ton / (Ton + Toff)."),
+                ("PRF (Hz)", self.prf, "Pulse repetition frequency = 1 / (T_RF + T_gap)."),
+                ("T<sub>RF</sub> (ms)", self.pulse, "RF burst duration: one pulse."),
+                ("T<sub>gap</sub> (ms)", self.off, "Silence between two RF bursts."),
+                ("DC (%)", self.duty, "Duty cycle = T_RF / (T_RF + T_gap)."),
                 ("Window", self.window_box, "Envelope of each pulse. The FDA limits still assume a rectangular pulse."),
-                ("PC", self.pulses_read, "Pulse count in one ON block = PRF x block Ton."),
-                ("Amp (Vpk)", self.drive, "Peak drive amplitude at the transducer.")):
+                ("PC", self.pulses_read, "Pulse count in one ON block = PRF x T_on."),
+                ("A (V<sub>pk</sub>)", self.drive, "Peak drive amplitude at the transducer.")):
             widget.setToolTip(hint)
             self.field_tips[widget] = hint
             widget.setFixedWidth({self.pulses_read: 40, self.window_box: 105}.get(widget, 72))
@@ -403,7 +403,7 @@ class Console(QMainWindow):
         return {"prf_hz": self.prf, "on_ms": self.pulse, "off_ms": self.off, "duty_pct": self.duty}
 
     def on_pulse(self, key):
-        """Keep PRF, Ton, Toff and duty cycle consistent after one of them is edited."""
+        """Keep PRF, T_RF, T_gap and duty cycle consistent after one of them is edited."""
         boxes = self.pulse_boxes()
         current = {name: box.value() for name, box in boxes.items()}
         result = timing.update(current, key, current[key], self.pulse_order)[0]
@@ -588,12 +588,12 @@ class Console(QMainWindow):
         plot = self.make_plot("Shape")
         plot.setToolTip(TIPS["Shape"] + "\nMouse wheel: zoom in time.")
         plot.getPlotItem().setContentsMargins(4, 8, 10, 4)
-        self.layers["Shape"]["dims"] = [Dimension(plot) for _ in range(2)]
+        self.layers["Shape"]["dims"] = [Dimension(plot) for _ in range(3)]
         box.addWidget(plot, 1)
         return frame
 
     def draw_shape(self):
-        """Planned pulse train only: envelope, circuit threshold, Ton and PRI dimensions above the pulses."""
+        """Planned pulse train only: envelope, circuit threshold, T_RF, T_gap and PRI dimensions above the pulses."""
         c = self.colors
         view = "Shape"
         plot = self.plots[view]
@@ -606,7 +606,7 @@ class Console(QMainWindow):
                 dim.show(False)
             plot.setXRange(0, 1, padding=0)
             plot.setYRange(0, 1, padding=0)
-            layer["note"].setText("Set f0, PRF and Ton", color=c["muted"])
+            layer["note"].setText("Set f0, PRF and T_RF", color=c["muted"])
             layer["note"].setPos(0.5, 0.5)
             plot.setLabel("bottom", "", **style)
             plot.setLabel("left", "", **style)
@@ -624,13 +624,22 @@ class Console(QMainWindow):
         self.draw(view, "theory", dict(spec, lines=lines), pg.mkPen(c["primary"], width=2.2), RED, xs, ys,
                   [f"threshold {threshold:.2f} V"] if lines else [])
         plot.setXRange(*(value * xs for value in spec["xrange"]), padding=0)
-        plot.setYRange(-1.25 * reach * ys, 1.75 * reach * ys, padding=0)
+        plot.setYRange(-1.15 * reach * ys, 1.95 * reach * ys, padding=0)
         fill = QColor(c["plot"])
         fill.setAlpha(225)
         width = protocol["pulse_ms"] / 1000
         period = 1 / protocol["prf_hz"]
-        layer["dims"][0].set(0, width * xs, 1.12 * a * ys, f"Ton {protocol['pulse_ms']:g} ms", c["text"], fill)
-        layer["dims"][1].set(0, period * xs, 1.45 * reach * ys, f"PRI {1000 * period:g} ms", c["text"], fill)
+        gap = period - width
+        dims = layer["dims"]
+        dims[0].set(0, width * xs, 1.12 * a * ys, f"T<sub>RF</sub> {protocol['pulse_ms']:.4g} ms", c["text"], fill,
+                    center=True)
+        if gap > 0:
+            dims[2].set(width * xs, period * xs, 1.12 * a * ys, f"T<sub>gap</sub> {1000 * gap:.4g} ms", c["text"], fill,
+                        center=True)
+        else:
+            dims[2].show(False)
+        dims[1].set(0, period * xs, 1.5 * reach * ys, f"PRI {1000 * period:.4g} ms  ·  PRF {protocol['prf_hz']:.4g} Hz  ·  "
+                    f"DC {100 * width / period:.3g} %", c["text"], fill, center=True)
         plot.setLabel("bottom", f"Time ({xp}s)", **style)
         plot.setLabel("left", "Drive (shape)" if shape_only else f"Drive ({yp}V)", **style)
 
@@ -665,7 +674,7 @@ class Console(QMainWindow):
             layer["curve"].setData([], [])
             self.plots["Experiment"].setXRange(0, 1, padding=0)
             layer["note"].setPos(0.5, 0.6)
-            layer["note"].setText("Set the experiment Ton.", color=c["muted"])
+            layer["note"].setText("Set the experiment T_on.", color=c["muted"])
             self.label_plot("Experiment", "Time (s)", "Emission")
             return
         layer["note"].setText("")
@@ -676,9 +685,11 @@ class Console(QMainWindow):
             start = k * (on + off)
             t += [start, start, start + on, start + on]
             y += [0, 1, 1, 0]
-            blocks = [(start + on / 2, f"ON {on:g} s")] + ([(start + on + off / 2, f"OFF {off:g} s")] if off > 0 else [])
-            for (x, text), item in zip(blocks, layer["texts"][2 * k:2 * k + 2]):
-                item.setText(text, color=c["text"] if text.startswith("ON") else c["muted"])
+            blocks = [(start + on / 2, f"T<sub>on</sub> {on:g} s", c["text"])]
+            if off > 0:
+                blocks.append((start + on + off / 2, f"T<sub>off</sub> {off:g} s", c["muted"]))
+            for (x, text, color), item in zip(blocks, layer["texts"][2 * k:2 * k + 2]):
+                item.setHtml(f"<span style='color:{color}'>{text}</span>")
                 item.setPos(x, 0.5)
         t.append(end)
         y.append(0)
@@ -1216,7 +1227,8 @@ class Console(QMainWindow):
         period = 1 / protocol["prf_hz"]
         duty = 100 * protocol["prf_hz"] * width
         amplitude = f"  ·  {a:.2f} Vpk" if calibrated else ""
-        dims[0].set(0, width * xs, 1.12 * a * ys, f"{protocol['pulse_ms']:g} ms  ·  {protocol['window']}", c["text"], fill)
+        dims[0].set(0, width * xs, 1.12 * a * ys, f"T<sub>RF</sub> {protocol['pulse_ms']:g} ms  ·  {protocol['window']}",
+                    c["text"], fill)
         dims[1].set(0, period * xs, -1.22 * a * ys, f"PRI {1000 * period:g} ms  ·  PRF {protocol['prf_hz']:g} Hz  ·  "
                     f"duty {duty:.3g} %{amplitude}", c["text"], fill, below=True)
 
