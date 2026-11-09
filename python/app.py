@@ -160,7 +160,8 @@ class Console(QMainWindow):
         self.phase_label.hide()
         row.addWidget(self.phase_label)
         arm = QPushButton("Arm", clicked=self.arm)
-        arm.setToolTip("3 s countdown, then emission for the set duration.\nRefused if an interlock is red.")
+        arm.setToolTip("3 s countdown, then emission for the set duration.\nRefused if a FDA limit or the circuit threshold is exceeded,\n"
+                       "cut if the measured amplitude goes above the threshold.")
         stop = QPushButton("Stop", clicked=self.disarm)
         stop.setToolTip("Stops the console emission.\n"
                         "The safety board is not commanded: use EMERGENCY STOP for a hardware stop.")
@@ -185,7 +186,7 @@ class Console(QMainWindow):
         page.setObjectName("page")
         row = QHBoxLayout(page)
         row.setContentsMargins(10, 10, 10, 10)
-        left = self.side_column([self.build_transducer(), self.build_exp(), self.build_limits(), self.build_interlocks()])
+        left = self.side_column([self.build_transducer(), self.build_exp(), self.build_limits()])
         graphs = QWidget()
         graphs.setObjectName("page")
         column = QVBoxLayout(graphs)
@@ -690,36 +691,6 @@ class Console(QMainWindow):
         sequence = "single ON block" if off <= 0 else f"cycle {on + off:g} s, {100 * on / (on + off):.0f} % ON"
         self.label_plot("Experiment", "Time (s)", "Emission", sequence)
 
-    def build_interlocks(self):
-        frame = card()
-        box = QVBoxLayout(frame)
-        box.setContentsMargins(16, 14, 16, 14)
-        box.setSpacing(8)
-        box.addWidget(label("Interlocks", "section", tip="All must be green to arm. Any red one cuts the emission."))
-        lights = QGridLayout()
-        lights.setVerticalSpacing(6)
-        lights.setHorizontalSpacing(8)
-        self.lights = {}
-        names = [
-            ("fda", "FDA limits", "MI, ISPPA and ISPTA within the FDA limits in water."),
-            ("drive", "Drive", "Drive amplitude against the circuit threshold."),
-            ("measured", "Measured", "Peak amplitude on the scope against the circuit threshold.\n"
-                                     "Above it during a sonication, the emission is cut."),
-        ]
-        for index, (key, text, tip) in enumerate(names):
-            lamp = QLabel()
-            lamp.setFixedSize(10, 10)
-            name = label(text, tip=tip)
-            state = label("", "state")
-            state.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
-            lights.addWidget(lamp, index, 0)
-            lights.addWidget(name, index, 1)
-            lights.addWidget(state, index, 2)
-            self.lights[key] = (lamp, state, name)
-        lights.setColumnStretch(1, 1)
-        box.addLayout(lights)
-        return frame
-
     def build_log(self):
         frame = card()
         box = QVBoxLayout(frame)
@@ -820,7 +791,6 @@ class Console(QMainWindow):
         self.update_signal()
         self.draw_shape()
         self.draw_experiment()
-        self.paint_lights(r)
         self.paint_emission()
 
     def paint_fields(self, r):
@@ -931,7 +901,6 @@ class Console(QMainWindow):
             return
         self.seed += 1
         self.update_signal()
-        self.paint_lights(self.result)
 
     def sync_scope(self):
         """Runs the AD3 acquisition thread only while the AD3 is the selected source."""
@@ -962,7 +931,6 @@ class Console(QMainWindow):
         self.capture_note = ""
         self.measured = signals.analyze(capture, protocol) if signals.valid(protocol) else None
         self.render_plots()
-        self.paint_lights(self.result)
 
     def on_scope_error(self, message):
         if self.scope is not None:
@@ -1118,30 +1086,6 @@ class Console(QMainWindow):
     def measured_over(self):
         m = self.measured
         return m is not None and m["vpk"] is not None and not self.result["errors"] and m["vpk"] > self.result["v_threshold"]
-
-    def paint_light(self, key, level, text):
-        tones = {"ok": self.colors["ok"], "bad": RED, "warn": AMBER, "idle": self.colors["muted"]}
-        lamp, state, name = self.lights[key]
-        lamp.setStyleSheet(f"background: {tones[level]}; border-radius: 5px")
-        state.setText(text)
-        state.setStyleSheet(f"color: {tones[level]}; font-weight: bold")
-        state.setToolTip(name.toolTip())
-
-    def paint_lights(self, r):
-        ready = not r["errors"]
-        limits_ok = ready and all(r["ratio"][key] <= 1 for key in safety.KEYS)
-        if not ready:
-            self.paint_light("fda", "idle", "incomplete")
-            self.paint_light("drive", "idle", "-")
-        else:
-            self.paint_light("fda", "ok" if limits_ok else "bad", "within" if limits_ok else "exceeded")
-            drive_ok = self.drive.value() <= r["v_threshold"]
-            self.paint_light("drive", "ok" if drive_ok else "bad", f"{self.drive.value():.2f} / {r['v_threshold']:.2f} V")
-        if self.measured is None or self.measured["vpk"] is None:
-            self.paint_light("measured", "idle", "no capture")
-        else:
-            sim = " (sim)" if self.capture["source"] == "sim" else ""
-            self.paint_light("measured", "bad" if self.measured_over() else "ok", f"{self.measured['vpk']:.2f} V{sim}")
 
     def paint_emission(self, elapsed=0.0):
         self.paint_status(elapsed)
@@ -1309,7 +1253,6 @@ class Console(QMainWindow):
         self.seed += 1
         if self.source.currentIndex() == 0:
             self.update_signal()
-            self.paint_lights(self.result)
 
     def start_mbn(self):
         self.mbn_status.setText(self.bridge.start())
