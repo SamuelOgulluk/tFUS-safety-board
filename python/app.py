@@ -7,7 +7,7 @@ import sys
 import time
 from datetime import datetime
 
-from PySide6.QtCore import QLocale, Qt, QThread, QTimer, Signal
+from PySide6.QtCore import QFileSystemWatcher, QLocale, Qt, QThread, QTimer, Signal
 from PySide6.QtGui import QColor, QFont, QKeySequence, QShortcut, QWindow
 from PySide6.QtWidgets import (
     QApplication, QButtonGroup, QCheckBox, QComboBox, QDoubleSpinBox, QFileDialog, QFrame, QGridLayout, QHBoxLayout,
@@ -28,7 +28,6 @@ from widgets import AMBER, PALETTES, RED, Dimension, Gauge, PlotGrid, card, fmt,
 SOURCES = ["Simulation", "AD3 scope CH1", "CSV file"]
 WATCH = {"Live": "The scope runs all the time and shows what is on the amplifier output right now.",
          "On fire": "The scope records only during the sonication, then keeps the last shot on screen."}
-PROBES = [("CTX-500  0.50 MHz", 0.50), ("CTX-250  0.25 MHz", 0.25), ("CTX-1000  1.00 MHz", 1.00)]
 FORMULAS = {"mi": "MI = p / sqrt(f0)", "isppa": "ISPPA = p² / (2 rho c)", "ispta": "ISPTA = ISPPA x duty cycle"}
 TIPS = {
     "Train": "Drive envelope over 2.5 PRF periods, shaped by the pulse window.\nRed dashed: ± circuit threshold.",
@@ -105,6 +104,9 @@ class Console(QMainWindow):
     def __init__(self):
         super().__init__()
         self.limits = safety.load_limits()
+        self.transducers, transducer_error = self.read_transducers()
+        self.watcher = QFileSystemWatcher([str(safety.TRANSDUCERS_FILE)], self)
+        self.watcher.fileChanged.connect(self.watch_transducers)
         self.bridge = mbn.MbnBridge()
         self.theme = "light"
         self.colors = PALETTES[self.theme]
@@ -163,6 +165,8 @@ class Console(QMainWindow):
         self.mbn_clock.start()
         self.apply_theme("light")
         self.log(f"Console ready. {self.limits['source']}.")
+        if transducer_error:
+            self.log(f"{safety.TRANSDUCERS_FILE.name} unreadable ({transducer_error}): no transducer available.")
 
     @staticmethod
     def blank_mbn():
@@ -325,25 +329,77 @@ class Console(QMainWindow):
 
     def build_transducer(self):
         self.probe = QComboBox()
-        for name, mhz in PROBES:
-            self.probe.addItem(name, mhz)
         self.probe.currentIndexChanged.connect(self.on_probe)
-        self.f0 = self.spin(0.5, 0.01, 10, 3, 0.05)
-        self.sens = self.spin(0, 0, 1e5, 1, 1)
-        self.focal = self.spin(0, 0, 500, 1, 1)
-        self.aperture = self.spin(0, 0, 500, 1, 1)
-        for box in (self.focal, self.aperture):
-            box.setSpecialValueText("-")
+        self.td_reads = {key: self.read() for key in safety.TRANSDUCER_VALUES}
+        reads = self.td_reads
         medium = self.limits["medium"]
         tip = (f"Safety is computed in free-field {medium['name']} (rho = {medium['rho_kg_m3']} kg/m3, "
-               f"c = {medium['c_m_s']} m/s): no derating, no skull, no subject data.")
-        return self.form("TD (transducer)", [
-            [("f (MHz)", self.f0, "Carrier frequency f0."),
-             ("Pa/V (kPa/V)", self.sens, "Peak pressure at the focus in water, measured with the hydrophone,\n"
-                                         "divided by the drive amplitude. Every limit is computed from it.")],
-            [("F (mm)", self.focal, "Focal distance. Information only."),
-             ("Ap (mm)", self.aperture, "Aperture diameter. Information only.")],
-        ], tip, head=[("Name", self.probe, "Selecting a transducer sets the frequency.")], width=72)
+               f"c = {medium['c_m_s']} m/s): no derating, no skull, no subject data.\n"
+               f"Values come from {safety.TRANSDUCERS_FILE}: edit the file to change them.")
+        frame = self.form("TD (transducer)", [
+            [("f", reads["f0_mhz"], "Carrier frequency f0."),
+             ("Pa/V", reads["kpa_per_v"], "Peak pressure at the focus in water, measured with the hydrophone,\n"
+                                          "divided by the drive amplitude. Every limit is computed from it.")],
+            [("F", reads["focal_mm"], "Focal distance. Information only."),
+             ("Ap", reads["aperture_mm"], "Aperture diameter. Information only.")],
+        ], tip, head=[("Name", self.probe, f"Transducers of {safety.TRANSDUCERS_FILE.name}.\n"
+                                           "Only the choice is made here: edit the file to change the values.")])
+        self.fill_probes("")
+        return frame
+
+    def read_transducers(self):
+        try:
+            return safety.load_transducers(), ""
+        except (OSError, ValueError, KeyError, TypeError) as error:
+            return [], str(error)
+
+    def transducer(self):
+        index = self.probe.currentIndex()
+        if 0 <= index < len(self.transducers):
+            return self.transducers[index]
+        return {"name": "", **{key: None for key in safety.TRANSDUCER_VALUES}}
+
+    def fill_probes(self, name):
+        """Fills the transducer list, keeping `name` selected when it is still in the file."""
+        self.probe.blockSignals(True)
+        self.probe.clear()
+        for item in self.transducers:
+            self.probe.addItem(f"{item['name']}  {item['f0_mhz']:g} MHz")
+        names = [item["name"] for item in self.transducers]
+        self.probe.setCurrentIndex(names.index(name) if name in names else 0)
+        self.probe.blockSignals(False)
+        self.paint_transducer()
+
+    def paint_transducer(self):
+        td = self.transducer()
+        formats = {"f0_mhz": "{:g} MHz", "kpa_per_v": "{:.4g} kPa/V", "focal_mm": "{:g} mm", "aperture_mm": "{:g} mm"}
+        for key, read in self.td_reads.items():
+            value = td[key]
+            read.setText(formats[key].format(value) if value is not None else "not measured" if key == "kpa_per_v" else "-")
+        missing = td["kpa_per_v"] is None
+        self.td_reads["kpa_per_v"].setStyleSheet(f"color: {RED}" if missing else "")
+        self.td_reads["kpa_per_v"].setToolTip(
+            f"Set kpa_per_v for {td['name'] or 'this transducer'} in {safety.TRANSDUCERS_FILE.name}." if missing
+            else self.field_tips[self.td_reads["kpa_per_v"]])
+
+    def watch_transducers(self, *_):
+        QTimer.singleShot(300, self.reload_transducers)
+
+    def reload_transducers(self):
+        path = str(safety.TRANSDUCERS_FILE)
+        if path not in self.watcher.files() and os.path.exists(path):
+            self.watcher.addPath(path)
+        found, error = self.read_transducers()
+        if error:
+            self.log(f"{safety.TRANSDUCERS_FILE.name} not reloaded ({error}); previous values kept.")
+            return
+        if found == self.transducers:
+            return
+        name = self.transducer()["name"]
+        self.transducers = found
+        self.fill_probes(name)
+        self.log(f"{safety.TRANSDUCERS_FILE.name} reloaded.")
+        self.on_input()
 
     def build_exp(self):
         self.duration = self.spin(40, 0, 3600, 1, 1)
@@ -836,8 +892,9 @@ class Console(QMainWindow):
         return page
 
     def protocol(self):
+        td = self.transducer()
         return {
-            "f0_mhz": self.f0.value(), "drive_v": self.drive.value(), "sensitivity_kpa_v": self.sens.value(),
+            "f0_mhz": td["f0_mhz"] or 0.0, "drive_v": self.drive.value(), "sensitivity_kpa_v": td["kpa_per_v"] or 0.0,
             "prf_hz": self.prf.value(), "pulse_ms": self.pulse.value(), "duration_s": self.duration.value(),
             "rest_s": self.rest.value(), "margin_pct": self.margin.value(), "window": self.window_box.currentText(),
         }
@@ -862,7 +919,8 @@ class Console(QMainWindow):
         self.recompute()
 
     def on_probe(self):
-        self.f0.setValue(self.probe.currentData())
+        self.paint_transducer()
+        self.on_input()
 
     def on_fault(self):
         thermal = "on" if self.fault_thermal.isChecked() else "off"
@@ -893,10 +951,6 @@ class Console(QMainWindow):
     def paint_fields(self, r):
         p = self.protocol()
         issues = {}
-        if p["f0_mhz"] <= 0:
-            issues[self.f0] = "Must be positive."
-        if p["sensitivity_kpa_v"] <= 0:
-            issues[self.sens] = "Enter the pressure per volt measured with the hydrophone."
         for box, key in ((self.prf, "prf_hz"), (self.pulse, "pulse_ms"), (self.duration, "duration_s")):
             if p[key] <= 0:
                 issues[box] = "Must be positive."
@@ -904,7 +958,7 @@ class Console(QMainWindow):
             issues[self.pulse] = issues[self.prf] = "The pulse is longer than the PRF period."
         if not r["errors"] and p["drive_v"] > r["v_threshold"]:
             issues[self.drive] = f"Above the circuit threshold {r['v_threshold']:.2f} V."
-        for box in (self.f0, self.sens, self.drive, self.pulse, self.prf, self.off, self.duty, self.duration, self.rest,
+        for box in (self.drive, self.pulse, self.prf, self.off, self.duty, self.duration, self.rest,
                     self.margin):
             issue = issues.get(box, "")
             box.setProperty("invalid", bool(issue))
@@ -913,10 +967,11 @@ class Console(QMainWindow):
 
     def paint_readouts(self, r):
         c = self.colors
-        calibrated = self.sens.value() > 0 and not r["errors"]
+        measured = self.transducer()["kpa_per_v"] is not None
+        calibrated = measured and not r["errors"]
         for key in ("pressure",) + safety.KEYS:
             if not calibrated:
-                why = "Needs the pressure per volt." if self.sens.value() <= 0 else "Incomplete protocol."
+                why = f"Needs kpa_per_v in {safety.TRANSDUCERS_FILE.name}." if not measured else "Incomplete protocol."
                 self.paint_readout(key, "-", c["muted"], None, why)
                 continue
             if key == "pressure":
@@ -1381,13 +1436,14 @@ class Console(QMainWindow):
                 read.setText("-")
                 read.setStyleSheet("")
         else:
-            match = abs(m["freq_mhz"] - self.f0.value()) <= 0.05
+            f0 = self.protocol()["f0_mhz"]
+            match = abs(m["freq_mhz"] - f0) <= 0.05
             self.paint_light("mbn", "ok" if match else "warn", "match" if match else f"{m['freq_mhz']:.2f} MHz")
             self.target_reads["target"].setText(str(m["target"]))
             self.target_reads["pose"].setText(str(m["pose"]))
             self.target_reads["freq"].setText(f"{m['freq_mhz']:.3f} MHz")
             self.target_reads["freq"].setStyleSheet("" if match else f"color: {AMBER}")
-            self.target_reads["freq"].setToolTip("" if match else f"Differs from f0 = {self.f0.value():.3f} MHz.")
+            self.target_reads["freq"].setToolTip("" if match else f"Differs from f0 = {f0:.3f} MHz.")
 
     def paint_emission(self, elapsed=0.0):
         c = self.colors
@@ -1427,6 +1483,11 @@ class Console(QMainWindow):
 
     def arm_block(self):
         r = self.result
+        td = self.transducer()
+        if not td["name"]:
+            return f"No transducer: check {safety.TRANSDUCERS_FILE.name}."
+        if td["kpa_per_v"] is None:
+            return f"{td['name']} has no pressure per volt: set kpa_per_v in {safety.TRANSDUCERS_FILE.name}."
         if r["errors"]:
             return r["errors"][0]
         if not r["ok"]:
@@ -1672,7 +1733,7 @@ class Console(QMainWindow):
             "app": "python", "time": now.isoformat(timespec="seconds"),
             "subject": self.subject.text(), "operator": self.operator.text(),
             "phase": self.phase, "outcome": self.outcome, "limits": self.limits, "protocol": self.protocol(),
-            "transducer": self.probe.currentText(),
+            "transducer": self.transducer(),
             "result": {key: value for key, value in r.items() if key not in ("errors", "failures")},
             "errors": r["errors"], "failures": r["failures"], "mbn": self.mbn,
             "signal": {"source": self.capture["source"] if self.capture else None, "probe_ratio": self.ratio.value(), "measured": self.measured},

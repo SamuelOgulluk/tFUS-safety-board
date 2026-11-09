@@ -95,6 +95,25 @@ def test_errors():
     assert not safety.evaluate(protocol(pulse_ms=100, drive_v=0.5), LIMITS)["errors"]
 
 
+def test_transducers():
+    found = safety.load_transducers()
+    assert found and all(item["f0_mhz"] > 0 for item in found)
+    assert len({item["name"] for item in found}) == len(found)
+    folder = Path(tempfile.mkdtemp())
+    good = {"transducers": [{"name": "A", "f0_mhz": 0.5, "kpa_per_v": 60, "focal_mm": None, "aperture_mm": 0}]}
+    (folder / "good.json").write_text(json.dumps(good))
+    item = safety.load_transducers(folder / "good.json")[0]
+    assert item == {"name": "A", "f0_mhz": 0.5, "kpa_per_v": 60.0, "focal_mm": None, "aperture_mm": None}
+    for bad in ({"transducers": []}, {"transducers": [{"name": "", "f0_mhz": 1}]},
+                {"transducers": [{"name": "B", "f0_mhz": None}]}, {"transducers": [{"name": "C", "f0_mhz": "1"}]}):
+        (folder / "bad.json").write_text(json.dumps(bad))
+        try:
+            safety.load_transducers(folder / "bad.json")
+        except ValueError:
+            continue
+        raise AssertionError(bad)
+
+
 def test_matlab():
     rng = random.Random(2)
     cases = [random_protocol(rng) for _ in range(200)] + [protocol()]
@@ -116,7 +135,7 @@ def test_matlab():
 
 
 if __name__ == "__main__":
-    tests = [test_file, test_hand_values, test_random, test_errors] + ([test_matlab] if "--matlab" in sys.argv else [])
+    tests = [test_file, test_hand_values, test_random, test_errors, test_transducers] + ([test_matlab] if "--matlab" in sys.argv else [])
     for test in tests:
         test()
         print("ok", test.__name__)

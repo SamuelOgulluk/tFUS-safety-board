@@ -6,12 +6,37 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 LIMITS_FILE = ROOT / "safety" / "fda_limits.json"
+TRANSDUCERS_FILE = ROOT / "safety" / "transducers.json"
 KEYS = ("mi", "isppa", "ispta")
+TRANSDUCER_VALUES = ("f0_mhz", "kpa_per_v", "focal_mm", "aperture_mm")
 
 
 def load_limits(path=LIMITS_FILE):
     with open(path, encoding="utf-8") as handle:
         return json.load(handle)
+
+
+def load_transducers(path=TRANSDUCERS_FILE):
+    """Transducers of the file; a missing or non-positive value becomes None. Raises ValueError on a bad file."""
+    with open(path, encoding="utf-8") as handle:
+        entries = json.load(handle)["transducers"]
+    found = []
+    for index, entry in enumerate(entries, start=1):
+        name = str(entry.get("name") or "").strip()
+        if not name:
+            raise ValueError(f"transducer {index} has no name")
+        item = {"name": name}
+        for key in TRANSDUCER_VALUES:
+            value = entry.get(key)
+            if value is not None and not isinstance(value, (int, float)):
+                raise ValueError(f"{name}: {key} must be a number or null")
+            item[key] = float(value) if value is not None and math.isfinite(value) and value > 0 else None
+        if item["f0_mhz"] is None:
+            raise ValueError(f"{name}: f0_mhz must be a positive number")
+        found.append(item)
+    if not found:
+        raise ValueError("no transducer in the file")
+    return found
 
 
 def evaluate(protocol, limits):

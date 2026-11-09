@@ -1,0 +1,8 @@
+{
+  "note": "Transducers offered by the console, which only lets the operator pick one. Edit this file to add a transducer or change its values; the console reloads it when it is saved. f0_mhz: carrier frequency. kpa_per_v: peak pressure at the focus in water per volt of drive, measured with the hydrophone (null until measured; the console refuses to arm without it). focal_mm and aperture_mm: information only (null if unknown).",
+  "transducers": [
+    {"name": "CTX-500", "f0_mhz": 0.50, "kpa_per_v": null, "focal_mm": null, "aperture_mm": null},
+    {"name": "CTX-250", "f0_mhz": 0.25, "kpa_per_v": null, "focal_mm": null, "aperture_mm": null},
+    {"name": "CTX-1000", "f0_mhz": 1.00, "kpa_per_v": null, "focal_mm": null, "aperture_mm": null}
+  ]
+}
