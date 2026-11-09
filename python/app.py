@@ -370,18 +370,23 @@ class Console(QMainWindow):
         row.setSpacing(6)
         row.addWidget(label("Pulse", "section", tip="PRF, T_RF, T_gap and duty cycle are linked: editing one "
                                                     "recomputes the others,\nkeeping the one edited just before."))
-        for text, widget, hint in (
-                ("PRF (Hz)", self.prf, "Pulse repetition frequency = 1 / (T_RF + T_gap)."),
-                ("T<sub>RF</sub> (ms)", self.pulse, "RF burst duration: one pulse."),
-                ("T<sub>gap</sub> (ms)", self.off, "Silence between two RF bursts."),
-                ("DC (%)", self.duty, "Duty cycle = T_RF / (T_RF + T_gap)."),
-                ("Window", self.window_box, "Envelope of each pulse. The FDA limits still assume a rectangular pulse."),
-                ("PC", self.pulses_read, "Pulse count in one ON block = PRF x T_on."),
-                ("A (V<sub>pk</sub>)", self.drive, "Peak drive amplitude at the transducer.")):
+        self.window_box.setSizeAdjustPolicy(QComboBox.AdjustToContents)
+        for text, widget, unit, hint in (
+                ("PRF", self.prf, " Hz", "Pulse repetition frequency = 1 / (T_RF + T_gap)."),
+                ("T<sub>RF</sub>", self.pulse, " ms", "RF burst duration: one pulse."),
+                ("T<sub>gap</sub>", self.off, " ms", "Silence between two RF bursts."),
+                ("DC", self.duty, " %", "Duty cycle = T_RF / (T_RF + T_gap)."),
+                ("Window", self.window_box, "", "Envelope of each pulse. The FDA limits still assume a rectangular pulse."),
+                ("PC", self.pulses_read, "", "Pulse count in one ON block = PRF x T_on."),
+                ("A<sub>pk</sub>", self.drive, " V", "Peak drive amplitude at the transducer.")):
             widget.setToolTip(hint)
             self.field_tips[widget] = hint
-            widget.setFixedWidth({self.pulses_read: 40, self.window_box: 105}.get(widget, 72))
-            row.addSpacing(14)
+            widget.setProperty("compact", True)
+            if isinstance(widget, QDoubleSpinBox):
+                widget.setSuffix(unit)
+                widget.setDecimals(1 if widget is self.duty else 2)
+                widget.setFixedWidth(widget.fontMetrics().horizontalAdvance(f"0000.00{unit}") + 14)
+            row.addSpacing(12)
             row.addWidget(label(text, tip=hint))
             row.addWidget(widget)
         row.addStretch(1)
@@ -1732,6 +1737,7 @@ class Console(QMainWindow):
             QLineEdit, QDoubleSpinBox, QComboBox, QPlainTextEdit {{ background: {c['field']}; color: {c['text']};
                 border: 1px solid {c['border']}; border-radius: 6px; padding: 4px 6px; }}
             QLineEdit:focus, QDoubleSpinBox:focus, QComboBox:focus {{ border: 1px solid {c['primary']}; }}
+            QDoubleSpinBox[compact="true"], QComboBox[compact="true"] {{ padding: 1px 5px; border-radius: 4px; }}
             QDoubleSpinBox[invalid="true"] {{ border: 1px solid {RED}; background: {c['bad_bg']}; }}
             QComboBox QAbstractItemView {{ background: {c['card']}; color: {c['text']}; border: 1px solid {c['border']}; }}
             QTabWidget::pane {{ border: none; }}
