@@ -11,7 +11,7 @@ from PySide6.QtCore import QFileSystemWatcher, QLocale, Qt, QThread, QTimer, Sig
 from PySide6.QtGui import QColor, QFont, QKeySequence, QShortcut, QWindow
 from PySide6.QtWidgets import (
     QApplication, QButtonGroup, QCheckBox, QComboBox, QDoubleSpinBox, QFileDialog, QFrame, QGridLayout, QHBoxLayout,
-    QLabel, QLineEdit, QMainWindow, QMessageBox, QPlainTextEdit, QPushButton, QScrollArea, QSizePolicy, QSplitter, QStackedWidget,
+    QLabel, QMainWindow, QMessageBox, QPlainTextEdit, QPushButton, QScrollArea, QSizePolicy, QSplitter, QStackedWidget,
     QTabWidget, QVBoxLayout, QWidget,
 )
 import numpy as np
@@ -23,7 +23,7 @@ import timing
 from board_view import BoardPanel
 import signals
 import waveforms
-from widgets import AMBER, PALETTES, RED, Dimension, Gauge, PlotGrid, card, fmt, label, repolish, tint
+from widgets import AMBER, COLORS, RED, Dimension, Gauge, PlotGrid, card, fmt, label, repolish, tint
 
 SOURCES = ["Simulation", "AD3 scope CH1", "CSV file"]
 WATCH = {"Live": "The scope runs all the time and shows what is on the amplifier output right now.",
@@ -108,8 +108,7 @@ class Console(QMainWindow):
         self.watcher = QFileSystemWatcher([str(safety.TRANSDUCERS_FILE)], self)
         self.watcher.fileChanged.connect(self.watch_transducers)
         self.bridge = mbn.MbnBridge()
-        self.theme = "light"
-        self.colors = PALETTES[self.theme]
+        self.colors = COLORS
         self.result = None
         self.estop = False
         self.counting = False
@@ -164,7 +163,7 @@ class Console(QMainWindow):
         self.scope_clock.start()
         self.mbn_clock = QTimer(self, interval=1000, timeout=self.poll_mbn)
         self.mbn_clock.start()
-        self.apply_theme("light")
+        self.apply_style()
         self.log(f"Console ready. {self.limits['source']}.")
         if transducer_error:
             self.log(f"{safety.TRANSDUCERS_FILE.name} unreadable ({transducer_error}): no transducer available.")
@@ -193,13 +192,6 @@ class Console(QMainWindow):
         subtitle.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
         titles.addWidget(subtitle)
         row.addLayout(titles, 1)
-        self.subject = QLineEdit(placeholderText="Subject")
-        self.operator = QLineEdit(placeholderText="Operator")
-        for field, tip in ((self.subject, "Subject ID, for the report only."), (self.operator, "Operator, for the report only.")):
-            field.setFixedWidth(130)
-            field.setToolTip(tip)
-            row.addWidget(field)
-        row.addSpacing(6)
         self.phase_label = label("STANDBY", bold=True)
         self.phase_label.setAlignment(Qt.AlignCenter)
         self.phase_label.setFixedSize(150, 32)
@@ -223,10 +215,6 @@ class Console(QMainWindow):
                              "faults.")
         row.addWidget(emergency)
         QShortcut(QKeySequence(Qt.Key_Escape), self, activated=self.emergency, context=Qt.WindowShortcut)
-        self.theme_button = QPushButton(clicked=self.toggle_theme)
-        self.theme_button.setProperty("role", "ghost")
-        self.theme_button.setFixedWidth(70)
-        row.addWidget(self.theme_button)
         return bar
 
     def build_safety(self):
@@ -1725,7 +1713,6 @@ class Console(QMainWindow):
         r = self.result
         payload = {
             "app": "python", "time": now.isoformat(timespec="seconds"),
-            "subject": self.subject.text(), "operator": self.operator.text(),
             "phase": self.phase, "outcome": self.outcome, "limits": self.limits, "protocol": self.protocol(),
             "transducer": self.transducer(),
             "result": {key: value for key, value in r.items() if key not in ("errors", "failures")},
@@ -1746,13 +1733,8 @@ class Console(QMainWindow):
         del self.log_lines[200:]
         self.log_view.setPlainText("\n".join(self.log_lines))
 
-    def toggle_theme(self):
-        self.apply_theme("dark" if self.theme == "light" else "light")
-
-    def apply_theme(self, name):
-        self.theme = name
-        c = self.colors = PALETTES[name]
-        self.theme_button.setText("Dark" if name == "light" else "Light")
+    def apply_style(self):
+        c = self.colors
         self.setStyleSheet(f"""
             QMainWindow, QWidget#page {{ background: {c['page']}; }}
             QFrame#header {{ background: {c['card']}; border-bottom: 2px solid {c['border']}; }}
