@@ -361,15 +361,27 @@ class Console(QMainWindow):
         self.pulse_order = ["on_ms", "prf_hz"]
         self.drive = self.spin(0, 0, 1000, 2, 0.1)
         self.pulses_read = self.read()
-        return self.form("Pulse", [
-            [("PRF (Hz)", self.prf, "Pulse repetition frequency = 1 / (Ton + Toff)."),
-             ("Ton (ms)", self.pulse, "Duration of one pulse."),
-             ("Toff (ms)", self.off, "Silence between two pulses.")],
-            [("Duty cycle (%)", self.duty, "Ton / (Ton + Toff)."),
-             ("Pulse count", self.pulses_read, "Pulses in one ON block = PRF x block Ton."),
-             ("Amplitude (Vpk)", self.drive, "Peak drive amplitude at the transducer.")],
-        ], "PRF, Ton, Toff and duty cycle are linked: editing one recomputes the others,\n"
-           "keeping the one edited just before.")
+        frame = card()
+        row = QHBoxLayout(frame)
+        row.setContentsMargins(16, 8, 16, 8)
+        row.setSpacing(6)
+        row.addWidget(label("Pulse", "section", tip="PRF, Ton, Toff and duty cycle are linked: editing one recomputes "
+                                                    "the others,\nkeeping the one edited just before."))
+        for text, widget, hint in (
+                ("PRF (Hz)", self.prf, "Pulse repetition frequency = 1 / (Ton + Toff)."),
+                ("Ton (ms)", self.pulse, "Duration of one pulse."),
+                ("Toff (ms)", self.off, "Silence between two pulses."),
+                ("DC (%)", self.duty, "Duty cycle = Ton / (Ton + Toff)."),
+                ("PC", self.pulses_read, "Pulse count in one ON block = PRF x block Ton."),
+                ("Amp (Vpk)", self.drive, "Peak drive amplitude at the transducer.")):
+            widget.setToolTip(hint)
+            self.field_tips[widget] = hint
+            widget.setFixedWidth(40 if widget is self.pulses_read else 72)
+            row.addSpacing(14)
+            row.addWidget(label(text, tip=hint))
+            row.addWidget(widget)
+        row.addStretch(1)
+        return frame
 
     def pulse_spin(self, key, value, low, high, decimals):
         box = QDoubleSpinBox()
