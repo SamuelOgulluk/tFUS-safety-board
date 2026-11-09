@@ -1,6 +1,8 @@
 {
-  "note": "Transducers offered by the console, which only lets the operator pick one. Edit this file to add a transducer or change its values; the console reloads it when it is saved. f0_mhz: carrier frequency. kpa_per_v: peak pressure at the focus in water per volt of drive, measured with the hydrophone (null until measured; the console refuses to arm without it). focal_mm and aperture_mm: information only (null if unknown).",
+  "note": "Transducers offered by the console, which only lets the operator pick one. Edit this file to add a transducer or change its values; the console reloads it when it is saved. f0_mhz: carrier frequency. kpa_per_v: peak pressure at the focus in water per volt of drive, measured with the hydrophone (null until measured; the console refuses to arm without it). focal_mm and aperture_mm: information only (null if unknown). source: where the values come from (optional).",
   "transducers": [
+    {"name": "BrainSonix 30 mm", "f0_mhz": 0.65, "kpa_per_v": null, "focal_mm": 30, "aperture_mm": 48,
+     "source": "Single-element, air-backed, spherically focused (BX Pulsar 1002), 650 kHz: brainsonix.com/transducers and Schafer et al. 2021, IEEE TUFFC, doi 10.1109/TUFFC.2020.3006781. Aperture 48 mm for the short-focus model from BabelBrain (BSonix set: 33/55/65/80 mm, 48/61/61/61 mm); the 61 mm of the other models cannot fit a 30 mm focus. Typical efficiency 52-76 kPa/V (Schafer 2021: 2.6-3.8 MPa at 50 V), not a calibration: measure this transducer with the hydrophone."},
     {"name": "CTX-500", "f0_mhz": 0.50, "kpa_per_v": null, "focal_mm": null, "aperture_mm": null},
     {"name": "CTX-250", "f0_mhz": 0.25, "kpa_per_v": null, "focal_mm": null, "aperture_mm": null},
     {"name": "CTX-1000", "f0_mhz": 1.00, "kpa_per_v": null, "focal_mm": null, "aperture_mm": null}
