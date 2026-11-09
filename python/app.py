@@ -40,6 +40,7 @@ TIPS = {
     "Window": "The last pulses sent, scrolling in real time; the right edge is now.",
     "Now": "Carrier on the amplifier output right now (Live) or during the last shot (On fire).",
     "Experiment": "Experiment design: ON blocks of pulsed sonication separated by OFF rests.",
+    "Shape": "Planned drive envelope, shaped by the pulse window.\nRed dashed: ± circuit threshold.",
 }
 TITLES = {
     "Train": "Pulse train",
@@ -134,6 +135,9 @@ class Console(QMainWindow):
         self.scope = None
         self.retired = []
         self.confirming = False
+        self.plots = {}
+        self.layers = {}
+        pg.setConfigOptions(antialias=True)
         self.setWindowTitle("tFUS safety console")
         screen = QApplication.primaryScreen().availableGeometry()
         self.resize(min(1600, int(0.9 * screen.width())), min(960, int(0.9 * screen.height())))
@@ -145,6 +149,7 @@ class Console(QMainWindow):
         layout.addWidget(self.build_header())
         self.tabs = QTabWidget()
         self.tabs.addTab(self.build_safety(), "Console")
+        self.tabs.addTab(self.build_scope(), "Scope && acoustic")
         self.tabs.addTab(self.build_mbn(), "Neuronavigation (MBN)")
         self.board = BoardPanel(self.board_scene, self.log)
         self.tabs.addTab(self.board, "Safety board (STM32)")
@@ -234,7 +239,7 @@ class Console(QMainWindow):
         column.addWidget(self.build_pulse())
         stack = QSplitter(Qt.Vertical)
         stack.setHandleWidth(10)
-        stack.addWidget(self.build_signal())
+        stack.addWidget(self.build_shape())
         stack.addWidget(self.build_experiment())
         stack.addWidget(self.build_log())
         for index, factor in enumerate((5, 2, 1)):
@@ -532,11 +537,7 @@ class Console(QMainWindow):
         top.addWidget(self.acquire_button)
         self.ratio.setVisible(False)
         self.acquire_button.setVisible(False)
-        box.addWidget(label("Pulse shape", "section", tip="Prepared drive, acoustic estimate and live shot."))
         box.addLayout(top)
-        pg.setConfigOptions(antialias=True)
-        self.plots = {}
-        self.layers = {}
         for view in signals.VIEWS + SHOT_VIEWS:
             self.make_plot(view)
             self.plots[view].scene().sigMouseClicked.connect(
@@ -569,6 +570,69 @@ class Console(QMainWindow):
         self.layers[view] = {"note": note, "dims": [Dimension(plot) for _ in range(count)]}
         self.plots[view] = plot
         return plot
+
+    def build_scope(self):
+        page = QWidget()
+        page.setObjectName("page")
+        box = QVBoxLayout(page)
+        box.setContentsMargins(10, 10, 10, 10)
+        box.addWidget(self.build_signal())
+        return page
+
+    def build_shape(self):
+        frame = card()
+        box = QVBoxLayout(frame)
+        box.setContentsMargins(14, 10, 14, 12)
+        box.setSpacing(6)
+        box.addWidget(label("Pulse shape", "section", tip="Planned drive envelope over 2.5 PRF periods."))
+        plot = self.make_plot("Shape")
+        plot.setToolTip(TIPS["Shape"] + "\nMouse wheel: zoom in time.")
+        plot.getPlotItem().setContentsMargins(4, 8, 10, 4)
+        self.layers["Shape"]["dims"] = [Dimension(plot) for _ in range(2)]
+        box.addWidget(plot, 1)
+        return frame
+
+    def draw_shape(self):
+        """Planned pulse train only: envelope, circuit threshold, Ton and PRI dimensions above the pulses."""
+        c = self.colors
+        view = "Shape"
+        plot = self.plots[view]
+        layer = self.layers[view]
+        protocol = self.protocol()
+        style = {"color": c["text"], "font-size": "9pt"}
+        if not signals.valid(protocol):
+            self.draw(view, "theory", {"curves": [], "lines": []}, None, None, 1, 1)
+            for dim in layer["dims"]:
+                dim.show(False)
+            plot.setXRange(0, 1, padding=0)
+            plot.setYRange(0, 1, padding=0)
+            layer["note"].setText("Set f0, PRF and Ton", color=c["muted"])
+            layer["note"].setPos(0.5, 0.5)
+            plot.setLabel("bottom", "", **style)
+            plot.setLabel("left", "", **style)
+            return
+        layer["note"].setText("")
+        shape_only = protocol["drive_v"] <= 0
+        preview = dict(protocol, drive_v=1.0) if shape_only else protocol
+        spec = signals.plot_spec("Train", preview, self.result, self.limits)
+        threshold = self.result["v_threshold"]
+        lines = [] if shape_only or not math.isfinite(threshold) else [threshold, -threshold]
+        a = preview["drive_v"]
+        reach = max([a] + [abs(value) for value in lines])
+        xs, xp = pg.siScale(max(abs(value) for value in spec["xrange"]))
+        ys, yp = pg.siScale(1.8 * reach)
+        self.draw(view, "theory", dict(spec, lines=lines), pg.mkPen(c["primary"], width=2.2), RED, xs, ys,
+                  [f"threshold {threshold:.2f} V"] if lines else [])
+        plot.setXRange(*(value * xs for value in spec["xrange"]), padding=0)
+        plot.setYRange(-1.25 * reach * ys, 1.75 * reach * ys, padding=0)
+        fill = QColor(c["plot"])
+        fill.setAlpha(225)
+        width = protocol["pulse_ms"] / 1000
+        period = 1 / protocol["prf_hz"]
+        layer["dims"][0].set(0, width * xs, 1.12 * a * ys, f"Ton {protocol['pulse_ms']:g} ms", c["text"], fill)
+        layer["dims"][1].set(0, period * xs, 1.45 * reach * ys, f"PRI {1000 * period:g} ms", c["text"], fill)
+        plot.setLabel("bottom", f"Time ({xp}s)", **style)
+        plot.setLabel("left", "Drive (shape)" if shape_only else f"Drive ({yp}V)", **style)
 
     def build_experiment(self):
         frame = card()
@@ -806,6 +870,7 @@ class Console(QMainWindow):
         self.paint_fields(r)
         self.paint_readouts(r)
         self.update_signal()
+        self.draw_shape()
         self.draw_experiment()
         self.paint_lights(r)
         self.paint_emission()
