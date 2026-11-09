@@ -337,7 +337,7 @@ class Console(QMainWindow):
         index = self.probe.currentIndex()
         if 0 <= index < len(self.transducers):
             return self.transducers[index]
-        return {"name": "", **{key: None for key in safety.TRANSDUCER_VALUES}}
+        return {"name": "", **{key: None for key in safety.TRANSDUCER_VALUES}, "measured": False, "source": ""}
 
     def fill_probes(self, name):
         """Fills the transducer list, keeping `name` selected when it is still in the file."""
@@ -356,11 +356,19 @@ class Console(QMainWindow):
         for key, read in self.td_reads.items():
             value = td[key]
             read.setText(formats[key].format(value) if value is not None else "not measured" if key == "kpa_per_v" else "-")
-        missing = td["kpa_per_v"] is None
-        self.td_reads["kpa_per_v"].setStyleSheet(f"color: {RED}" if missing else "")
-        self.td_reads["kpa_per_v"].setToolTip(
-            f"Set kpa_per_v for {td['name'] or 'this transducer'} in {safety.TRANSDUCERS_FILE.name}." if missing
-            else self.field_tips[self.td_reads["kpa_per_v"]])
+        read = self.td_reads["kpa_per_v"]
+        source = f"\n\nSource: {td['source']}" if td["source"] else ""
+        if td["kpa_per_v"] is None:
+            read.setStyleSheet(f"color: {RED}")
+            read.setToolTip(f"Set kpa_per_v for {td['name'] or 'this transducer'} in {safety.TRANSDUCERS_FILE.name}.")
+        elif not td["measured"]:
+            read.setStyleSheet(f"color: {AMBER}")
+            read.setToolTip(f"Datasheet value, not measured on this transducer: check it with the hydrophone, then set "
+                            f"kpa_per_v_measured to true in {safety.TRANSDUCERS_FILE.name}.{source}")
+        else:
+            read.setStyleSheet("")
+            read.setToolTip(self.field_tips[read] + source)
+        self.probe.setToolTip(f"{self.field_tips[self.probe]}{source}")
 
     def watch_transducers(self, *_):
         QTimer.singleShot(300, self.reload_transducers)

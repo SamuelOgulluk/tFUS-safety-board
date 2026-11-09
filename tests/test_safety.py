@@ -103,8 +103,10 @@ def test_transducers():
     good = {"transducers": [{"name": "A", "f0_mhz": 0.5, "kpa_per_v": 60, "focal_mm": None, "aperture_mm": 0}]}
     (folder / "good.json").write_text(json.dumps(good))
     item = safety.load_transducers(folder / "good.json")[0]
-    assert item == {"name": "A", "f0_mhz": 0.5, "kpa_per_v": 60.0, "focal_mm": None, "aperture_mm": None}
+    assert item == {"name": "A", "f0_mhz": 0.5, "kpa_per_v": 60.0, "focal_mm": None, "aperture_mm": None,
+                    "measured": False, "source": ""}
     for bad in ({"transducers": []}, {"transducers": [{"name": "", "f0_mhz": 1}]},
+                {"transducers": [{"name": "D", "f0_mhz": 1, "kpa_per_v_measured": "yes"}]},
                 {"transducers": [{"name": "B", "f0_mhz": None}]}, {"transducers": [{"name": "C", "f0_mhz": "1"}]}):
         (folder / "bad.json").write_text(json.dumps(bad))
         try:

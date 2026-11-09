@@ -31,6 +31,11 @@ def load_transducers(path=TRANSDUCERS_FILE):
             if value is not None and not isinstance(value, (int, float)):
                 raise ValueError(f"{name}: {key} must be a number or null")
             item[key] = float(value) if value is not None and math.isfinite(value) and value > 0 else None
+        measured = entry.get("kpa_per_v_measured", False)
+        if not isinstance(measured, bool):
+            raise ValueError(f"{name}: kpa_per_v_measured must be true or false")
+        item["measured"] = measured
+        item["source"] = str(entry.get("source") or "")
         if item["f0_mhz"] is None:
             raise ValueError(f"{name}: f0_mhz must be a positive number")
         found.append(item)
