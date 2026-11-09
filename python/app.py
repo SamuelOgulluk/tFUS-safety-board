@@ -146,10 +146,12 @@ class Console(QMainWindow):
         layout.setSpacing(0)
         self.tab_bar = QTabBar()
         self.tab_bar.setDrawBase(False)
+        self.tab_bar.setUsesScrollButtons(False)
+        self.tab_bar.setElideMode(Qt.ElideNone)
         self.tab_pages = QStackedWidget()
         self.board = BoardPanel(self.board_scene, self.log)
-        for page, name in ((self.build_safety(), "Console"), (self.build_scope(), "Scope && acoustic"),
-                           (self.build_log_page(), "Session log"), (self.build_mbn(), "Neuronavigation (MBN)"),
+        for page, name in ((self.build_safety(), "Console"), (self.build_scope(), "Scope && log"),
+                           (self.build_mbn(), "Neuronavigation (MBN)"),
                            (self.board, "Safety board (STM32)")):
             self.tab_bar.addTab(name)
             self.tab_pages.addWidget(page)
@@ -617,15 +619,14 @@ class Console(QMainWindow):
         page.setObjectName("page")
         box = QVBoxLayout(page)
         box.setContentsMargins(10, 10, 10, 10)
-        box.addWidget(self.build_signal())
-        return page
-
-    def build_log_page(self):
-        page = QWidget()
-        page.setObjectName("page")
-        box = QVBoxLayout(page)
-        box.setContentsMargins(10, 10, 10, 10)
-        box.addWidget(self.build_log())
+        split = QSplitter(Qt.Vertical)
+        split.setHandleWidth(10)
+        split.setChildrenCollapsible(False)
+        split.addWidget(self.build_signal())
+        split.addWidget(self.build_log())
+        split.setStretchFactor(0, 3)
+        split.setStretchFactor(1, 1)
+        box.addWidget(split)
         return page
 
     def build_shape(self):
@@ -1717,7 +1718,7 @@ class Console(QMainWindow):
             QTabBar {{ background: transparent; }}
             QTabBar::tab {{ background: transparent; color: {c['muted']}; padding: 8px 18px; border: none;
                 border-bottom: 2px solid transparent; }}
-            QTabBar::tab:selected {{ color: {c['text']}; border-bottom: 2px solid {c['primary']}; font-weight: bold; }}
+            QTabBar::tab:selected {{ color: {c['primary']}; border-bottom: 2px solid {c['primary']}; }}
             QTabBar::tab:hover {{ color: {c['text']}; }}
             QMessageBox {{ background: {c['card']}; }}
             QToolTip {{ background: {c['card']}; color: {c['text']}; border: 1px solid {c['border']}; padding: 6px; }}
