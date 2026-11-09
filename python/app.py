@@ -10,7 +10,7 @@ from datetime import datetime
 from PySide6.QtCore import QFileSystemWatcher, QLocale, Qt, QThread, QTimer, Signal
 from PySide6.QtGui import QColor, QFont, QKeySequence, QShortcut, QWindow
 from PySide6.QtWidgets import (
-    QApplication, QButtonGroup, QComboBox, QDoubleSpinBox, QFileDialog, QFrame, QGridLayout, QHBoxLayout,
+    QApplication, QComboBox, QDoubleSpinBox, QFileDialog, QFrame, QGridLayout, QHBoxLayout,
     QLabel, QMainWindow, QMessageBox, QPlainTextEdit, QPushButton, QScrollArea, QSizePolicy, QSplitter, QStackedWidget,
     QTabBar, QVBoxLayout, QWidget,
 )
@@ -22,41 +22,17 @@ import safety
 import timing
 from board_view import BoardPanel
 import signals
-from widgets import AMBER, COLORS, RED, Dimension, Gauge, PlotGrid, card, fmt, label, repolish, tint
+from widgets import AMBER, COLORS, RED, Dimension, Gauge, card, fmt, label, repolish, tint
 
 SOURCES = ["Simulation", "AD3 scope CH1", "CSV file"]
-WATCH = {"Live": "The scope runs all the time and shows what is on the amplifier output right now.",
-         "On fire": "The scope records only during the sonication, then keeps the last shot on screen."}
 FORMULAS = {"mi": "MI = p / sqrt(f0)", "isppa": "ISPPA = p² / (2 rho c)", "ispta": "ISPTA = ISPPA x duty cycle"}
 TIPS = {
-    "Train": "Drive envelope over 2.5 PRF periods, shaped by the pulse window.\nRed dashed: ± circuit threshold.",
-    "Spectrum": "Carrier spectrum normalised to its peak.\nHarmonics reveal distortion.",
-    "Pressure": "Acoustic pressure in water = pressure per volt x drive.\nRed dashed: pressure at the circuit threshold.",
-    "Intensity": "Instantaneous intensity p² / (2 rho c) in water.\nRed dashed: time average (ISPTA).",
-    "Timeline": "Every pulse sent since the start of the sonication, drawn as it goes.\n"
-                "Blue: commanded drive. Orange: simulated or measured drive. Red dashed: circuit threshold.",
-    "Window": "The last pulses sent, scrolling in real time; the right edge is now.",
-    "Now": "Carrier on the amplifier output right now (Live) or during the last shot (On fire).",
+    "Scope": "Amplifier output, live.\nBlue: planned envelope. Orange: measured (or simulated) envelope.\n"
+             "Red dashed: ± circuit threshold.",
     "Experiment": "Experiment design: ON blocks of pulsed sonication separated by OFF rests.",
     "Shape": "Planned drive envelope, shaped by the pulse window.\nRed dashed: ± circuit threshold.",
 }
-TITLES = {
-    "Train": "Pulse train",
-    "Spectrum": "Drive spectrum",
-    "Pressure": "Pressure in water",
-    "Intensity": "Intensity in water",
-    "Timeline": "Shot: every pulse sent",
-    "Window": "Last pulses, real time",
-    "Now": "Carrier now",
-    "Experiment": "Exp. timing",
-}
-SHOT_VIEWS = ("Timeline", "Window", "Now")
-PAGES = {"Drive": ("Train",), "Acoustic": ("Pressure", "Intensity", "Spectrum"), "Shot": SHOT_VIEWS}
-PAGE_TIPS = {"Drive": "Prepared drive sent to the amplifier.",
-             "Acoustic": "Pressure and intensity in water, and the drive spectrum.",
-             "Shot": "What is sent during the sonication, in real time."}
-LINE_NAMES = {"Train": "threshold", "Pressure": "at threshold", "Intensity": "ISPTA"}
-DRIVE_VIEWS = ("Train",)
+TITLES = {"Experiment": "Exp. timing"}
 PHASE_TONES = {"STANDBY": "info", "ARMED": "warn", "FIRING": "ok", "DONE": "info", "CUT": "bad"}
 
 
@@ -125,11 +101,7 @@ class Console(QMainWindow):
         self.measured = None
         self.log_lines = []
         self.field_tips = {}
-        self.focused = None
         self.seed = 0
-        self.elapsed = 0.0
-        self.watch = "Live"
-        self.shot_time = None
         self.scope = None
         self.retired = []
         self.confirming = False
@@ -526,36 +498,12 @@ class Console(QMainWindow):
         box.setSpacing(8)
         top = QHBoxLayout()
         top.setSpacing(0)
-        self.page_group = QButtonGroup(self)
-        for index, name in enumerate(PAGES):
-            button = QPushButton(name)
-            button.setCheckable(True)
-            button.setChecked(index == 0)
-            button.setProperty("role", "seg")
-            button.setProperty("pos", "first" if index == 0 else "last" if index == len(PAGES) - 1 else "middle")
-            button.setToolTip(PAGE_TIPS[name])
-            self.page_group.addButton(button, index)
-            top.addWidget(button)
-        self.page_group.idClicked.connect(self.show_page)
+        top.addWidget(label("Scope", "section", tip=TIPS["Scope"]))
         top.addSpacing(14)
         self.legend = label("", "muted")
         self.legend.setTextFormat(Qt.RichText)
         self.legend.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
         top.addWidget(self.legend, 1)
-        top.addSpacing(8)
-        self.watch_group = QButtonGroup(self)
-        self.watch_buttons = []
-        for index, (name, tip) in enumerate(WATCH.items()):
-            button = QPushButton(name)
-            button.setCheckable(True)
-            button.setChecked(name == self.watch)
-            button.setProperty("role", "seg")
-            button.setProperty("pos", "first" if index == 0 else "last")
-            button.setToolTip(tip)
-            self.watch_group.addButton(button, index)
-            self.watch_buttons.append(button)
-            top.addWidget(button)
-        self.watch_group.idClicked.connect(self.on_watch)
         top.addSpacing(8)
         self.source = QComboBox()
         self.source.setSizeAdjustPolicy(QComboBox.AdjustToContents)
@@ -581,14 +529,7 @@ class Console(QMainWindow):
         self.ratio.setVisible(False)
         self.acquire_button.setVisible(False)
         box.addLayout(top)
-        for view in signals.VIEWS + SHOT_VIEWS:
-            self.make_plot(view)
-            self.plots[view].scene().sigMouseClicked.connect(
-                lambda event, name=view: self.toggle_plot(name) if event.double() else None)
-        self.pages = QStackedWidget()
-        for name, views in PAGES.items():
-            self.pages.addWidget(self.build_shot() if name == "Shot" else PlotGrid([self.plots[view] for view in views]))
-        box.addWidget(self.pages, 1)
+        box.addWidget(self.make_plot("Scope"), 1)
         return frame
 
     def make_plot(self, view):
@@ -606,11 +547,10 @@ class Console(QMainWindow):
         plot.getAxis("bottom").setStyle(maxTextLevel=0)
         plot.setDownsampling(auto=True, mode="peak")
         plot.setClipToView(True)
-        plot.setToolTip(f"{TIPS[view]}\nMouse wheel: zoom in time. Double click: enlarge / restore.")
+        plot.setToolTip(f"{TIPS[view]}\nMouse wheel: zoom in time.")
         note = pg.TextItem("", anchor=(0.5, 0.5))
         plot.addItem(note, ignoreBounds=True)
-        count = (2 if view == "Train" else 1) if view in DRIVE_VIEWS else 0
-        self.layers[view] = {"note": note, "dims": [Dimension(plot) for _ in range(count)]}
+        self.layers[view] = {"note": note}
         self.plots[view] = plot
         return plot
 
@@ -664,7 +604,7 @@ class Console(QMainWindow):
         layer["note"].setText("")
         shape_only = protocol["drive_v"] <= 0
         preview = dict(protocol, drive_v=1.0) if shape_only else protocol
-        spec = signals.plot_spec("Train", preview, self.result, self.limits)
+        spec = signals.train_spec(preview, self.result)
         threshold = self.result["v_threshold"]
         lines = [] if shape_only or not math.isfinite(threshold) else [threshold, -threshold]
         a = preview["drive_v"]
@@ -749,34 +689,6 @@ class Console(QMainWindow):
         self.plots["Experiment"].setXRange(t[0], end * 1.02, padding=0)
         sequence = "single ON block" if off <= 0 else f"cycle {on + off:g} s, {100 * on / (on + off):.0f} % ON"
         self.label_plot("Experiment", "Time (s)", "Emission", sequence)
-
-    def build_shot(self):
-        """Whole sonication on top, the rolling window and the carrier side by side below."""
-        page = QWidget()
-        column = QVBoxLayout(page)
-        column.setContentsMargins(0, 0, 0, 0)
-        column.setSpacing(8)
-        column.addWidget(self.plots["Timeline"], 1)
-        row = QHBoxLayout()
-        row.setSpacing(8)
-        row.addWidget(self.plots["Window"], 3)
-        row.addWidget(self.plots["Now"], 2)
-        column.addLayout(row, 1)
-        return page
-
-    def show_page(self, index):
-        self.pages.setCurrentIndex(index)
-        self.page_group.button(index).setChecked(True)
-        self.render_plots()
-
-    def page_views(self):
-        return list(PAGES.values())[self.pages.currentIndex()]
-
-    def toggle_plot(self, view):
-        self.focused = None if self.focused == view else view
-        for views in PAGES.values():
-            for name in views:
-                self.plots[name].setVisible(self.focused is None or self.focused == name or self.focused not in views)
 
     def build_interlocks(self):
         frame = card()
@@ -885,11 +797,7 @@ class Console(QMainWindow):
         else:
             if self.phase in ("DONE", "CUT"):
                 self.phase = "STANDBY"
-                self.elapsed = 0.0
                 self.paint_emission()
-            if self.watch == "On fire" and self.source.currentIndex() != 2 and self.capture is not None:
-                self.capture = None
-                self.capture_note = "protocol changed since the last shot"
         self.recompute()
 
     def on_probe(self):
@@ -974,22 +882,10 @@ class Console(QMainWindow):
     def on_source(self):
         index = self.source.currentIndex()
         self.capture = None
-        self.shot_time = None
         self.capture_note = ""
         self.acquire_button.setVisible(index == 2)
         self.ratio.setVisible(index != 0)
-        for button in self.watch_buttons:
-            button.setEnabled(index != 2)
         self.log("Signal source: " + self.source.currentText() + ".")
-        self.sync_scope()
-        self.recompute()
-
-    def on_watch(self, index):
-        self.watch = list(WATCH)[index]
-        self.capture = None
-        self.shot_time = None
-        self.capture_note = ""
-        self.log(f"Scope view: {self.watch}.")
         self.sync_scope()
         self.recompute()
 
@@ -1019,36 +915,27 @@ class Console(QMainWindow):
             self.log(f"CSV load failed: {err}")
         self.recompute()
 
-    def watching(self):
-        """True when the scope should be recording now: always in Live, only during the sonication in On fire."""
-        return self.watch == "Live" or self.firing
-
-    def line_state(self):
-        return "firing" if self.firing else "idle"
-
     def update_signal(self):
         protocol = self.protocol()
         valid = signals.valid(protocol)
         if self.scope is not None:
             self.scope.protocol = protocol
-        if self.source.currentIndex() == 0 and self.watching():
-            self.capture = signals.simulate_line(protocol, self.line_state(), self.seed) if valid else None
-            if self.firing:
-                self.shot_time = datetime.now()
+        if self.source.currentIndex() == 0:
+            self.capture = signals.simulate_line(protocol, self.firing, self.seed) if valid else None
         self.measured = signals.analyze(self.capture, protocol) if valid and self.capture else None
         self.render_plots()
 
     def refresh_live(self):
         """Live view between sonications; during one, on_tick drives the refresh at its own pace."""
-        if self.firing or self.result is None or self.source.currentIndex() != 0 or self.watch != "Live":
+        if self.firing or self.result is None or self.source.currentIndex() != 0:
             return
         self.seed += 1
         self.update_signal()
         self.paint_lights(self.result)
 
     def sync_scope(self):
-        """Runs the AD3 acquisition thread only while the selected view needs it."""
-        wanted = self.source.currentIndex() == 1 and self.watching()
+        """Runs the AD3 acquisition thread only while the AD3 is the selected source."""
+        wanted = self.source.currentIndex() == 1
         if wanted and self.scope is None:
             for old in self.retired:
                 old.wait()
@@ -1073,8 +960,6 @@ class Console(QMainWindow):
         protocol = self.protocol()
         self.capture = capture
         self.capture_note = ""
-        if self.firing:
-            self.shot_time = datetime.now()
         self.measured = signals.analyze(capture, protocol) if signals.valid(protocol) else None
         self.render_plots()
         self.paint_lights(self.result)
@@ -1089,173 +974,45 @@ class Console(QMainWindow):
         self.render_plots()
 
     def render_plots(self, *_):
+        """Scope: planned envelope, measured envelope and ± circuit threshold."""
         c = self.colors
+        view = "Scope"
+        plot = self.plots[view]
+        layer = self.layers[view]
         protocol = self.protocol()
         valid = signals.valid(protocol)
         self.paint_legend(protocol, valid)
         empty = {"curves": [], "lines": []}
-        shape_only = valid and protocol["drive_v"] <= 0
+        if not valid:
+            self.draw(view, "measured", empty, None, None, 1, 1)
+            self.draw(view, "theory", empty, None, None, 1, 1)
+            plot.setXRange(0, 1, padding=0)
+            plot.setYRange(0, 1, padding=0)
+            layer["note"].setText("Set f0, PRF and T_RF", color=c["muted"])
+            layer["note"].setPos(0.5, 0.5)
+            self.label_plot(view, "", "")
+            return
+        shape_only = protocol["drive_v"] <= 0
         preview = dict(protocol, drive_v=1.0) if shape_only else protocol
-        if self.page_views() == SHOT_VIEWS:
-            self.render_shot()
-            return
-        for view in self.page_views():
-            plot = self.plots[view]
-            layer = self.layers[view]
-            if not valid:
-                self.draw(view, "measured", empty, None, None, 1, 1)
-                self.draw(view, "theory", empty, None, None, 1, 1)
-                for dim in layer["dims"]:
-                    dim.show(False)
-                plot.setXRange(0, 1, padding=0)
-                plot.setYRange(0, 1, padding=0)
-                layer["note"].setText("Set f0, PRF and pulse duration")
-                layer["note"].setColor(c["muted"])
-                layer["note"].setPos(0.5, 0.5)
-                self.label_plot(view, "", "")
-                continue
-            drive_view = view in DRIVE_VIEWS
-            theory = signals.plot_spec(view, preview if drive_view else protocol, self.result, self.limits)
-            if shape_only and drive_view:
-                theory["lines"] = []
-            measured = signals.plot_spec(view, protocol, self.result, self.limits, self.capture) if self.capture else None
-            if measured is not None and view != "Intensity":
-                measured["lines"] = []
-            if view == "Spectrum":
-                span = (-70, 5)
-                ys, yp = 1, ""
-            else:
-                values = [np.asarray(y) for spec in (theory, measured) if spec for _, y in spec["curves"]]
-                values += [np.asarray(spec["lines"]) for spec in (theory, measured) if spec and spec["lines"]]
-                top = max([float(np.abs(v).max()) for v in values if v.size] + [0]) * 1.3 or 1
-                if drive_view:
-                    top = max(top, preview["drive_v"] * 1.7)
-                low = min([float(v.min()) for v in values if v.size] + [0])
-                ys, yp = pg.siScale(top)
-                span = ((-0.03 * top if low >= 0 else -top) * ys, top * ys)
-            xs, xp = pg.siScale(max(abs(value) for value in theory["xrange"]))
-            unit = "dB re peak" if view == "Spectrum" else f"{yp}{theory['y'][1]}"
-            digits = ".2f" if unit == "V" else ".3g"
-            labels = [f"{LINE_NAMES[view]} {theory['lines'][0] * ys:{digits}} {unit}"] if theory["lines"] else []
-            measured_labels = [f"measured ISPTA {measured['lines'][0] * ys:.3g} {unit}"] if measured and measured["lines"] else []
-            self.draw(view, "measured", measured or empty, pg.mkPen(c["measured"], width=1.5), c["measured"], xs, ys,
-                      measured_labels)
-            self.draw(view, "theory", theory, pg.mkPen(c["primary"], width=2.2), RED, xs, ys, labels)
-            plot.setXRange(*(value * xs for value in theory["xrange"]), padding=0)
-            plot.setYRange(*span, padding=0)
-            layer["note"].setText(theory["missing"] or (measured["missing"] if measured else ""))
-            layer["note"].setColor(c["muted"])
-            layer["note"].setPos(sum(theory["xrange"]) / 2 * xs, sum(span) / 2)
-            if shape_only and drive_view:
-                unit = "shape at 1 V"
-            self.label_plot(view, f"{theory['x'][0].capitalize()} ({xp}{theory['x'][1]})",
-                            f"{theory['y'][0].capitalize()} ({unit})", "preview" if shape_only and drive_view else "")
-            self.annotate(view, preview, xs, ys, not shape_only)
-
-    def render_shot(self):
-        """Shot page: every pulse sent since the start, the last pulses scrolling, the carrier now."""
-        c = self.colors
-        protocol = self.protocol()
-        empty = {"curves": [], "lines": []}
-        if not signals.valid(protocol) or self.result["errors"]:
-            for view in SHOT_VIEWS:
-                self.draw(view, "measured", empty, None, None, 1, 1)
-                self.draw(view, "theory", empty, None, None, 1, 1)
-                self.layers[view]["note"].setText("Complete the protocol first")
-                self.layers[view]["note"].setColor(c["muted"])
-                self.layers[view]["note"].setPos(0.5, 0.5)
-                self.plots[view].setXRange(0, 1, padding=0)
-                self.plots[view].setYRange(0, 1, padding=0)
-                self.label_plot(view, "", "")
-            return
-        simulated = self.source.currentIndex() == 0
-        started = self.phase in ("FIRING", "DONE", "CUT")
-        sent = self.elapsed if started else 0.0
-        total = protocol["duration_s"]
-        drive = protocol["drive_v"]
-        threshold = self.result["v_threshold"]
-        top = max(drive, threshold) * 1.6 or 1
-        blue = pg.mkPen(c["primary"], width=2)
-        orange = pg.mkPen(c["measured"], width=1.5)
-        names = [f"threshold {threshold:.2f} V"]
-        pulses = self.result["pulses"]
-        done = min(int(sent * protocol["prf_hz"]) + 1, pulses) if sent > 0 else 0
-        if self.phase == "FIRING":
-            status = f"{sent:.1f} / {total:g} s · pulse {done} / {pulses}"
-        elif self.phase in ("DONE", "CUT"):
-            status = f"{self.phase.lower()} at {sent:.1f} s · {done} / {pulses} pulses sent"
-        elif self.phase == "ARMED":
-            status = "arming, starts in a few seconds"
-        else:
-            status = "waiting for the shot"
-
-        edges, peak = signals.shot_timeline(protocol, sent, False)
-        steps = np.repeat(edges, 2)[1:-1]
-        sent_spec = {"curves": [(steps, np.repeat(peak, 2))], "lines": [threshold]}
-        sim_spec = empty
-        if simulated and started:
-            _, real = signals.shot_timeline(protocol, sent, True)
-            sim_spec = {"curves": [(steps, np.repeat(real, 2))], "lines": []}
-        self.draw("Timeline", "measured", sim_spec, orange, None, 1, 1)
-        self.draw("Timeline", "theory", sent_spec, blue, RED, 1, 1, names)
-        fill = QColor(c["primary"])
-        fill.setAlpha(60)
-        curve = self.layers["Timeline"]["theory"]["curves"][0]
-        curve.setFillLevel(0)
-        curve.setBrush(pg.mkBrush(fill))
-        self.plots["Timeline"].setXRange(0, total, padding=0)
-        self.plots["Timeline"].setYRange(-0.03 * top, top, padding=0)
-        self.layers["Timeline"]["note"].setText("" if started else status)
-        self.layers["Timeline"]["note"].setColor(c["muted"])
-        self.layers["Timeline"]["note"].setPos(total / 2, top / 2)
-        self.label_plot("Timeline", "Time since start (s)", "Drive (V)", status)
-
-        span = min(max(3 / protocol["prf_hz"], 4 * protocol["pulse_ms"] / 1000), total)
-        stop = max(sent, span)
-        t, env = signals.shot_window(protocol, stop - span, sent, False) if started else (np.array([0, span]), np.zeros(2))
-        sent_spec = {"curves": [(t, env), (t, -env)], "lines": [threshold, -threshold]}
-        sim_spec = empty
-        if simulated and started:
-            t, env = signals.shot_window(protocol, stop - span, sent, True)
-            sim_spec = {"curves": [(t, env), (t, -env)], "lines": []}
-        self.draw("Window", "measured", sim_spec, orange, None, 1, 1)
-        self.draw("Window", "theory", sent_spec, blue, RED, 1, 1, names)
-        self.plots["Window"].setXRange(stop - span, stop, padding=0)
-        self.plots["Window"].setYRange(-top, top, padding=0)
-        self.layers["Window"]["note"].setText("" if started else "nothing sent yet")
-        self.layers["Window"]["note"].setColor(c["muted"])
-        self.layers["Window"]["note"].setPos(stop - span / 2, 0.5 * top)
-        self.label_plot("Window", "Time since start (s)", "Drive (V)", f"last {span * 1000:.3g} ms")
-
-        theory = signals.plot_spec("Carrier", protocol, self.result, self.limits)
-        measured = signals.plot_spec("Carrier", protocol, self.result, self.limits, self.capture) if self.capture else None
+        theory = signals.train_spec(preview, self.result)
+        if shape_only:
+            theory["lines"] = []
+        measured = signals.train_spec(protocol, self.result, self.capture) if self.capture else None
         if measured is not None:
             measured["lines"] = []
+        values = [np.asarray(y) for spec in (theory, measured) if spec for _, y in spec["curves"]]
+        values += [np.asarray(theory["lines"])] if theory["lines"] else []
+        top = max([float(np.abs(v).max()) for v in values if v.size] + [preview["drive_v"] * 1.3]) * 1.3
+        ys, yp = pg.siScale(top)
         xs, xp = pg.siScale(max(abs(value) for value in theory["xrange"]))
-        self.draw("Now", "measured", measured or empty, orange, None, xs, 1)
-        self.draw("Now", "theory", theory, pg.mkPen(c["primary"], width=1.2, style=Qt.DotLine), RED, xs, 1, names)
-        self.plots["Now"].setXRange(*(value * xs for value in theory["xrange"]), padding=0)
-        self.plots["Now"].setYRange(-top, top, padding=0)
-        self.layers["Now"]["note"].setText("")
-        self.label_plot("Now", f"Time ({xp}s)", "Drive (V)", self.scope_status())
-
-    def annotate(self, view, protocol, xs, ys, calibrated):
-        """Dimension arrows on the drive views: pulse duration, PRI, carrier period."""
-        if view not in DRIVE_VIEWS:
-            return
-        c = self.colors
-        dims = self.layers[view]["dims"]
-        fill = QColor(c["plot"])
-        fill.setAlpha(225)
-        a = protocol["drive_v"]
-        width = protocol["pulse_ms"] / 1000
-        period = 1 / protocol["prf_hz"]
-        duty = 100 * protocol["prf_hz"] * width
-        amplitude = f"  ·  {a:.2f} Vpk" if calibrated else ""
-        dims[0].set(0, width * xs, 1.12 * a * ys, f"T<sub>RF</sub> {protocol['pulse_ms']:g} ms  ·  {protocol['window']}",
-                    c["text"], fill)
-        dims[1].set(0, period * xs, -1.22 * a * ys, f"PRI {1000 * period:g} ms  ·  PRF {protocol['prf_hz']:g} Hz  ·  "
-                    f"duty {duty:.3g} %{amplitude}", c["text"], fill, below=True)
+        labels = [f"threshold {theory['lines'][0] * ys:.2f} {yp}V"] if theory["lines"] else []
+        self.draw(view, "measured", measured or empty, pg.mkPen(c["measured"], width=1.5), c["measured"], xs, ys)
+        self.draw(view, "theory", theory, pg.mkPen(c["primary"], width=2.2), RED, xs, ys, labels)
+        plot.setXRange(*(value * xs for value in theory["xrange"]), padding=0)
+        plot.setYRange(-top * ys, top * ys, padding=0)
+        layer["note"].setText(measured["missing"] if measured else "", color=c["muted"])
+        layer["note"].setPos(sum(theory["xrange"]) / 2 * xs, 0.5 * top * ys)
+        self.label_plot(view, f"Time ({xp}s)", "Drive (shape at 1 V)" if shape_only else f"Drive ({yp}V)")
 
     def label_plot(self, view, bottom, left, note=""):
         """Title and axis names, only touched when they change so live frames stay cheap."""
@@ -1265,9 +1022,10 @@ class Console(QMainWindow):
             return
         self.layers[view]["labels"] = key
         plot = self.plots[view]
-        extra = f"<span style='color:{c['muted']}; font-weight:normal'>&nbsp;&nbsp;·&nbsp;&nbsp;{note}</span>" if note else ""
-        plot.setTitle(f"<b>{TITLES[view]}</b>{extra}", color=c["text"], size="10pt")
-        plot.getPlotItem().titleLabel.setMinimumWidth(0)
+        if view in TITLES:
+            extra = f"<span style='color:{c['muted']}; font-weight:normal'>&nbsp;&nbsp;·&nbsp;&nbsp;{note}</span>" if note else ""
+            plot.setTitle(f"<b>{TITLES[view]}</b>{extra}", color=c["text"], size="10pt")
+            plot.getPlotItem().titleLabel.setMinimumWidth(0)
         style = {"color": c["text"], "font-size": "9pt"}
         plot.setLabel("bottom", bottom, **style)
         plot.setLabel("left", left, **style)
@@ -1281,12 +1039,10 @@ class Console(QMainWindow):
         swatch = "<span style='color:{}; font-size:13pt; font-weight:bold'>▬</span>"
         theory = f"{swatch.format(c['primary'])} " + ("Planned (shape at 1 V)" if protocol["drive_v"] <= 0 else "Planned")
         name = "Simulated" if self.source.currentIndex() == 0 else "Measured"
-        measured = f"{swatch.format(c['measured'])} {name}: <b>{self.scope_status()}</b>"
-        if self.measured is None:
-            self.legend.setToolTip("")
-        else:
-            summary = self.measured_summary()
-            self.legend.setToolTip((f"<b>{summary}</b><br><br>" if summary else "") + self.measured_text(protocol))
+        quiet = self.measured is not None and (self.measured["vpk"] or 0) < signals.QUIET_V
+        summary = self.measured_summary() if self.measured is not None and not quiet else ""
+        measured = f"{swatch.format(c['measured'])} {name}: <b>{summary or self.scope_status()}</b>"
+        self.legend.setToolTip(self.measured_text(protocol) if summary else "")
         self.legend.setText(f"{theory}&nbsp;&nbsp;&nbsp;{measured}")
 
     def scope_status(self):
@@ -1295,15 +1051,9 @@ class Console(QMainWindow):
             return "CSV file" if self.capture is not None else self.capture_note or "load a scope export"
         if self.capture is None and self.capture_note:
             return self.capture_note
-        if self.watch == "Live":
-            if source == 1:
-                return "live" if self.capture is not None else "live, waiting for the AD3"
-            return {"idle": "live, line idle", "firing": "live, firing"}[self.line_state()]
-        if self.firing:
-            return "recording the shot"
-        if self.capture is not None and self.shot_time is not None:
-            return f"last shot at {self.shot_time:%H:%M:%S}"
-        return "waiting for a shot"
+        if source == 1 and self.capture is None:
+            return "waiting for the AD3"
+        return "no signal"
 
     def threshold_line(self, plot):
         line = pg.InfiniteLine(angle=0, movable=False, label=" ", labelOpts={"position": 0.98, "anchors": [(1, 1), (1, 1)]})
@@ -1459,15 +1209,8 @@ class Console(QMainWindow):
         self.counting = True
         self.t0 = time.monotonic()
         self.seed = 0
-        self.elapsed = 0.0
         self.phase = "ARMED"
         self.outcome = ""
-        if self.watch == "On fire" and self.source.currentIndex() != 2:
-            self.capture = None
-            self.shot_time = None
-            self.capture_note = ""
-            self.measured = None
-        self.show_page(list(PAGES).index("Shot"))
         self.log(f"Armed: {self.drive.value():.2f} V, threshold {self.result['v_threshold']:.2f} V, {self.duration.value():g} s.")
         self.paint_emission()
 
@@ -1516,8 +1259,6 @@ class Console(QMainWindow):
             self.confirming = False
 
     def cutoff(self, why):
-        elapsed = time.monotonic() - self.t0
-        self.elapsed = elapsed if self.firing else 0.0
         self.counting = False
         self.firing = False
         self.phase = "CUT"
@@ -1549,30 +1290,26 @@ class Console(QMainWindow):
         total = self.duration.value()
         if elapsed >= total:
             self.firing = False
-            self.elapsed = total
             self.phase = "DONE"
             self.outcome = "Completed within limits"
             self.log(f"Emission completed: {total:g} s, {self.result['pulses']} pulses.")
             self.end_shot()
         else:
             self.paint_status(elapsed)
-            self.sample_live(elapsed)
+            self.sample_live()
 
     def end_shot(self):
-        """Back to the idle line in Live, last shot kept on screen in On fire."""
+        """Back to the idle line on the scope."""
         self.paint_emission()
         self.sync_scope()
         self.render_plots()
 
-    def sample_live(self, elapsed):
+    def sample_live(self):
         """One 100 ms frame of the sonication with a fresh simulated record."""
         self.seed += 1
-        self.elapsed = elapsed
         if self.source.currentIndex() == 0:
             self.update_signal()
             self.paint_lights(self.result)
-        elif self.page_views() == SHOT_VIEWS:
-            self.render_shot()
 
     def start_mbn(self):
         self.mbn_status.setText(self.bridge.start())

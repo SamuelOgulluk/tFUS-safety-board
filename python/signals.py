@@ -7,10 +7,8 @@ import numpy as np
 
 TRAIN_POINTS = 2000
 CARRIER_POINTS = 2048
-TEST_TONE_HZ = 500e3
 LINE_NOISE_V = 0.004
 QUIET_V = 0.05
-VIEWS = ("Train", "Spectrum", "Pressure", "Intensity")
 WINDOWS = ("Rectangular", "Hann", "Hamming", "Blackman", "Tukey 50 %")
 
 
@@ -52,21 +50,9 @@ def train_window(protocol):
     return -0.08 * period, 2.08 * period + protocol["pulse_ms"] / 1000
 
 
-def carrier_window(protocol):
-    cycle = 1 / (protocol["f0_mhz"] * 1e6)
-    return -2 * cycle, 10 * cycle
-
-
 def pulse_window(protocol):
     width = protocol["pulse_ms"] / 1000
     return -0.2 * width, 1.4 * width
-
-
-def theory_burst(protocol):
-    """40 cycles of the ideal carrier, the record used for its spectrum."""
-    f = protocol["f0_mhz"] * 1e6
-    t = np.arange(2000) / (50 * f)
-    return t, protocol["drive_v"] * np.sin(2 * np.pi * f * t)
 
 
 def spectrum(t, v):
@@ -84,76 +70,21 @@ def spectrum(t, v):
     return freqs, 20 * np.log10(magnitude / magnitude.max() + 1e-9)
 
 
-def plot_spec(view, protocol, result, limits, capture=None):
-    """Curves, dashed reference lines and axes of one view, theoretical when capture is None."""
+def train_spec(protocol, result, capture=None):
+    """Envelope curves, ± circuit threshold and axes of the pulse train, theoretical when capture is None."""
     threshold = result["v_threshold"]
-    volts = [threshold, -threshold] if np.isfinite(threshold) else []
-    scale = protocol["sensitivity_kpa_v"] * 1000
-    spec = {"curves": [], "lines": [], "x": ("time", "s"), "y": ("drive", "V"), "xrange": None, "missing": ""}
-
-    def need(data, text):
+    spec = {"curves": [], "lines": [threshold, -threshold] if np.isfinite(threshold) else [],
+            "x": ("time", "s"), "y": ("drive", "V"), "xrange": train_window(protocol), "missing": ""}
+    if capture is None:
+        t, env = theory_train(protocol)
+        top, bottom = env, -env
+    else:
+        data = capture.get("train")
         if data is None:
-            spec["missing"] = text
-        return data
-
-    if view in ("Train", "Intensity"):
-        spec["xrange"] = train_window(protocol)
-        if capture is None:
-            t, env = theory_train(protocol)
-            top, bottom = env, -env
-        else:
-            data = need(capture.get("train"), "no envelope in this capture")
-            if data is None:
-                return spec
-            t, bottom, top = data
-        if view == "Intensity":
-            if scale <= 0:
-                spec["missing"] = "needs the pressure per volt"
-                return spec
-            rho, c = limits["medium"]["rho_kg_m3"], limits["medium"]["c_m_s"]
-            intensity = ((top - bottom) / 2 * scale) ** 2 / (2 * rho * c) / 1e4
-            spec["curves"] = [(t, intensity)]
-            spec["y"] = ("intensity", "W/cm²")
-            period = 1 / protocol["prf_hz"]
-            window = (t >= 0) & (t < 2 * period)
-            if capture is None:
-                spec["lines"] = [result["ispta"] / 1000]
-            elif window.any():
-                spec["lines"] = [float(np.mean(intensity[window]))]
+            spec["missing"] = "no envelope in this capture"
             return spec
-        spec["curves"] = [(t, top), (t, bottom)]
-        spec["lines"] = volts
-        return spec
-    if view in ("Carrier", "Pressure"):
-        spec["xrange"] = carrier_window(protocol)
-        data = theory_carrier(protocol) if capture is None else need(capture.get("carrier"), "capture too slow for the carrier")
-        if data is None:
-            return spec
-        t, v = data
-        if view == "Pressure":
-            if scale <= 0:
-                spec["missing"] = "needs the pressure per volt"
-                return spec
-            spec["curves"] = [(t, v * scale)]
-            spec["lines"] = [value * scale for value in volts]
-            spec["y"] = ("pressure", "Pa")
-            return spec
-        spec["curves"] = [(t, v)]
-        spec["lines"] = volts
-        return spec
-    f = protocol["f0_mhz"] * 1e6
-    spec["x"] = ("frequency", "Hz")
-    spec["y"] = ("magnitude", "dB")
-    spec["xrange"] = (0, 4 * f)
-    data = theory_burst(protocol) if capture is None else need(capture.get("carrier"), "capture too slow for the carrier")
-    if data is None:
-        return spec
-    if capture is not None and np.ptp(data[1]) < 2 * QUIET_V:
-        spec["missing"] = "no signal on the line"
-        return spec
-    result_db = need(spectrum(*data), "signal too weak")
-    if result_db is not None:
-        spec["curves"] = [result_db]
+        t, bottom, top = data
+    spec["curves"] = [(t, top), (t, bottom)]
     return spec
 
 
@@ -171,16 +102,6 @@ def theory_train(protocol):
     t.append(stop)
     env.append(0.0)
     return np.array(t), np.array(env)
-
-
-def theory_carrier(protocol):
-    """Ideal sine gated on at t = 0."""
-    f = protocol["f0_mhz"] * 1e6
-    start, stop = carrier_window(protocol)
-    t = np.linspace(start, stop, CARRIER_POINTS)
-    width = protocol["pulse_ms"] / 1000
-    gate = (t >= 0) & (t < width)
-    return t, protocol["drive_v"] * np.sin(2 * np.pi * f * t) * gate
 
 
 def _ring_envelope(t, width, tau):
@@ -218,67 +139,23 @@ def demo_capture(protocol, seed=0):
             "pulse": _demo_envelope(tp, single, amplitude, rng)}
 
 
-PULSE_SPREAD = np.random.default_rng(7).normal(0, 1, 4096)
-
-
-def pulse_amplitudes(protocol, index, simulated):
-    """Drive of pulses `index`: as commanded, or as the simulated amplifier delivers it pulse by pulse."""
-    if not simulated:
-        return np.full(np.shape(index), protocol["drive_v"], dtype=float)
-    return protocol["drive_v"] * 0.97 * (1 + 0.006 * PULSE_SPREAD[np.asarray(index, dtype=int) % PULSE_SPREAD.size])
-
-
-def shot_timeline(protocol, until, simulated, bins=4000):
-    """Peak drive in each time bin of the sonication, from 0 to `until`: bin edges and values, pulse by pulse."""
-    duration = protocol["duration_s"]
-    edges = np.linspace(0, duration, bins + 1)
-    count = int(np.clip(np.searchsorted(edges, until, side="right") - 1, 0, bins))
-    edges = edges[:count + 1]
-    lo, hi = edges[:-1], edges[1:]
-    prf = protocol["prf_hz"]
-    width = protocol["pulse_ms"] / 1000
-    index = np.floor(hi * prf)
-    on = ((index / prf + width > lo) | (hi - lo >= 1 / prf)) & (index < round(prf * duration))
-    return edges, np.where(on, pulse_amplitudes(protocol, index, simulated), 0.0)
-
-
-def shot_window(protocol, start, stop, simulated):
-    """Envelope of the pulses sent between start and stop, the pulse in progress cut at stop."""
-    prf = protocol["prf_hz"]
-    width = protocol["pulse_ms"] / 1000
-    total = round(prf * protocol["duration_s"])
-    first = max(int(np.ceil((start - width) * prf)), 0)
-    last = min(int(np.floor(stop * prf)), total - 1)
-    window = protocol.get("window", "Rectangular")
-    t, env = [start], [0.0]
-    for k in range(first, last + 1):
-        times, values = _pulse(k / prf, width, float(pulse_amplitudes(protocol, k, simulated)), window, start, stop)
-        t += times
-        env += values
-    t.append(stop)
-    env.append(0.0)
-    return np.array(t), np.array(env)
-
-
-def simulate_line(protocol, state, seed=0):
-    """Simulated scope on the amplifier output: noise when idle, the planned bursts when firing, the test tone."""
-    if state == "firing":
+def simulate_line(protocol, firing, seed=0):
+    """Simulated scope on the amplifier output: the planned bursts when firing, noise otherwise."""
+    if firing:
         return demo_capture(protocol, seed)
     rng = np.random.default_rng(seed)
-    level = 1.0 if state == "test" else 0.0
     fs = 50 * protocol["f0_mhz"] * 1e6
     t = (np.arange(CARRIER_POINTS) - 0.15 * CARRIER_POINTS) / fs
-    phase = rng.uniform(0, 2 * np.pi)
-    v = level * np.sin(2 * np.pi * TEST_TONE_HZ * t + phase) + rng.normal(0, LINE_NOISE_V, t.size)
+    v = rng.normal(0, LINE_NOISE_V, t.size)
     tt = np.linspace(*train_window(protocol), TRAIN_POINTS)
     tp = np.linspace(*pulse_window(protocol), TRAIN_POINTS)
-    return {"source": "sim", "carrier": (t, v), "train": _flat(tt, level, rng), "pulse": _flat(tp, level, rng)}
+    return {"source": "sim", "carrier": (t, v), "train": _noise(tt, rng), "pulse": _noise(tp, rng)}
 
 
-def _flat(t, level, rng):
-    """Min/max record of a constant amplitude with noise."""
+def _noise(t, rng):
+    """Min/max record of an idle line."""
     spread = np.abs(rng.normal(0, LINE_NOISE_V, (2, t.size))) + 2 * LINE_NOISE_V
-    return t, -level - spread[1], level + spread[0]
+    return t, -spread[1], spread[0]
 
 
 def _demo_envelope(t, env, amplitude, rng):
@@ -396,7 +273,7 @@ class Ad3Scope:
         handle = ctypes.c_int()
         self.dwf.FDwfDeviceOpen(ctypes.c_int(-1), ctypes.byref(handle))
         if handle.value == 0:
-            raise RuntimeError("AD3 not available (close WaveForms or stop the test tir): " + self.error())
+            raise RuntimeError("AD3 not available (close WaveForms): " + self.error())
         self.handle = handle
 
     def close(self):
