@@ -23,7 +23,7 @@ import timing
 from board_view import BoardPanel
 import signals
 import waveforms
-from widgets import AMBER, GREEN, PALETTES, RED, Dimension, Gauge, PlotGrid, card, fmt, label, repolish, tint
+from widgets import AMBER, PALETTES, RED, Dimension, Gauge, PlotGrid, card, fmt, label, repolish, tint
 
 SOURCES = ["Simulation", "AD3 scope CH1", "CSV file"]
 WATCH = {"Live": "The scope runs all the time and shows what is on the amplifier output right now.",
@@ -120,7 +120,6 @@ class Console(QMainWindow):
         self.outcome = ""
         self.note = ""
         self.refused = False
-        self.cut_fraction = 0.0
         self.t0 = 0.0
         self.test_on = False
         self.mbn = self.blank_mbn()
@@ -198,9 +197,18 @@ class Console(QMainWindow):
         row.addSpacing(6)
         self.phase_label = label("STANDBY", bold=True)
         self.phase_label.setAlignment(Qt.AlignCenter)
-        self.phase_label.setFixedSize(110, 32)
-        self.phase_label.setToolTip("Emission state.")
+        self.phase_label.setFixedSize(150, 32)
         row.addWidget(self.phase_label)
+        arm = QPushButton("Arm", clicked=self.arm)
+        arm.setToolTip("3 s countdown, then emission for the set duration.\nRefused if an interlock is red.")
+        stop = QPushButton("Stop", clicked=self.disarm)
+        stop.setToolTip("Stops the emission (console shot and AD3 test tone).\n"
+                        "The safety board is not commanded: use EMERGENCY STOP for a hardware stop.")
+        stop.setProperty("role", "danger")
+        for button in (arm, stop):
+            button.setFixedSize(84, 34)
+            row.addWidget(button)
+        row.addSpacing(6)
         emergency = QPushButton("EMERGENCY STOP", clicked=self.emergency)
         emergency.setObjectName("emergency")
         emergency.setFixedHeight(34)
@@ -228,7 +236,6 @@ class Console(QMainWindow):
         column = QVBoxLayout(graphs)
         column.setContentsMargins(0, 0, 0, 0)
         column.setSpacing(10)
-        column.addLayout(self.build_command())
         column.addWidget(self.build_pulse())
         stack = QSplitter(Qt.Vertical)
         stack.setHandleWidth(10)
@@ -268,37 +275,6 @@ class Console(QMainWindow):
         scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         scroll.setMinimumWidth(inner.minimumSizeHint().width() + 10)
         return scroll
-
-    def build_command(self):
-        row = QHBoxLayout()
-        row.setSpacing(10)
-        self.verdict = label("", "verdict", True, 10)
-        self.verdict.setWordWrap(True)
-        self.verdict.setMinimumHeight(44)
-        self.verdict.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
-        row.addWidget(self.verdict, 1)
-        status = card()
-        status.setFixedWidth(200)
-        box = QVBoxLayout(status)
-        box.setContentsMargins(12, 6, 12, 8)
-        box.setSpacing(5)
-        self.emission_text = label()
-        self.emission_text.setTextFormat(Qt.RichText)
-        self.emission_text.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
-        self.emission_gauge = Gauge()
-        box.addWidget(self.emission_text)
-        box.addWidget(self.emission_gauge)
-        row.addWidget(status)
-        arm = QPushButton("Arm", clicked=self.arm)
-        arm.setToolTip("3 s countdown, then emission for the set duration.\nRefused if an interlock is red.")
-        stop = QPushButton("Stop", clicked=self.disarm)
-        stop.setToolTip("Stops the emission (console shot and AD3 test tone).\n"
-                        "The safety board is not commanded: use EMERGENCY STOP for a hardware stop.")
-        stop.setProperty("role", "danger")
-        for button in (arm, stop):
-            button.setFixedSize(84, 44)
-            row.addWidget(button)
-        return row
 
     def spin(self, value, low, high, decimals, step):
         box = QDoubleSpinBox()
@@ -820,7 +796,6 @@ class Console(QMainWindow):
         self.paint_readouts(r)
         self.update_signal()
         self.draw_experiment()
-        self.paint_verdict(r)
         self.paint_lights(r)
         self.paint_emission()
 
@@ -1289,23 +1264,6 @@ class Console(QMainWindow):
         m = self.measured
         return m is not None and m["vpk"] is not None and not self.result["errors"] and m["vpk"] > self.result["v_threshold"]
 
-    def paint_verdict(self, r):
-        c = self.colors
-        if r["errors"]:
-            tone, text, tip = "warn", "!   Incomplete protocol: " + r["errors"][0], "\n".join(r["errors"])
-        elif r["ok"]:
-            tone = "ok"
-            text = f"✓   Within FDA limits  ·  threshold {r['v_threshold']:.2f} V"
-            tip = "MI, ISPPA and ISPTA are all below their FDA limits at this drive."
-        else:
-            over = [self.limits["limits"][key]["label"] for key in safety.KEYS if r["ratio"][key] > 1]
-            text = "✕   Over FDA limit: " + ", ".join(over) if over else "✕   Drive above the circuit threshold"
-            tone, tip = "bad", "\n".join(r["failures"])
-        self.verdict.setText(text)
-        self.verdict.setToolTip(tip)
-        self.verdict.setStyleSheet(f"background: {c[tone + '_bg']}; color: {c[tone + '_fg']}; border-radius: 8px; "
-                                   f"padding-left: 16px; border: 1px solid {tint(c[tone + '_fg'], 0.3)}")
-
     def paint_light(self, key, level, text):
         tones = {"ok": self.colors["ok"], "bad": RED, "warn": AMBER, "idle": self.colors["muted"]}
         lamp, state, name = self.lights[key]
@@ -1349,10 +1307,6 @@ class Console(QMainWindow):
 
     def paint_emission(self, elapsed=0.0):
         c = self.colors
-        tone = PHASE_TONES[self.phase]
-        self.phase_label.setText(self.phase)
-        self.phase_label.setStyleSheet(f"background: {c[tone + '_bg']}; color: {c[tone + '_fg']}; border-radius: 16px; "
-                                       f"border: 1px solid {tint(c[tone + '_fg'], 0.3)}")
         self.estop_button.setText("Subject e-stop closed" if self.estop else "Subject e-stop open")
         self.estop_button.setToolTip("Simulated subject e-stop. Click to " + ("open it." if self.estop else "close it."))
         state = "ok" if self.estop else "bad"
@@ -1364,27 +1318,28 @@ class Console(QMainWindow):
         self.paint_status(elapsed)
 
     def paint_status(self, elapsed=0.0):
+        """Emission state pill in the header, with the countdown or the shot progress."""
         c = self.colors
         total = self.duration.value()
         pulses = self.result["pulses"] if self.result else 0
+        tone = PHASE_TONES[self.phase]
         if self.phase == "ARMED":
-            text, sub, fraction, color = str(max(1, math.ceil(3 - elapsed))), "arming", elapsed / 3, AMBER
+            text, tip = f"ARMED  {max(1, math.ceil(3 - elapsed))}", "Countdown before emission."
         elif self.phase == "FIRING":
             done = min(int(elapsed * self.prf.value()) + 1, pulses)
-            text, sub, fraction, color = f"{elapsed:.1f} s", f"of {total:g} s · pulse {done} / {pulses}", elapsed / max(total, 1e-9), GREEN
+            text, tip = f"FIRING  {elapsed:.0f} / {total:g} s", f"Pulse {done} / {pulses}."
         elif self.phase == "DONE":
-            text, sub, fraction, color = "Done", f"{total:g} s · {pulses} pulses", 1, c["primary"]
+            text, tip = "DONE", f"{total:g} s, {pulses} pulses."
         elif self.phase == "CUT":
-            text, sub, fraction, color = "Cut", self.note, self.cut_fraction, RED
+            text, tip = "CUT", self.note
         elif self.refused:
-            text, sub, fraction, color = "Refused", self.note, 0, RED
+            text, tip, tone = "REFUSED", self.note, "bad"
         else:
-            text, sub, fraction, color = "Ready", f"{total:g} s · {pulses} pulses", 0, c["primary"]
-        self.emission_text.setText(f"<span style='font-size:12pt; font-weight:bold; color:{color}'>{text}</span>"
-                                   f"&nbsp;&nbsp;<span style='color:{c['muted']}'>{sub}</span>")
-        self.emission_gauge.set_value(fraction, color)
-        tip = self.note if self.phase == "CUT" or self.refused else "Simulated emission: no RF is sent to the amplifier."
-        self.emission_text.setToolTip(f"{text}: {sub}\n{tip}")
+            text, tip = "STANDBY", f"Next shot: {total:g} s, {pulses} pulses."
+        self.phase_label.setText(text)
+        self.phase_label.setToolTip(f"{tip}\nSimulated emission: no RF is sent to the amplifier.")
+        self.phase_label.setStyleSheet(f"background: {c[tone + '_bg']}; color: {c[tone + '_fg']}; border-radius: 16px; "
+                                       f"border: 1px solid {tint(c[tone + '_fg'], 0.3)}")
 
     def arm_block(self):
         r = self.result
@@ -1481,7 +1436,6 @@ class Console(QMainWindow):
 
     def cutoff(self, why):
         elapsed = time.monotonic() - self.t0
-        self.cut_fraction = elapsed / max(self.duration.value(), 1e-9) if self.firing else 0
         self.elapsed = elapsed if self.firing else 0.0
         self.counting = False
         self.firing = False
@@ -1710,7 +1664,7 @@ class Console(QMainWindow):
             QMessageBox {{ background: {c['card']}; }}
             QToolTip {{ background: {c['card']}; color: {c['text']}; border: 1px solid {c['border']}; padding: 6px; }}
         """)
-        for gauge in [row["gauge"] for row in self.readouts.values()] + [self.emission_gauge]:
+        for gauge in [row["gauge"] for row in self.readouts.values()]:
             gauge.track = QColor(c["track"])
         self.style_plots()
         self.board.apply_theme(c)
