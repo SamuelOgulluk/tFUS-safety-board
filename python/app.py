@@ -152,6 +152,7 @@ class Console(QMainWindow):
         self.tabs = QTabWidget()
         self.tabs.addTab(self.build_safety(), "Console")
         self.tabs.addTab(self.build_scope(), "Scope && acoustic")
+        self.tabs.addTab(self.build_log_page(), "Session log")
         self.tabs.addTab(self.build_mbn(), "Neuronavigation (MBN)")
         self.board = BoardPanel(self.board_scene, self.log)
         self.tabs.addTab(self.board, "Safety board (STM32)")
@@ -245,10 +246,9 @@ class Console(QMainWindow):
         stack.setHandleWidth(10)
         stack.addWidget(self.build_shape())
         stack.addWidget(self.build_experiment())
-        stack.addWidget(self.build_log())
-        for index, factor in enumerate((5, 2, 1)):
+        for index, factor in enumerate((5, 2)):
             stack.setStretchFactor(index, factor)
-            stack.setCollapsible(index, index == 2)
+            stack.setCollapsible(index, False)
         column.addWidget(stack, 1)
         split = QSplitter(Qt.Horizontal)
         split.setHandleWidth(10)
@@ -518,22 +518,6 @@ class Console(QMainWindow):
             grid.addWidget(gauge, row, 3, Qt.AlignVCenter)
             grid.addWidget(foot, row, 4)
             self.readouts[key] = {"row": (name, value, units, gauge, foot), "value": value, "gauge": gauge, "foot": foot}
-        row = len(names) + 1
-        rule = QFrame(objectName="rule")
-        rule.setFixedHeight(1)
-        grid.addWidget(rule, row, 0, 1, 5, Qt.AlignVCenter)
-        grid.setRowMinimumHeight(row, 14)
-        self.margin = self.spin(12, 0, 99, 1, 1)
-        self.margin.setFixedWidth(72)
-        self.threshold_read = self.read()
-        for row, (text, widget, hint) in enumerate((
-                ("Margin (%)", self.margin, "The circuit threshold sits this far below the tightest FDA drive limit."),
-                ("Threshold (V)", self.threshold_read, "Drive above which the safety circuit cuts the emission.")),
-                start=row + 1):
-            widget.setToolTip(hint)
-            self.field_tips[widget] = hint
-            grid.addWidget(label(text, tip=hint), row, 0, 1, 3)
-            grid.addWidget(widget, row, 3, 1, 2, Qt.AlignRight)
         grid.setColumnStretch(3, 1)
         return frame
 
@@ -638,6 +622,14 @@ class Console(QMainWindow):
         box = QVBoxLayout(page)
         box.setContentsMargins(10, 10, 10, 10)
         box.addWidget(self.build_signal())
+        return page
+
+    def build_log_page(self):
+        page = QWidget()
+        page.setObjectName("page")
+        box = QVBoxLayout(page)
+        box.setContentsMargins(10, 10, 10, 10)
+        box.addWidget(self.build_log())
         return page
 
     def build_shape(self):
@@ -857,7 +849,7 @@ class Console(QMainWindow):
             top.addWidget(button)
         box.addLayout(top)
         self.log_view = QPlainTextEdit(readOnly=True)
-        self.log_view.setFont(QFont("Consolas", 8))
+        self.log_view.setFont(QFont("Consolas", 9))
         self.log_view.setMinimumHeight(50)
         box.addWidget(self.log_view, 1)
         return frame
@@ -891,12 +883,16 @@ class Console(QMainWindow):
         column.addLayout(bar)
         return page
 
+    def margin(self):
+        """Circuit threshold margin below the tightest FDA drive limit, from fda_limits.json."""
+        return float(self.limits.get("circuit_margin_pct", 12))
+
     def protocol(self):
         td = self.transducer()
         return {
             "f0_mhz": td["f0_mhz"] or 0.0, "drive_v": self.drive.value(), "sensitivity_kpa_v": td["kpa_per_v"] or 0.0,
             "prf_hz": self.prf.value(), "pulse_ms": self.pulse.value(), "duration_s": self.duration.value(),
-            "rest_s": self.rest.value(), "margin_pct": self.margin.value(), "window": self.window_box.currentText(),
+            "rest_s": self.rest.value(), "margin_pct": self.margin(), "window": self.window_box.currentText(),
         }
 
     def board_scene(self):
@@ -939,7 +935,6 @@ class Console(QMainWindow):
         r = safety.evaluate(self.protocol(), self.limits)
         self.result = r
         self.pulses_read.setText(str(r["pulses"]))
-        self.threshold_read.setText(f"{r['v_threshold']:.2f}" if math.isfinite(r["v_threshold"]) else "-")
         self.paint_fields(r)
         self.paint_readouts(r)
         self.update_signal()
@@ -958,8 +953,7 @@ class Console(QMainWindow):
             issues[self.pulse] = issues[self.prf] = "The pulse is longer than the PRF period."
         if not r["errors"] and p["drive_v"] > r["v_threshold"]:
             issues[self.drive] = f"Above the circuit threshold {r['v_threshold']:.2f} V."
-        for box in (self.drive, self.pulse, self.prf, self.off, self.duty, self.duration, self.rest,
-                    self.margin):
+        for box in (self.drive, self.pulse, self.prf, self.off, self.duty, self.duration, self.rest):
             issue = issues.get(box, "")
             box.setProperty("invalid", bool(issue))
             box.setToolTip(f"{self.field_tips[box]}\n\n⚠ {issue}" if issue else self.field_tips[box])
@@ -994,7 +988,7 @@ class Console(QMainWindow):
             self.paint_readout("drive", f"{drive:.2f}", RED if ratio > 1 else self.level(ratio), ratio,
                                f"Circuit threshold {r['v_threshold']:.2f} V = tightest drive limit "
                                f"({self.limits['limits'][r['binding']]['label']}, {r['v_limit']:.2f} V) "
-                               f"minus the {self.margin.value():g} % margin.")
+                               f"minus the {self.margin():g} % margin.")
 
     def paint_readout(self, key, text, color, ratio, tip):
         row = self.readouts[key]
