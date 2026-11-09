@@ -1,5 +1,6 @@
 """Single-screen tFUS safety console in Python (port of tfus_operator.m)."""
 
+import html
 import json
 import math
 import os
@@ -8,11 +9,11 @@ import time
 from datetime import datetime
 
 from PySide6.QtCore import QFileSystemWatcher, QLocale, Qt, QThread, QTimer, Signal
-from PySide6.QtGui import QColor, QFont, QKeySequence, QShortcut, QWindow
+from PySide6.QtGui import QColor, QFont, QFontMetrics, QKeySequence, QShortcut, QWindow
 from PySide6.QtWidgets import (
     QApplication, QButtonGroup, QCheckBox, QComboBox, QDoubleSpinBox, QFileDialog, QFrame, QGridLayout, QHBoxLayout,
     QLabel, QMainWindow, QMessageBox, QPlainTextEdit, QPushButton, QScrollArea, QSizePolicy, QSplitter, QStackedWidget,
-    QTabWidget, QVBoxLayout, QWidget,
+    QTabBar, QVBoxLayout, QWidget,
 )
 import numpy as np
 import pyqtgraph as pg
@@ -147,15 +148,18 @@ class Console(QMainWindow):
         layout = QVBoxLayout(root)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(0)
-        layout.addWidget(self.build_header())
-        self.tabs = QTabWidget()
-        self.tabs.addTab(self.build_safety(), "Console")
-        self.tabs.addTab(self.build_scope(), "Scope && acoustic")
-        self.tabs.addTab(self.build_log_page(), "Session log")
-        self.tabs.addTab(self.build_mbn(), "Neuronavigation (MBN)")
+        self.tab_bar = QTabBar()
+        self.tab_bar.setDrawBase(False)
+        self.tab_pages = QStackedWidget()
         self.board = BoardPanel(self.board_scene, self.log)
-        self.tabs.addTab(self.board, "Safety board (STM32)")
-        layout.addWidget(self.tabs)
+        for page, name in ((self.build_safety(), "Console"), (self.build_scope(), "Scope && acoustic"),
+                           (self.build_log_page(), "Session log"), (self.build_mbn(), "Neuronavigation (MBN)"),
+                           (self.board, "Safety board (STM32)")):
+            self.tab_bar.addTab(name)
+            self.tab_pages.addWidget(page)
+        self.tab_bar.currentChanged.connect(self.tab_pages.setCurrentIndex)
+        layout.addWidget(self.build_header())
+        layout.addWidget(self.tab_pages)
         self.setCentralWidget(root)
         self.clock = QTimer(self, interval=100, timeout=self.on_tick)
         self.clock.start()
@@ -176,19 +180,13 @@ class Console(QMainWindow):
         bar = QFrame()
         bar.setObjectName("header")
         row = QHBoxLayout(bar)
-        row.setContentsMargins(14, 8, 14, 8)
-        row.setSpacing(10)
-        mark = label("tFUS", bold=True)
-        mark.setObjectName("mark")
-        mark.setAlignment(Qt.AlignCenter)
-        mark.setFixedSize(56, 34)
-        mark.setToolTip(f"Safety console: FDA Track 3, free-field {self.limits['medium']['name']}, simulated emission.\n"
-                        f"{self.limits['source']}")
-        row.addWidget(mark)
+        row.setContentsMargins(6, 0, 10, 0)
+        row.setSpacing(8)
+        row.addWidget(self.tab_bar, 0, Qt.AlignBottom)
         row.addStretch(1)
-        self.phase_label = label("STANDBY", bold=True)
-        self.phase_label.setAlignment(Qt.AlignCenter)
-        self.phase_label.setFixedSize(150, 32)
+        self.phase_label = label()
+        self.phase_label.setFixedSize(440, 28)
+        self.phase_shown = None
         row.addWidget(self.phase_label)
         arm = QPushButton("Arm", clicked=self.arm)
         arm.setToolTip("3 s countdown, then emission for the set duration.\nRefused if an interlock is red.")
@@ -197,12 +195,12 @@ class Console(QMainWindow):
                         "The safety board is not commanded: use EMERGENCY STOP for a hardware stop.")
         stop.setProperty("role", "danger")
         for button in (arm, stop):
-            button.setFixedSize(84, 34)
+            button.setFixedSize(76, 28)
             row.addWidget(button)
         row.addSpacing(6)
         emergency = QPushButton("EMERGENCY STOP", clicked=self.emergency)
         emergency.setObjectName("emergency")
-        emergency.setFixedHeight(34)
+        emergency.setFixedHeight(28)
         emergency.setToolTip("Esc. Stops at once: firmware STOP (resent until acknowledged), Out and CONFIG_VALID low,\n"
                              "so CLEAR_N falls, the ARMED latch clears and the gate is blanked; the console emission "
                              "stops too.\nThen asks for confirmation to latch the board in FAULT (ESTOP) until Clear "
@@ -1461,28 +1459,45 @@ class Console(QMainWindow):
         self.paint_status(elapsed)
 
     def paint_status(self, elapsed=0.0):
-        """Emission state pill in the header, with the countdown or the shot progress."""
+        """Header pill: whether Arm would pass and why not, then the countdown or the shot progress."""
         c = self.colors
         total = self.duration.value()
         pulses = self.result["pulses"] if self.result else 0
         tone = PHASE_TONES[self.phase]
+        progress = None
         if self.phase == "ARMED":
-            text, tip = f"ARMED  {max(1, math.ceil(3 - elapsed))}", "Countdown before emission."
+            head, detail = "Armed", f"firing in {max(1, math.ceil(3 - elapsed))} s"
         elif self.phase == "FIRING":
             done = min(int(elapsed * self.prf.value()) + 1, pulses)
-            text, tip = f"FIRING  {elapsed:.0f} / {total:g} s", f"Pulse {done} / {pulses}."
+            head, detail = "Firing", f"{elapsed:.0f} / {total:g} s · pulse {done} / {pulses}"
+            progress = min(elapsed / total, 1) if total else 1
         elif self.phase == "DONE":
-            text, tip = "DONE", f"{total:g} s, {pulses} pulses."
+            head, detail = "Done", f"{total:g} s, {pulses} pulses"
         elif self.phase == "CUT":
-            text, tip = "CUT", self.note
+            head, detail = "Cut", self.note
         elif self.refused:
-            text, tip, tone = "REFUSED", self.note, "bad"
+            head, detail, tone = "Refused", self.note, "bad"
         else:
-            text, tip = "STANDBY", f"Next shot: {total:g} s, {pulses} pulses."
+            reason = self.arm_block() if self.result else "computing"
+            head, detail, tone = ("Not ready", reason, "warn") if reason else ("Ready", f"{total:g} s, {pulses} pulses", "ok")
+        shown = (head, detail, tone, None if progress is None else round(progress, 3))
+        if shown == self.phase_shown:
+            return
+        self.phase_shown = shown
+        metrics = self.phase_label.fontMetrics()
+        bold = QFont(self.phase_label.font())
+        bold.setBold(True)
+        room = self.phase_label.width() - 36 - metrics.horizontalAdvance("●   ") - QFontMetrics(bold).horizontalAdvance(head)
+        text = f"● <b>{head}</b>&nbsp;&nbsp;{html.escape(metrics.elidedText(detail, Qt.ElideRight, room))}"
         self.phase_label.setText(text)
-        self.phase_label.setToolTip(f"{tip}\nSimulated emission: no RF is sent to the amplifier.")
-        self.phase_label.setStyleSheet(f"background: {c[tone + '_bg']}; color: {c[tone + '_fg']}; border-radius: 16px; "
-                                       f"border: 1px solid {tint(c[tone + '_fg'], 0.3)}")
+        self.phase_label.setToolTip(f"{head}: {detail}\nSimulated emission: no RF is sent to the amplifier.")
+        fill = c[tone + "_bg"]
+        if progress is not None:
+            done = tint(c[tone + "_fg"], 0.25)
+            fill = (f"qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 {done}, stop:{progress:.3f} {done}, "
+                    f"stop:{min(progress + 0.001, 1):.3f} {c[tone + '_bg']}, stop:1 {c[tone + '_bg']})")
+        self.phase_label.setStyleSheet(f"background: {fill}; color: {c[tone + '_fg']}; border-radius: 14px; "
+                                       f"border: 1px solid {tint(c[tone + '_fg'], 0.3)}; padding: 0 12px")
 
     def arm_block(self):
         r = self.result
@@ -1595,6 +1610,7 @@ class Console(QMainWindow):
 
     def on_tick(self):
         if not (self.counting or self.firing):
+            self.paint_status()
             return
         reason = self.arm_block()
         if reason:
@@ -1764,7 +1780,6 @@ class Console(QMainWindow):
             QLabel {{ color: {c['text']}; background: transparent; border: none; }}
             QLabel[role="muted"] {{ color: {c['muted']}; }}
             QLabel[role="section"] {{ color: {c['section']}; }}
-            QLabel#mark {{ background: {c['primary']}; color: white; border-radius: 8px; }}
             QCheckBox {{ color: {c['text']}; }}
             QPushButton {{ background: {c['primary']}; color: white; border: none; padding: 7px 14px; border-radius: 6px;
                 font-weight: bold; }}
@@ -1803,7 +1818,6 @@ class Console(QMainWindow):
                 font-style: italic; border-style: dashed; }}
             QDoubleSpinBox[invalid="true"] {{ border: 1px solid {RED}; background: {c['bad_bg']}; }}
             QComboBox QAbstractItemView {{ background: {c['card']}; color: {c['text']}; border: 1px solid {c['border']}; }}
-            QTabWidget::pane {{ border: none; }}
             QTabBar {{ background: {c['card']}; }}
             QTabBar::tab {{ background: {c['card']}; color: {c['muted']}; padding: 8px 18px; border: none;
                 border-bottom: 2px solid transparent; }}
