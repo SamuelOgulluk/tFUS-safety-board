@@ -32,7 +32,7 @@ TIPS = {
     "Experiment": "Experiment design: ON blocks of pulsed sonication separated by OFF rests.",
     "Shape": "Planned drive envelope, shaped by the pulse window.\nRed dashed: ± circuit threshold.",
 }
-TITLES = {"Experiment": "Exp. timing"}
+TITLES = {"Experiment": "Experiment"}
 PHASE_TONES = {"STANDBY": "info", "ARMED": "warn", "FIRING": "ok", "DONE": "info", "CUT": "bad"}
 
 
@@ -287,12 +287,12 @@ class Console(QMainWindow):
         tip = (f"Safety is computed in free-field {medium['name']} (rho = {medium['rho_kg_m3']} kg/m3, "
                f"c = {medium['c_m_s']} m/s): no derating, no skull, no subject data.\n"
                f"Values come from {safety.TRANSDUCERS_FILE}: edit the file to change them.")
-        frame = self.form("TD (transducer)", [
-            [("f", reads["f0_mhz"], "Carrier frequency f0."),
-             ("Pa/V", reads["kpa_per_v"], "Peak pressure at the focus in water, measured with the hydrophone,\n"
-                                          "divided by the drive amplitude. Every limit is computed from it.")],
-            [("F", reads["focal_mm"], "Focal distance. Information only."),
-             ("Ap", reads["aperture_mm"], "Aperture diameter. Information only.")],
+        frame = self.form("Transducer", [
+            [("Frequency", reads["f0_mhz"], "Carrier frequency f0."),
+             ("Sensitivity", reads["kpa_per_v"], "Peak pressure at the focus in water per volt of drive.\n"
+                                                 "Every limit is computed from it."),
+             ("Focal length", reads["focal_mm"], "Focal distance. Information only."),
+             ("Aperture", reads["aperture_mm"], "Aperture diameter. Information only.")],
         ], tip, head=[("Name", self.probe, f"Transducers of {safety.TRANSDUCERS_FILE.name}.\n"
                                            "Only the choice is made here: edit the file to change the values.")])
         self.fill_probes("")
@@ -363,7 +363,7 @@ class Console(QMainWindow):
     def build_exp(self):
         self.duration = self.spin(40, 0, 3600, 1, 1)
         self.rest = self.spin(0, 0, 3600, 1, 1)
-        return self.form("Exp. timing", [[
+        return self.form("Experiment", [[
             ("T<sub>on</sub> (s)", self.duration, "Sonication time of one ON block."),
             ("T<sub>off</sub> (s)", self.rest, "Rest between two ON blocks (0: a single block)."),
         ]], "Experiment design: ON blocks of sonication separated by OFF rests.")
@@ -398,9 +398,9 @@ class Console(QMainWindow):
                 ("PRF", self.prf, " Hz", "Pulse repetition frequency = 1 / (T_RF + T_gap)."),
                 ("T<sub>RF</sub>", self.pulse, " ms", "RF burst duration: one pulse."),
                 ("T<sub>gap</sub>", self.off, " ms", "Silence between two RF bursts."),
-                ("DC", self.duty, " %", "Duty cycle = T_RF / (T_RF + T_gap)."),
+                ("Duty cycle", self.duty, " %", "Duty cycle = T_RF / (T_RF + T_gap)."),
                 ("Window", self.window_box, "", "Envelope of each pulse. The FDA limits still assume a rectangular pulse."),
-                ("PC", self.pulses_read, "", "Pulse count in one ON block = PRF x T_on."),
+                ("Pulses", self.pulses_read, "", "Pulse count in one ON block = PRF x T_on."),
                 ("A<sub>pk</sub>", self.drive, " V", "Peak drive amplitude at the transducer.")):
             widget.setToolTip(hint)
             self.field_tips[widget] = hint
@@ -423,7 +423,7 @@ class Console(QMainWindow):
 
     def paint_pulse_links(self):
         """Italicise the two linked fields computed from the two set last."""
-        names = {"prf_hz": "PRF", "on_ms": "T_RF", "off_ms": "T_gap", "duty_pct": "DC"}
+        names = {"prf_hz": "PRF", "on_ms": "T_RF", "off_ms": "T_gap", "duty_pct": "duty cycle"}
         inputs = self.pulse_order[:2]
         for key, box in self.pulse_boxes().items():
             derived = key not in inputs
@@ -470,7 +470,7 @@ class Console(QMainWindow):
         grid.setVerticalSpacing(7)
         grid.setHorizontalSpacing(8)
         tip = "Computed in free-field water from the pressure per volt and the drive. Bar: fraction of the limit."
-        grid.addWidget(label("Safety · FDA limits", "section", tip=tip), 0, 0, 1, 5)
+        grid.addWidget(label("FDA limits", "section", tip=tip), 0, 0, 1, 5)
         self.readouts = {}
         names = [("pressure", "Pressure", "MPa")] + \
             [(key, self.limits["limits"][key]["label"], self.limits["limits"][key]["unit"]) for key in safety.KEYS] + \
