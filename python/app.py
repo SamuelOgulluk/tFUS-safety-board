@@ -10,7 +10,7 @@ from datetime import datetime
 from PySide6.QtCore import QFileSystemWatcher, QLocale, Qt, QThread, QTimer, Signal
 from PySide6.QtGui import QColor, QFont, QKeySequence, QShortcut, QWindow
 from PySide6.QtWidgets import (
-    QApplication, QButtonGroup, QCheckBox, QComboBox, QDoubleSpinBox, QFileDialog, QFrame, QGridLayout, QHBoxLayout,
+    QApplication, QButtonGroup, QComboBox, QDoubleSpinBox, QFileDialog, QFrame, QGridLayout, QHBoxLayout,
     QLabel, QMainWindow, QMessageBox, QPlainTextEdit, QPushButton, QScrollArea, QSizePolicy, QSplitter, QStackedWidget,
     QTabBar, QVBoxLayout, QWidget,
 )
@@ -22,7 +22,6 @@ import safety
 import timing
 from board_view import BoardPanel
 import signals
-import waveforms
 from widgets import AMBER, COLORS, RED, Dimension, Gauge, PlotGrid, card, fmt, label, repolish, tint
 
 SOURCES = ["Simulation", "AD3 scope CH1", "CSV file"]
@@ -110,7 +109,6 @@ class Console(QMainWindow):
         self.bridge = mbn.MbnBridge()
         self.colors = COLORS
         self.result = None
-        self.estop = False
         self.counting = False
         self.firing = False
         self.phase = "STANDBY"
@@ -118,7 +116,6 @@ class Console(QMainWindow):
         self.note = ""
         self.refused = False
         self.t0 = 0.0
-        self.test_on = False
         self.mbn = self.blank_mbn()
         self.mbn_info = None
         self.mbn_window = None
@@ -191,7 +188,7 @@ class Console(QMainWindow):
         arm = QPushButton("Arm", clicked=self.arm)
         arm.setToolTip("3 s countdown, then emission for the set duration.\nRefused if an interlock is red.")
         stop = QPushButton("Stop", clicked=self.disarm)
-        stop.setToolTip("Stops the emission (console shot and AD3 test tone).\n"
+        stop.setToolTip("Stops the console emission.\n"
                         "The safety board is not commanded: use EMERGENCY STOP for a hardware stop.")
         stop.setProperty("role", "danger")
         for button in (arm, stop):
@@ -214,8 +211,7 @@ class Console(QMainWindow):
         page.setObjectName("page")
         row = QHBoxLayout(page)
         row.setContentsMargins(10, 10, 10, 10)
-        left = self.side_column([self.build_transducer(), self.build_exp(), self.build_limits(), self.build_interlocks(),
-                                 self.build_target()])
+        left = self.side_column([self.build_transducer(), self.build_exp(), self.build_limits(), self.build_interlocks()])
         graphs = QWidget()
         graphs.setObjectName("page")
         column = QVBoxLayout(graphs)
@@ -491,21 +487,6 @@ class Console(QMainWindow):
             self.pulse_order = [key] + [name for name in self.pulse_order if name != key]
             self.paint_pulse_links()
         self.on_input()
-
-    def build_target(self):
-        frame = card()
-        grid = QGridLayout(frame)
-        grid.setContentsMargins(16, 14, 16, 14)
-        grid.setVerticalSpacing(6)
-        tip = "Read from the Neuronavigation tab. Display only: the safety check stays in water."
-        grid.addWidget(label("Target (MBN)", "section", tip=tip), 0, 0, 1, 2)
-        self.target_reads = {}
-        for row, (key, text) in enumerate((("target", "Target"), ("pose", "Pose"), ("freq", "Frequency")), start=1):
-            grid.addWidget(label(text, tip=tip), row, 0)
-            self.target_reads[key] = self.read()
-            grid.addWidget(self.target_reads[key], row, 1)
-        grid.setColumnStretch(0, 1)
-        return frame
 
     def build_limits(self):
         frame = card()
@@ -811,9 +792,6 @@ class Console(QMainWindow):
             ("drive", "Drive", "Drive amplitude against the circuit threshold."),
             ("measured", "Measured", "Peak amplitude on the scope against the circuit threshold.\n"
                                      "Above it during a sonication, the emission is cut."),
-            ("estop", "Subject e-stop", "Subject e-stop: must be closed to arm."),
-            ("amp", "Amplifier", "Amplifier fault inputs."),
-            ("mbn", "MBN frequency", "MBN simulation frequency against f0. Information only."),
         ]
         for index, (key, text, tip) in enumerate(names):
             lamp = QLabel()
@@ -827,22 +805,6 @@ class Console(QMainWindow):
             self.lights[key] = (lamp, state, name)
         lights.setColumnStretch(1, 1)
         box.addLayout(lights)
-        box.addSpacing(2)
-        self.estop_button = QPushButton(clicked=self.toggle_estop)
-        self.estop_button.setMinimumHeight(32)
-        box.addWidget(self.estop_button)
-        faults = QHBoxLayout()
-        self.fault_thermal = QCheckBox("Thermal fault")
-        self.fault_over = QCheckBox("Overload")
-        for check in (self.fault_thermal, self.fault_over):
-            check.setToolTip("Simulated amplifier fault input: cuts the emission.")
-            check.toggled.connect(self.on_fault)
-            faults.addWidget(check)
-        box.addLayout(faults)
-        self.test_button = QPushButton(clicked=self.test_tir)
-        self.test_button.setMinimumHeight(30)
-        self.test_button.setToolTip("Starts a 500 kHz, 1 V sine on AD3 wavegen 1 through WaveForms.")
-        box.addWidget(self.test_button)
         return frame
 
     def build_log(self):
@@ -932,12 +894,6 @@ class Console(QMainWindow):
     def on_probe(self):
         self.paint_transducer()
         self.on_input()
-
-    def on_fault(self):
-        thermal = "on" if self.fault_thermal.isChecked() else "off"
-        over = "on" if self.fault_over.isChecked() else "off"
-        self.log(f"Amplifier faults: thermal {thermal}, overload {over}.")
-        self.recompute()
 
     def level(self, ratio):
         if ratio > 1:
@@ -1067,7 +1023,7 @@ class Console(QMainWindow):
         return self.watch == "Live" or self.firing
 
     def line_state(self):
-        return "firing" if self.firing else "test" if self.test_on else "idle"
+        return "firing" if self.firing else "idle"
 
     def update_signal(self):
         protocol = self.protocol()
@@ -1341,7 +1297,7 @@ class Console(QMainWindow):
         if self.watch == "Live":
             if source == 1:
                 return "live" if self.capture is not None else "live, waiting for the AD3"
-            return {"idle": "live, line idle", "test": "live, test tone 500 kHz", "firing": "live, firing"}[self.line_state()]
+            return {"idle": "live, line idle", "firing": "live, firing"}[self.line_state()]
         if self.firing:
             return "recording the shot"
         if self.capture is not None and self.shot_time is not None:
@@ -1435,35 +1391,8 @@ class Console(QMainWindow):
         else:
             sim = " (sim)" if self.capture["source"] == "sim" else ""
             self.paint_light("measured", "bad" if self.measured_over() else "ok", f"{self.measured['vpk']:.2f} V{sim}")
-        self.paint_light("estop", "ok" if self.estop else "bad", "closed" if self.estop else "open")
-        amp_ok = not self.fault_thermal.isChecked() and not self.fault_over.isChecked()
-        self.paint_light("amp", "ok" if amp_ok else "bad", "ready" if amp_ok else "fault")
-        m = self.mbn
-        if not m["ready"]:
-            self.paint_light("mbn", "idle", "not read")
-            for read in self.target_reads.values():
-                read.setText("-")
-                read.setStyleSheet("")
-        else:
-            f0 = self.protocol()["f0_mhz"]
-            match = abs(m["freq_mhz"] - f0) <= 0.05
-            self.paint_light("mbn", "ok" if match else "warn", "match" if match else f"{m['freq_mhz']:.2f} MHz")
-            self.target_reads["target"].setText(str(m["target"]))
-            self.target_reads["pose"].setText(str(m["pose"]))
-            self.target_reads["freq"].setText(f"{m['freq_mhz']:.3f} MHz")
-            self.target_reads["freq"].setStyleSheet("" if match else f"color: {AMBER}")
-            self.target_reads["freq"].setToolTip("" if match else f"Differs from f0 = {f0:.3f} MHz.")
 
     def paint_emission(self, elapsed=0.0):
-        c = self.colors
-        self.estop_button.setText("Subject e-stop closed" if self.estop else "Subject e-stop open")
-        self.estop_button.setToolTip("Simulated subject e-stop. Click to " + ("open it." if self.estop else "close it."))
-        state = "ok" if self.estop else "bad"
-        self.estop_button.setStyleSheet(f"background: {c[state + '_bg']}; color: {c[state + '_fg']}; "
-                                        f"border: 1px solid {c[state + '_fg']}; font-weight: bold")
-        self.test_button.setText("Stop test tir" if self.test_on else "Test tir  (AD3, 500 kHz)")
-        self.test_button.setProperty("role", "danger" if self.test_on else "ghost")
-        repolish(self.test_button)
         self.paint_status(elapsed)
 
     def paint_status(self, elapsed=0.0):
@@ -1512,10 +1441,6 @@ class Console(QMainWindow):
             return r["failures"][0]
         if self.firing and self.measured_over():
             return f"Measured amplitude {self.measured['vpk']:.2f} V is above the circuit threshold {r['v_threshold']:.2f} V."
-        if not self.estop:
-            return "Subject e-stop is open."
-        if self.fault_thermal.isChecked() or self.fault_over.isChecked():
-            return "Amplifier reports a fault."
         return self.board.arm_block()
 
     def arm(self):
@@ -1546,7 +1471,6 @@ class Console(QMainWindow):
         self.paint_emission()
 
     def disarm(self):
-        self.stop_tone()
         if self.counting or self.firing:
             self.cutoff("Stopped by the operator")
             return
@@ -1557,7 +1481,6 @@ class Console(QMainWindow):
     def emergency(self):
         """Cut at once (firmware STOP, then the console), and only then ask whether to latch the board."""
         sent = self.board.emergency()
-        self.stop_tone()
         if self.counting or self.firing:
             self.cutoff("Emergency stop" + ("" if sent else " (safety board not connected)"))
         if self.confirming:
@@ -1590,12 +1513,6 @@ class Console(QMainWindow):
                 self.log("Emergency stop not latched: plain STOP only, the board can be configured again.")
         finally:
             self.confirming = False
-
-    def stop_tone(self):
-        if self.test_on:
-            self.log("Test tir: " + waveforms.sine("stop")[0])
-            self.test_on = False
-            self.paint_emission()
 
     def cutoff(self, why):
         elapsed = time.monotonic() - self.t0
@@ -1655,25 +1572,6 @@ class Console(QMainWindow):
             self.paint_lights(self.result)
         elif self.page_views() == SHOT_VIEWS:
             self.render_shot()
-
-    def toggle_estop(self):
-        self.estop = not self.estop
-        self.log("Subject e-stop " + ("closed." if self.estop else "opened."))
-        if not self.estop and self.test_on:
-            self.log("Test tir: " + waveforms.sine("stop")[0])
-            self.test_on = False
-        self.recompute()
-        if not self.estop and (self.counting or self.firing):
-            self.cutoff("E-stop opened")
-
-    def test_tir(self):
-        if self.test_on:
-            message = waveforms.sine("stop")[0]
-            self.test_on = False
-        else:
-            message, self.test_on = waveforms.sine("start")
-        self.log("Test tir: " + message)
-        self.paint_emission()
 
     def start_mbn(self):
         self.mbn_status.setText(self.bridge.start())
@@ -1779,7 +1677,6 @@ class Console(QMainWindow):
             QLabel {{ color: {c['text']}; background: transparent; border: none; }}
             QLabel[role="muted"] {{ color: {c['muted']}; }}
             QLabel[role="section"] {{ color: {c['section']}; }}
-            QCheckBox {{ color: {c['text']}; }}
             QPushButton {{ background: {c['primary']}; color: white; border: none; padding: 7px 14px; border-radius: 6px;
                 font-weight: bold; }}
             QPushButton:hover {{ background: {c['info_fg']}; }}
@@ -1849,8 +1746,6 @@ class Console(QMainWindow):
         self.stop_scope()
         for scope in self.retired:
             scope.wait()
-        if self.test_on:
-            waveforms.sine("stop")
         self.bridge.stop()
         self.detach_mbn()
         super().closeEvent(event)
