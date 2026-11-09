@@ -182,16 +182,10 @@ class Console(QMainWindow):
         mark.setObjectName("mark")
         mark.setAlignment(Qt.AlignCenter)
         mark.setFixedSize(56, 34)
+        mark.setToolTip(f"Safety console: FDA Track 3, free-field {self.limits['medium']['name']}, simulated emission.\n"
+                        f"{self.limits['source']}")
         row.addWidget(mark)
-        titles = QVBoxLayout()
-        titles.setSpacing(0)
-        titles.addWidget(label("Safety console", bold=True, size=13))
-        medium = self.limits["medium"]
-        subtitle = label(f"FDA Track 3 · free-field {medium['name']} · simulated emission", "muted", size=8.5,
-                         tip=self.limits["source"])
-        subtitle.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
-        titles.addWidget(subtitle)
-        row.addLayout(titles, 1)
+        row.addStretch(1)
         self.phase_label = label("STANDBY", bold=True)
         self.phase_label.setAlignment(Qt.AlignCenter)
         self.phase_label.setFixedSize(150, 32)
@@ -419,9 +413,8 @@ class Console(QMainWindow):
         linked.setObjectName("linked")
         linked.setToolTip("Linked: set any two, the other two are computed (shown in italics).")
         group = QHBoxLayout(linked)
-        group.setContentsMargins(8, 3, 10, 3)
+        group.setContentsMargins(6, 3, 10, 3)
         group.setSpacing(6)
-        group.addWidget(label("linked", "link", tip=linked.toolTip()))
         row.addSpacing(12)
         row.addWidget(linked)
         for text, widget, unit, hint in (
@@ -440,11 +433,9 @@ class Console(QMainWindow):
                 widget.setDecimals(1 if widget is self.duty else 2)
                 widget.setFixedWidth(widget.fontMetrics().horizontalAdvance(f"0000.00{unit}") + 14)
             target = group if widget in self.pulse_boxes().values() else row
-            if widget is self.prf:
-                target.addSpacing(4)
-            elif widget in (self.pulse, self.off, self.duty):
+            if widget in (self.pulse, self.off, self.duty):
                 target.addWidget(label("·", "link"))
-            else:
+            elif widget is not self.prf:
                 target.addSpacing(12)
             target.addWidget(label(text, tip=hint))
             target.addWidget(widget)
