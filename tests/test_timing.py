@@ -52,7 +52,28 @@ def test_update_falls_back():
     assert timing.update(now, "prf_hz", 0, ["on_ms"]) == (None, None)
 
 
+def test_session():
+    now = {"on_s": 40, "off_s": 20, "blocks": 3, "total_s": 160}
+    assert timing.session_solve(now, "total_s")["total_s"] == 160
+    assert timing.session_solve({**now, "total_s": 100}, "on_s")["on_s"] == 20
+    assert timing.session_solve({**now, "total_s": 200}, "off_s")["off_s"] == 40
+    assert timing.session_solve({**now, "blocks": 1}, "off_s") is None
+    assert timing.session_solve({**now, "total_s": 30}, "off_s") is None
+    assert timing.session_solve({**now, "blocks": 2.5}, "total_s") is None
+
+
+def test_session_update():
+    now = {"on_s": 40, "off_s": 20, "blocks": 4, "total_s": 160}
+    result, derived = timing.session_update(now, "blocks", ["off_s", "on_s", "total_s"])
+    assert derived == "total_s" and result["total_s"] == 220
+    result, derived = timing.session_update({**now, "total_s": 100}, "total_s", ["total_s", "on_s", "off_s"])
+    assert derived == "on_s" and result["on_s"] == 10
+    result, derived = timing.session_update({**now, "total_s": 10}, "total_s", ["total_s", "on_s", "off_s"])
+    assert result is None and derived is None
+
+
 if __name__ == "__main__":
-    for test in (test_solve_any_pair, test_solve_rejects, test_update_keeps_last_edited, test_update_falls_back):
+    for test in (test_solve_any_pair, test_solve_rejects, test_update_keeps_last_edited, test_update_falls_back,
+                 test_session, test_session_update):
         test()
         print("ok", test.__name__)

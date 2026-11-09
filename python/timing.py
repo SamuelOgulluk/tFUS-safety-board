@@ -1,4 +1,4 @@
-"""Pulse timing: PRF, Ton, Toff and duty cycle are linked, any two of them set the other two."""
+"""Linked timing: PRF, Ton, Toff and duty cycle of the pulse; T_on, T_off, blocks and total of the session."""
 
 import math
 
@@ -41,4 +41,34 @@ def update(current, edited, value, order):
         result = solve((edited, value), (fixed, current[fixed]))
         if result is not None:
             return result, fixed
+    return None, None
+
+
+SESSION_KEYS = ("on_s", "off_s", "blocks", "total_s")
+
+
+def session_solve(current, derived):
+    """Session with `derived` recomputed from the three others (total = n T_on + (n - 1) T_off), or None."""
+    on, off, n, total = (current[key] for key in SESSION_KEYS)
+    if n < 1 or n != int(n):
+        return None
+    if derived == "total_s":
+        total = n * on + (n - 1) * off
+    elif derived == "on_s":
+        on = (total - (n - 1) * off) / n
+    elif derived == "off_s" and n > 1:
+        off = (total - n * on) / (n - 1)
+    else:
+        return None
+    if not (on > 0 and off >= 0):
+        return None
+    return {"on_s": on, "off_s": off, "blocks": n, "total_s": n * on + (n - 1) * off}
+
+
+def session_update(current, edited, order):
+    """Session after editing one value: the field edited longest ago among T_on, T_off and total is recomputed."""
+    for derived in [key for key in reversed(order) if key != edited]:
+        result = session_solve(current, derived)
+        if result is not None:
+            return result, derived
     return None, None

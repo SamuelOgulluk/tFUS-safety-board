@@ -33,6 +33,7 @@ TIPS = {
     "Shape": "Planned drive envelope, shaped by the pulse window.\nRed dashed: ± circuit threshold.",
 }
 TITLES = {"Experiment": "Experiment"}
+SESSION_NAMES = {"on_s": "T_on", "off_s": "T_off", "blocks": "blocks", "total_s": "total"}
 PHASE_TONES = {"STANDBY": "info", "ARMED": "warn", "FIRING": "ok", "DONE": "info", "CUT": "bad"}
 
 
@@ -87,6 +88,7 @@ class Console(QMainWindow):
         self.result = None
         self.counting = False
         self.firing = False
+        self.emitting = False
         self.phase = "STANDBY"
         self.outcome = ""
         self.note = ""
@@ -156,11 +158,12 @@ class Console(QMainWindow):
         row.addStretch(1)
         self.phase_label = label()
         self.phase_label.setAlignment(Qt.AlignCenter)
-        self.phase_label.setFixedSize(150, 28)
+        self.phase_label.setFixedHeight(28)
+        self.phase_label.setMinimumWidth(150)
         self.phase_label.hide()
         row.addWidget(self.phase_label)
         arm = QPushButton("Arm", clicked=self.arm)
-        arm.setToolTip("3 s countdown, then emission for the set duration.\nRefused if a FDA limit or the circuit threshold is exceeded,\n"
+        arm.setToolTip("3 s countdown, then the experiment blocks.\nRefused if a FDA limit or the circuit threshold is exceeded,\n"
                        "cut if the measured amplitude goes above the threshold.")
         stop = QPushButton("Stop", clicked=self.disarm)
         stop.setToolTip("Stops the console emission.\n"
@@ -361,18 +364,78 @@ class Console(QMainWindow):
         self.on_input()
 
     def build_exp(self):
-        self.duration = self.spin(40, 0, 3600, 1, 1)
-        self.rest = self.spin(0, 0, 3600, 1, 1)
-        return self.form("Experiment", [[
-            ("T<sub>on</sub> (s)", self.duration, "Sonication time of one ON block."),
-            ("T<sub>off</sub> (s)", self.rest, "Rest between two ON blocks (0: a single block)."),
-        ]], "Experiment design: ON blocks of sonication separated by OFF rests.")
+        self.duration = self.linked_spin(self.on_session, "on_s", 40, 0, 3600, 1)
+        self.rest = self.linked_spin(self.on_session, "off_s", 0, 0, 3600, 1)
+        self.blocks = self.linked_spin(self.on_session, "blocks", 1, 1, 1000, 0)
+        self.total = self.linked_spin(self.on_session, "total_s", 40, 0, 1e7, 1)
+        self.session_order = ["off_s", "on_s", "total_s"]
+        self.session_values = {"on_s": 40, "off_s": 0, "blocks": 1, "total_s": 40}
+        frame = card()
+        column = QVBoxLayout(frame)
+        column.setContentsMargins(16, 14, 16, 14)
+        column.setSpacing(8)
+        column.addWidget(label("Experiment", "section", tip="T_on, T_off, blocks and total are linked: "
+                                                           "total = blocks x T_on + (blocks - 1) x T_off."))
+        linked = QFrame()
+        linked.setObjectName("linked")
+        linked.setToolTip("Linked: set three, the fourth is computed (shown in italics).")
+        grid = QGridLayout(linked)
+        grid.setContentsMargins(10, 6, 6, 6)
+        grid.setVerticalSpacing(6)
+        grid.setColumnStretch(0, 1)
+        for row, (text, box, hint) in enumerate((
+                ("T<sub>on</sub> (s)", self.duration, "Sonication time of one ON block."),
+                ("T<sub>off</sub> (s)", self.rest, "Rest between two ON blocks."),
+                ("Blocks", self.blocks, "Number of ON blocks."),
+                ("Total (s)", self.total, "Session duration, from the first block start to the last block end."))):
+            box.setFixedWidth(100)
+            self.field_tips[box] = hint
+            grid.addWidget(label(text, tip=hint), row, 0)
+            grid.addWidget(box, row, 1)
+        column.addWidget(linked)
+        self.session_hints = {key: self.field_tips[box] for key, box in self.session_boxes().items()}
+        self.paint_session_links()
+        return frame
+
+    def session_boxes(self):
+        return {"on_s": self.duration, "off_s": self.rest, "blocks": self.blocks, "total_s": self.total}
+
+    def paint_session_links(self):
+        """Italicise the session field computed from the three others."""
+        derived = self.session_order[-1]
+        sources = ", ".join(SESSION_NAMES[key] for key in timing.SESSION_KEYS if key != derived)
+        for key, box in self.session_boxes().items():
+            box.setProperty("derived", key == derived)
+            repolish(box)
+            note = f"Computed from {sources}." if key == derived else "Set by you."
+            self.field_tips[box] = f"{self.session_hints[key]}\n{note}"
+            box.setToolTip(self.field_tips[box])
+
+    def on_session(self, key):
+        """Keep T_on, T_off, blocks and total consistent after one of them is edited."""
+        boxes = self.session_boxes()
+        current = {name: box.value() for name, box in boxes.items()}
+        result, derived = timing.session_update(current, key, self.session_order)
+        if result is None:
+            result = self.session_values
+            self.log(f"Experiment: {SESSION_NAMES[key]} {current[key]:g} does not fit the three others, put back.")
+        else:
+            order = [key] + [name for name in self.session_order if name != key] if key != "blocks" \
+                else self.session_order
+            self.session_order = [name for name in order if name != derived] + [derived]
+            self.session_values = result
+        for name, box in boxes.items():
+            box.blockSignals(True)
+            box.setValue(result[name])
+            box.blockSignals(False)
+        self.paint_session_links()
+        self.on_input()
 
     def build_pulse(self):
-        self.prf = self.pulse_spin("prf_hz", 10, 0, 1e5, 3)
-        self.pulse = self.pulse_spin("on_ms", 10, 0, 1e5, 3)
-        self.off = self.pulse_spin("off_ms", 90, 0, 1e6, 3)
-        self.duty = self.pulse_spin("duty_pct", 10, 0, 100, 2)
+        self.prf = self.linked_spin(self.on_pulse, "prf_hz", 10, 0, 1e5, 3)
+        self.pulse = self.linked_spin(self.on_pulse, "on_ms", 10, 0, 1e5, 3)
+        self.off = self.linked_spin(self.on_pulse, "off_ms", 90, 0, 1e6, 3)
+        self.duty = self.linked_spin(self.on_pulse, "duty_pct", 10, 0, 100, 2)
         self.pulse_order = ["on_ms", "prf_hz"]
         self.drive = self.spin(0, 0, 1000, 2, 0.1)
         self.pulses_read = self.read()
@@ -433,7 +496,7 @@ class Console(QMainWindow):
             self.field_tips[box] = f"{self.pulse_hints[key]}\n{note}"
             box.setToolTip(self.field_tips[box])
 
-    def pulse_spin(self, key, value, low, high, decimals):
+    def linked_spin(self, slot, key, value, low, high, decimals):
         box = QDoubleSpinBox()
         box.setLocale(QLocale.c())
         box.setButtonSymbols(QDoubleSpinBox.NoButtons)
@@ -442,7 +505,7 @@ class Console(QMainWindow):
         box.setValue(value)
         box.setAlignment(Qt.AlignRight)
         box.setKeyboardTracking(False)
-        box.valueChanged.connect(lambda _, name=key: self.on_pulse(name))
+        box.valueChanged.connect(lambda _, name=key: slot(name))
         return box
 
     def pulse_boxes(self):
@@ -654,10 +717,10 @@ class Console(QMainWindow):
         return frame
 
     def draw_experiment(self):
-        """ON / OFF square wave of the experiment design, three cycles when there are rests."""
+        """ON / OFF square wave of the whole session, labelled while the blocks are wide enough."""
         c = self.colors
         layer = self.layers["Experiment"]
-        on, off = self.duration.value(), self.rest.value()
+        on, off, blocks = self.duration.value(), self.rest.value(), round(self.blocks.value())
         for text in layer["texts"]:
             text.setText("")
         if on <= 0:
@@ -668,17 +731,21 @@ class Console(QMainWindow):
             self.label_plot("Experiment", "Time (s)", "Emission")
             return
         layer["note"].setText("")
-        cycles = 3 if off > 0 else 1
-        end = cycles * (on + off) if off > 0 else on * 1.25
+        total = blocks * on + (blocks - 1) * off
+        end = total + (off if off > 0 and blocks > 1 else 0.25 * on)
         t, y = [-0.04 * end], [0]
-        for k in range(cycles):
+        for k in range(blocks):
             start = k * (on + off)
             t += [start, start, start + on, start + on]
             y += [0, 1, 1, 0]
-            blocks = [(start + on / 2, f"T<sub>on</sub> {on:g} s", c["text"])]
-            if off > 0:
-                blocks.append((start + on + off / 2, f"T<sub>off</sub> {off:g} s", c["muted"]))
-            for (x, text, color), item in zip(blocks, layer["texts"][2 * k:2 * k + 2]):
+        spans = []
+        for k in range(min(blocks, len(layer["texts"]) // 2)):
+            start = k * (on + off)
+            spans.append((start + on / 2, on, f"T<sub>on</sub> {on:g} s", c["text"]))
+            if k < blocks - 1 and off > 0:
+                spans.append((start + on + off / 2, off, f"T<sub>off</sub> {off:g} s", c["muted"]))
+        for (x, width, text, color), item in zip(spans, layer["texts"]):
+            if width > 0.07 * end:
                 item.setHtml(f"<span style='color:{color}'>{text}</span>")
                 item.setPos(x, 0.5)
         t.append(end)
@@ -688,7 +755,7 @@ class Console(QMainWindow):
         fill.setAlpha(60)
         layer["curve"].setData(t, y, pen=pg.mkPen(color, width=2), fillLevel=0, brush=fill)
         self.plots["Experiment"].setXRange(t[0], end * 1.02, padding=0)
-        sequence = "single ON block" if off <= 0 else f"cycle {on + off:g} s, {100 * on / (on + off):.0f} % ON"
+        sequence = "single block" if blocks == 1 else f"{blocks} blocks, {blocks * on:g} s of sonication"
         self.label_plot("Experiment", "Time (s)", "Emission", sequence)
 
     def build_log(self):
@@ -753,7 +820,8 @@ class Console(QMainWindow):
         return {
             "f0_mhz": td["f0_mhz"] or 0.0, "drive_v": self.drive.value(), "sensitivity_kpa_v": td["kpa_per_v"] or 0.0,
             "prf_hz": self.prf.value(), "pulse_ms": self.pulse.value(), "duration_s": self.duration.value(),
-            "rest_s": self.rest.value(), "margin_pct": self.margin(), "window": self.window_box.currentText(),
+            "rest_s": self.rest.value(), "blocks": round(self.blocks.value()), "total_s": self.total.value(),
+            "margin_pct": self.margin(), "window": self.window_box.currentText(),
         }
 
     def board_scene(self):
@@ -803,7 +871,7 @@ class Console(QMainWindow):
             issues[self.pulse] = issues[self.prf] = "The pulse is longer than the PRF period."
         if not r["errors"] and p["drive_v"] > r["v_threshold"]:
             issues[self.drive] = f"Above the circuit threshold {r['v_threshold']:.2f} V."
-        for box in (self.drive, self.pulse, self.prf, self.off, self.duty, self.duration, self.rest):
+        for box in (self.drive, self.pulse, self.prf, self.off, self.duty, *self.session_boxes().values()):
             issue = issues.get(box, "")
             box.setProperty("invalid", bool(issue))
             box.setToolTip(f"{self.field_tips[box]}\n\n⚠ {issue}" if issue else self.field_tips[box])
@@ -891,7 +959,7 @@ class Console(QMainWindow):
         if self.scope is not None:
             self.scope.protocol = protocol
         if self.source.currentIndex() == 0:
-            self.capture = signals.simulate_line(protocol, self.firing, self.seed) if valid else None
+            self.capture = signals.simulate_line(protocol, self.emitting, self.seed) if valid else None
         self.measured = signals.analyze(self.capture, protocol) if valid and self.capture else None
         self.render_plots()
 
@@ -1090,21 +1158,39 @@ class Console(QMainWindow):
     def paint_emission(self, elapsed=0.0):
         self.paint_status(elapsed)
 
+    def block_at(self, elapsed):
+        """Block index, whether it emits, and the time spent in its ON or OFF part, `elapsed` s into the session."""
+        on, off = self.duration.value(), self.rest.value()
+        index = min(int(elapsed // (on + off)), round(self.blocks.value()) - 1)
+        inside = elapsed - index * (on + off)
+        return index, inside < on, inside if inside < on else inside - on
+
     def paint_status(self, elapsed=0.0):
         """Header pill, hidden at rest: countdown, shot progress, or why the last shot was refused or cut."""
         c = self.colors
-        total = self.duration.value()
+        total = self.total.value()
+        blocks = round(self.blocks.value())
         pulses = self.result["pulses"] if self.result else 0
         tone = PHASE_TONES[self.phase]
         progress = None
         if self.phase == "ARMED":
             text, tip = f"Armed  {max(1, math.ceil(3 - elapsed))}", "Countdown before emission."
         elif self.phase == "FIRING":
-            done = min(int(elapsed * self.prf.value()) + 1, pulses)
-            text, tip = f"Firing  {elapsed:.0f} / {total:g} s", f"Pulse {done} / {pulses}."
+            index, emitting, inside = self.block_at(elapsed)
+            if blocks == 1:
+                text = f"Firing  {elapsed:.0f} / {total:g} s"
+            else:
+                text = f"{'Block' if emitting else 'Rest'} {index + 1}/{blocks}  {inside:.0f} s"
+            if emitting:
+                tip = f"Pulse {min(int(inside * self.prf.value()) + 1, pulses)} / {pulses} of block {index + 1}."
+            else:
+                tip = f"Rest after block {index + 1}, {self.rest.value() - inside:.0f} s left."
+            tip += f"\nSession {elapsed:.0f} / {total:g} s."
             progress = min(elapsed / total, 1) if total else 1
+            if not emitting:
+                tone = "warn"
         elif self.phase == "DONE":
-            text, tip = "Done", f"{total:g} s, {pulses} pulses."
+            text, tip = "Done", f"{total:g} s, {blocks} x {pulses} pulses."
         elif self.phase == "CUT":
             text, tip = "Cut", self.note
         elif self.refused:
@@ -1155,7 +1241,10 @@ class Console(QMainWindow):
         self.seed = 0
         self.phase = "ARMED"
         self.outcome = ""
-        self.log(f"Armed: {self.drive.value():.2f} V, threshold {self.result['v_threshold']:.2f} V, {self.duration.value():g} s.")
+        blocks = round(self.blocks.value())
+        sequence = f"{self.duration.value():g} s" if blocks == 1 else \
+            f"{blocks} x {self.duration.value():g} s every {self.duration.value() + self.rest.value():g} s"
+        self.log(f"Armed: {self.drive.value():.2f} V, threshold {self.result['v_threshold']:.2f} V, {sequence}.")
         self.paint_emission()
 
     def disarm(self):
@@ -1205,6 +1294,7 @@ class Console(QMainWindow):
     def cutoff(self, why):
         self.counting = False
         self.firing = False
+        self.emitting = False
         self.phase = "CUT"
         self.note = why
         self.outcome = "Cut: " + why
@@ -1225,22 +1315,29 @@ class Console(QMainWindow):
                 return
             self.counting = False
             self.firing = True
+            self.emitting = True
             self.t0 = time.monotonic()
             self.phase = "FIRING"
             self.log("Emission started (simulated).")
             self.paint_emission()
             self.sync_scope()
             return
-        total = self.duration.value()
+        total = self.total.value()
         if elapsed >= total:
             self.firing = False
+            self.emitting = False
             self.phase = "DONE"
             self.outcome = "Completed within limits"
-            self.log(f"Emission completed: {total:g} s, {self.result['pulses']} pulses.")
+            blocks = round(self.blocks.value())
+            self.log(f"Emission completed: {total:g} s, {blocks} x {self.result['pulses']} pulses.")
             self.end_shot()
-        else:
-            self.paint_status(elapsed)
-            self.sample_live()
+            return
+        index, emitting, _ = self.block_at(elapsed)
+        if emitting != self.emitting and round(self.blocks.value()) > 1:
+            self.log(f"Block {index + 1} started." if emitting else f"Block {index + 1} done, rest.")
+        self.emitting = emitting
+        self.paint_status(elapsed)
+        self.sample_live()
 
     def end_shot(self):
         """Back to the idle line on the scope."""
