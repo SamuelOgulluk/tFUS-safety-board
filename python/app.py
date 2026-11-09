@@ -1,6 +1,5 @@
 """Single-screen tFUS safety console in Python (port of tfus_operator.m)."""
 
-import html
 import json
 import math
 import os
@@ -9,7 +8,7 @@ import time
 from datetime import datetime
 
 from PySide6.QtCore import QFileSystemWatcher, QLocale, Qt, QThread, QTimer, Signal
-from PySide6.QtGui import QColor, QFont, QFontMetrics, QKeySequence, QShortcut, QWindow
+from PySide6.QtGui import QColor, QFont, QKeySequence, QShortcut, QWindow
 from PySide6.QtWidgets import (
     QApplication, QButtonGroup, QCheckBox, QComboBox, QDoubleSpinBox, QFileDialog, QFrame, QGridLayout, QHBoxLayout,
     QLabel, QMainWindow, QMessageBox, QPlainTextEdit, QPushButton, QScrollArea, QSizePolicy, QSplitter, QStackedWidget,
@@ -185,8 +184,9 @@ class Console(QMainWindow):
         row.addWidget(self.tab_bar, 0, Qt.AlignBottom)
         row.addStretch(1)
         self.phase_label = label()
-        self.phase_label.setFixedSize(440, 28)
-        self.phase_shown = None
+        self.phase_label.setAlignment(Qt.AlignCenter)
+        self.phase_label.setFixedSize(150, 28)
+        self.phase_label.hide()
         row.addWidget(self.phase_label)
         arm = QPushButton("Arm", clicked=self.arm)
         arm.setToolTip("3 s countdown, then emission for the set duration.\nRefused if an interlock is red.")
@@ -1467,45 +1467,37 @@ class Console(QMainWindow):
         self.paint_status(elapsed)
 
     def paint_status(self, elapsed=0.0):
-        """Header pill: whether Arm would pass and why not, then the countdown or the shot progress."""
+        """Header pill, hidden at rest: countdown, shot progress, or why the last shot was refused or cut."""
         c = self.colors
         total = self.duration.value()
         pulses = self.result["pulses"] if self.result else 0
         tone = PHASE_TONES[self.phase]
         progress = None
         if self.phase == "ARMED":
-            head, detail = "Armed", f"firing in {max(1, math.ceil(3 - elapsed))} s"
+            text, tip = f"Armed  {max(1, math.ceil(3 - elapsed))}", "Countdown before emission."
         elif self.phase == "FIRING":
             done = min(int(elapsed * self.prf.value()) + 1, pulses)
-            head, detail = "Firing", f"{elapsed:.0f} / {total:g} s · pulse {done} / {pulses}"
+            text, tip = f"Firing  {elapsed:.0f} / {total:g} s", f"Pulse {done} / {pulses}."
             progress = min(elapsed / total, 1) if total else 1
         elif self.phase == "DONE":
-            head, detail = "Done", f"{total:g} s, {pulses} pulses"
+            text, tip = "Done", f"{total:g} s, {pulses} pulses."
         elif self.phase == "CUT":
-            head, detail = "Cut", self.note
+            text, tip = "Cut", self.note
         elif self.refused:
-            head, detail, tone = "Refused", self.note, "bad"
+            text, tip, tone = "Refused", self.note, "bad"
         else:
-            reason = self.arm_block() if self.result else "computing"
-            head, detail, tone = ("Not ready", reason, "warn") if reason else ("Ready", f"{total:g} s, {pulses} pulses", "ok")
-        shown = (head, detail, tone, None if progress is None else round(progress, 3))
-        if shown == self.phase_shown:
+            self.phase_label.hide()
             return
-        self.phase_shown = shown
-        metrics = self.phase_label.fontMetrics()
-        bold = QFont(self.phase_label.font())
-        bold.setBold(True)
-        room = self.phase_label.width() - 36 - metrics.horizontalAdvance("●   ") - QFontMetrics(bold).horizontalAdvance(head)
-        text = f"● <b>{head}</b>&nbsp;&nbsp;{html.escape(metrics.elidedText(detail, Qt.ElideRight, room))}"
+        self.phase_label.show()
         self.phase_label.setText(text)
-        self.phase_label.setToolTip(f"{head}: {detail}\nSimulated emission: no RF is sent to the amplifier.")
+        self.phase_label.setToolTip(f"{tip}\nSimulated emission: no RF is sent to the amplifier.")
         fill = c[tone + "_bg"]
         if progress is not None:
             done = tint(c[tone + "_fg"], 0.25)
             fill = (f"qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 {done}, stop:{progress:.3f} {done}, "
                     f"stop:{min(progress + 0.001, 1):.3f} {c[tone + '_bg']}, stop:1 {c[tone + '_bg']})")
         self.phase_label.setStyleSheet(f"background: {fill}; color: {c[tone + '_fg']}; border-radius: 14px; "
-                                       f"border: 1px solid {tint(c[tone + '_fg'], 0.3)}; padding: 0 12px")
+                                       f"border: 1px solid {tint(c[tone + '_fg'], 0.3)}; font-weight: bold")
 
     def arm_block(self):
         r = self.result
@@ -1618,7 +1610,6 @@ class Console(QMainWindow):
 
     def on_tick(self):
         if not (self.counting or self.firing):
-            self.paint_status()
             return
         reason = self.arm_block()
         if reason:
