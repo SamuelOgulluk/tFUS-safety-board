@@ -624,22 +624,21 @@ class Console(QMainWindow):
         self.draw(view, "theory", dict(spec, lines=lines), pg.mkPen(c["primary"], width=2.2), RED, xs, ys,
                   [f"threshold {threshold:.2f} V"] if lines else [])
         plot.setXRange(*(value * xs for value in spec["xrange"]), padding=0)
-        plot.setYRange(-1.15 * reach * ys, 1.95 * reach * ys, padding=0)
+        plot.setYRange(-1.15 * reach * ys, 2.1 * reach * ys, padding=0)
         fill = QColor(c["plot"])
         fill.setAlpha(225)
         width = protocol["pulse_ms"] / 1000
         period = 1 / protocol["prf_hz"]
         gap = period - width
         dims = layer["dims"]
-        dims[0].set(0, width * xs, 1.12 * a * ys, f"T<sub>RF</sub> {protocol['pulse_ms']:.4g} ms", c["text"], fill,
+        dims[0].set(0, width * xs, 1.12 * a * ys, f"T<sub>RF</sub> = {protocol['pulse_ms']:.4g} ms", c["text"], fill,
                     center=True)
         if gap > 0:
-            dims[2].set(width * xs, period * xs, 1.12 * a * ys, f"T<sub>gap</sub> {1000 * gap:.4g} ms", c["text"], fill,
+            dims[2].set(width * xs, period * xs, 0.45 * a * ys, f"T<sub>gap</sub> = {1000 * gap:.4g} ms", c["text"], fill,
                         center=True)
         else:
             dims[2].show(False)
-        dims[1].set(0, period * xs, 1.5 * reach * ys, f"PRI {1000 * period:.4g} ms  ·  PRF {protocol['prf_hz']:.4g} Hz  ·  "
-                    f"DC {100 * width / period:.3g} %", c["text"], fill, center=True)
+        dims[1].set(0, period * xs, 1.65 * reach * ys, f"PRI = {1000 * period:.4g} ms", c["text"], fill, center=True)
         plot.setLabel("bottom", f"Time ({xp}s)", **style)
         plot.setLabel("left", "Drive (shape)" if shape_only else f"Drive ({yp}V)", **style)
 
