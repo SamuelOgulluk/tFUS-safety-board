@@ -4,7 +4,7 @@ import math
 
 from PySide6.QtCore import QRectF, QSize, Qt
 from PySide6.QtGui import QColor, QFont, QPainter
-from PySide6.QtWidgets import QFrame, QGridLayout, QLabel, QWidget
+from PySide6.QtWidgets import QFrame, QGridLayout, QLabel, QSplitter, QWidget
 import pyqtgraph as pg
 
 COLORS = {"page": "#97a3b5", "card": "#f8fafc", "border": "#4a5668", "text": "#05080f", "muted": "#2b3648",
@@ -15,6 +15,43 @@ COLORS = {"page": "#97a3b5", "card": "#f8fafc", "border": "#4a5668", "text": "#0
 RED = "#dc2626"
 AMBER = "#d97706"
 GREEN = "#16a34a"
+
+
+class ProportionalSplitter(QSplitter):
+    """Vertical splitter: panes in `fixed` keep their height, the others share the rest by `weights`."""
+
+    def __init__(self):
+        super().__init__(Qt.Vertical)
+        self.weights = {}
+        self.fixed = {}
+        self.splitterMoved.connect(self.remember)
+
+    def panes(self):
+        return [self.widget(i) for i in range(self.count())]
+
+    def remember(self, *_):
+        for pane, size in zip(self.panes(), self.sizes()):
+            if not pane.isHidden():
+                (self.fixed if pane in self.fixed else self.weights)[pane] = size
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        self.refit()
+
+    def refit(self):
+        panes = self.panes()
+        total = sum(self.sizes())
+        shown = [pane for pane in panes if not pane.isHidden()]
+        flex = [pane for pane in shown if pane not in self.fixed]
+        if total <= 0 or not flex:
+            return
+        floor = sum(pane.minimumSizeHint().height() for pane in flex)
+        new = {pane: max(pane.minimumHeight(), min(self.fixed[pane], total - floor)) for pane in shown if pane in self.fixed}
+        rest = total - sum(new.values())
+        weight = sum(self.weights.get(pane, 1) for pane in flex)
+        for pane in flex:
+            new[pane] = max(pane.minimumSizeHint().height(), round(rest * self.weights.get(pane, 1) / weight))
+        self.setSizes([new.get(pane, 0) for pane in panes])
 
 
 def fmt(value, digits=3):

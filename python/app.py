@@ -22,7 +22,7 @@ import safety
 import timing
 from board_view import BoardPanel
 import signals
-from widgets import AMBER, COLORS, RED, Dimension, Gauge, card, fmt, label, repolish, tint
+from widgets import AMBER, COLORS, RED, Dimension, Gauge, ProportionalSplitter, card, fmt, label, repolish, tint
 
 FORMULAS = {"mi": "MI = p / sqrt(f0)", "isppa": "ISPPA = p² / (2 rho c)", "ispta": "ISPTA = ISPPA x duty cycle"}
 TIPS = {
@@ -92,13 +92,21 @@ class Console(QMainWindow):
             self.tab_bar.addTab(name)
             self.tab_pages.addWidget(page)
         self.tab_bar.currentChanged.connect(self.tab_pages.setCurrentIndex)
-        self.body = QSplitter(Qt.Vertical)
+        self.tab_bar.currentChanged.connect(self.place_log)
+        self.log_dock = QWidget()
+        self.log_dock.setObjectName("page")
+        self.log_dock.setMinimumHeight(100)
+        QVBoxLayout(self.log_dock).setContentsMargins(10, 0, 10, 10)
+        self.log_dock.hide()
+        self.body = ProportionalSplitter()
         self.body.setHandleWidth(4)
         self.body.addWidget(self.tab_pages)
-        self.body.addWidget(self.log_panel)
-        self.body.setStretchFactor(0, 1)
+        self.body.addWidget(self.log_dock)
         self.body.setCollapsible(0, False)
         self.body.setCollapsible(1, False)
+        self.body.fixed[self.log_dock] = self.log_height + 10
+        self.body.splitterMoved.connect(self.log_dragged)
+        self.graph_split.splitterMoved.connect(self.log_dragged)
         layout.addWidget(self.build_header())
         layout.addWidget(self.body, 1)
         layout.addWidget(footer)
@@ -163,13 +171,16 @@ class Console(QMainWindow):
         column.setContentsMargins(0, 0, 0, 0)
         column.setSpacing(10)
         column.addWidget(self.build_pulse())
-        stack = QSplitter(Qt.Vertical)
+        stack = ProportionalSplitter()
         stack.setHandleWidth(10)
-        stack.addWidget(self.build_shape())
-        stack.addWidget(self.build_experiment())
-        for index, factor in enumerate((5, 2)):
-            stack.setStretchFactor(index, factor)
+        for widget, weight in ((self.build_shape(), 3), (self.build_experiment(), 2)):
+            stack.addWidget(widget)
+            stack.weights[widget] = weight
+        stack.addWidget(self.log_panel)
+        stack.fixed[self.log_panel] = self.log_height
+        for index in range(3):
             stack.setCollapsible(index, False)
+        self.graph_split = stack
         column.addWidget(stack, 1)
         split = QSplitter(Qt.Horizontal)
         split.setHandleWidth(10)
@@ -527,7 +538,7 @@ class Console(QMainWindow):
         plot.setMouseEnabled(x=True, y=False)
         plot.setMenuEnabled(False)
         plot.hideButtons()
-        plot.setMinimumSize(160, 120)
+        plot.setMinimumSize(160, 80)
         plot.getPlotItem().setContentsMargins(4, 4, 10, 4)
         ticks = QFont("Segoe UI", 8)
         for side in ("left", "bottom"):
@@ -614,7 +625,7 @@ class Console(QMainWindow):
         box.setSpacing(8)
         plot = self.make_plot("Experiment")
         plot.setToolTip(TIPS["Experiment"] + "\nMouse wheel: zoom in time.")
-        plot.setMinimumHeight(110)
+        plot.setMinimumHeight(80)
         plot.getAxis("left").setTicks([[(0, "OFF"), (1, "ON")]])
         plot.setYRange(-0.25, 1.25, padding=0)
         layer = self.layers["Experiment"]
@@ -693,7 +704,8 @@ class Console(QMainWindow):
         box.addWidget(self.log_view, 1)
         self.log_panel.setMinimumHeight(90)
         self.log_panel.hide()
-        self.log_height = 150
+        self.log_height = 130
+        self.log_open = False
         footer = QFrame()
         footer.setObjectName("footer")
         row = QHBoxLayout(footer)
@@ -713,17 +725,29 @@ class Console(QMainWindow):
         return footer
 
     def toggle_log(self):
-        """Opens the log in the lower part of the window, taking its height from the pages, never below them."""
-        shown = not self.log_panel.isVisible()
-        if not shown:
+        self.log_open = not self.log_open
+        self.log_button.setText("Log ▾" if self.log_open else "Log ▴")
+        self.place_log()
+
+    def log_dragged(self, *_):
+        if self.log_panel.isVisible():
             self.log_height = self.log_panel.height()
-        self.log_panel.setVisible(shown)
-        self.log_button.setText("Log ▾" if shown else "Log ▴")
-        if shown:
-            total = sum(self.body.sizes())
-            room = total - self.tab_pages.minimumSizeHint().height() - self.body.handleWidth()
-            panel = max(self.log_panel.minimumHeight(), min(self.log_height, room))
-            self.body.setSizes([total - panel, panel])
+
+    def place_log(self, *_):
+        """Log under the graphs on the console, so its parameter column stays whole, under the page elsewhere."""
+        console = self.tab_bar.currentIndex() == 0
+        if console and self.log_panel.parent() is not self.graph_split:
+            self.graph_split.addWidget(self.log_panel)
+            self.graph_split.setCollapsible(2, False)
+        elif not console and self.log_panel.parent() is not self.log_dock:
+            self.log_dock.layout().addWidget(self.log_panel)
+        self.log_dock.setVisible(self.log_open and not console)
+        self.log_panel.setVisible(self.log_open)
+        self.graph_split.fixed[self.log_panel] = self.log_height
+        self.body.fixed[self.log_dock] = self.log_height + 10
+        QApplication.processEvents()
+        self.graph_split.refit()
+        self.body.refit()
 
     def build_mbn(self):
         page = QWidget()
@@ -1191,7 +1215,7 @@ class Console(QMainWindow):
             QFrame#header {{ background: {c['card']}; border: none; border-bottom: 1px solid {c['border']}; }}
             QFrame#card {{ background: {c['card']}; border: 1px solid {c['border']}; border-radius: 8px; }}
             QFrame#footer {{ background: {c['card']}; border: none; border-top: 1px solid {c['border']}; }}
-            QFrame#logpanel {{ background: {c['card']}; border: none; border-top: 1px solid {c['border']}; }}
+            QFrame#logpanel {{ background: {c['card']}; border: 1px solid {c['border']}; border-radius: 8px; }}
             QFrame#rule {{ background: {c['rule']}; border: none; }}
             QLabel {{ color: {c['text']}; background: transparent; border: none; }}
             QLabel[role="muted"] {{ color: {c['muted']}; }}
