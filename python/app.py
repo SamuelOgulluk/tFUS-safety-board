@@ -233,7 +233,7 @@ class Console(QMainWindow):
         """Card with a section title, full-width rows, then label / field rows in side-by-side columns."""
         frame = card()
         grid = QGridLayout(frame)
-        grid.setContentsMargins(16, 14, 16, 14)
+        grid.setContentsMargins(16, 10, 16, 10)
         grid.setVerticalSpacing(6)
         grid.setHorizontalSpacing(8)
         span = 3 * len(columns) - 1
@@ -296,7 +296,7 @@ class Console(QMainWindow):
         self.probe.blockSignals(True)
         self.probe.clear()
         for item in self.transducers:
-            self.probe.addItem(f"{item['name']}  {item['f0_mhz']:g} MHz")
+            self.probe.addItem(item["name"])
         names = [item["name"] for item in self.transducers]
         self.probe.setCurrentIndex(names.index(name) if name in names else 0)
         self.probe.blockSignals(False)
@@ -350,7 +350,7 @@ class Console(QMainWindow):
         self.session_values = {"on_s": 40, "off_s": 0, "blocks": 1, "total_s": 40}
         frame = card()
         column = QVBoxLayout(frame)
-        column.setContentsMargins(16, 14, 16, 14)
+        column.setContentsMargins(16, 10, 16, 10)
         column.setSpacing(8)
         column.addWidget(label("Experiment", "section", tip="T_on, T_off, blocks and total are linked: "
                                                            "total = blocks x T_on + (blocks - 1) x T_off."))
@@ -371,6 +371,15 @@ class Console(QMainWindow):
             grid.addWidget(label(text, tip=hint), row, 0)
             grid.addWidget(box, row, 1)
         column.addWidget(linked)
+        self.pulses_read = self.read()
+        hint = "Pulse count in one ON block = PRF x T_on."
+        self.pulses_read.setToolTip(hint)
+        pulses = QHBoxLayout()
+        pulses.setContentsMargins(11, 0, 7, 0)
+        pulses.addWidget(label("Pulses per block", tip=hint))
+        pulses.addStretch(1)
+        pulses.addWidget(self.pulses_read)
+        column.addLayout(pulses)
         self.session_hints = {key: self.field_tips[box] for key, box in self.session_boxes().items()}
         self.paint_session_links()
         return frame
@@ -416,13 +425,12 @@ class Console(QMainWindow):
         self.duty = self.linked_spin(self.on_pulse, "duty_pct", 10, 0, 100, 2)
         self.pulse_order = ["on_ms", "prf_hz"]
         self.drive = self.spin(0, 0, 1000, 2, 0.1)
-        self.pulses_read = self.read()
         self.window_box = QComboBox()
         self.window_box.addItems(signals.WINDOWS)
         self.window_box.currentIndexChanged.connect(self.on_input)
         frame = card()
         row = QHBoxLayout(frame)
-        row.setContentsMargins(16, 8, 16, 8)
+        row.setContentsMargins(12, 8, 12, 8)
         row.setSpacing(6)
         row.addWidget(label("Pulse", "section", tip="PRF, T_RF, T_gap and duty cycle are linked: editing one "
                                                     "recomputes the others,\nkeeping the one edited just before."))
@@ -433,7 +441,7 @@ class Console(QMainWindow):
         group = QHBoxLayout(linked)
         group.setContentsMargins(6, 3, 10, 3)
         group.setSpacing(6)
-        row.addSpacing(12)
+        row.addSpacing(8)
         row.addWidget(linked)
         for text, widget, unit, hint in (
                 ("PRF", self.prf, " Hz", "Pulse repetition frequency = 1 / (T_RF + T_gap)."),
@@ -441,7 +449,6 @@ class Console(QMainWindow):
                 ("T<sub>gap</sub>", self.off, " ms", "Silence between two RF bursts."),
                 ("Duty cycle", self.duty, " %", "Duty cycle = T_RF / (T_RF + T_gap)."),
                 ("Window", self.window_box, "", "Envelope of each pulse. The FDA limits still assume a rectangular pulse."),
-                ("Pulses", self.pulses_read, "", "Pulse count in one ON block = PRF x T_on."),
                 ("A<sub>pk</sub>", self.drive, " V", "Peak drive amplitude at the transducer.")):
             widget.setToolTip(hint)
             self.field_tips[widget] = hint
@@ -449,12 +456,12 @@ class Console(QMainWindow):
             if isinstance(widget, QDoubleSpinBox):
                 widget.setSuffix(unit)
                 widget.setDecimals(1 if widget is self.duty else 2)
-                widget.setFixedWidth(widget.fontMetrics().horizontalAdvance(f"0000.00{unit}") + 14)
+                widget.setFixedWidth(widget.fontMetrics().horizontalAdvance(f"000.00{unit}") + 14)
             target = group if widget in self.pulse_boxes().values() else row
             if widget in (self.pulse, self.off, self.duty):
                 target.addWidget(label("·", "link"))
             elif widget is not self.prf:
-                target.addSpacing(12)
+                target.addSpacing(8)
             target.addWidget(label(text, tip=hint))
             target.addWidget(widget)
         row.addStretch(1)
@@ -507,7 +514,7 @@ class Console(QMainWindow):
     def build_limits(self):
         frame = card()
         grid = QGridLayout(frame)
-        grid.setContentsMargins(16, 14, 16, 14)
+        grid.setContentsMargins(16, 10, 16, 10)
         grid.setVerticalSpacing(7)
         grid.setHorizontalSpacing(8)
         tip = "Computed in free-field water from the pressure per volt and the drive. Bar: fraction of the limit."
