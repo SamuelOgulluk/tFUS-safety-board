@@ -6,7 +6,6 @@ import time
 from datetime import datetime
 
 from PySide6.QtCore import Qt, QTimer
-from PySide6.QtGui import QFont
 from PySide6.QtWidgets import (
     QButtonGroup, QComboBox, QFrame, QGridLayout, QHBoxLayout, QLabel, QPushButton, QScrollArea, QVBoxLayout, QWidget,
 )
@@ -15,7 +14,7 @@ import pyqtgraph as pg
 
 import board
 import safety
-from widgets import AMBER, RED, Gauge, PlotGrid, card, label, repolish, tint
+from widgets import AMBER, RED, Gauge, PlotGrid, card, font, label, repolish, tint
 
 WINDOWS = {"10 s": 10, "1 min": 60, "5 min": 300}
 KEEP = 3000
@@ -136,7 +135,7 @@ class BoardPanel(QWidget):
         for index, (key, text, tip) in enumerate(names):
             grid.addWidget(label(text, "muted", tip=tip), index, 0)
             value = label("-", tip=tip)
-            value.setFont(QFont("Consolas", 9))
+            value.setFont(font(9, mono=True))
             value.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
             grid.addWidget(value, index, 1)
             values[key] = value
@@ -197,7 +196,7 @@ class BoardPanel(QWidget):
         self.history_gauge = Gauge()
         history.addWidget(self.history_gauge, 1)
         self.history_value = label("-")
-        self.history_value.setFont(QFont("Consolas", 9))
+        self.history_value.setFont(font(9, mono=True))
         history.addWidget(self.history_value)
         layout.addLayout(history)
         return frame
@@ -259,7 +258,7 @@ class BoardPanel(QWidget):
             head.setAlignment(Qt.AlignLeft if column < 2 else Qt.AlignRight)
             grid.addWidget(head, 0, column)
         self.channel_cells = []
-        mono = QFont("Consolas", 9)
+        mono = font(9, mono=True)
         for index, (ch, name, tip, scale, window) in enumerate(board.CHANNELS):
             cells = [label(ch, "muted", tip=tip), label(name, tip=tip)]
             for _ in range(5):
@@ -328,7 +327,7 @@ class BoardPanel(QWidget):
         self.plots = {}
         self.curves = {}
         self.bands = []
-        ticks = QFont("Segoe UI", 8)
+        ticks = font(8)
         for key, (title, unit, tip, series) in PLOTS.items():
             plot = pg.PlotWidget()
             plot.setMouseEnabled(x=False, y=False)

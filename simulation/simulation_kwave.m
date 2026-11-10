@@ -7,14 +7,18 @@ function report = simulation_kwave(shot)
     gui = fileparts(here);
     addpath(here);
     addpath(fullfile(gui, "vendor", "tFUS_neuronavigation", "Library"));
-    addpath("~\Documents\MATLAB\k-Wave");
+    kwave = find_kwave();
     out = fullfile(gui, "reports", "simulation_detailed");
     if ~isfolder(out)
         mkdir(out);
     end
-    binary = char(fullfile("~\Documents\MATLAB\k-Wave", "binaries", "kspaceFirstOrder-OMP.exe"));
+    name = "kspaceFirstOrder-OMP";
+    if ispc
+        name = name + ".exe";
+    end
+    binary = char(fullfile(kwave, "binaries", name));
     if ~isfile(binary)
-        error("kspaceFirstOrder-OMP.exe is missing from the k-Wave binaries folder.");
+        error("%s is missing from the k-Wave binaries folder.", name);
     end
 
     data = simulation_data();
@@ -86,9 +90,10 @@ function sensor_data = one_march(kgrid, medium, vertex, roc, diameter, focus_pos
     sensor.mask(fx, fy, fz) = 1;
     sensor.record = {'p', 'p_max_all', 'p_min_all'};
     sensor.record_start_index = 1;
+    [folder, base, ext] = fileparts(binary);
     sensor_data = kspaceFirstOrder3DC(kgrid, medium, source, sensor, ...
         'PMLSize', 20, 'PMLInside', false, 'PlotSim', false, ...
-        'BinaryPath', [fileparts(binary) filesep], 'BinaryName', 'kspaceFirstOrder-OMP.exe', 'VerboseLevel', 1);
+        'BinaryPath', [folder filesep], 'BinaryName', [base ext], 'VerboseLevel', 1);
 end
 
 function [medium, poro_grid] = skull_on_grid(kgrid, head, pose, data, x_rim)
@@ -298,4 +303,16 @@ function save_kwave_brain(out, kgrid, head, pose, report, x_rim, caption)
     picture.xlabel = "x (mm)";
     picture.ylabel = "y (mm)";
     simulation_picture(out, "kwave_brain.png", "brain", picture);
+end
+
+function kwave = find_kwave()
+% k-Wave folder: already on the MATLAB path, or in the user's MATLAB folder.
+    kwave = fileparts(which("kspaceFirstOrder3D"));
+    if isempty(kwave)
+        kwave = fullfile(userpath, "k-Wave");
+        if ~isfile(fullfile(kwave, "kspaceFirstOrder3D.m"))
+            error("k-Wave not found: add its folder to the MATLAB path.");
+        end
+        addpath(kwave);
+    end
 end

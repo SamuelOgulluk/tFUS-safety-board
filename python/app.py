@@ -7,8 +7,8 @@ import sys
 import time
 from datetime import datetime
 
-from PySide6.QtCore import QFileSystemWatcher, QLocale, Qt, QTimer
-from PySide6.QtGui import QColor, QFont, QKeySequence, QShortcut, QWindow
+from PySide6.QtCore import QFileSystemWatcher, Qt, QTimer, QUrl
+from PySide6.QtGui import QColor, QDesktopServices, QKeySequence, QShortcut, QWindow
 from PySide6.QtWidgets import (
     QApplication, QComboBox, QDoubleSpinBox, QFrame, QGridLayout, QHBoxLayout,
     QLabel, QMainWindow, QMessageBox, QPlainTextEdit, QPushButton, QScrollArea, QSizePolicy, QSplitter, QStackedWidget,
@@ -22,7 +22,7 @@ import safety
 import timing
 from board_view import BoardPanel
 import signals
-from widgets import AMBER, COLORS, RED, Dimension, Gauge, ProportionalSplitter, card, fmt, label, repolish, tint
+from widgets import AMBER, COLORS, RED, Dimension, Gauge, ProportionalSplitter, card, fmt, font, label, number_box, repolish, tint
 
 FORMULAS = {"mi": "MI = p / sqrt(f0)", "isppa": "ISPPA = p² / (2 rho c)", "ispta": "ISPTA = ISPPA x duty cycle"}
 TIPS = {
@@ -82,7 +82,7 @@ class Console(QMainWindow):
         layout.setSpacing(0)
         self.tab_bar = QTabBar()
         self.tab_bar.setDrawBase(False)
-        self.tab_bar.setUsesScrollButtons(False)
+        self.tab_bar.setUsesScrollButtons(True)
         self.tab_bar.setElideMode(Qt.ElideNone)
         self.tab_pages = QStackedWidget()
         footer = self.build_log()
@@ -107,8 +107,14 @@ class Console(QMainWindow):
         self.body.fixed[self.log_dock] = self.log_height + 10
         self.body.splitterMoved.connect(self.log_dragged)
         self.graph_split.splitterMoved.connect(self.log_dragged)
+        frame = QScrollArea()
+        frame.setWidget(self.body)
+        frame.setWidgetResizable(True)
+        frame.setFrameShape(QFrame.NoFrame)
+        frame.viewport().setObjectName("page")
+        self.body.setObjectName("page")
         layout.addWidget(self.build_header())
-        layout.addWidget(self.body, 1)
+        layout.addWidget(frame, 1)
         layout.addWidget(footer)
         self.setCentralWidget(root)
         self.clock = QTimer(self, interval=100, timeout=self.on_tick)
@@ -213,14 +219,11 @@ class Console(QMainWindow):
         return scroll
 
     def spin(self, value, low, high, decimals, step):
-        box = QDoubleSpinBox()
-        box.setLocale(QLocale.c())
-        box.setButtonSymbols(QDoubleSpinBox.NoButtons)
+        box = number_box()
         box.setRange(low, high)
         box.setDecimals(decimals)
         box.setSingleStep(step)
         box.setValue(value)
-        box.setAlignment(Qt.AlignRight)
         box.valueChanged.connect(self.on_input)
         return box
 
@@ -456,7 +459,7 @@ class Console(QMainWindow):
             if isinstance(widget, QDoubleSpinBox):
                 widget.setSuffix(unit)
                 widget.setDecimals(1 if widget is self.duty else 2)
-                widget.setFixedWidth(widget.fontMetrics().horizontalAdvance(f"000.00{unit}") + 14)
+                widget.setFixedWidth(widget.fontMetrics().horizontalAdvance(f"000.00{unit}") + 22)
             target = group if widget in self.pulse_boxes().values() else row
             if widget in (self.pulse, self.off, self.duty):
                 target.addWidget(label("·", "link"))
@@ -482,13 +485,10 @@ class Console(QMainWindow):
             box.setToolTip(self.field_tips[box])
 
     def linked_spin(self, slot, key, value, low, high, decimals):
-        box = QDoubleSpinBox()
-        box.setLocale(QLocale.c())
-        box.setButtonSymbols(QDoubleSpinBox.NoButtons)
+        box = number_box()
         box.setRange(low, high)
         box.setDecimals(decimals)
         box.setValue(value)
-        box.setAlignment(Qt.AlignRight)
         box.setKeyboardTracking(False)
         box.valueChanged.connect(lambda _, name=key: slot(name))
         return box
@@ -547,7 +547,7 @@ class Console(QMainWindow):
         plot.hideButtons()
         plot.setMinimumSize(160, 80)
         plot.getPlotItem().setContentsMargins(4, 4, 10, 4)
-        ticks = QFont("Segoe UI", 8)
+        ticks = font(8)
         for side in ("left", "bottom"):
             plot.getAxis(side).setStyle(tickFont=ticks, tickTextOffset=4)
             plot.getAxis(side).enableAutoSIPrefix(False)
@@ -707,7 +707,7 @@ class Console(QMainWindow):
             top.addWidget(button)
         box.addLayout(top)
         self.log_view = QPlainTextEdit(readOnly=True)
-        self.log_view.setFont(QFont("Consolas", 9))
+        self.log_view.setFont(font(9, mono=True))
         box.addWidget(self.log_view, 1)
         self.log_panel.setMinimumHeight(90)
         self.log_panel.hide()
@@ -908,7 +908,7 @@ class Console(QMainWindow):
 
     def threshold_line(self, plot):
         line = pg.InfiniteLine(angle=0, movable=False, label=" ", labelOpts={"position": 0.98, "anchors": [(1, 1), (1, 1)]})
-        line.label.setFont(QFont("Segoe UI", 8, QFont.Bold))
+        line.label.setFont(font(8, True))
         plot.addItem(line)
         return line
 
@@ -1189,7 +1189,6 @@ class Console(QMainWindow):
 
     def export_report(self):
         folder = safety.ROOT / "reports"
-        folder.mkdir(exist_ok=True)
         now = datetime.now()
         file = folder / f"session_{now:%Y%m%d_%H%M%S}.json"
         r = self.result
@@ -1201,13 +1200,22 @@ class Console(QMainWindow):
             "errors": r["errors"], "failures": r["failures"], "mbn": self.mbn,
             "log": self.log_lines,
         }
-        file.write_text(json.dumps(finite(payload), indent=2), encoding="utf-8")
+        try:
+            folder.mkdir(exist_ok=True)
+            file.write_text(json.dumps(finite(payload), indent=2), encoding="utf-8")
+        except OSError as error:
+            self.log(f"Report not saved ({error}).")
+            return
         self.log(f"Exported {file}")
 
     def open_reports(self):
         folder = safety.ROOT / "reports"
-        folder.mkdir(exist_ok=True)
-        os.startfile(folder)
+        try:
+            folder.mkdir(exist_ok=True)
+        except OSError as error:
+            self.log(f"Reports folder unavailable ({error}).")
+            return
+        QDesktopServices.openUrl(QUrl.fromLocalFile(str(folder)))
 
     def log(self, text):
         self.log_lines.insert(0, f"{datetime.now():%H:%M:%S}  {text}")
@@ -1253,9 +1261,14 @@ class Console(QMainWindow):
             QScrollBar::handle:vertical {{ background: {tint(c['muted'], 0.45)}; border-radius: 4px; min-height: 30px; }}
             QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {{ height: 0; }}
             QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical {{ background: none; }}
+            QScrollBar:horizontal {{ background: transparent; height: 8px; margin: 0; }}
+            QScrollBar::handle:horizontal {{ background: {tint(c['muted'], 0.45)}; border-radius: 4px; min-width: 30px; }}
+            QScrollBar::add-line:horizontal, QScrollBar::sub-line:horizontal {{ width: 0; }}
+            QScrollBar::add-page:horizontal, QScrollBar::sub-page:horizontal {{ background: none; }}
             QLineEdit, QDoubleSpinBox, QComboBox, QPlainTextEdit {{ background: {c['field']}; color: {c['text']};
                 border: 1px solid {c['border']}; border-radius: 6px; padding: 4px 6px; }}
             QLineEdit:focus, QDoubleSpinBox:focus, QComboBox:focus {{ border: 1px solid {c['primary']}; }}
+            QDoubleSpinBox::up-button, QDoubleSpinBox::down-button {{ width: 0px; border: none; image: none; }}
             QDoubleSpinBox[compact="true"], QComboBox[compact="true"] {{ padding: 1px 5px; border-radius: 4px; }}
             QFrame#linked {{ background: {tint(c['primary'], 0.07)}; border: 1px solid {tint(c['primary'], 0.45)};
                 border-radius: 6px; }}
@@ -1299,7 +1312,7 @@ class Console(QMainWindow):
 
 def main():
     app = QApplication(sys.argv)
-    app.setFont(QFont("Segoe UI", 9))
+    app.setFont(font(9))
     window = Console()
     window.showMaximized()
     sys.exit(app.exec())

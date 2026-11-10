@@ -2,9 +2,9 @@
 
 import math
 
-from PySide6.QtCore import QRectF, QSize, Qt
+from PySide6.QtCore import QLocale, QRectF, QSize, Qt
 from PySide6.QtGui import QColor, QFont, QPainter
-from PySide6.QtWidgets import QFrame, QGridLayout, QLabel, QSplitter, QWidget
+from PySide6.QtWidgets import QDoubleSpinBox, QFrame, QGridLayout, QLabel, QSplitter, QWidget
 import pyqtgraph as pg
 
 COLORS = {"page": "#97a3b5", "card": "#f8fafc", "border": "#4a5668", "text": "#05080f", "muted": "#2b3648",
@@ -54,6 +54,23 @@ class ProportionalSplitter(QSplitter):
         self.setSizes([new.get(pane, 0) for pane in panes])
 
 
+def font(size, bold=False, mono=False):
+    """Segoe UI or Consolas on Windows, the closest system font elsewhere."""
+    item = QFont("Consolas" if mono else "Segoe UI", size)
+    item.setStyleHint(QFont.TypeWriter if mono else QFont.SansSerif)
+    item.setBold(bold)
+    return item
+
+
+def number_box():
+    """Spin box whose arrows the stylesheet shrinks to nothing: NoButtons empties the text field in Qt 6.12."""
+    box = QDoubleSpinBox()
+    box.setLocale(QLocale.c())
+    box.setAlignment(Qt.AlignRight)
+    box.lineEdit().setTextMargins(0, 0, 3, 0)
+    return box
+
+
 def fmt(value, digits=3):
     """Compact number with about three significant digits."""
     if value >= 100:
@@ -73,16 +90,16 @@ def label(text="", role="text", bold=False, size=None, tip=""):
     widget = QLabel(text)
     widget.setProperty("role", role)
     widget.setToolTip(tip)
-    font = widget.font()
-    font.setBold(bold)
+    face = widget.font()
+    face.setBold(bold)
     if size:
-        font.setPointSizeF(size)
+        face.setPointSizeF(size)
     if role == "section":
-        font.setPointSizeF(8)
-        font.setBold(True)
-        font.setLetterSpacing(QFont.AbsoluteSpacing, 1.2)
+        face.setPointSizeF(8)
+        face.setBold(True)
+        face.setLetterSpacing(QFont.AbsoluteSpacing, 1.2)
         widget.setText(text.upper())
-    widget.setFont(font)
+    widget.setFont(face)
     return widget
 
 
@@ -176,7 +193,7 @@ class Dimension:
         self.heads = [pg.ArrowItem(angle=0, headLen=8, tipAngle=35, tailLen=0),
                       pg.ArrowItem(angle=180, headLen=8, tipAngle=35, tailLen=0)]
         self.text = pg.TextItem(anchor=(0.5, 1.05))
-        self.text.setFont(QFont("Segoe UI", 8, QFont.Bold))
+        self.text.setFont(font(8, True))
         self.items = [self.line, *self.heads, self.text]
         for item in self.items:
             item.setZValue(5)

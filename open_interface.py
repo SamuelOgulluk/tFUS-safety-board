@@ -1,4 +1,4 @@
-"""Opens the Python safety console, MBN still runs in MATLAB (py open_interface.py)."""
+"""Opens the Python safety console, MBN still runs in MATLAB (python open_interface.py)."""
 
 import sys
 from pathlib import Path
