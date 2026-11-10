@@ -92,9 +92,15 @@ class Console(QMainWindow):
             self.tab_bar.addTab(name)
             self.tab_pages.addWidget(page)
         self.tab_bar.currentChanged.connect(self.tab_pages.setCurrentIndex)
+        self.body = QSplitter(Qt.Vertical)
+        self.body.setHandleWidth(4)
+        self.body.addWidget(self.tab_pages)
+        self.body.addWidget(self.log_panel)
+        self.body.setStretchFactor(0, 1)
+        self.body.setCollapsible(0, False)
+        self.body.setCollapsible(1, False)
         layout.addWidget(self.build_header())
-        layout.addWidget(self.tab_pages, 1)
-        layout.addWidget(self.log_panel)
+        layout.addWidget(self.body, 1)
         layout.addWidget(footer)
         self.setCentralWidget(root)
         self.clock = QTimer(self, interval=100, timeout=self.on_tick)
@@ -608,7 +614,7 @@ class Console(QMainWindow):
         box.setSpacing(8)
         plot = self.make_plot("Experiment")
         plot.setToolTip(TIPS["Experiment"] + "\nMouse wheel: zoom in time.")
-        plot.setMinimumHeight(150)
+        plot.setMinimumHeight(110)
         plot.getAxis("left").setTicks([[(0, "OFF"), (1, "ON")]])
         plot.setYRange(-0.25, 1.25, padding=0)
         layer = self.layers["Experiment"]
@@ -685,8 +691,9 @@ class Console(QMainWindow):
         self.log_view = QPlainTextEdit(readOnly=True)
         self.log_view.setFont(QFont("Consolas", 9))
         box.addWidget(self.log_view, 1)
-        self.log_panel.setFixedHeight(220)
+        self.log_panel.setMinimumHeight(90)
         self.log_panel.hide()
+        self.log_height = 150
         footer = QFrame()
         footer.setObjectName("footer")
         row = QHBoxLayout(footer)
@@ -706,9 +713,17 @@ class Console(QMainWindow):
         return footer
 
     def toggle_log(self):
+        """Opens the log in the lower part of the window, taking its height from the pages, never below them."""
         shown = not self.log_panel.isVisible()
+        if not shown:
+            self.log_height = self.log_panel.height()
         self.log_panel.setVisible(shown)
         self.log_button.setText("Log ▾" if shown else "Log ▴")
+        if shown:
+            total = sum(self.body.sizes())
+            room = total - self.tab_pages.minimumSizeHint().height() - self.body.handleWidth()
+            panel = max(self.log_panel.minimumHeight(), min(self.log_height, room))
+            self.body.setSizes([total - panel, panel])
 
     def build_mbn(self):
         page = QWidget()
