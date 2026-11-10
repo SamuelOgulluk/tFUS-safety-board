@@ -7,10 +7,10 @@ import sys
 import time
 from datetime import datetime
 
-from PySide6.QtCore import QFileSystemWatcher, QLocale, Qt, QThread, QTimer, Signal
+from PySide6.QtCore import QFileSystemWatcher, QLocale, Qt, QTimer
 from PySide6.QtGui import QColor, QFont, QKeySequence, QShortcut, QWindow
 from PySide6.QtWidgets import (
-    QApplication, QComboBox, QDoubleSpinBox, QFileDialog, QFrame, QGridLayout, QHBoxLayout,
+    QApplication, QComboBox, QDoubleSpinBox, QFrame, QGridLayout, QHBoxLayout,
     QLabel, QMainWindow, QMessageBox, QPlainTextEdit, QPushButton, QScrollArea, QSizePolicy, QSplitter, QStackedWidget,
     QTabBar, QVBoxLayout, QWidget,
 )
@@ -24,11 +24,8 @@ from board_view import BoardPanel
 import signals
 from widgets import AMBER, COLORS, RED, Dimension, Gauge, card, fmt, label, repolish, tint
 
-SOURCES = ["Simulation", "AD3 scope CH1", "CSV file"]
 FORMULAS = {"mi": "MI = p / sqrt(f0)", "isppa": "ISPPA = p² / (2 rho c)", "ispta": "ISPTA = ISPPA x duty cycle"}
 TIPS = {
-    "Scope": "Amplifier output, live.\nBlue: planned envelope. Orange: measured (or simulated) envelope.\n"
-             "Red dashed: ± circuit threshold.",
     "Experiment": "Experiment design: ON blocks of pulsed sonication separated by OFF rests.",
     "Shape": "Planned drive envelope, shaped by the pulse window.\nRed dashed: ± circuit threshold.",
 }
@@ -44,35 +41,6 @@ def finite(value):
     if isinstance(value, float) and not math.isfinite(value):
         return None
     return value
-
-
-class ScopeWorker(QThread):
-    """AD3 acquisitions in a loop, off the interface thread; protocol and ratio can be swapped while it runs."""
-    captured = Signal(object)
-    failed = Signal(str)
-
-    def __init__(self, protocol, ratio):
-        super().__init__()
-        self.protocol = protocol
-        self.ratio = ratio
-
-    def run(self):
-        try:
-            scope = signals.Ad3Scope()
-            scope.open()
-        except (OSError, RuntimeError) as err:
-            self.failed.emit(str(err))
-            return
-        try:
-            while not self.isInterruptionRequested():
-                if signals.valid(self.protocol):
-                    self.captured.emit(scope.capture(self.protocol, self.ratio))
-                else:
-                    self.msleep(200)
-        except (OSError, RuntimeError) as err:
-            self.failed.emit(str(err))
-        finally:
-            scope.close()
 
 
 class Console(QMainWindow):
@@ -98,14 +66,8 @@ class Console(QMainWindow):
         self.mbn_info = None
         self.mbn_window = None
         self.mbn_container = None
-        self.capture = None
-        self.capture_note = ""
-        self.measured = None
         self.log_lines = []
         self.field_tips = {}
-        self.seed = 0
-        self.scope = None
-        self.retired = []
         self.confirming = False
         self.plots = {}
         self.layers = {}
@@ -123,20 +85,20 @@ class Console(QMainWindow):
         self.tab_bar.setUsesScrollButtons(False)
         self.tab_bar.setElideMode(Qt.ElideNone)
         self.tab_pages = QStackedWidget()
+        footer = self.build_log()
         self.board = BoardPanel(self.board_scene, self.log)
-        for page, name in ((self.build_safety(), "Console"), (self.build_scope(), "Scope && log"),
-                           (self.build_mbn(), "Neuronavigation (MBN)"),
+        for page, name in ((self.build_safety(), "Console"), (self.build_mbn(), "Neuronavigation (MBN)"),
                            (self.board, "Safety board (STM32)")):
             self.tab_bar.addTab(name)
             self.tab_pages.addWidget(page)
         self.tab_bar.currentChanged.connect(self.tab_pages.setCurrentIndex)
         layout.addWidget(self.build_header())
-        layout.addWidget(self.tab_pages)
+        layout.addWidget(self.tab_pages, 1)
+        layout.addWidget(self.log_panel)
+        layout.addWidget(footer)
         self.setCentralWidget(root)
         self.clock = QTimer(self, interval=100, timeout=self.on_tick)
         self.clock.start()
-        self.scope_clock = QTimer(self, interval=200, timeout=self.refresh_live)
-        self.scope_clock.start()
         self.mbn_clock = QTimer(self, interval=1000, timeout=self.poll_mbn)
         self.mbn_clock.start()
         self.apply_style()
@@ -163,8 +125,7 @@ class Console(QMainWindow):
         self.phase_label.hide()
         row.addWidget(self.phase_label)
         arm = QPushButton("Arm", clicked=self.arm)
-        arm.setToolTip("3 s countdown, then the experiment blocks.\nRefused if a FDA limit or the circuit threshold is exceeded,\n"
-                       "cut if the measured amplitude goes above the threshold.")
+        arm.setToolTip("3 s countdown, then the experiment blocks.\nRefused if a FDA limit or the circuit threshold is exceeded.")
         stop = QPushButton("Stop", clicked=self.disarm)
         stop.setToolTip("Stops the console emission.\n"
                         "The safety board is not commanded: use EMERGENCY STOP for a hardware stop.")
@@ -555,47 +516,6 @@ class Console(QMainWindow):
         grid.setColumnStretch(3, 1)
         return frame
 
-    def build_signal(self):
-        frame = card()
-        box = QVBoxLayout(frame)
-        box.setContentsMargins(14, 10, 14, 12)
-        box.setSpacing(8)
-        top = QHBoxLayout()
-        top.setSpacing(0)
-        top.addWidget(label("Scope", "section", tip=TIPS["Scope"]))
-        top.addSpacing(14)
-        self.legend = label("", "muted")
-        self.legend.setTextFormat(Qt.RichText)
-        self.legend.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
-        top.addWidget(self.legend, 1)
-        top.addSpacing(8)
-        self.source = QComboBox()
-        self.source.setSizeAdjustPolicy(QComboBox.AdjustToContents)
-        self.source.addItems(SOURCES)
-        self.source.setToolTip("Where the measured waveform comes from.")
-        self.source.currentIndexChanged.connect(self.on_source)
-        top.addWidget(self.source)
-        top.addSpacing(6)
-        self.ratio = QDoubleSpinBox()
-        self.ratio.setLocale(QLocale.c())
-        self.ratio.setButtonSymbols(QDoubleSpinBox.NoButtons)
-        self.ratio.setRange(0.1, 1000)
-        self.ratio.setDecimals(1)
-        self.ratio.setValue(1)
-        self.ratio.setPrefix("x")
-        self.ratio.setFixedWidth(55)
-        self.ratio.setToolTip("Scope probe attenuation (x10 for a 10:1 probe).")
-        self.ratio.valueChanged.connect(self.on_ratio)
-        top.addWidget(self.ratio)
-        top.addSpacing(6)
-        self.acquire_button = QPushButton("Load CSV", clicked=self.acquire)
-        top.addWidget(self.acquire_button)
-        self.ratio.setVisible(False)
-        self.acquire_button.setVisible(False)
-        box.addLayout(top)
-        box.addWidget(self.make_plot("Scope"), 1)
-        return frame
-
     def make_plot(self, view):
         plot = pg.PlotWidget()
         plot.setMouseEnabled(x=True, y=False)
@@ -617,21 +537,6 @@ class Console(QMainWindow):
         self.layers[view] = {"note": note}
         self.plots[view] = plot
         return plot
-
-    def build_scope(self):
-        page = QWidget()
-        page.setObjectName("page")
-        box = QVBoxLayout(page)
-        box.setContentsMargins(10, 10, 10, 10)
-        split = QSplitter(Qt.Vertical)
-        split.setHandleWidth(10)
-        split.setChildrenCollapsible(False)
-        split.addWidget(self.build_signal())
-        split.addWidget(self.build_log())
-        split.setStretchFactor(0, 3)
-        split.setStretchFactor(1, 1)
-        box.addWidget(split)
-        return page
 
     def build_shape(self):
         frame = card()
@@ -759,28 +664,51 @@ class Console(QMainWindow):
         self.label_plot("Experiment", "Time (s)", "Emission", sequence)
 
     def build_log(self):
-        frame = card()
-        box = QVBoxLayout(frame)
-        box.setContentsMargins(14, 8, 14, 10)
+        """Footer with the last log line; clicking it opens the full log above."""
+        self.log_panel = QFrame()
+        self.log_panel.setObjectName("logpanel")
+        box = QVBoxLayout(self.log_panel)
+        box.setContentsMargins(10, 8, 10, 8)
         box.setSpacing(6)
         top = QHBoxLayout()
-        top.setSpacing(6)
-        top.addWidget(label("Session log", "section"))
+        top.addWidget(label("Log", "section"))
         top.addStretch(1)
         export = QPushButton("Export report", clicked=self.export_report)
         export.setToolTip("Saves the session as JSON in the reports folder.")
         folder = QPushButton("Open folder", clicked=self.open_reports)
         folder.setToolTip("Opens the reports folder.")
-        folder.setProperty("role", "ghost")
         for button in (export, folder):
+            button.setProperty("role", "ghost")
             button.setProperty("size", "small")
             top.addWidget(button)
         box.addLayout(top)
         self.log_view = QPlainTextEdit(readOnly=True)
         self.log_view.setFont(QFont("Consolas", 9))
-        self.log_view.setMinimumHeight(50)
         box.addWidget(self.log_view, 1)
-        return frame
+        self.log_panel.setFixedHeight(220)
+        self.log_panel.hide()
+        footer = QFrame()
+        footer.setObjectName("footer")
+        row = QHBoxLayout(footer)
+        row.setContentsMargins(12, 2, 8, 2)
+        self.log_last = label("", "muted")
+        self.log_last.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
+        self.log_last.setCursor(Qt.PointingHandCursor)
+        self.log_last.setToolTip("Last log entry. Click to show the full log.")
+        self.log_last.mousePressEvent = lambda _: self.toggle_log()
+        self.log_button = QPushButton("Log ▴", clicked=self.toggle_log)
+        self.log_button.setProperty("role", "ghost")
+        self.log_button.setProperty("size", "small")
+        self.log_button.setToolTip("Shows or hides the session log (Ctrl+L).")
+        row.addWidget(self.log_last, 1)
+        row.addWidget(self.log_button)
+        QShortcut(QKeySequence("Ctrl+L"), self, activated=self.toggle_log, context=Qt.WindowShortcut)
+        return footer
+
+    def toggle_log(self):
+        shown = not self.log_panel.isVisible()
+        self.log_panel.setVisible(shown)
+        self.log_button.setText("Log ▾" if shown else "Log ▴")
 
     def build_mbn(self):
         page = QWidget()
@@ -856,7 +784,6 @@ class Console(QMainWindow):
         self.pulses_read.setText(str(r["pulses"]))
         self.paint_fields(r)
         self.paint_readouts(r)
-        self.update_signal()
         self.draw_shape()
         self.draw_experiment()
         self.paint_emission()
@@ -917,139 +844,6 @@ class Console(QMainWindow):
         for widget in row["row"]:
             widget.setToolTip(tip)
 
-    def on_source(self):
-        index = self.source.currentIndex()
-        self.capture = None
-        self.capture_note = ""
-        self.acquire_button.setVisible(index == 2)
-        self.ratio.setVisible(index != 0)
-        self.log("Signal source: " + self.source.currentText() + ".")
-        self.sync_scope()
-        self.recompute()
-
-    def on_ratio(self):
-        if self.scope is not None:
-            self.scope.ratio = self.ratio.value()
-        if self.capture is not None and self.capture["source"] == "csv":
-            self.capture = None
-            self.capture_note = "probe ratio changed, load the file again"
-        self.recompute()
-
-    def acquire(self):
-        protocol = self.protocol()
-        if not signals.valid(protocol):
-            self.capture_note = "set f0, PRF and pulse first"
-            self.render_plots()
-            return
-        path, _ = QFileDialog.getOpenFileName(self, "Scope export", str(safety.ROOT), "CSV (*.csv *.txt)")
-        if not path:
-            return
-        try:
-            self.capture = signals.load_csv(path, protocol, self.ratio.value())
-            self.log(f"Signal loaded from {path}.")
-        except (OSError, ValueError) as err:
-            self.capture = None
-            self.capture_note = "file not readable, see the log"
-            self.log(f"CSV load failed: {err}")
-        self.recompute()
-
-    def update_signal(self):
-        protocol = self.protocol()
-        valid = signals.valid(protocol)
-        if self.scope is not None:
-            self.scope.protocol = protocol
-        if self.source.currentIndex() == 0:
-            self.capture = signals.simulate_line(protocol, self.emitting, self.seed) if valid else None
-        self.measured = signals.analyze(self.capture, protocol) if valid and self.capture else None
-        self.render_plots()
-
-    def refresh_live(self):
-        """Live view between sonications; during one, on_tick drives the refresh at its own pace."""
-        if self.firing or self.result is None or self.source.currentIndex() != 0:
-            return
-        self.seed += 1
-        self.update_signal()
-
-    def sync_scope(self):
-        """Runs the AD3 acquisition thread only while the AD3 is the selected source."""
-        wanted = self.source.currentIndex() == 1
-        if wanted and self.scope is None:
-            for old in self.retired:
-                old.wait()
-            self.retired = []
-            self.scope = ScopeWorker(self.protocol(), self.ratio.value())
-            self.scope.captured.connect(self.on_scope)
-            self.scope.failed.connect(self.on_scope_error)
-            self.scope.start()
-        elif not wanted and self.scope is not None:
-            self.stop_scope()
-
-    def stop_scope(self):
-        """Asks the thread to stop after its current record, without blocking the interface."""
-        scope, self.scope = self.scope, None
-        if scope is not None:
-            scope.captured.disconnect(self.on_scope)
-            scope.failed.disconnect(self.on_scope_error)
-            scope.requestInterruption()
-            self.retired = [old for old in self.retired if old.isRunning()] + [scope]
-
-    def on_scope(self, capture):
-        protocol = self.protocol()
-        self.capture = capture
-        self.capture_note = ""
-        self.measured = signals.analyze(capture, protocol) if signals.valid(protocol) else None
-        self.render_plots()
-
-    def on_scope_error(self, message):
-        if self.scope is not None:
-            self.retired.append(self.scope)
-        self.scope = None
-        self.capture = None
-        self.capture_note = "AD3 unavailable, see the log"
-        self.log("AD3 scope: " + message)
-        self.render_plots()
-
-    def render_plots(self, *_):
-        """Scope: planned envelope, measured envelope and ± circuit threshold."""
-        c = self.colors
-        view = "Scope"
-        plot = self.plots[view]
-        layer = self.layers[view]
-        protocol = self.protocol()
-        valid = signals.valid(protocol)
-        self.paint_legend(protocol, valid)
-        empty = {"curves": [], "lines": []}
-        if not valid:
-            self.draw(view, "measured", empty, None, None, 1, 1)
-            self.draw(view, "theory", empty, None, None, 1, 1)
-            plot.setXRange(0, 1, padding=0)
-            plot.setYRange(0, 1, padding=0)
-            layer["note"].setText("Set f0, PRF and T_RF", color=c["muted"])
-            layer["note"].setPos(0.5, 0.5)
-            self.label_plot(view, "", "")
-            return
-        shape_only = protocol["drive_v"] <= 0
-        preview = dict(protocol, drive_v=1.0) if shape_only else protocol
-        theory = signals.train_spec(preview, self.result)
-        if shape_only:
-            theory["lines"] = []
-        measured = signals.train_spec(protocol, self.result, self.capture) if self.capture else None
-        if measured is not None:
-            measured["lines"] = []
-        values = [np.asarray(y) for spec in (theory, measured) if spec for _, y in spec["curves"]]
-        values += [np.asarray(theory["lines"])] if theory["lines"] else []
-        top = max([float(np.abs(v).max()) for v in values if v.size] + [preview["drive_v"] * 1.3]) * 1.3
-        ys, yp = pg.siScale(top)
-        xs, xp = pg.siScale(max(abs(value) for value in theory["xrange"]))
-        labels = [f"threshold {theory['lines'][0] * ys:.2f} {yp}V"] if theory["lines"] else []
-        self.draw(view, "measured", measured or empty, pg.mkPen(c["measured"], width=1.5), c["measured"], xs, ys)
-        self.draw(view, "theory", theory, pg.mkPen(c["primary"], width=2.2), RED, xs, ys, labels)
-        plot.setXRange(*(value * xs for value in theory["xrange"]), padding=0)
-        plot.setYRange(-top * ys, top * ys, padding=0)
-        layer["note"].setText(measured["missing"] if measured else "", color=c["muted"])
-        layer["note"].setPos(sum(theory["xrange"]) / 2 * xs, 0.5 * top * ys)
-        self.label_plot(view, f"Time ({xp}s)", "Drive (shape at 1 V)" if shape_only else f"Drive ({yp}V)")
-
     def label_plot(self, view, bottom, left, note=""):
         """Title and axis names, only touched when they change so live frames stay cheap."""
         c = self.colors
@@ -1065,31 +859,6 @@ class Console(QMainWindow):
         style = {"color": c["text"], "font-size": "9pt"}
         plot.setLabel("bottom", bottom, **style)
         plot.setLabel("left", left, **style)
-
-    def paint_legend(self, protocol, valid):
-        c = self.colors
-        if not valid:
-            self.legend.setText("Set f0, PRF and pulse to draw the waveforms.")
-            self.legend.setToolTip("")
-            return
-        swatch = "<span style='color:{}; font-size:13pt; font-weight:bold'>▬</span>"
-        theory = f"{swatch.format(c['primary'])} " + ("Planned (shape at 1 V)" if protocol["drive_v"] <= 0 else "Planned")
-        name = "Simulated" if self.source.currentIndex() == 0 else "Measured"
-        quiet = self.measured is not None and (self.measured["vpk"] or 0) < signals.QUIET_V
-        summary = self.measured_summary() if self.measured is not None and not quiet else ""
-        measured = f"{swatch.format(c['measured'])} {name}: <b>{summary or self.scope_status()}</b>"
-        self.legend.setToolTip(self.measured_text(protocol) if summary else "")
-        self.legend.setText(f"{theory}&nbsp;&nbsp;&nbsp;{measured}")
-
-    def scope_status(self):
-        source = self.source.currentIndex()
-        if source == 2:
-            return "CSV file" if self.capture is not None else self.capture_note or "load a scope export"
-        if self.capture is None and self.capture_note:
-            return self.capture_note
-        if source == 1 and self.capture is None:
-            return "waiting for the AD3"
-        return "no signal"
 
     def threshold_line(self, plot):
         line = pg.InfiniteLine(angle=0, movable=False, label=" ", labelOpts={"position": 0.98, "anchors": [(1, 1), (1, 1)]})
@@ -1126,34 +895,6 @@ class Console(QMainWindow):
             line.setVisible(index < len(spec["lines"]))
             if index < len(spec["lines"]):
                 self.paint_line(line, spec["lines"][index] * ys, line_color, labels[index] if index < len(labels) else "")
-
-    def measured_summary(self):
-        m = self.measured
-        parts = []
-        if m["vpk"] is not None:
-            parts.append(f"{m['vpk']:.2f} Vpk")
-        if m["f_mhz"] is not None:
-            parts.append(f"{m['f_mhz']:.3f} MHz")
-        return " · ".join(parts)
-
-    def measured_text(self, protocol):
-        m = self.measured
-        rows = [("", "measured", "theory")]
-        if m["vpk"] is not None:
-            rows.append(("amplitude", f"{m['vpk']:.2f} Vpk", f"{protocol['drive_v']:.2f} Vpk"))
-        if m["f_mhz"] is not None:
-            rows.append(("frequency", f"{m['f_mhz']:.3f} MHz", f"{protocol['f0_mhz']:.3f} MHz"))
-        if m["pulse_ms"] is not None:
-            rows.append(("pulse", f"{m['pulse_ms']:.2f} ms", f"{protocol['pulse_ms']:g} ms"))
-        if m["prf_hz"] is not None:
-            rows.append(("PRF", f"{m['prf_hz']:.1f} Hz", f"{protocol['prf_hz']:g} Hz"))
-        cells = "".join(f"<tr><td>{a}</td><td align='right'>&nbsp;&nbsp;{b}</td><td align='right'>&nbsp;&nbsp;{c}</td></tr>"
-                        for a, b, c in rows)
-        return f"<table>{cells}</table>"
-
-    def measured_over(self):
-        m = self.measured
-        return m is not None and m["vpk"] is not None and not self.result["errors"] and m["vpk"] > self.result["v_threshold"]
 
     def paint_emission(self, elapsed=0.0):
         self.paint_status(elapsed)
@@ -1220,8 +961,6 @@ class Console(QMainWindow):
             return r["errors"][0]
         if not r["ok"]:
             return r["failures"][0]
-        if self.firing and self.measured_over():
-            return f"Measured amplitude {self.measured['vpk']:.2f} V is above the circuit threshold {r['v_threshold']:.2f} V."
         return self.board.arm_block()
 
     def arm(self):
@@ -1238,7 +977,6 @@ class Console(QMainWindow):
         self.refused = False
         self.counting = True
         self.t0 = time.monotonic()
-        self.seed = 0
         self.phase = "ARMED"
         self.outcome = ""
         blocks = round(self.blocks.value())
@@ -1299,7 +1037,7 @@ class Console(QMainWindow):
         self.note = why
         self.outcome = "Cut: " + why
         self.log("Emission cut: " + why)
-        self.end_shot()
+        self.paint_emission()
 
     def on_tick(self):
         if not (self.counting or self.firing):
@@ -1320,7 +1058,6 @@ class Console(QMainWindow):
             self.phase = "FIRING"
             self.log("Emission started (simulated).")
             self.paint_emission()
-            self.sync_scope()
             return
         total = self.total.value()
         if elapsed >= total:
@@ -1330,26 +1067,13 @@ class Console(QMainWindow):
             self.outcome = "Completed within limits"
             blocks = round(self.blocks.value())
             self.log(f"Emission completed: {total:g} s, {blocks} x {self.result['pulses']} pulses.")
-            self.end_shot()
+            self.paint_emission()
             return
         index, emitting, _ = self.block_at(elapsed)
         if emitting != self.emitting and round(self.blocks.value()) > 1:
             self.log(f"Block {index + 1} started." if emitting else f"Block {index + 1} done, rest.")
         self.emitting = emitting
         self.paint_status(elapsed)
-        self.sample_live()
-
-    def end_shot(self):
-        """Back to the idle line on the scope."""
-        self.paint_emission()
-        self.sync_scope()
-        self.render_plots()
-
-    def sample_live(self):
-        """One 100 ms frame of the sonication with a fresh simulated record."""
-        self.seed += 1
-        if self.source.currentIndex() == 0:
-            self.update_signal()
 
     def start_mbn(self):
         self.mbn_status.setText(self.bridge.start())
@@ -1429,7 +1153,6 @@ class Console(QMainWindow):
             "transducer": self.transducer(),
             "result": {key: value for key, value in r.items() if key not in ("errors", "failures")},
             "errors": r["errors"], "failures": r["failures"], "mbn": self.mbn,
-            "signal": {"source": self.capture["source"] if self.capture else None, "probe_ratio": self.ratio.value(), "measured": self.measured},
             "log": self.log_lines,
         }
         file.write_text(json.dumps(finite(payload), indent=2), encoding="utf-8")
@@ -1444,6 +1167,7 @@ class Console(QMainWindow):
         self.log_lines.insert(0, f"{datetime.now():%H:%M:%S}  {text}")
         del self.log_lines[200:]
         self.log_view.setPlainText("\n".join(self.log_lines))
+        self.log_last.setText(self.log_lines[0])
 
     def apply_style(self):
         c = self.colors
@@ -1451,6 +1175,8 @@ class Console(QMainWindow):
             QMainWindow, QWidget#page {{ background: {c['page']}; }}
             QFrame#header {{ background: {c['card']}; border: none; border-bottom: 1px solid {c['border']}; }}
             QFrame#card {{ background: {c['card']}; border: 1px solid {c['border']}; border-radius: 8px; }}
+            QFrame#footer {{ background: {c['card']}; border: none; border-top: 1px solid {c['border']}; }}
+            QFrame#logpanel {{ background: {c['card']}; border: none; border-top: 1px solid {c['border']}; }}
             QFrame#rule {{ background: {c['rule']}; border: none; }}
             QLabel {{ color: {c['text']}; background: transparent; border: none; }}
             QLabel[role="muted"] {{ color: {c['muted']}; }}
@@ -1518,12 +1244,8 @@ class Console(QMainWindow):
 
     def closeEvent(self, event):
         self.clock.stop()
-        self.scope_clock.stop()
         self.mbn_clock.stop()
         self.board.shutdown()
-        self.stop_scope()
-        for scope in self.retired:
-            scope.wait()
         self.bridge.stop()
         self.detach_mbn()
         super().closeEvent(event)
