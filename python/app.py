@@ -535,7 +535,7 @@ class Console(QMainWindow):
     def build_limits(self):
         frame = card("amber")
         grid = QGridLayout(frame)
-        grid.setContentsMargins(16, 10, 16, 10)
+        grid.setContentsMargins(16, 8, 16, 8)
         grid.setVerticalSpacing(3)
         grid.setHorizontalSpacing(6)
         tip = "Computed in free-field water from the pressure per volt and the transducer voltage. Bar: fraction of the limit."
@@ -543,7 +543,6 @@ class Console(QMainWindow):
         self.derate_box = QCheckBox(f"{self.limits.get('derating_db_cm_mhz', 0.3):g} dB/cm/MHz")
         self.derate_box.toggled.connect(self.on_input)
         grid.addWidget(self.derate_box, 0, 3, 1, 3, Qt.AlignRight)
-        grid.setRowMinimumHeight(1, 4)
         self.readouts = {}
         self.max_buttons = {}
         for index, key in enumerate(safety.KEYS):
@@ -567,11 +566,43 @@ class Console(QMainWindow):
             grid.addWidget(button, row, 5, 2, 1, Qt.AlignVCenter)
             grid.addWidget(gauge, row + 1, 0, 1, 5)
             if index < len(safety.KEYS) - 1:
-                grid.setRowMinimumHeight(row + 2, 6)
+                grid.setRowMinimumHeight(row + 2, 2)
             self.max_buttons[key] = button
             self.readouts[key] = {"row": (name, value, limit, gauge, foot), "value": value, "gauge": gauge, "foot": foot}
+        grid.setRowMinimumHeight(11, 3)
+        pills = QHBoxLayout()
+        pills.setSpacing(6)
+        self.fda_pills = [label("", bold=True, size=8) for _ in range(2)]
+        for pill in self.fda_pills:
+            pill.setAlignment(Qt.AlignCenter)
+            pills.addWidget(pill, 1)
+        grid.addLayout(pills, 12, 0, 1, 6)
         grid.setColumnStretch(3, 1)
         return frame
+
+    def fda_modes(self):
+        """(name, result, applied) of the FDA check in water and, if the focal length is known, derated."""
+        p, td = self.protocol(), self.transducer()
+        derate = self.derate_box.isChecked() and td["focal_mm"] is not None
+        modes = [("In water", safety.evaluate(dict(p, depth_cm=0.0), self.limits), not derate)]
+        if td["focal_mm"]:
+            alpha = self.limits.get("derating_db_cm_mhz", 0.3)
+            modes.append((f"Derated {alpha:g} dB", safety.evaluate(dict(p, depth_cm=td["focal_mm"] / 10), self.limits), derate))
+        return modes
+
+    def mode_text(self, name, r):
+        """Whether `r` stays within every FDA limit, and its tightest coefficient."""
+        worst = max(safety.KEYS, key=lambda key: r["ratio"][key])
+        ok = r["ratio"][worst] <= 1
+        state = "within FDA limits" if ok else "FDA limits exceeded"
+        return ok, f"{name}: {state}, tightest {self.limits['limits'][worst]['label']} at {100 * r['ratio'][worst]:.0f} %"
+
+    def pill_style(self, ok, applied):
+        c = self.colors
+        tone = "muted" if ok is None else "ok" if ok else "bad"
+        fill, ink = (c["hover"], c["muted"]) if tone == "muted" else (c[tone + "_bg"], c[tone + "_fg"])
+        return (f"background: {fill}; color: {ink}; border: {2 if applied else 1}px solid {tint(ink, 0.7 if applied else 0.3)}; "
+                f"border-radius: 9px; padding: 1px 6px;")
 
     def make_plot(self, view):
         plot = pg.PlotWidget()
@@ -909,6 +940,19 @@ class Console(QMainWindow):
         alpha = self.limits.get("derating_db_cm_mhz", 0.3)
         derated = r["derating"] < 1
         self.derate_box.setEnabled(td["focal_mm"] is not None)
+        modes = self.fda_modes() if calibrated else []
+        for index, pill in enumerate(self.fda_pills):
+            pill.setVisible(index < max(len(modes), 1))
+            if index >= len(modes):
+                pill.setText("FDA check unknown")
+                pill.setToolTip("Needs the pressure per volt and a complete protocol.")
+                pill.setStyleSheet(self.pill_style(None, False))
+                continue
+            name, result, applied = modes[index]
+            ok, text = self.mode_text(name, result)
+            pill.setText(f"{'✓' if ok else '✗'} {name}")
+            pill.setToolTip(f"{text}.\n{'Applied: Start follows this check.' if applied else 'Not applied: shown for comparison.'}")
+            pill.setStyleSheet(self.pill_style(ok, applied))
         self.derate_box.setToolTip(
             f"Derate by {alpha:g} dB/cm/MHz at the focal depth, as the FDA defines MI, ISPPA.3 and ISPTA.3.\n"
             "Off: values in water, stricter." if td["focal_mm"] else "Needs focal_mm of the transducer.")
@@ -1116,8 +1160,6 @@ class Console(QMainWindow):
             name = lim[key]["label"] + (".3" if derated and key != "mi" else "")
             fda.append((name, f"{fmt(r[key])}{units}", f"/ {lim[key]['max']:g}{units}", r["ratio"][key],
                         self.level(r["ratio"][key])))
-        tightest = lim[r["binding"]]["label"]
-        where = f"derated {alpha:g} dB/cm/MHz at {td['focal_mm']:g} mm" if derated else "in water, not derated"
         return {
             "transducer": f"{td['name']}  ·  {td['f0_mhz']:g} MHz  ·  {td['kpa_per_v']:g} kPa/V"
                           + ("" if td["measured"] else " (datasheet value)"),
@@ -1138,7 +1180,8 @@ class Console(QMainWindow):
                            ("OFF", f"{self.off_tr.value():g} TR  ·  {s['off_s']:g} s"),
                            ("Blocks", f"{blocks}"), ("Total", f"{s['total_s'] / 60:g} min")],
             "fda": fda,
-            "verdict": f"Within FDA limits, {where}  ·  tightest: {tightest} at {100 * r['ratio'][r['binding']]:.0f} %",
+            "verdicts": [(*self.mode_text(name, result), applied) for name, result, applied in self.fda_modes()],
+            "styles": {(ok, applied): self.pill_style(ok, applied) for ok in (True, False) for applied in (True, False)},
         }
 
     def confirm_shot(self):

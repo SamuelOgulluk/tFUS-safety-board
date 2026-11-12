@@ -146,11 +146,14 @@ class ShotDialog(QDialog):
             grid.addWidget(percent, row, 4)
         grid.setColumnStretch(3, 1)
         box.addLayout(grid)
-        badge = label(shot["verdict"], bold=True)
-        badge.setAlignment(Qt.AlignCenter)
-        badge.setStyleSheet(f"background: {colors['ok_bg']}; color: {colors['ok_fg']}; border: 1px solid "
-                            f"{tint(colors['ok_fg'], 0.3)}; border-radius: 12px; padding: 3px 10px;")
-        box.addWidget(badge)
+        pills = QHBoxLayout()
+        pills.setSpacing(8)
+        for ok, text, applied in shot["verdicts"]:
+            badge = label(f"{'✓' if ok else '✗'} {text}" + ("  ·  applied" if applied else ""), bold=applied)
+            badge.setAlignment(Qt.AlignCenter)
+            badge.setStyleSheet(shot["styles"][(ok, applied)])
+            pills.addWidget(badge, 1)
+        box.addLayout(pills)
         layout.addWidget(limits)
 
         bottom = QHBoxLayout()
