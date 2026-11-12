@@ -21,6 +21,7 @@ import mbn
 import safety
 import timing
 from board_view import BoardPanel
+import shot_dialog
 import signals
 from widgets import AMBER, COLORS, GREEN, RED, TONES, Dimension, Gauge, ProportionalSplitter, card, fmt, font, label, number_box, repolish, tint
 
@@ -1098,49 +1099,50 @@ class Console(QMainWindow):
                  f"{round(self.blocks.value())} x ({s['on_s']:g} s ON + {s['off_s']:g} s OFF), TR {self.tr.value():g} s.")
         self.paint_emission()
 
-    def shot_summary(self):
-        """HTML table of the shot and of its FDA values, for the start confirmation."""
-        r, td, s = self.result, self.transducer(), self.session_s()
+    def shot_view(self):
+        """Everything the start confirmation shows about the shot and its FDA values."""
+        r, td, s, c = self.result, self.transducer(), self.session_s(), self.colors
         lim = self.limits["limits"]
         derated = r["derating"] < 1
         alpha = self.limits.get("derating_db_cm_mhz", 0.3)
         blocks = round(self.blocks.value())
-        rows = [
-            ("Transducer", f"{td['name']}, {td['f0_mhz']:g} MHz"),
-            ("Sensitivity", f"{td['kpa_per_v']:g} kPa/V" + ("" if td["measured"] else " (datasheet value)")),
-            ("Single pulse", f"PRF {self.prf.value():g} Hz, T<sub>RF</sub> {self.pulse.value():g} ms, "
-                             f"duty cycle {self.duty.value():g} %"),
-            ("Window", self.window_box.currentText()),
-            ("Transducer voltage", f"{self.drive.value():.2f} V (FDA max {r['v_threshold']:.2f} V), "
-                                   f"{r['pressure_mpa']:.3f} MPa in water"),
-            ("Experiment", f"{blocks} x ({self.on_tr.value():g} TR ON + {self.off_tr.value():g} TR OFF), "
-                           f"TR {self.tr.value():g} s"),
-            ("Duration", f"{self.acq.value():g} min, {blocks * s['on_s']:g} s of sonication, "
-                         f"{r['pulses']} pulses per block"),
-            ("FDA", f"Derated {alpha:g} dB/cm/MHz at {td['focal_mm']:g} mm" if derated else "In water, not derated"),
-        ]
+        unit = 60 if s["total_s"] >= 120 else 1
+        protocol = self.protocol()
+        spec = signals.train_spec(protocol, r)
+        fda = []
         for key in safety.KEYS:
+            units = lim[key]["unit"].replace("cm2", "cm²")
+            units = f" {units}" if units else ""
             name = lim[key]["label"] + (".3" if derated and key != "mi" else "")
-            unit = lim[key]["unit"].replace("cm2", "cm²")
-            unit = f" {unit}" if unit else ""
-            rows.append((name, f"{fmt(r[key])}{unit} / {lim[key]['max']:g}{unit} ({100 * r['ratio'][key]:.0f} %)"))
-        cells = "".join(f"<tr><td style='padding-right:14px'><b>{name}</b></td><td>{value}</td></tr>" for name, value in rows)
-        return f"<table cellspacing='3'>{cells}</table>"
+            fda.append((name, f"{fmt(r[key])}{units}", f"/ {lim[key]['max']:g}{units}", r["ratio"][key],
+                        self.level(r["ratio"][key])))
+        tightest = lim[r["binding"]]["label"]
+        where = f"derated {alpha:g} dB/cm/MHz at {td['focal_mm']:g} mm" if derated else "in water, not derated"
+        return {
+            "transducer": f"{td['name']}  ·  {td['f0_mhz']:g} MHz  ·  {td['kpa_per_v']:g} kPa/V"
+                          + ("" if td["measured"] else " (datasheet value)"),
+            "tiles": [
+                ("Transducer voltage", f"{self.drive.value():.2f} V", f"FDA max {r['v_threshold']:.2f} V", c["primary"]),
+                ("Peak pressure", f"{r['pressure_mpa']:.3f} MPa", "in water", "#4338ca"),
+                ("Acquisition", f"{self.acq.value():g} min", f"{blocks * s['on_s']:g} s of sonication", "#0f766e"),
+                ("Pulses", f"{r['pulses'] * blocks}", f"{r['pulses']} per block", "#b45309"),
+            ],
+            "voltage": self.drive.value(), "pulse_curves": spec["curves"], "pulse_lines": spec["lines"],
+            "pulse_range": spec["xrange"],
+            "pulse": [("PRF", f"{self.prf.value():g} Hz"), ("T<sub>RF</sub>", f"{self.pulse.value():g} ms"),
+                      ("T<sub>gap</sub>", f"{self.off.value():g} ms"), ("Duty cycle", f"{self.duty.value():g} %"),
+                      ("Window", self.window_box.currentText())],
+            "blocks": (s["on_s"], s["off_s"], blocks, unit),
+            "experiment": [("TR", f"{self.tr.value():g} s"),
+                           ("ON", f"{self.on_tr.value():g} TR  ·  {s['on_s']:g} s"),
+                           ("OFF", f"{self.off_tr.value():g} TR  ·  {s['off_s']:g} s"),
+                           ("Blocks", f"{blocks}"), ("Total", f"{s['total_s'] / 60:g} min")],
+            "fda": fda,
+            "verdict": f"Within FDA limits, {where}  ·  tightest: {tightest} at {100 * r['ratio'][r['binding']]:.0f} %",
+        }
 
     def confirm_shot(self):
-        box = QMessageBox(QMessageBox.Question, "Start the shot", "<b>Are you sure you want to fire this shot?</b>",
-                          parent=self)
-        box.setInformativeText(self.shot_summary() + "<p>Simulated emission: no RF is sent to the amplifier.</p>")
-        go = box.addButton("Start", QMessageBox.AcceptRole)
-        cancel = box.addButton("Cancel", QMessageBox.RejectRole)
-        go.setProperty("role", "go")
-        cancel.setProperty("role", "ghost")
-        for button in (go, cancel):
-            repolish(button)
-        box.setDefaultButton(cancel)
-        box.setEscapeButton(cancel)
-        box.exec()
-        return box.clickedButton() is go
+        return shot_dialog.confirm(self, self.shot_view(), self.colors)
 
     def shot_params(self):
         td = self.transducer()
