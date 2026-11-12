@@ -89,7 +89,7 @@ def evaluate(protocol, limits):
         if values[key] > lim[key]["max"]:
             failures.append(f"{lim[key]['label']} {values[key]:.4g} exceeds {lim[key]['max']:.4g} {lim[key]['unit']}.")
     if not errors and protocol["drive_v"] > v_threshold:
-        failures.append(f"Drive {protocol['drive_v']:.2f} V is above the circuit threshold {v_threshold:.2f} V.")
+        failures.append(f"Drive {protocol['drive_v']:.2f} V is above {v_threshold:.2f} V, where a FDA limit is exceeded.")
     return {
         "duty": duty,
         "pressure_mpa": pressure,

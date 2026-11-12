@@ -60,7 +60,7 @@ function out = safety_eval(protocol, limits)
         end
     end
     if isempty(errors) && protocol.drive_v > vThreshold
-        failures(end + 1) = sprintf("Drive %.2f V is above the circuit threshold %.2f V.", protocol.drive_v, vThreshold);
+        failures(end + 1) = sprintf("Drive %.2f V is above %.2f V, where a FDA limit is exceeded.", protocol.drive_v, vThreshold);
     end
     out = struct( ...
         "duty", duty, "pressure_mpa", pressure, "mi", mi, "isppa", isppa, "ispta", ispta, ...

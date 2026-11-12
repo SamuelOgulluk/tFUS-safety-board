@@ -27,7 +27,7 @@ from widgets import AMBER, COLORS, RED, Dimension, Gauge, ProportionalSplitter, 
 FORMULAS = {"mi": "MI = p / sqrt(f0)", "isppa": "ISPPA = p² / (2 rho c)", "ispta": "ISPTA = ISPPA x duty cycle"}
 TIPS = {
     "Experiment": "Experiment design: ON blocks of pulsed sonication separated by OFF rests.",
-    "Shape": "Planned drive envelope, shaped by the pulse window.\nRed dashed: ± circuit threshold.",
+    "Shape": "Planned drive envelope, shaped by the pulse window.\nRed dashed: ± max voltage before a FDA limit is exceeded.",
 }
 TITLES = {"Experiment": "Experiment"}
 SESSION_NAMES = {"on_s": "T_on", "off_s": "T_off", "blocks": "blocks", "total_s": "total"}
@@ -145,7 +145,7 @@ class Console(QMainWindow):
         self.phase_label.hide()
         row.addWidget(self.phase_label)
         arm = QPushButton("Arm", clicked=self.arm)
-        arm.setToolTip("3 s countdown, then the experiment blocks.\nRefused if a FDA limit or the circuit threshold is exceeded.")
+        arm.setToolTip("3 s countdown, then the experiment blocks.\nRefused if the transducer voltage exceeds the FDA max.")
         stop = QPushButton("Stop", clicked=self.disarm)
         stop.setToolTip("Stops the console emission.\n"
                         "The safety board is not commanded: use EMERGENCY STOP for a hardware stop.")
@@ -614,7 +614,7 @@ class Console(QMainWindow):
         xs, xp = pg.siScale(max(abs(value) for value in spec["xrange"]))
         ys, yp = pg.siScale(1.8 * reach)
         self.draw(view, "theory", dict(spec, lines=lines), pg.mkPen(c["primary"], width=2.2), RED, xs, ys,
-                  [f"threshold {threshold:.2f} V"] if lines else [])
+                  [f"FDA max {threshold:.2f} V"] if lines else [])
         plot.setXRange(*(value * xs for value in spec["xrange"]), padding=0)
         plot.setYRange(-1.15 * reach * ys, 2.1 * reach * ys, padding=0)
         fill = QColor(c["plot"])
@@ -795,8 +795,8 @@ class Console(QMainWindow):
         return page
 
     def margin(self):
-        """Circuit threshold margin below the tightest FDA drive limit, from fda_limits.json."""
-        return float(self.limits.get("circuit_margin_pct", 12))
+        """Optional margin below the FDA max voltage, from fda_limits.json."""
+        return float(self.limits.get("circuit_margin_pct", 0))
 
     def protocol(self):
         td = self.transducer()
@@ -852,7 +852,7 @@ class Console(QMainWindow):
         if not issues and r["duty"] > 1:
             issues[self.pulse] = issues[self.prf] = "The pulse is longer than the PRF period."
         if not r["errors"] and p["drive_v"] > r["v_threshold"]:
-            issues[self.drive] = f"Above the circuit threshold {r['v_threshold']:.2f} V."
+            issues[self.drive] = f"Above {r['v_threshold']:.2f} V: a FDA limit is exceeded."
         for box in (self.drive, self.pulse, self.prf, self.off, self.duty, *self.session_boxes().values()):
             issue = issues.get(box, "")
             box.setProperty("invalid", bool(issue))
@@ -882,12 +882,14 @@ class Console(QMainWindow):
                                    f"Max transducer voltage for this limit: {r['vmax'][key]:.2f} V.")
         if r["errors"] or not math.isfinite(r["v_threshold"]):
             self.drive_limit.setText("max -")
-            self.drive_limit.setToolTip("Circuit threshold unknown: incomplete protocol or no pressure per volt.")
+            self.drive_limit.setToolTip("FDA max unknown: incomplete protocol or no pressure per volt.")
         else:
             self.drive_limit.setText(f"max {r['v_threshold']:.2f} V")
-            self.drive_limit.setToolTip(f"Highest transducer voltage allowed: tightest limit "
-                                        f"({self.limits['limits'][r['binding']]['label']}, {r['v_limit']:.2f} V) "
-                                        f"minus the {self.margin():g} % margin.\nArming is refused above it.")
+            tip = f"Highest transducer voltage before a FDA limit is exceeded: {self.limits['limits'][r['binding']]['label']} " \
+                  f"reaches its limit at {r['v_limit']:.3f} V."
+            if self.margin():
+                tip += f"\nMinus the {self.margin():g} % margin of fda_limits.json."
+            self.drive_limit.setToolTip(tip + "\nArming is refused above it.")
 
     def paint_readout(self, key, text, color, ratio, tip):
         row = self.readouts[key]
@@ -1036,7 +1038,7 @@ class Console(QMainWindow):
         blocks = round(self.blocks.value())
         sequence = f"{self.duration.value():g} s" if blocks == 1 else \
             f"{blocks} x {self.duration.value():g} s every {self.duration.value() + self.rest.value():g} s"
-        self.log(f"Armed: {self.drive.value():.2f} V, threshold {self.result['v_threshold']:.2f} V, {sequence}.")
+        self.log(f"Armed: {self.drive.value():.2f} V, FDA max {self.result['v_threshold']:.2f} V, {sequence}.")
         self.paint_emission()
 
     def disarm(self):
