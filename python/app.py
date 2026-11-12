@@ -289,7 +289,7 @@ class Console(QMainWindow):
                                                  "Every limit is computed from it."),
              ("Focal length", reads["focal_mm"], "Focal distance: depth of the optional FDA derating."),
              ("Aperture", reads["aperture_mm"], "Aperture diameter. Information only.")],
-        ], tip, tone="lavender", head=[("Name", self.probe, f"Transducers of {safety.TRANSDUCERS_FILE.name}.\n"
+        ], tip, tone="indigo", head=[("Name", self.probe, f"Transducers of {safety.TRANSDUCERS_FILE.name}.\n"
                                            "Only the choice is made here: edit the file to change the values.")])
         self.fill_probes("")
         return frame
@@ -364,7 +364,7 @@ class Console(QMainWindow):
         self.acq = self.linked_spin(self.on_session, "acq_min", 5, 0, 10000, 2)
         self.session_derived = "acq_min"
         self.session_values = {"tr_s": 2, "on_tr": 15, "off_tr": 15, "blocks": 5, "acq_min": 5}
-        frame = card("mint")
+        frame = card("teal")
         column = QVBoxLayout(frame)
         column.setContentsMargins(16, 10, 16, 10)
         column.setSpacing(6)
@@ -449,7 +449,7 @@ class Console(QMainWindow):
         self.window_box = QComboBox()
         self.window_box.addItems(signals.WINDOWS)
         self.window_box.currentIndexChanged.connect(self.on_input)
-        frame = card("sky")
+        frame = card("blue")
         row = QHBoxLayout(frame)
         row.setContentsMargins(12, 8, 12, 8)
         row.setSpacing(6)
@@ -532,7 +532,7 @@ class Console(QMainWindow):
         self.on_input()
 
     def build_limits(self):
-        frame = card("peach")
+        frame = card("amber")
         grid = QGridLayout(frame)
         grid.setContentsMargins(16, 10, 16, 10)
         grid.setVerticalSpacing(7)
@@ -590,7 +590,7 @@ class Console(QMainWindow):
         return plot
 
     def build_shape(self):
-        frame = card("butter")
+        frame = card("cyan")
         box = QVBoxLayout(frame)
         box.setContentsMargins(14, 10, 14, 12)
         box.setSpacing(6)
@@ -661,7 +661,7 @@ class Console(QMainWindow):
         plot.setLabel("left", "Voltage (shape)" if shape_only else f"Transducer voltage ({yp}V)", **style)
 
     def build_experiment(self):
-        frame = card("rose")
+        frame = card("slate")
         box = QVBoxLayout(frame)
         box.setContentsMargins(14, 10, 14, 12)
         box.setSpacing(8)
@@ -1380,9 +1380,8 @@ class Console(QMainWindow):
 
     def apply_style(self):
         c = self.colors
-        tones = "\n".join(f"QFrame#card[tone=\"{name}\"] {{ background: {fill}; border: 1px solid {edge}; }}\n"
-                          f"QFrame#card[tone=\"{name}\"] QLabel[role=\"section\"] {{ color: {title}; }}"
-                          for name, (fill, edge, title) in TONES.items())
+        tones = "\n".join(f"QFrame#card[tone=\"{name}\"] QLabel[role=\"section\"] {{ color: {accent}; "
+                          f"border-left: 3px solid {accent}; padding-left: 6px; }}" for name, accent in TONES.items())
         self.setStyleSheet(f"""
             QMainWindow, QWidget#page {{ background: {c['page']}; }}
             QFrame#header {{ background: {c['card']}; border: none; border-bottom: 1px solid {c['border']}; }}
