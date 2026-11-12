@@ -10,7 +10,7 @@ from datetime import datetime
 from PySide6.QtCore import QFileSystemWatcher, Qt, QTimer, QUrl
 from PySide6.QtGui import QColor, QDesktopServices, QKeySequence, QShortcut, QWindow
 from PySide6.QtWidgets import (
-    QApplication, QComboBox, QDoubleSpinBox, QFrame, QGridLayout, QHBoxLayout,
+    QApplication, QCheckBox, QComboBox, QDoubleSpinBox, QFrame, QGridLayout, QHBoxLayout,
     QLabel, QMainWindow, QMessageBox, QPlainTextEdit, QPushButton, QScrollArea, QSizePolicy, QSplitter, QStackedWidget,
     QTabBar, QVBoxLayout, QWidget,
 )
@@ -269,13 +269,13 @@ class Console(QMainWindow):
         reads = self.td_reads
         medium = self.limits["medium"]
         tip = (f"Safety is computed in free-field {medium['name']} (rho = {medium['rho_kg_m3']} kg/m3, "
-               f"c = {medium['c_m_s']} m/s): no derating, no skull, no subject data.\n"
+               f"c = {medium['c_m_s']} m/s), no skull, no subject data.\n"
                f"Values come from {safety.TRANSDUCERS_FILE}: edit the file to change them.")
         frame = self.form("Transducer", [
             [("Frequency", reads["f0_mhz"], "Carrier frequency f0."),
              ("Sensitivity", reads["kpa_per_v"], "Peak pressure at the focus in water per peak volt at the transducer input.\n"
                                                  "Every limit is computed from it."),
-             ("Focal length", reads["focal_mm"], "Focal distance. Information only."),
+             ("Focal length", reads["focal_mm"], "Focal distance: depth of the optional FDA derating."),
              ("Aperture", reads["aperture_mm"], "Aperture diameter. Information only.")],
         ], tip, head=[("Name", self.probe, f"Transducers of {safety.TRANSDUCERS_FILE.name}.\n"
                                            "Only the choice is made here: edit the file to change the values.")])
@@ -519,8 +519,15 @@ class Console(QMainWindow):
         grid.setContentsMargins(16, 10, 16, 10)
         grid.setVerticalSpacing(7)
         grid.setHorizontalSpacing(8)
-        tip = "Computed in free-field water from the pressure per volt and the drive. Bar: fraction of the limit."
-        grid.addWidget(label("FDA limits", "section", tip=tip), 0, 0, 1, 5)
+        tip = "Computed in free-field water from the pressure per volt and the transducer voltage. Bar: fraction of the limit."
+        grid.addWidget(label("FDA limits", "section", tip=tip), 0, 0, 1, 3)
+        self.derate_box = QCheckBox(f"{self.limits.get('derating_db_cm_mhz', 0.3):g} dB/cm/MHz")
+        self.derate_box.toggled.connect(self.on_input)
+        grid.addWidget(self.derate_box, 0, 3, 1, 2, Qt.AlignRight)
+        self.max_button = QPushButton("Go to max")
+        self.max_button.setProperty("role", "ghost")
+        self.max_button.setProperty("size", "small")
+        self.max_button.clicked.connect(self.go_to_max)
         self.readouts = {}
         names = [("pressure", "Pressure", "MPa")] + \
             [(key, self.limits["limits"][key]["label"], self.limits["limits"][key]["unit"]) for key in safety.KEYS]
@@ -537,6 +544,8 @@ class Console(QMainWindow):
                 grid.addWidget(widget, row, column)
             grid.addWidget(gauge, row, 3, Qt.AlignVCenter)
             grid.addWidget(foot, row, 4)
+            if key == "ispta":
+                grid.addWidget(self.max_button, row + 1, 0, 1, 5, Qt.AlignRight)
             self.readouts[key] = {"row": (name, value, units, gauge, foot), "value": value, "gauge": gauge, "foot": foot}
         grid.setColumnStretch(3, 1)
         return frame
@@ -805,6 +814,7 @@ class Console(QMainWindow):
             "prf_hz": self.prf.value(), "pulse_ms": self.pulse.value(), "duration_s": self.duration.value(),
             "rest_s": self.rest.value(), "blocks": round(self.blocks.value()), "total_s": self.total.value(),
             "margin_pct": self.margin(), "window": self.window_box.currentText(),
+            "depth_cm": td["focal_mm"] / 10 if self.derate_box.isChecked() and td["focal_mm"] else 0.0,
         }
 
     def board_scene(self):
@@ -859,10 +869,28 @@ class Console(QMainWindow):
             box.setToolTip(f"{self.field_tips[box]}\n\n⚠ {issue}" if issue else self.field_tips[box])
             repolish(box)
 
+    def go_to_max(self):
+        if not self.result["errors"] and math.isfinite(self.result["v_threshold"]):
+            self.drive.setValue(self.result["v_threshold"])
+
     def paint_readouts(self, r):
         c = self.colors
-        measured = self.transducer()["kpa_per_v"] is not None
+        td = self.transducer()
+        measured = td["kpa_per_v"] is not None
         calibrated = measured and not r["errors"]
+        alpha = self.limits.get("derating_db_cm_mhz", 0.3)
+        derated = r["derating"] < 1
+        self.derate_box.setEnabled(td["focal_mm"] is not None)
+        self.derate_box.setToolTip(
+            f"Derate by {alpha:g} dB/cm/MHz at the focal depth, as the FDA defines MI, ISPPA.3 and ISPTA.3.\n"
+            "Off: values in water, stricter." if td["focal_mm"] else "Needs focal_mm of the transducer.")
+        self.max_button.setEnabled(calibrated and math.isfinite(r["v_threshold"]))
+        self.max_button.setToolTip(f"Set the transducer voltage to the FDA max ({r['v_threshold']:.2f} V)."
+                                   if self.max_button.isEnabled() else "FDA max unknown.")
+        for key in ("isppa", "ispta"):
+            self.readouts[key]["row"][0].setText(self.limits["limits"][key]["label"] + (".3" if derated else ""))
+        note = f"Derated at {td['focal_mm']:g} mm: p.3 = p x 10^(-{alpha:g} f0 z / 20) = {r['derated_mpa']:.3f} MPa.\n" \
+            if derated else ""
         for key in ("pressure",) + safety.KEYS:
             if not calibrated:
                 why = f"Needs kpa_per_v in {safety.TRANSDUCERS_FILE.name}." if not measured else "Incomplete protocol."
@@ -872,13 +900,14 @@ class Console(QMainWindow):
                 pmax = min(r["pmax_mpa"].values())
                 ratio = r["pressure_mpa"] / pmax
                 self.paint_readout(key, f"{r['pressure_mpa']:.3f}", self.level(ratio), ratio,
-                                   f"Peak pressure in water = sensitivity x transducer voltage.\nMax allowed by the tightest limit "
+                                   f"Peak pressure in water = sensitivity x transducer voltage.\n{note}Max allowed by the tightest limit "
                                    f"({self.limits['limits'][r['binding']]['label']}): {pmax:.3f} MPa.")
             else:
                 lim = self.limits["limits"][key]
                 ratio = r["ratio"][key]
                 self.paint_readout(key, fmt(r[key]), self.level(ratio), ratio,
-                                   f"{FORMULAS[key]}\nLimit {lim['max']:g} {lim['unit']}.\n"
+                                   f"{note}{FORMULAS[key].replace('p', 'p.3', 1) if derated else FORMULAS[key]}\n"
+                                   f"Limit {lim['max']:g} {lim['unit']}.\n"
                                    f"Max transducer voltage for this limit: {r['vmax'][key]:.2f} V.")
         if r["errors"] or not math.isfinite(r["v_threshold"]):
             self.drive_limit.setText("max -")
@@ -1282,6 +1311,11 @@ class Console(QMainWindow):
             QDoubleSpinBox[compact="true"], QComboBox[compact="true"] {{ padding: 1px 5px; border-radius: 4px; }}
             QFrame#linked {{ background: {tint(c['primary'], 0.07)}; border: 1px solid {tint(c['primary'], 0.45)};
                 border-radius: 6px; }}
+            QCheckBox {{ color: {c['text']}; spacing: 5px; }}
+            QCheckBox:disabled {{ color: {c['muted']}; }}
+            QCheckBox::indicator {{ width: 11px; height: 11px; border: 1px solid {c['border']}; border-radius: 3px;
+                background: {c['field']}; }}
+            QCheckBox::indicator:checked {{ background: {c['primary']}; border-color: {c['primary']}; }}
             QLabel[role="link"] {{ color: {c['primary']}; font-style: italic; }}
             QDoubleSpinBox[derived="true"] {{ background: {tint(c['primary'], 0.04)}; color: {c['muted']};
                 font-style: italic; border-style: dashed; }}

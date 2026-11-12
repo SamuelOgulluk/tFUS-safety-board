@@ -1,4 +1,4 @@
-"""FDA acoustic limits in free-field water, independent of the subject (mirror of safety_eval.m)."""
+"""FDA acoustic limits in free-field water, optionally derated, independent of the subject (mirror of safety_eval.m)."""
 
 import json
 import math
@@ -53,9 +53,11 @@ def evaluate(protocol, limits):
     k = protocol["sensitivity_kpa_v"]
     duty = protocol["prf_hz"] * protocol["pulse_ms"] / 1000
     pressure = k * protocol["drive_v"] / 1000
-    isppa = (pressure * 1e6) ** 2 / (2 * rho * c) / 1e4
+    factor = 10 ** (-limits.get("derating_db_cm_mhz", 0.3) * max(f, 0) * protocol.get("depth_cm", 0) / 20)
+    derated = pressure * factor
+    isppa = (derated * 1e6) ** 2 / (2 * rho * c) / 1e4
     values = {
-        "mi": pressure / math.sqrt(max(f, 1e-12)),
+        "mi": derated / math.sqrt(max(f, 1e-12)),
         "isppa": isppa,
         "ispta": isppa * duty * 1000,
     }
@@ -64,6 +66,7 @@ def evaluate(protocol, limits):
         "isppa": math.sqrt(lim["isppa"]["max"] * 1e4 * 2 * rho * c) / 1e6,
         "ispta": math.sqrt(lim["ispta"]["max"] / 1000 * 1e4 * 2 * rho * c / duty) / 1e6 if duty > 0 else math.inf,
     }
+    pmax = {key: value / factor for key, value in pmax.items()}
     vmax = {key: pmax[key] * 1000 / k if k > 0 else math.inf for key in KEYS}
     ratio = {key: values[key] / lim[key]["max"] for key in KEYS}
     binding = min(KEYS, key=lambda key: vmax[key])
@@ -82,6 +85,8 @@ def evaluate(protocol, limits):
         errors.append("The pulse is longer than the PRF period.")
     if protocol["duration_s"] <= 0:
         errors.append("The sonication duration must be positive.")
+    if protocol.get("depth_cm", 0) < 0:
+        errors.append("The derating depth cannot be negative.")
     if not 0 <= protocol["margin_pct"] < 100:
         errors.append("The margin must be between 0 and 100 %.")
     failures = []
@@ -93,6 +98,8 @@ def evaluate(protocol, limits):
     return {
         "duty": duty,
         "pressure_mpa": pressure,
+        "derated_mpa": derated,
+        "derating": factor,
         **values,
         "pulses": round(protocol["prf_hz"] * protocol["duration_s"]),
         "ratio": ratio,

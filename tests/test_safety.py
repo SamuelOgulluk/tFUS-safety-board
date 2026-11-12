@@ -85,6 +85,21 @@ def test_random():
         assert r["ok"] == (p["drive_v"] <= r["v_threshold"])
 
 
+def test_derating():
+    p = protocol(f0_mhz=0.65, sensitivity_kpa_v=100, drive_v=3)
+    water = safety.evaluate(p, LIMITS)
+    r = safety.evaluate(dict(p, depth_cm=3), LIMITS)
+    factor = 10 ** (-0.3 * 0.65 * 3 / 20)
+    assert close(r["derating"], factor) and close(r["pressure_mpa"], water["pressure_mpa"])
+    assert close(r["derated_mpa"], 0.3 * factor)
+    for key in safety.KEYS:
+        assert close(r[key], water[key] * (factor if key == "mi" else factor ** 2), 1e-10), key
+        assert close(r["vmax"][key], water["vmax"][key] / factor, 1e-10), key
+    top = safety.evaluate(dict(p, depth_cm=3, drive_v=r["v_limit"]), LIMITS)
+    assert close(top["ratio"][top["binding"]], 1, 1e-10)
+    assert safety.evaluate(dict(p, depth_cm=-1), LIMITS)["errors"]
+
+
 def test_errors():
     bad = [dict(f0_mhz=0), dict(sensitivity_kpa_v=0), dict(prf_hz=0), dict(pulse_ms=0), dict(pulse_ms=200),
            dict(duration_s=0), dict(margin_pct=100), dict(margin_pct=-1)]
@@ -119,6 +134,7 @@ def test_transducers():
 def test_matlab():
     rng = random.Random(2)
     cases = [random_protocol(rng) for _ in range(200)] + [protocol()]
+    cases = [dict(p, depth_cm=rng.choice((0, rng.uniform(0, 10)))) for p in cases]
     folder = Path(tempfile.mkdtemp())
     (folder / "cases.json").write_text(json.dumps(cases))
     script = (f"addpath('{ROOT / 'matlab'}'); lim = jsondecode(fileread('{safety.LIMITS_FILE}'));"
@@ -137,7 +153,7 @@ def test_matlab():
 
 
 if __name__ == "__main__":
-    tests = [test_file, test_hand_values, test_random, test_errors, test_transducers] + ([test_matlab] if "--matlab" in sys.argv else [])
+    tests = [test_file, test_hand_values, test_random, test_derating, test_errors, test_transducers] + ([test_matlab] if "--matlab" in sys.argv else [])
     for test in tests:
         test()
         print("ok", test.__name__)

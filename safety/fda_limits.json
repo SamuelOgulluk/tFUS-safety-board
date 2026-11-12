@@ -2,6 +2,7 @@
   "source": "FDA (2023), Marketing Clearance of Diagnostic Ultrasound Systems and Transducers, Track 3, non-ophthalmic",
   "rule": "All three ceilings are enforced together, which is stricter than ISPTA and (MI or ISPPA).",
   "circuit_margin_pct": 0,
+  "derating_db_cm_mhz": 0.3,
   "medium": {
     "name": "water",
     "rho_kg_m3": 998,

@@ -1,5 +1,5 @@
 function out = safety_eval(protocol, limits)
-% FDA check of one protocol in free-field water, independent of the subject.
+% FDA check of one protocol in free-field water, optionally derated at depth_cm, independent of the subject.
     rho = limits.medium.rho_kg_m3;
     c = limits.medium.c_m_s;
     lim = limits.limits;
@@ -7,9 +7,19 @@ function out = safety_eval(protocol, limits)
     k = protocol.sensitivity_kpa_v;
     duty = protocol.prf_hz * protocol.pulse_ms / 1000;
     pressure = k * protocol.drive_v / 1000;
-    isppa = (pressure * 1e6) ^ 2 / (2 * rho * c) / 1e4;
+    depth = 0;
+    if isfield(protocol, "depth_cm")
+        depth = protocol.depth_cm;
+    end
+    alpha = 0.3;
+    if isfield(limits, "derating_db_cm_mhz")
+        alpha = limits.derating_db_cm_mhz;
+    end
+    factor = 10 ^ (-alpha * max(f, 0) * depth / 20);
+    derated = pressure * factor;
+    isppa = (derated * 1e6) ^ 2 / (2 * rho * c) / 1e4;
     ispta = isppa * duty * 1000;
-    mi = pressure / sqrt(max(f, eps));
+    mi = derated / sqrt(max(f, eps));
     pmax = struct();
     pmax.mi = lim.mi.max * sqrt(max(f, 0));
     pmax.isppa = sqrt(lim.isppa.max * 1e4 * 2 * rho * c) / 1e6;
@@ -18,6 +28,7 @@ function out = safety_eval(protocol, limits)
     else
         pmax.ispta = inf;
     end
+    pmax = structfun(@(value) value / factor, pmax, "UniformOutput", false);
     keys = ["mi", "isppa", "ispta"];
     values = struct("mi", mi, "isppa", isppa, "ispta", ispta);
     vmax = struct();
@@ -50,6 +61,9 @@ function out = safety_eval(protocol, limits)
     if protocol.duration_s <= 0
         errors(end + 1) = "The sonication duration must be positive.";
     end
+    if depth < 0
+        errors(end + 1) = "The derating depth cannot be negative.";
+    end
     if protocol.margin_pct < 0 || protocol.margin_pct >= 100
         errors(end + 1) = "The margin must be between 0 and 100 %.";
     end
@@ -63,7 +77,7 @@ function out = safety_eval(protocol, limits)
         failures(end + 1) = sprintf("Drive %.2f V is above %.2f V, where a FDA limit is exceeded.", protocol.drive_v, vThreshold);
     end
     out = struct( ...
-        "duty", duty, "pressure_mpa", pressure, "mi", mi, "isppa", isppa, "ispta", ispta, ...
+        "duty", duty, "pressure_mpa", pressure, "derated_mpa", derated, "derating", factor, "mi", mi, "isppa", isppa, "ispta", ispta, ...
         "pulses", round(protocol.prf_hz * protocol.duration_s), "ratio", ratio, "pmax_mpa", pmax, "vmax", vmax, ...
         "binding", keys(at), "v_limit", vLimit, "v_threshold", vThreshold, ...
         "errors", errors, "failures", failures, "ok", isempty(errors) && isempty(failures));
