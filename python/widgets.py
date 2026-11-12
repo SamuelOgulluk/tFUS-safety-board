@@ -14,6 +14,7 @@ COLORS = {"page": "#97a3b5", "card": "#f8fafc", "border": "#4a5668", "text": "#0
           "warn_bg": "#fde6b0", "warn_fg": "#7c3a03", "info_bg": "#d6e2fb", "info_fg": "#1e40af"}
 TONES = {"indigo": "#4338ca", "teal": "#0f766e", "amber": "#b45309", "blue": "#1d4ed8", "cyan": "#0e7490",
          "slate": "#475569"}
+PARAMS = {"pri": "#7c3aed", "on": "#ea580c", "gap": "#db2777", "tr_on": "#0f766e", "tr_off": "#64748b"}
 RED = "#dc2626"
 AMBER = "#d97706"
 GREEN = "#16a34a"

@@ -6,7 +6,7 @@ from PySide6.QtWidgets import QDialog, QFrame, QGridLayout, QHBoxLayout, QPushBu
 import numpy as np
 import pyqtgraph as pg
 
-from widgets import RED, Gauge, card, font, label, repolish, tint
+from widgets import PARAMS, RED, Gauge, card, font, label, repolish, tint
 
 
 def tile(caption, value, sub, accent):
@@ -114,9 +114,9 @@ class ShotDialog(QDialog):
             y += [0, 1, 1, 0]
         t.append(blocks * (on + off) / unit)
         y.append(0)
-        fill = QColor(colors["primary"])
+        fill = QColor(PARAMS["tr_on"])
         fill.setAlpha(70)
-        plot.plot(t, y, pen=pg.mkPen(colors["primary"], width=1.8), fillLevel=0, brush=fill)
+        plot.plot(t, y, pen=pg.mkPen(PARAMS["tr_on"], width=1.8), fillLevel=0, brush=fill)
         plot.setYRange(-0.1, 1.25, padding=0)
         plot.setXRange(0, t[-1] * 1.01, padding=0)
         box.addWidget(plot)

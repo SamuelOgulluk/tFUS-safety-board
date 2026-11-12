@@ -23,7 +23,7 @@ import timing
 from board_view import BoardPanel
 import shot_dialog
 import signals
-from widgets import AMBER, COLORS, GREEN, RED, TONES, Dimension, Gauge, ProportionalSplitter, card, fmt, font, label, number_box, repolish, tint
+from widgets import AMBER, COLORS, GREEN, PARAMS, RED, TONES, Dimension, Gauge, ProportionalSplitter, card, fmt, font, label, number_box, repolish, tint
 
 FORMULAS = {"mi": "MI = p / sqrt(f0)", "isppa": "ISPPA = p² / (2 rho c)", "ispta": "ISPTA = ISPPA x duty cycle"}
 TIPS = {
@@ -386,7 +386,11 @@ class Console(QMainWindow):
                 ("Acquisition (min)", self.acq, "Acquisition time = blocks x (TR on + TR off) x TR, the last OFF included."))):
             box.setFixedWidth(100)
             self.field_tips[box] = hint
-            grid.addWidget(label(text, tip=hint), row, 0)
+            name = label(text, tip=hint)
+            color = {self.on_tr: PARAMS["tr_on"], self.off_tr: PARAMS["tr_off"]}.get(box)
+            if color:
+                name.setStyleSheet(f"color: {color}; font-weight: bold")
+            grid.addWidget(name, row, 0)
             grid.addWidget(box, row, 1)
         column.addWidget(linked)
         self.pulses_read = self.read()
@@ -483,7 +487,11 @@ class Console(QMainWindow):
                 target.addWidget(label("·", "link"))
             elif widget is not self.prf:
                 target.addSpacing(8)
-            target.addWidget(label(text, tip=hint))
+            name = label(text, tip=hint)
+            color = {self.prf: PARAMS["pri"], self.pulse: PARAMS["on"], self.off: PARAMS["gap"]}.get(widget)
+            if color:
+                name.setStyleSheet(f"color: {color}; font-weight: bold")
+            target.addWidget(name)
             target.addWidget(widget)
         row.addStretch(1)
         self.pulse_hints = {key: self.field_tips[box] for key, box in self.pulse_boxes().items()}
@@ -593,7 +601,7 @@ class Console(QMainWindow):
         return plot
 
     def build_shape(self):
-        frame = card("cyan")
+        frame = card("blue")
         box = QVBoxLayout(frame)
         box.setContentsMargins(14, 10, 14, 12)
         box.setSpacing(6)
@@ -646,19 +654,19 @@ class Console(QMainWindow):
         period = 1 / protocol["prf_hz"]
         gap = period - width
         dims = layer["dims"]
-        dims[0].set(0, width * xs, 1.12 * a * ys, f"T<sub>RF</sub> = {protocol['pulse_ms']:.4g} ms", c["text"], fill,
+        dims[0].set(0, width * xs, 1.12 * a * ys, f"T<sub>RF</sub> = {protocol['pulse_ms']:.4g} ms", PARAMS["on"], fill,
                     center=True)
         if gap > 0:
-            dims[2].set(width * xs, period * xs, 0.45 * a * ys, f"T<sub>gap</sub> = {1000 * gap:.4g} ms", c["text"], fill,
+            dims[2].set(width * xs, period * xs, 0.45 * a * ys, f"T<sub>gap</sub> = {1000 * gap:.4g} ms", PARAMS["gap"], fill,
                         center=True)
         else:
             dims[2].show(False)
-        dims[1].set(0, period * xs, 1.65 * reach * ys, f"PRI = {1000 * period:.4g} ms", c["text"], fill, center=True)
+        dims[1].set(0, period * xs, 1.65 * reach * ys, f"PRI = {1000 * period:.4g} ms", PARAMS["pri"], fill, center=True)
         plot.setLabel("bottom", f"Time ({xp}s)", **style)
         plot.setLabel("left", "Voltage (shape)" if shape_only else f"Transducer voltage ({yp}V)", **style)
 
     def build_experiment(self):
-        frame = card("slate")
+        frame = card("teal")
         box = QVBoxLayout(frame)
         box.setContentsMargins(14, 10, 14, 12)
         box.setSpacing(8)
@@ -696,9 +704,9 @@ class Console(QMainWindow):
         spans = []
         for k in range(min(blocks, len(layer["texts"]) // 2)):
             start = k * (on + off) / unit
-            spans.append((start + on / unit / 2, on / unit, f"ON {self.on_tr.value():g} TR<br>{on:g} s", c["text"]))
+            spans.append((start + on / unit / 2, on / unit, f"ON {self.on_tr.value():g} TR<br>{on:g} s", PARAMS["tr_on"]))
             if off > 0:
-                spans.append((start + (on + off / 2) / unit, off / unit, f"OFF {self.off_tr.value():g} TR<br>{off:g} s", c["muted"]))
+                spans.append((start + (on + off / 2) / unit, off / unit, f"OFF {self.off_tr.value():g} TR<br>{off:g} s", PARAMS["tr_off"]))
         for (x, width, text, color), item in zip(spans, layer["texts"]):
             if width > 0.07 * end:
                 item.setHtml(f"<span style='color:{color}'>{text}</span>")
@@ -712,9 +720,9 @@ class Console(QMainWindow):
                 item.setPos(x, 0.5)
         t.append(end)
         y.append(0)
-        color = QColor(c["primary"])
+        color = QColor(PARAMS["tr_on"])
         fill = QColor(color)
-        fill.setAlpha(60)
+        fill.setAlpha(70)
         layer["curve"].setData(t, y, pen=pg.mkPen(color, width=2), fillLevel=0, brush=fill)
         self.plots["Experiment"].setXRange(t[0], end * 1.02, padding=0)
         sequence = f"{blocks} block{'s' if blocks > 1 else ''}, {blocks * on / unit:g} {'min' if unit == 60 else 's'} of sonication"
@@ -1379,8 +1387,13 @@ class Console(QMainWindow):
 
     def apply_style(self):
         c = self.colors
-        tones = "\n".join(f"QFrame#card[tone=\"{name}\"] QLabel[role=\"section\"] {{ color: {accent}; "
-                          f"border-left: 3px solid {accent}; padding-left: 6px; }}" for name, accent in TONES.items())
+        tones = "\n".join(f"QFrame#card[tone=\"{name}\"] {{ border: 1px solid {tint(accent, 0.75)}; }}\n"
+                          f"QFrame#card[tone=\"{name}\"] QLabel[role=\"section\"] {{ color: {accent}; "
+                          f"border-left: 3px solid {accent}; padding-left: 6px; }}\n"
+                          f"QFrame#card[tone=\"{name}\"] QFrame#linked {{ background: {tint(accent, 0.07)}; "
+                          f"border: 1px solid {tint(accent, 0.45)}; }}\n"
+                          f"QFrame#card[tone=\"{name}\"] QLabel[role=\"link\"] {{ color: {accent}; }}"
+                          for name, accent in TONES.items())
         self.setStyleSheet(f"""
             QMainWindow, QWidget#page {{ background: {c['page']}; }}
             QFrame#header {{ background: {c['card']}; border: none; border-bottom: 1px solid {c['border']}; }}
