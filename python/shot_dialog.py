@@ -2,7 +2,7 @@
 
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QColor
-from PySide6.QtWidgets import QDialog, QFrame, QGridLayout, QHBoxLayout, QPushButton, QVBoxLayout
+from PySide6.QtWidgets import QDialog, QFrame, QGridLayout, QHBoxLayout, QPushButton, QScrollArea, QVBoxLayout, QWidget
 import numpy as np
 import pyqtgraph as pg
 
@@ -75,9 +75,14 @@ class ShotDialog(QDialog):
         super().__init__(parent)
         self.setWindowTitle("Start the shot")
         self.setObjectName("shot")
-        self.setStyleSheet("QDialog#shot { background: #eeedeb; }")
-        layout = QVBoxLayout(self)
-        layout.setContentsMargins(16, 14, 16, 14)
+        self.setStyleSheet("QDialog#shot, QWidget#shotbody { background: #eeedeb; }")
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(0, 0, 0, 14)
+        outer.setSpacing(10)
+        body = QWidget()
+        body.setObjectName("shotbody")
+        layout = QVBoxLayout(body)
+        layout.setContentsMargins(16, 14, 16, 0)
         layout.setSpacing(10)
         layout.addWidget(label("Fire this shot?", bold=True, size=14))
         layout.addWidget(label(shot["transducer"], "muted"))
@@ -153,7 +158,13 @@ class ShotDialog(QDialog):
         box.addWidget(badge)
         layout.addWidget(limits)
 
+        scroll = QScrollArea()
+        scroll.setWidget(body)
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QFrame.NoFrame)
+        outer.addWidget(scroll, 1)
         bottom = QHBoxLayout()
+        bottom.setContentsMargins(16, 0, 16, 0)
         bottom.addWidget(label("Simulated emission: no RF is sent to the amplifier.", "muted", size=8))
         bottom.addStretch(1)
         cancel = QPushButton("Cancel", clicked=self.reject)
@@ -166,8 +177,10 @@ class ShotDialog(QDialog):
             bottom.addWidget(button)
         cancel.setDefault(True)
         cancel.setFocus()
-        layout.addLayout(bottom)
-        self.setMinimumWidth(720)
+        outer.addLayout(bottom)
+        room = (parent.screen() if parent else self.screen()).availableGeometry()
+        hint = body.sizeHint()
+        self.resize(min(860, room.width() - 40), min(hint.height() + 70, room.height() - 60))
 
 
     @staticmethod

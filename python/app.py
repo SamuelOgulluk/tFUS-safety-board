@@ -23,7 +23,7 @@ import timing
 from board_view import BoardPanel
 import shot_dialog
 import signals
-from widgets import AMBER, COLORS, GREEN, PARAMS, RED, TONES, Dimension, Gauge, ProportionalSplitter, UnitBox, card, fmt, font, label, mix, repolish, tint
+from widgets import AMBER, COLORS, GREEN, PARAMS, RED, TONES, Dimension, Gauge, FlowLayout, ProportionalSplitter, UnitBox, card, fmt, font, label, mix, pair, repolish, tint
 
 FORMULAS = {"mi": "MI = p / sqrt(f0)", "isppa": "ISPPA = p² / (2 rho c)", "ispta": "ISPTA = ISPPA x duty cycle"}
 TIPS = {
@@ -94,7 +94,7 @@ class Console(QMainWindow):
                            (self.board, "Safety board (STM32)")):
             self.tab_bar.addTab(name)
             self.tab_pages.addWidget(page)
-        self.tab_bar.currentChanged.connect(self.tab_pages.setCurrentIndex)
+        self.tab_bar.currentChanged.connect(self.show_page)
         self.tab_bar.currentChanged.connect(self.place_log)
         self.log_dock = QWidget()
         self.log_dock.setObjectName("page")
@@ -126,6 +126,8 @@ class Console(QMainWindow):
         self.mbn_clock.start()
         self.apply_style()
         self.side.setMinimumWidth(self.side.widget().minimumSizeHint().width() + 10)
+        self.show_page(self.tab_bar.currentIndex())
+        self.console_split.setSizes([self.side.minimumWidth(), 10000])
         self.log(f"Console ready. {self.limits['source']}.")
         if transducer_error:
             self.log(f"{safety.TRANSDUCERS_FILE.name} unreadable ({transducer_error}): no transducer available.")
@@ -203,16 +205,26 @@ class Console(QMainWindow):
             stack.setCollapsible(index, False)
         self.graph_split = stack
         column.addWidget(stack, 1)
-        split = QSplitter(Qt.Horizontal)
+        split = self.console_split = QSplitter(Qt.Horizontal)
         split.setHandleWidth(10)
         split.addWidget(left)
         split.addWidget(graphs)
+        split.setStretchFactor(0, 0)
         split.setStretchFactor(1, 1)
         split.setCollapsible(0, False)
         split.setCollapsible(1, False)
         split.setSizes([300, 1300])
         row.addWidget(split)
         return page
+
+    def show_page(self, index):
+        """Only the shown tab sets the minimum size, so a large hidden tab does not add scroll bars."""
+        for number in range(self.tab_pages.count()):
+            policy = QSizePolicy.Preferred if number == index else QSizePolicy.Ignored
+            self.tab_pages.widget(number).setSizePolicy(policy, policy)
+        self.tab_pages.setCurrentIndex(index)
+        self.tab_pages.adjustSize()
+        self.body.updateGeometry()
 
     @staticmethod
     def side_column(cards):
@@ -457,18 +469,15 @@ class Console(QMainWindow):
         self.drive = self.spin(0, 0, 1000, UnitBox([(1e-3, " mV"), (1, " V")], 0.01))
         self.tukey = self.spin(0.5, 0, 1, UnitBox(floor=1e-3))
         frame = card("blue")
-        row = QHBoxLayout(frame)
+        row = FlowLayout(frame, spacing=12, line=6)
         row.setContentsMargins(12, 8, 12, 8)
-        row.setSpacing(6)
         row.addWidget(label("Single pulse", "section", tip="PRF, T_RF, T_gap and duty cycle are linked: editing one "
                                                     "recomputes the others,\nkeeping the one edited just before."))
         linked = QFrame()
         linked.setObjectName("linked")
         linked.setToolTip("Linked: set any two, the other two are computed (shown in italics).")
-        group = QHBoxLayout(linked)
+        group = FlowLayout(linked, spacing=6, line=4)
         group.setContentsMargins(6, 3, 10, 3)
-        group.setSpacing(6)
-        row.addSpacing(8)
         row.addWidget(linked)
         for text, widget, unit, hint in (
                 ("PRF", self.prf, " Hz", "Pulse repetition frequency = 1 / (T_RF + T_gap)."),
@@ -485,18 +494,12 @@ class Console(QMainWindow):
             widget.setProperty("compact", True)
             sample = {self.duty: "00.00 %", self.tukey: "0.000"}.get(widget, "000.0 kHz")
             widget.setFixedWidth(widget.fontMetrics().horizontalAdvance(sample) + 22)
-            target = group if widget in self.pulse_boxes().values() else row
-            if widget in (self.pulse, self.off, self.duty):
-                target.addWidget(label("·", "link"))
-            elif widget is not self.prf:
-                target.addSpacing(8)
             name = label(text, tip=hint)
             color = {self.prf: PARAMS["pri"], self.pulse: PARAMS["on"], self.off: PARAMS["gap"]}.get(widget)
             if color:
                 name.setStyleSheet(f"color: {color}; font-weight: bold")
-            target.addWidget(name)
-            target.addWidget(widget)
-        row.addStretch(1)
+            parts = ([label("·", "link")] if widget in (self.pulse, self.off, self.duty) else []) + [name, widget]
+            (group if widget in self.pulse_boxes().values() else row).addWidget(pair(*parts))
         self.pulse_hints = {key: self.field_tips[box] for key, box in self.pulse_boxes().items()}
         self.paint_pulse_links()
         return frame
@@ -657,8 +660,7 @@ class Console(QMainWindow):
         period = 1 / protocol["prf_hz"]
         gap = period - width
         dims = layer["dims"]
-        dims[0].set(0, width * xs, 1.12 * a * ys, f"T<sub>RF</sub> = {self.pulse.textFromValue(protocol['pulse_ms'])}", PARAMS["on"], fill,
-                    center=True)
+        dims[0].set(0, width * xs, 1.12 * a * ys, f"T<sub>RF</sub> = {self.pulse.textFromValue(protocol['pulse_ms'])}", PARAMS["on"], fill)
         if gap > 0:
             dims[2].set(width * xs, period * xs, 0.45 * a * ys, f"T<sub>gap</sub> = {self.off.textFromValue(1000 * gap)}", PARAMS["gap"], fill,
                         center=True)
@@ -678,6 +680,7 @@ class Console(QMainWindow):
         plot.setMinimumHeight(80)
         plot.getAxis("left").setTicks([[(0, "OFF"), (1, "ON")]])
         plot.setYRange(-0.25, 1.25, padding=0)
+        plot.getViewBox().sigResized.connect(self.draw_experiment)
         layer = self.layers["Experiment"]
         layer["curve"] = plot.plot()
         layer["texts"] = []
@@ -710,17 +713,20 @@ class Console(QMainWindow):
             spans.append((start + on / unit / 2, on / unit, f"ON {self.on_tr.value():g} TR<br>{on:g} s", PARAMS["tr_on"]))
             if off > 0:
                 spans.append((start + (on + off / 2) / unit, off / unit, f"OFF {self.off_tr.value():g} TR<br>{off:g} s", PARAMS["tr_off"]))
+        pixels = self.plots["Experiment"].getViewBox().width() / max(end * 1.02 + 0.04 * end, 1e-9)
         for (x, width, text, color), item in zip(spans, layer["texts"]):
-            if width > 0.07 * end:
-                item.setHtml(f"<span style='color:{color}'>{text}</span>")
-                page = item.textItem.document()
-                option = page.defaultTextOption()
-                option.setAlignment(Qt.AlignHCenter)
-                page.setDefaultTextOption(option)
-                page.setTextWidth(-1)
-                page.setTextWidth(page.idealWidth())
-                item.updateTextPos()
-                item.setPos(x, 0.5)
+            item.setHtml(f"<span style='color:{color}'>{text}</span>")
+            page = item.textItem.document()
+            option = page.defaultTextOption()
+            option.setAlignment(Qt.AlignHCenter)
+            page.setDefaultTextOption(option)
+            page.setTextWidth(-1)
+            page.setTextWidth(page.idealWidth())
+            if width * pixels < page.idealWidth() + 6:
+                item.setText("")
+                continue
+            item.updateTextPos()
+            item.setPos(x, 0.5)
         t.append(end)
         y.append(0)
         color = QColor(PARAMS["tr_on"])

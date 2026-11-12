@@ -14,7 +14,7 @@ import pyqtgraph as pg
 
 import board
 import safety
-from widgets import AMBER, RED, Gauge, PlotGrid, card, font, label, repolish, tint
+from widgets import AMBER, RED, FlowLayout, Gauge, PlotGrid, Reflow, card, font, label, pair, repolish, tint
 
 WINDOWS = {"10 s": 10, "1 min": 60, "5 min": 300}
 KEEP = 3000
@@ -87,11 +87,7 @@ class BoardPanel(QWidget):
         row.addWidget(self.side([self.build_link(), self.build_board(), self.build_inputs(), self.build_faults()]))
         right = QVBoxLayout()
         right.setSpacing(10)
-        top = QHBoxLayout()
-        top.setSpacing(10)
-        top.addWidget(self.build_channels(), 3)
-        top.addWidget(self.build_power(), 2)
-        right.addLayout(top)
+        right.addWidget(Reflow([self.build_channels(), self.build_power()], [3, 2]))
         right.addWidget(self.build_plots(), 1)
         row.addLayout(right, 1)
         self.scan()
@@ -295,10 +291,9 @@ class BoardPanel(QWidget):
         layout = QVBoxLayout(frame)
         layout.setContentsMargins(14, 10, 14, 12)
         layout.setSpacing(8)
-        top = QHBoxLayout()
-        top.setSpacing(0)
+        top = FlowLayout(spacing=10, line=6, right=1)
         top.addWidget(label("Telemetry", "section", tip="One point per status frame, newest on the right."))
-        top.addStretch(1)
+        segments = []
         self.window_group = QButtonGroup(self)
         for index, name in enumerate(WINDOWS):
             button = QPushButton(name)
@@ -307,9 +302,9 @@ class BoardPanel(QWidget):
             button.setProperty("role", "seg")
             button.setProperty("pos", "first" if index == 0 else "last" if index == len(WINDOWS) - 1 else "middle")
             self.window_group.addButton(button, index)
-            top.addWidget(button)
+            segments.append(button)
+        top.addWidget(pair(*segments, spacing=0))
         self.window_group.idClicked.connect(self.on_window)
-        top.addSpacing(10)
         self.pause_button = QPushButton("Pause", clicked=self.toggle_pause)
         self.pause_button.setCheckable(True)
         self.pause_button.setToolTip("Freeze the plots; frames keep being recorded.")
@@ -321,8 +316,7 @@ class BoardPanel(QWidget):
         for button in (self.pause_button, self.record_button, clear):
             button.setProperty("role", "ghost")
             button.setProperty("scale", "small")
-            top.addSpacing(6)
-            top.addWidget(button)
+        top.addWidget(pair(self.pause_button, self.record_button, clear))
         layout.addLayout(top)
         self.plots = {}
         self.curves = {}

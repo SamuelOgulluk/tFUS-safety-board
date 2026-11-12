@@ -3,9 +3,10 @@
 import math
 import re
 
-from PySide6.QtCore import QLocale, QRectF, QSize, Qt
+from PySide6.QtCore import QLocale, QRect, QRectF, QSize, Qt
 from PySide6.QtGui import QColor, QFont, QPainter, QValidator
-from PySide6.QtWidgets import QApplication, QDoubleSpinBox, QFrame, QGridLayout, QLabel, QSplitter, QWidget
+from PySide6.QtWidgets import (QApplication, QBoxLayout, QDoubleSpinBox, QFrame, QGridLayout, QHBoxLayout, QLabel, QLayout,
+                               QSplitter, QWidget)
 import pyqtgraph as pg
 
 COLORS = {"page": "#a8a29e", "card": "#f8fafc", "border": "#4a5668", "text": "#05080f", "muted": "#2b3648",
@@ -19,6 +20,127 @@ PARAMS = {"pri": "#7c3aed", "on": "#ea580c", "gap": "#db2777", "tr_on": "#0f766e
 RED = "#dc2626"
 AMBER = "#d97706"
 GREEN = "#16a34a"
+
+
+class FlowLayout(QLayout):
+    """Items left to right, wrapping when the width runs out; items from index `right` on are pushed to the right edge."""
+
+    def __init__(self, parent=None, spacing=6, line=4, right=None):
+        super().__init__(parent)
+        self.items = []
+        self.gap = spacing
+        self.line = line
+        self.right = right
+
+    def addItem(self, item):
+        self.items.append(item)
+
+    def count(self):
+        return len(self.items)
+
+    def itemAt(self, index):
+        return self.items[index] if 0 <= index < len(self.items) else None
+
+    def takeAt(self, index):
+        return self.items.pop(index) if 0 <= index < len(self.items) else None
+
+    def expandingDirections(self):
+        return Qt.Orientation(0)
+
+    def hasHeightForWidth(self):
+        return True
+
+    def heightForWidth(self, width):
+        return self.arrange(QRect(0, 0, width, 0), True)
+
+    def setGeometry(self, rect):
+        super().setGeometry(rect)
+        self.arrange(rect, False)
+
+    def sizeHint(self):
+        shown = [item for item in self.items if not item.isEmpty()]
+        m = self.contentsMargins()
+        width = sum(item.sizeHint().width() for item in shown) + self.gap * max(len(shown) - 1, 0)
+        height = max((item.sizeHint().height() for item in shown), default=0)
+        return QSize(width + m.left() + m.right(), height + m.top() + m.bottom())
+
+    def minimumSize(self):
+        m = self.contentsMargins()
+        width = max((item.minimumSize().width() for item in self.items if not item.isEmpty()), default=0)
+        return QSize(width + m.left() + m.right(), self.heightForWidth(width + m.left() + m.right()))
+
+    def arrange(self, rect, test):
+        m = self.contentsMargins()
+        area = rect.adjusted(m.left(), m.top(), -m.right(), -m.bottom())
+        rows, row, x = [], [], area.x()
+        for index, item in enumerate(self.items):
+            if item.isEmpty():
+                continue
+            width = max(min(item.sizeHint().width(), area.width()), item.minimumSize().width())
+            height = item.heightForWidth(width) if item.hasHeightForWidth() else item.sizeHint().height()
+            if row and x + width > area.x() + area.width():
+                rows.append(row)
+                row, x = [], area.x()
+            row.append((index, item, x, width, height))
+            x += width + self.gap
+        if row:
+            rows.append(row)
+        y = area.y()
+        for row in rows:
+            tall = max(height for *_, height in row)
+            end = row[-1][2] + row[-1][3]
+            push = area.x() + area.width() - end if self.right is not None else 0
+            if not test:
+                for index, item, left, width, height in row:
+                    shift = push if self.right is not None and index >= self.right else 0
+                    item.setGeometry(QRect(left + shift, y + (tall - height) // 2, width, height))
+            y += tall + self.line
+        return max(y - self.line - area.y(), 0) + m.top() + m.bottom()
+
+
+def pair(*widgets, spacing=6):
+    """Widgets kept side by side on one line of a FlowLayout."""
+    holder = QWidget()
+    row = QHBoxLayout(holder)
+    row.setContentsMargins(0, 0, 0, 0)
+    row.setSpacing(spacing)
+    for widget in widgets:
+        row.addWidget(widget)
+    return holder
+
+
+class Reflow(QWidget):
+    """Widgets side by side with stretch factors, stacked instead when the width cannot hold them all."""
+
+    def __init__(self, widgets, stretches, spacing=10):
+        super().__init__()
+        self.box = QBoxLayout(QBoxLayout.LeftToRight, self)
+        self.box.setContentsMargins(0, 0, 0, 0)
+        self.box.setSpacing(spacing)
+        self.box.setSizeConstraint(QLayout.SetNoConstraint)
+        self.widgets = widgets
+        for widget, stretch in zip(widgets, stretches):
+            self.box.addWidget(widget, stretch)
+
+    def needed(self):
+        return sum(widget.minimumSizeHint().width() for widget in self.widgets) + self.box.spacing() * (len(self.widgets) - 1)
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        direction = QBoxLayout.LeftToRight if self.width() >= self.needed() else QBoxLayout.TopToBottom
+        if direction != self.box.direction():
+            self.box.setDirection(direction)
+            self.updateGeometry()
+
+    def minimumSizeHint(self):
+        hints = [widget.minimumSizeHint() for widget in self.widgets]
+        width = max(hint.width() for hint in hints)
+        if self.box.direction() == QBoxLayout.LeftToRight:
+            return QSize(width, max(hint.height() for hint in hints))
+        return QSize(width, sum(hint.height() for hint in hints) + self.box.spacing() * (len(hints) - 1))
+
+    def sizeHint(self):
+        return self.minimumSizeHint()
 
 
 class ProportionalSplitter(QSplitter):
@@ -231,6 +353,7 @@ class PlotGrid(QWidget):
         self.grid = QGridLayout(self)
         self.grid.setContentsMargins(0, 0, 0, 0)
         self.grid.setSpacing(8)
+        self.grid.setSizeConstraint(QLayout.SetNoConstraint)
         self.arrange(len(plots))
 
     def arrange(self, columns):
@@ -251,19 +374,34 @@ class PlotGrid(QWidget):
         self.fit()
         self.updateGeometry()
 
+    def cell(self):
+        return (max(plot.minimumWidth() for plot in self.plots), max(plot.minimumHeight() for plot in self.plots))
+
     def minimumSizeHint(self):
-        return super().minimumSizeHint() if self.isVisible() else QSize(0, 0)
+        """Two cells wide and two high: fit then picks the arrangement that suits the space given."""
+        if not self.isVisible():
+            return QSize(0, 0)
+        width, height = self.cell()
+        return QSize(2 * width + 8, 2 * height + 8)
 
     def fit(self):
         if not self.isVisible():
             return
         count = len(self.plots)
         width, height = max(self.width(), 1), max(self.height(), 1)
+        low_w, low_h = self.cell()
 
         def misfit(columns):
             return abs(math.log((width / columns) / (height / math.ceil(count / columns)) / 1.5))
 
-        self.arrange(min((c for c in range(1, count + 1) if count % c == 0), key=misfit))
+        def fits(columns):
+            rows = math.ceil(count / columns)
+            return width >= columns * low_w + (columns - 1) * 8, height >= rows * low_h + (rows - 1) * 8
+
+        options = [c for c in range(1, count + 1) if count % c == 0]
+        both = [c for c in options if all(fits(c))]
+        wide = [c for c in options if fits(c)[0]]
+        self.arrange(min(both or wide or options, key=misfit))
 
 
 class Dimension:
