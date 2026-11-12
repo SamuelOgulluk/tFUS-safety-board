@@ -1,10 +1,11 @@
 """Palettes and painted widgets of the safety console."""
 
 import math
+import re
 
 from PySide6.QtCore import QLocale, QRectF, QSize, Qt
-from PySide6.QtGui import QColor, QFont, QPainter
-from PySide6.QtWidgets import QDoubleSpinBox, QFrame, QGridLayout, QLabel, QSplitter, QWidget
+from PySide6.QtGui import QColor, QFont, QPainter, QValidator
+from PySide6.QtWidgets import QApplication, QDoubleSpinBox, QFrame, QGridLayout, QLabel, QSplitter, QWidget
 import pyqtgraph as pg
 
 COLORS = {"page": "#a8a29e", "card": "#f8fafc", "border": "#4a5668", "text": "#05080f", "muted": "#2b3648",
@@ -72,6 +73,72 @@ def number_box():
     box.setAlignment(Qt.AlignRight)
     box.lineEdit().setTextMargins(0, 0, 3, 0)
     return box
+
+
+class UnitBox(QDoubleSpinBox):
+    """Value kept in a base unit, shown with the unit of `units` that keeps it between 1 and 999; the wheel steps the leading digit."""
+
+    def __init__(self, units, floor, zero=False):
+        super().__init__()
+        self.units = sorted(units)
+        self.floor = floor
+        self.zero = zero
+        self.setLocale(QLocale.c())
+        self.setAlignment(Qt.AlignRight)
+        self.lineEdit().setTextMargins(0, 0, 3, 0)
+        self.setDecimals(9)
+
+    def unit(self, value):
+        if value == 0:
+            return next((unit for unit in self.units if unit[0] == 1), self.units[0])
+        fits = [unit for unit in self.units if abs(value) >= unit[0] * (1 - 1e-9)]
+        return fits[-1] if fits else self.units[0]
+
+    def textFromValue(self, value):
+        factor, suffix = self.unit(value)
+        return f"{value / factor:.4g}{suffix}"
+
+    def parse(self, text):
+        match = re.fullmatch(r"\s*([0-9]*\.?[0-9]*)\s*([^\s0-9.]*)\s*", text)
+        if not match or match.group(1) in ("", "."):
+            return None, match is not None
+        suffixes = {suffix.strip(): factor for factor, suffix in self.units}
+        if match.group(2) and match.group(2) not in suffixes:
+            return None, any(name.startswith(match.group(2)) for name in suffixes)
+        return float(match.group(1)) * suffixes.get(match.group(2), self.unit(self.value())[0]), True
+
+    def valueFromText(self, text):
+        value = self.parse(text)[0]
+        return self.value() if value is None else value
+
+    def validate(self, text, pos):
+        value, partial = self.parse(text)
+        if value is not None and self.minimum() <= value <= self.maximum():
+            return QValidator.Acceptable, text, pos
+        return (QValidator.Intermediate if partial else QValidator.Invalid), text, pos
+
+    def stepBy(self, steps):
+        fine = bool(QApplication.keyboardModifiers() & Qt.ControlModifier)
+        if fine and abs(steps) >= 10:
+            steps //= 10
+        value = self.value()
+        for _ in range(abs(steps)):
+            if steps > 0:
+                value = self.floor if value < self.floor else self.next(value, 1, fine)
+            elif value <= self.floor * (1 + 1e-9):
+                value = self.minimum() if self.zero else self.floor
+            else:
+                value = max(self.floor, self.next(value, -1, fine))
+        self.setValue(min(max(value, self.minimum()), self.maximum()))
+
+    @staticmethod
+    def next(value, direction, fine):
+        """Next multiple of the leading digit's decade, or of the decade below when `fine`."""
+        decade = 10 ** math.floor(math.log10(value * (1 - 1e-9 if direction < 0 else 1)))
+        if fine:
+            decade /= 10
+        count = value / decade
+        return (math.floor(count + 1e-6) + 1 if direction > 0 else math.ceil(count - 1e-6) - 1) * decade
 
 
 def fmt(value, digits=3):

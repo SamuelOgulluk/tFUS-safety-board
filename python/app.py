@@ -23,7 +23,7 @@ import timing
 from board_view import BoardPanel
 import shot_dialog
 import signals
-from widgets import AMBER, COLORS, GREEN, PARAMS, RED, TONES, Dimension, Gauge, ProportionalSplitter, card, fmt, font, label, mix, number_box, repolish, tint
+from widgets import AMBER, COLORS, GREEN, PARAMS, RED, TONES, Dimension, Gauge, ProportionalSplitter, UnitBox, card, fmt, font, label, mix, number_box, repolish, tint
 
 FORMULAS = {"mi": "MI = p / sqrt(f0)", "isppa": "ISPPA = p² / (2 rho c)", "ispta": "ISPTA = ISPPA x duty cycle"}
 TIPS = {
@@ -446,12 +446,15 @@ class Console(QMainWindow):
         self.on_input()
 
     def build_pulse(self):
-        self.prf = self.linked_spin(self.on_pulse, "prf_hz", 10, 0, 1e5, 3)
-        self.pulse = self.linked_spin(self.on_pulse, "on_ms", 10, 0, 1e5, 3)
-        self.off = self.linked_spin(self.on_pulse, "off_ms", 90, 0, 1e6, 3)
+        times = [(1e-3, " µs"), (1, " ms"), (1e3, " s")]
+        self.prf = self.linked_spin(self.on_pulse, "prf_hz", 10, 0, 1e5, 3, UnitBox([(1, " Hz"), (1e3, " kHz")], 0.1))
+        self.pulse = self.linked_spin(self.on_pulse, "on_ms", 10, 0, 1e5, 3, UnitBox(times, 1e-3))
+        self.off = self.linked_spin(self.on_pulse, "off_ms", 90, 0, 1e6, 3, UnitBox(times, 1e-3))
         self.duty = self.linked_spin(self.on_pulse, "duty_pct", 10, 0, 100, 2)
         self.pulse_order = ["on_ms", "prf_hz"]
-        self.drive = self.spin(0, 0, 1000, 2, 0.1)
+        self.drive = UnitBox([(1e-3, " mV"), (1, " V")], 0.01, zero=True)
+        self.drive.setRange(0, 1000)
+        self.drive.valueChanged.connect(self.on_input)
         self.tukey = self.spin(0.5, 0, 1, 2, 0.05)
         frame = card("blue")
         row = QHBoxLayout(frame)
@@ -476,10 +479,14 @@ class Console(QMainWindow):
                  "0 = rectangular, 1 = Hann. The FDA limits still assume a rectangular pulse."),
                 ("Transducer voltage", self.drive, " V", "Peak voltage of the RF sine at the transducer input, on the 50 ohm cable "
                  "after the amplifier.\nNot the generator amplitude: that one is multiplied by the amplifier gain.")):
+            if isinstance(widget, UnitBox):
+                hint += "\nMouse wheel or arrows: leading digit, with Ctrl: next digit. The unit follows the value."
             widget.setToolTip(hint)
             self.field_tips[widget] = hint
             widget.setProperty("compact", True)
-            if isinstance(widget, QDoubleSpinBox):
+            if isinstance(widget, UnitBox):
+                widget.setFixedWidth(widget.fontMetrics().horizontalAdvance("000.0 kHz") + 22)
+            elif isinstance(widget, QDoubleSpinBox):
                 widget.setSuffix(unit)
                 widget.setDecimals(1 if widget is self.duty else 2)
                 widget.setFixedWidth(widget.fontMetrics().horizontalAdvance(f"{'00.00' if widget is self.tukey else '000.00'}{unit}") + 22)
@@ -511,10 +518,11 @@ class Console(QMainWindow):
             self.field_tips[box] = f"{self.pulse_hints[key]}\n{note}"
             box.setToolTip(self.field_tips[box])
 
-    def linked_spin(self, slot, key, value, low, high, decimals):
-        box = number_box()
+    def linked_spin(self, slot, key, value, low, high, decimals, box=None):
+        if box is None:
+            box = number_box()
+            box.setDecimals(decimals)
         box.setRange(low, high)
-        box.setDecimals(decimals)
         box.setValue(value)
         box.setKeyboardTracking(False)
         box.valueChanged.connect(lambda _, name=key: slot(name))
@@ -655,14 +663,14 @@ class Console(QMainWindow):
         period = 1 / protocol["prf_hz"]
         gap = period - width
         dims = layer["dims"]
-        dims[0].set(0, width * xs, 1.12 * a * ys, f"T<sub>RF</sub> = {protocol['pulse_ms']:.4g} ms", PARAMS["on"], fill,
+        dims[0].set(0, width * xs, 1.12 * a * ys, f"T<sub>RF</sub> = {self.pulse.textFromValue(protocol['pulse_ms'])}", PARAMS["on"], fill,
                     center=True)
         if gap > 0:
-            dims[2].set(width * xs, period * xs, 0.45 * a * ys, f"T<sub>gap</sub> = {1000 * gap:.4g} ms", PARAMS["gap"], fill,
+            dims[2].set(width * xs, period * xs, 0.45 * a * ys, f"T<sub>gap</sub> = {self.off.textFromValue(1000 * gap)}", PARAMS["gap"], fill,
                         center=True)
         else:
             dims[2].show(False)
-        dims[1].set(0, period * xs, 1.65 * reach * ys, f"PRI = {1000 * period:.4g} ms", PARAMS["pri"], fill, center=True)
+        dims[1].set(0, period * xs, 1.65 * reach * ys, f"PRI = {self.off.textFromValue(1000 * period)}", PARAMS["pri"], fill, center=True)
         plot.setLabel("bottom", "Time (ms)", **style)
         plot.setLabel("left", "Transducer voltage (V)", **style)
 
@@ -1119,8 +1127,8 @@ class Console(QMainWindow):
             ],
             "voltage": self.drive.value(), "pulse_curves": spec["curves"], "pulse_lines": spec["lines"],
             "pulse_range": spec["xrange"],
-            "pulse": [("PRF", f"{self.prf.value():g} Hz"), ("T<sub>RF</sub>", f"{self.pulse.value():g} ms"),
-                      ("T<sub>gap</sub>", f"{self.off.value():g} ms"), ("Duty cycle", f"{self.duty.value():g} %"),
+            "pulse": [("PRF", self.prf.text()), ("T<sub>RF</sub>", self.pulse.text()),
+                      ("T<sub>gap</sub>", self.off.text()), ("Duty cycle", f"{self.duty.value():g} %"),
                       ("Tukey α", f"{self.tukey.value():g}")],
             "blocks": (s["on_s"], s["off_s"], blocks, unit),
             "experiment": [("TR", f"{self.tr.value():g} s"),
