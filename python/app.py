@@ -467,6 +467,8 @@ class Console(QMainWindow):
                 ("T<sub>RF</sub>", self.pulse, " ms", "RF burst duration: one pulse."),
                 ("T<sub>gap</sub>", self.off, " ms", "Silence between two RF bursts."),
                 ("Duty cycle", self.duty, " %", "Duty cycle = T_RF / (T_RF + T_gap)."),
+                ("Tukey α", self.tukey, "", "Tukey window of each pulse: alpha is the fraction of the pulse in cosine ramps,\n"
+                 "0 = rectangular, 1 = Hann. The FDA limits still assume a rectangular pulse."),
                 ("Transducer voltage", self.drive, " V", "Peak voltage of the RF sine at the transducer input, on the 50 ohm cable "
                  "after the amplifier.\nNot the generator amplitude: that one is multiplied by the amplifier gain.")):
             widget.setToolTip(hint)
@@ -475,7 +477,7 @@ class Console(QMainWindow):
             if isinstance(widget, QDoubleSpinBox):
                 widget.setSuffix(unit)
                 widget.setDecimals(1 if widget is self.duty else 2)
-                widget.setFixedWidth(widget.fontMetrics().horizontalAdvance(f"000.00{unit}") + 22)
+                widget.setFixedWidth(widget.fontMetrics().horizontalAdvance(f"{'00.00' if widget is self.tukey else '000.00'}{unit}") + 22)
             target = group if widget in self.pulse_boxes().values() else row
             if widget in (self.pulse, self.off, self.duty):
                 target.addWidget(label("·", "link"))
@@ -483,8 +485,6 @@ class Console(QMainWindow):
                 target.addSpacing(8)
             target.addWidget(label(text, tip=hint))
             target.addWidget(widget)
-        self.drive_limit = label("", "muted")
-        row.addWidget(self.drive_limit)
         row.addStretch(1)
         self.pulse_hints = {key: self.field_tips[box] for key, box in self.pulse_boxes().items()}
         self.paint_pulse_links()
@@ -599,15 +599,6 @@ class Console(QMainWindow):
         box.setSpacing(6)
         top = QHBoxLayout()
         top.addWidget(label("Pulse shape", "section", tip="Planned envelope of the transducer voltage over 2.5 PRF periods."))
-        top.addStretch(1)
-        hint = ("Tukey window of each pulse: alpha is the fraction of the pulse in cosine ramps,\n"
-                "0 = rectangular, 1 = Hann. The FDA limits still assume a rectangular pulse.")
-        self.tukey.setToolTip(hint)
-        self.field_tips[self.tukey] = hint
-        self.tukey.setProperty("compact", True)
-        self.tukey.setFixedWidth(self.tukey.fontMetrics().horizontalAdvance("0.000") + 22)
-        top.addWidget(label("Tukey α", tip=hint))
-        top.addWidget(self.tukey)
         box.addLayout(top)
         plot = self.make_plot("Shape")
         plot.setToolTip(TIPS["Shape"] + "\nMouse wheel: zoom in time.")
@@ -939,16 +930,6 @@ class Console(QMainWindow):
                                f"{note}{FORMULAS[key].replace('p', 'p.3', 1) if derated else FORMULAS[key]}\n"
                                f"Limit {lim['max']:g} {lim['unit']}".rstrip() + ".\n"
                                f"Max transducer voltage for this limit: {r['vmax'][key]:.2f} V.")
-        if r["errors"] or not math.isfinite(r["v_threshold"]):
-            self.drive_limit.setText("max -")
-            self.drive_limit.setToolTip("FDA max unknown: incomplete protocol or no pressure per volt.")
-        else:
-            self.drive_limit.setText(f"max {r['v_threshold']:.2f} V")
-            tip = f"Highest transducer voltage before a FDA limit is exceeded: {self.limits['limits'][r['binding']]['label']} " \
-                  f"reaches its limit at {r['v_limit']:.3f} V."
-            if self.margin():
-                tip += f"\nMinus the {self.margin():g} % margin of fda_limits.json."
-            self.drive_limit.setToolTip(tip + "\nStart is refused above it.")
 
     def paint_readout(self, key, text, color, ratio, tip):
         row = self.readouts[key]
