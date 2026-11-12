@@ -53,23 +53,23 @@ def test_update_falls_back():
 
 
 def test_session():
-    now = {"on_s": 40, "off_s": 20, "blocks": 3, "total_s": 160}
-    assert timing.session_solve(now, "total_s")["total_s"] == 160
-    assert timing.session_solve({**now, "total_s": 100}, "on_s")["on_s"] == 20
-    assert timing.session_solve({**now, "total_s": 200}, "off_s")["off_s"] == 40
-    assert timing.session_solve({**now, "blocks": 1}, "off_s") is None
-    assert timing.session_solve({**now, "total_s": 30}, "off_s") is None
-    assert timing.session_solve({**now, "blocks": 2.5}, "total_s") is None
+    s = timing.session(2, 15, 10, 4)
+    assert (s["on_s"], s["off_s"], s["total_s"]) == (30, 20, 200)
 
 
 def test_session_update():
-    now = {"on_s": 40, "off_s": 20, "blocks": 4, "total_s": 160}
-    result, derived = timing.session_update(now, "blocks", ["off_s", "on_s", "total_s"])
-    assert derived == "total_s" and result["total_s"] == 220
-    result, derived = timing.session_update({**now, "total_s": 100}, "total_s", ["total_s", "on_s", "off_s"])
-    assert derived == "on_s" and result["on_s"] == 10
-    result, derived = timing.session_update({**now, "total_s": 10}, "total_s", ["total_s", "on_s", "off_s"])
-    assert result is None and derived is None
+    now = {"tr_s": 2, "on_tr": 15, "off_tr": 15, "blocks": 5, "acq_min": 5}
+    result, derived = timing.session_update({**now, "blocks": 10}, "blocks", "blocks")
+    assert derived == "acq_min" and result["acq_min"] == 10
+    result, derived = timing.session_update({**now, "acq_min": 7.4}, "acq_min", "acq_min")
+    assert derived == "blocks" and result["blocks"] == 7 and result["acq_min"] == 7
+    result, derived = timing.session_update({**now, "tr_s": 1}, "tr_s", "blocks")
+    assert derived == "blocks" and result["blocks"] == 10 and result["acq_min"] == 5
+    result, derived = timing.session_update({**now, "tr_s": 1}, "tr_s", "acq_min")
+    assert result["blocks"] == 5 and result["acq_min"] == 2.5
+    assert timing.session_update({**now, "acq_min": 0}, "acq_min", "acq_min")[0]["blocks"] == 1
+    assert timing.session_update({**now, "tr_s": 0}, "tr_s", "acq_min") == (None, None)
+    assert timing.session_update({**now, "on_tr": 0}, "on_tr", "acq_min") == (None, None)
 
 
 if __name__ == "__main__":

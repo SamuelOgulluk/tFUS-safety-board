@@ -1,4 +1,4 @@
-"""Linked timing: PRF, Ton, Toff and duty cycle of the pulse; T_on, T_off, blocks and total of the session."""
+"""Linked timing: PRF, T_RF, T_gap and duty cycle of the pulse; TR, TR on, TR off, blocks and acquisition of the session."""
 
 import math
 
@@ -44,31 +44,25 @@ def update(current, edited, value, order):
     return None, None
 
 
-SESSION_KEYS = ("on_s", "off_s", "blocks", "total_s")
+SESSION_KEYS = ("tr_s", "on_tr", "off_tr", "blocks", "acq_min")
 
 
-def session_solve(current, derived):
-    """Session with `derived` recomputed from the three others (total = n T_on + (n - 1) T_off), or None."""
-    on, off, n, total = (current[key] for key in SESSION_KEYS)
-    if n < 1 or n != int(n):
-        return None
-    if derived == "total_s":
-        total = n * on + (n - 1) * off
-    elif derived == "on_s":
-        on = (total - (n - 1) * off) / n
-    elif derived == "off_s" and n > 1:
-        off = (total - n * on) / (n - 1)
-    else:
-        return None
-    if not (on > 0 and off >= 0):
-        return None
-    return {"on_s": on, "off_s": off, "blocks": n, "total_s": n * on + (n - 1) * off}
+def session(tr, on, off, blocks):
+    """Seconds of one ON part, one OFF part and the acquisition: blocks x (ON + OFF), the last OFF included."""
+    return {"on_s": tr * on, "off_s": tr * off, "total_s": blocks * tr * (on + off)}
 
 
-def session_update(current, edited, order):
-    """Session after editing one value: the field edited longest ago among T_on, T_off and total is recomputed."""
-    for derived in [key for key in reversed(order) if key != edited]:
-        result = session_solve(current, derived)
-        if result is not None:
-            return result, derived
-    return None, None
+def session_update(current, edited, derived):
+    """Session after one edit: blocks or acquisition, whichever was not set last, follows; (None, None) if impossible."""
+    tr, on, off, n, acq = (current[key] for key in SESSION_KEYS)
+    block = tr * (round(on) + round(off))
+    if not (tr > 0 and round(on) >= 1 and round(off) >= 0 and block > 0):
+        return None, None
+    if edited in ("blocks", "acq_min"):
+        derived = "acq_min" if edited == "blocks" else "blocks"
+    if derived == "blocks":
+        n = max(1, round(acq * 60 / block))
+    n = round(n)
+    if n < 1:
+        return None, None
+    return {"tr_s": tr, "on_tr": round(on), "off_tr": round(off), "blocks": n, "acq_min": n * block / 60}, derived

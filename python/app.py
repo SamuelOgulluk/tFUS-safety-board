@@ -30,7 +30,7 @@ TIPS = {
     "Shape": "Planned drive envelope, shaped by the pulse window.\nRed dashed: ± max voltage before a FDA limit is exceeded.",
 }
 TITLES = {"Experiment": "Experiment"}
-SESSION_NAMES = {"on_s": "T_on", "off_s": "T_off", "blocks": "blocks", "total_s": "total"}
+SESSION_NAMES = {"tr_s": "TR", "on_tr": "TR on", "off_tr": "TR off", "blocks": "blocks", "acq_min": "acquisition"}
 PHASE_TONES = {"STANDBY": "info", "ARMED": "warn", "FIRING": "ok", "DONE": "info", "CUT": "bad"}
 
 
@@ -345,74 +345,80 @@ class Console(QMainWindow):
         self.on_input()
 
     def build_exp(self):
-        self.duration = self.linked_spin(self.on_session, "on_s", 40, 0, 3600, 1)
-        self.rest = self.linked_spin(self.on_session, "off_s", 0, 0, 3600, 1)
-        self.blocks = self.linked_spin(self.on_session, "blocks", 1, 1, 1000, 0)
-        self.total = self.linked_spin(self.on_session, "total_s", 40, 0, 1e7, 1)
-        self.session_order = ["off_s", "on_s", "total_s"]
-        self.session_values = {"on_s": 40, "off_s": 0, "blocks": 1, "total_s": 40}
+        self.tr = self.linked_spin(self.on_session, "tr_s", 2, 0.1, 60, 2)
+        self.on_tr = self.linked_spin(self.on_session, "on_tr", 15, 1, 10000, 0)
+        self.off_tr = self.linked_spin(self.on_session, "off_tr", 15, 0, 10000, 0)
+        self.blocks = self.linked_spin(self.on_session, "blocks", 5, 1, 1000, 0)
+        self.acq = self.linked_spin(self.on_session, "acq_min", 5, 0, 10000, 2)
+        self.session_derived = "acq_min"
+        self.session_values = {"tr_s": 2, "on_tr": 15, "off_tr": 15, "blocks": 5, "acq_min": 5}
         frame = card()
         column = QVBoxLayout(frame)
         column.setContentsMargins(16, 10, 16, 10)
-        column.setSpacing(8)
-        column.addWidget(label("Experiment", "section", tip="T_on, T_off, blocks and total are linked: "
-                                                           "total = blocks x T_on + (blocks - 1) x T_off."))
+        column.setSpacing(6)
+        column.addWidget(label("Experiment", "section", tip="Each block is TR on volumes of sonication, then TR off "
+                                                           "volumes of rest.\nAcquisition = blocks x (TR on + TR off) x TR."))
         linked = QFrame()
         linked.setObjectName("linked")
-        linked.setToolTip("Linked: set three, the fourth is computed (shown in italics).")
+        linked.setToolTip("Blocks and acquisition are linked: set one, the other is computed (shown in italics).")
         grid = QGridLayout(linked)
-        grid.setContentsMargins(10, 6, 6, 6)
-        grid.setVerticalSpacing(6)
+        grid.setContentsMargins(10, 5, 6, 5)
+        grid.setVerticalSpacing(4)
         grid.setColumnStretch(0, 1)
         for row, (text, box, hint) in enumerate((
-                ("T<sub>on</sub> (s)", self.duration, "Sonication time of one ON block."),
-                ("T<sub>off</sub> (s)", self.rest, "Rest between two ON blocks."),
-                ("Blocks", self.blocks, "Number of ON blocks."),
-                ("Total (s)", self.total, "Session duration, from the first block start to the last block end."))):
+                ("TR (s)", self.tr, "Repetition time of the MRI: one volume every TR."),
+                ("TR<sub>on</sub>", self.on_tr, "ON part of each block, in TR: sonication = TR on x TR."),
+                ("TR<sub>off</sub>", self.off_tr, "OFF part after each ON, in TR: rest = TR off x TR."),
+                ("Blocks", self.blocks, "Number of ON + OFF blocks."),
+                ("Acquisition (min)", self.acq, "Acquisition time = blocks x (TR on + TR off) x TR, the last OFF included."))):
             box.setFixedWidth(100)
             self.field_tips[box] = hint
             grid.addWidget(label(text, tip=hint), row, 0)
             grid.addWidget(box, row, 1)
         column.addWidget(linked)
         self.pulses_read = self.read()
-        hint = "Pulse count in one ON block = PRF x T_on."
+        hint = "Pulse count in one ON part = PRF x TR on x TR."
         self.pulses_read.setToolTip(hint)
-        pulses = QHBoxLayout()
-        pulses.setContentsMargins(11, 0, 7, 0)
-        pulses.addWidget(label("Pulses per block", tip=hint))
-        pulses.addStretch(1)
-        pulses.addWidget(self.pulses_read)
-        column.addLayout(pulses)
+        line = QHBoxLayout()
+        line.setContentsMargins(11, 0, 7, 0)
+        line.addWidget(label("Pulses per block", tip=hint))
+        line.addStretch(1)
+        line.addWidget(self.pulses_read)
+        column.addLayout(line)
         self.session_hints = {key: self.field_tips[box] for key, box in self.session_boxes().items()}
         self.paint_session_links()
         return frame
 
     def session_boxes(self):
-        return {"on_s": self.duration, "off_s": self.rest, "blocks": self.blocks, "total_s": self.total}
+        return {"tr_s": self.tr, "on_tr": self.on_tr, "off_tr": self.off_tr, "blocks": self.blocks, "acq_min": self.acq}
+
+    def session_s(self):
+        """Seconds of one ON part, one OFF part and the whole acquisition."""
+        return timing.session(self.tr.value(), round(self.on_tr.value()), round(self.off_tr.value()),
+                              round(self.blocks.value()))
 
     def paint_session_links(self):
-        """Italicise the session field computed from the three others."""
-        derived = self.session_order[-1]
-        sources = ", ".join(SESSION_NAMES[key] for key in timing.SESSION_KEYS if key != derived)
+        """Italicise blocks or acquisition, whichever is computed from the other."""
+        notes = {"blocks": "Computed from the acquisition time, rounded to whole blocks.",
+                 "acq_min": "Computed: blocks x (TR on + TR off) x TR."}
         for key, box in self.session_boxes().items():
-            box.setProperty("derived", key == derived)
+            derived = key == self.session_derived
+            box.setProperty("derived", derived)
             repolish(box)
-            note = f"Computed from {sources}." if key == derived else "Set by you."
-            self.field_tips[box] = f"{self.session_hints[key]}\n{note}"
+            note = notes[key] if derived else "Set by you." if key in notes else ""
+            self.field_tips[box] = f"{self.session_hints[key]}\n{note}".strip()
             box.setToolTip(self.field_tips[box])
 
     def on_session(self, key):
-        """Keep T_on, T_off, blocks and total consistent after one of them is edited."""
+        """Keep blocks and acquisition consistent after any session field is edited."""
         boxes = self.session_boxes()
         current = {name: box.value() for name, box in boxes.items()}
-        result, derived = timing.session_update(current, key, self.session_order)
+        result, derived = timing.session_update(current, key, self.session_derived)
         if result is None:
             result = self.session_values
-            self.log(f"Experiment: {SESSION_NAMES[key]} {current[key]:g} does not fit the three others, put back.")
+            self.log(f"Experiment: {SESSION_NAMES[key]} {current[key]:g} is not possible, put back.")
         else:
-            order = [key] + [name for name in self.session_order if name != key] if key != "blocks" \
-                else self.session_order
-            self.session_order = [name for name in order if name != derived] + [derived]
+            self.session_derived = derived
             self.session_values = result
         for name, box in boxes.items():
             box.blockSignals(True)
@@ -655,7 +661,7 @@ class Console(QMainWindow):
         layer = self.layers["Experiment"]
         layer["curve"] = plot.plot()
         layer["texts"] = []
-        for _ in range(6):
+        for _ in range(40):
             text = pg.TextItem("", anchor=(0.5, 0.5))
             plot.addItem(text, ignoreBounds=True)
             layer["texts"].append(text)
@@ -663,36 +669,37 @@ class Console(QMainWindow):
         return frame
 
     def draw_experiment(self):
-        """ON / OFF square wave of the whole session, labelled while the blocks are wide enough."""
+        """ON / OFF square wave of the whole acquisition, labelled while the blocks are wide enough."""
         c = self.colors
         layer = self.layers["Experiment"]
-        on, off, blocks = self.duration.value(), self.rest.value(), round(self.blocks.value())
+        s = self.session_s()
+        on, off, blocks = s["on_s"], s["off_s"], round(self.blocks.value())
         for text in layer["texts"]:
             text.setText("")
-        if on <= 0:
-            layer["curve"].setData([], [])
-            self.plots["Experiment"].setXRange(0, 1, padding=0)
-            layer["note"].setPos(0.5, 0.6)
-            layer["note"].setText("Set the experiment T_on.", color=c["muted"])
-            self.label_plot("Experiment", "Time (s)", "Emission")
-            return
         layer["note"].setText("")
-        total = blocks * on + (blocks - 1) * off
-        end = total + (off if off > 0 and blocks > 1 else 0.25 * on)
+        unit = 60 if s["total_s"] >= 120 else 1
+        end = s["total_s"] / unit
         t, y = [-0.04 * end], [0]
         for k in range(blocks):
-            start = k * (on + off)
-            t += [start, start, start + on, start + on]
+            start = k * (on + off) / unit
+            t += [start, start, start + on / unit, start + on / unit]
             y += [0, 1, 1, 0]
         spans = []
         for k in range(min(blocks, len(layer["texts"]) // 2)):
-            start = k * (on + off)
-            spans.append((start + on / 2, on, f"T<sub>on</sub> {on:g} s", c["text"]))
-            if k < blocks - 1 and off > 0:
-                spans.append((start + on + off / 2, off, f"T<sub>off</sub> {off:g} s", c["muted"]))
+            start = k * (on + off) / unit
+            spans.append((start + on / unit / 2, on / unit, f"ON {self.on_tr.value():g} TR<br>{on:g} s", c["text"]))
+            if off > 0:
+                spans.append((start + (on + off / 2) / unit, off / unit, f"OFF {self.off_tr.value():g} TR<br>{off:g} s", c["muted"]))
         for (x, width, text, color), item in zip(spans, layer["texts"]):
             if width > 0.07 * end:
                 item.setHtml(f"<span style='color:{color}'>{text}</span>")
+                page = item.textItem.document()
+                option = page.defaultTextOption()
+                option.setAlignment(Qt.AlignHCenter)
+                page.setDefaultTextOption(option)
+                page.setTextWidth(-1)
+                page.setTextWidth(page.idealWidth())
+                item.updateTextPos()
                 item.setPos(x, 0.5)
         t.append(end)
         y.append(0)
@@ -701,8 +708,8 @@ class Console(QMainWindow):
         fill.setAlpha(60)
         layer["curve"].setData(t, y, pen=pg.mkPen(color, width=2), fillLevel=0, brush=fill)
         self.plots["Experiment"].setXRange(t[0], end * 1.02, padding=0)
-        sequence = "single block" if blocks == 1 else f"{blocks} blocks, {blocks * on:g} s of sonication"
-        self.label_plot("Experiment", "Time (s)", "Emission", sequence)
+        sequence = f"{blocks} block{'s' if blocks > 1 else ''}, {blocks * on / unit:g} {'min' if unit == 60 else 's'} of sonication"
+        self.label_plot("Experiment", f"Time ({'min' if unit == 60 else 's'})", "Emission", sequence)
 
     def build_log(self):
         """Footer with the last log line; clicking it opens the full log above."""
@@ -808,10 +815,12 @@ class Console(QMainWindow):
 
     def protocol(self):
         td = self.transducer()
+        s = self.session_s()
         return {
             "f0_mhz": td["f0_mhz"] or 0.0, "drive_v": self.drive.value(), "sensitivity_kpa_v": td["kpa_per_v"] or 0.0,
-            "prf_hz": self.prf.value(), "pulse_ms": self.pulse.value(), "duration_s": self.duration.value(),
-            "rest_s": self.rest.value(), "blocks": round(self.blocks.value()), "total_s": self.total.value(),
+            "prf_hz": self.prf.value(), "pulse_ms": self.pulse.value(), "duration_s": s["on_s"], "rest_s": s["off_s"],
+            "tr_s": self.tr.value(), "on_tr": round(self.on_tr.value()), "off_tr": round(self.off_tr.value()),
+            "blocks": round(self.blocks.value()), "total_s": s["total_s"],
             "margin_pct": self.margin(), "window": self.window_box.currentText(),
             "depth_cm": td["focal_mm"] / 10 if self.derate_box.isChecked() and td["focal_mm"] else 0.0,
         }
@@ -855,7 +864,7 @@ class Console(QMainWindow):
     def paint_fields(self, r):
         p = self.protocol()
         issues = {}
-        for box, key in ((self.prf, "prf_hz"), (self.pulse, "pulse_ms"), (self.duration, "duration_s")):
+        for box, key in ((self.prf, "prf_hz"), (self.pulse, "pulse_ms"), (self.tr, "tr_s")):
             if p[key] <= 0:
                 issues[box] = "Must be positive."
         if not issues and r["duty"] > 1:
@@ -979,7 +988,8 @@ class Console(QMainWindow):
 
     def block_at(self, elapsed):
         """Block index, whether it emits, and the time spent in its ON or OFF part, `elapsed` s into the session."""
-        on, off = self.duration.value(), self.rest.value()
+        s = self.session_s()
+        on, off = s["on_s"], s["off_s"]
         index = min(int(elapsed // (on + off)), round(self.blocks.value()) - 1)
         inside = elapsed - index * (on + off)
         return index, inside < on, inside if inside < on else inside - on
@@ -987,7 +997,7 @@ class Console(QMainWindow):
     def paint_status(self, elapsed=0.0):
         """Header pill, hidden at rest: countdown, shot progress, or why the last shot was refused or cut."""
         c = self.colors
-        total = self.total.value()
+        total = self.session_s()["total_s"]
         blocks = round(self.blocks.value())
         pulses = self.result["pulses"] if self.result else 0
         tone = PHASE_TONES[self.phase]
@@ -996,14 +1006,11 @@ class Console(QMainWindow):
             text, tip = f"Armed  {max(1, math.ceil(3 - elapsed))}", "Countdown before emission."
         elif self.phase == "FIRING":
             index, emitting, inside = self.block_at(elapsed)
-            if blocks == 1:
-                text = f"Firing  {elapsed:.0f} / {total:g} s"
-            else:
-                text = f"{'Block' if emitting else 'Rest'} {index + 1}/{blocks}  {inside:.0f} s"
+            text = f"{'Block' if emitting else 'Rest'} {index + 1}/{blocks}  {inside:.0f} s"
             if emitting:
                 tip = f"Pulse {min(int(inside * self.prf.value()) + 1, pulses)} / {pulses} of block {index + 1}."
             else:
-                tip = f"Rest after block {index + 1}, {self.rest.value() - inside:.0f} s left."
+                tip = f"Rest after block {index + 1}, {self.session_s()['off_s'] - inside:.0f} s left."
             tip += f"\nSession {elapsed:.0f} / {total:g} s."
             progress = min(elapsed / total, 1) if total else 1
             if not emitting:
@@ -1057,9 +1064,8 @@ class Console(QMainWindow):
         self.t0 = time.monotonic()
         self.phase = "ARMED"
         self.outcome = ""
-        blocks = round(self.blocks.value())
-        sequence = f"{self.duration.value():g} s" if blocks == 1 else \
-            f"{blocks} x {self.duration.value():g} s every {self.duration.value() + self.rest.value():g} s"
+        s = self.session_s()
+        sequence = f"{round(self.blocks.value())} x ({s['on_s']:g} s ON + {s['off_s']:g} s OFF), TR {self.tr.value():g} s"
         self.log(f"Armed: {self.drive.value():.2f} V, FDA max {self.result['v_threshold']:.2f} V, {sequence}.")
         self.paint_emission()
 
@@ -1137,7 +1143,7 @@ class Console(QMainWindow):
             self.log("Emission started (simulated).")
             self.paint_emission()
             return
-        total = self.total.value()
+        total = self.session_s()["total_s"]
         if elapsed >= total:
             self.firing = False
             self.emitting = False
@@ -1148,7 +1154,7 @@ class Console(QMainWindow):
             self.paint_emission()
             return
         index, emitting, _ = self.block_at(elapsed)
-        if emitting != self.emitting and round(self.blocks.value()) > 1:
+        if emitting != self.emitting:
             self.log(f"Block {index + 1} started." if emitting else f"Block {index + 1} done, rest.")
         self.emitting = emitting
         self.paint_status(elapsed)
