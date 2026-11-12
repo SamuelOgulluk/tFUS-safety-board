@@ -273,7 +273,7 @@ class Console(QMainWindow):
                f"Values come from {safety.TRANSDUCERS_FILE}: edit the file to change them.")
         frame = self.form("Transducer", [
             [("Frequency", reads["f0_mhz"], "Carrier frequency f0."),
-             ("Sensitivity", reads["kpa_per_v"], "Peak pressure at the focus in water per volt of drive.\n"
+             ("Sensitivity", reads["kpa_per_v"], "Peak pressure at the focus in water per peak volt at the transducer input.\n"
                                                  "Every limit is computed from it."),
              ("Focal length", reads["focal_mm"], "Focal distance. Information only."),
              ("Aperture", reads["aperture_mm"], "Aperture diameter. Information only.")],
@@ -451,8 +451,8 @@ class Console(QMainWindow):
                 ("T<sub>RF</sub>", self.pulse, " ms", "RF burst duration: one pulse."),
                 ("T<sub>gap</sub>", self.off, " ms", "Silence between two RF bursts."),
                 ("Duty cycle", self.duty, " %", "Duty cycle = T_RF / (T_RF + T_gap)."),
-                ("Window", self.window_box, "", "Envelope of each pulse. The FDA limits still assume a rectangular pulse."),
-                ("A<sub>pk</sub>", self.drive, " V", "Peak drive amplitude at the transducer.")):
+                ("Transducer voltage", self.drive, " V", "Peak voltage of the RF sine at the transducer input, on the 50 ohm cable "
+                 "after the amplifier.\nNot the generator amplitude: that one is multiplied by the amplifier gain.")):
             widget.setToolTip(hint)
             self.field_tips[widget] = hint
             widget.setProperty("compact", True)
@@ -568,7 +568,15 @@ class Console(QMainWindow):
         box = QVBoxLayout(frame)
         box.setContentsMargins(14, 10, 14, 12)
         box.setSpacing(6)
-        box.addWidget(label("Pulse shape", "section", tip="Planned drive envelope over 2.5 PRF periods."))
+        top = QHBoxLayout()
+        top.addWidget(label("Pulse shape", "section", tip="Planned envelope of the transducer voltage over 2.5 PRF periods."))
+        top.addStretch(1)
+        hint = "Envelope of each pulse. The FDA limits still assume a rectangular pulse."
+        self.window_box.setToolTip(hint)
+        self.window_box.setProperty("compact", True)
+        top.addWidget(label("Window", tip=hint))
+        top.addWidget(self.window_box)
+        box.addLayout(top)
         plot = self.make_plot("Shape")
         plot.setToolTip(TIPS["Shape"] + "\nMouse wheel: zoom in time.")
         plot.getPlotItem().setContentsMargins(4, 8, 10, 4)
@@ -624,7 +632,7 @@ class Console(QMainWindow):
             dims[2].show(False)
         dims[1].set(0, period * xs, 1.65 * reach * ys, f"PRI = {1000 * period:.4g} ms", c["text"], fill, center=True)
         plot.setLabel("bottom", f"Time ({xp}s)", **style)
-        plot.setLabel("left", "Drive (shape)" if shape_only else f"Drive ({yp}V)", **style)
+        plot.setLabel("left", "Voltage (shape)" if shape_only else f"Transducer voltage ({yp}V)", **style)
 
     def build_experiment(self):
         frame = card()
@@ -864,20 +872,20 @@ class Console(QMainWindow):
                 pmax = min(r["pmax_mpa"].values())
                 ratio = r["pressure_mpa"] / pmax
                 self.paint_readout(key, f"{r['pressure_mpa']:.3f}", self.level(ratio), ratio,
-                                   f"Peak pressure in water = pressure per volt x drive.\nMax allowed by the tightest limit "
+                                   f"Peak pressure in water = sensitivity x transducer voltage.\nMax allowed by the tightest limit "
                                    f"({self.limits['limits'][r['binding']]['label']}): {pmax:.3f} MPa.")
             else:
                 lim = self.limits["limits"][key]
                 ratio = r["ratio"][key]
                 self.paint_readout(key, fmt(r[key]), self.level(ratio), ratio,
                                    f"{FORMULAS[key]}\nLimit {lim['max']:g} {lim['unit']}.\n"
-                                   f"Max drive for this limit: {r['vmax'][key]:.2f} V.")
+                                   f"Max transducer voltage for this limit: {r['vmax'][key]:.2f} V.")
         if r["errors"] or not math.isfinite(r["v_threshold"]):
             self.drive_limit.setText("max -")
             self.drive_limit.setToolTip("Circuit threshold unknown: incomplete protocol or no pressure per volt.")
         else:
             self.drive_limit.setText(f"max {r['v_threshold']:.2f} V")
-            self.drive_limit.setToolTip(f"Circuit threshold = tightest drive limit "
+            self.drive_limit.setToolTip(f"Highest transducer voltage allowed: tightest limit "
                                         f"({self.limits['limits'][r['binding']]['label']}, {r['v_limit']:.2f} V) "
                                         f"minus the {self.margin():g} % margin.\nArming is refused above it.")
 
