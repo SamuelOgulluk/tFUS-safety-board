@@ -124,6 +124,7 @@ class Console(QMainWindow):
         self.mbn_clock = QTimer(self, interval=1000, timeout=self.poll_mbn)
         self.mbn_clock.start()
         self.apply_style()
+        self.side.setMinimumWidth(self.side.widget().minimumSizeHint().width() + 10)
         self.log(f"Console ready. {self.limits['source']}.")
         if transducer_error:
             self.log(f"{safety.TRANSDUCERS_FILE.name} unreadable ({transducer_error}): no transducer available.")
@@ -183,7 +184,7 @@ class Console(QMainWindow):
         page.setObjectName("page")
         row = QHBoxLayout(page)
         row.setContentsMargins(10, 10, 10, 10)
-        left = self.side_column([self.build_transducer(), self.build_exp(), self.build_limits()])
+        left = self.side = self.side_column([self.build_transducer(), self.build_exp(), self.build_limits()])
         graphs = QWidget()
         graphs.setObjectName("page")
         column = QVBoxLayout(graphs)
@@ -540,14 +541,14 @@ class Console(QMainWindow):
     def build_limits(self):
         frame = card("amber")
         grid = QGridLayout(frame)
-        grid.setContentsMargins(16, 10, 16, 10)
+        grid.setContentsMargins(14, 10, 12, 10)
         grid.setVerticalSpacing(3)
-        grid.setHorizontalSpacing(6)
+        grid.setHorizontalSpacing(4)
         tip = "Computed in free-field water from the pressure per volt and the transducer voltage. Bar: fraction of the limit."
-        grid.addWidget(label("FDA limits", "section", tip=tip), 0, 0, 1, 3)
+        grid.addWidget(label("FDA limits", "section", tip=tip), 0, 0, 1, 3, Qt.AlignLeft)
         self.derate_box = QCheckBox(f"{self.limits.get('derating_db_cm_mhz', 0.3):g} dB/cm/MHz")
         self.derate_box.toggled.connect(self.on_input)
-        grid.addWidget(self.derate_box, 0, 3, 1, 3, Qt.AlignRight)
+        grid.addWidget(self.derate_box, 0, 2, 1, 4, Qt.AlignRight)
         grid.setRowMinimumHeight(1, 4)
         self.readouts = {}
         self.max_buttons = {}
@@ -556,13 +557,16 @@ class Console(QMainWindow):
             lim = self.limits["limits"][key]
             unit = f" {lim['unit'].replace('cm2', 'cm²')}" if lim["unit"] else ""
             name = label(lim["label"])
+            name.setMinimumWidth(max(name.fontMetrics().horizontalAdvance(f"{item['label']}.3")
+                                     for item in self.limits["limits"].values()) + 2)
             value = label("-", bold=True)
             value.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
+            value.setMinimumWidth(value.fontMetrics().horizontalAdvance("0000") + 2)
             limit = label(f"/ {lim['max']:g}{unit}", "muted")
             gauge = Gauge()
             foot = label("", "muted", size=8)
             foot.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
-            foot.setMinimumWidth(30)
+            foot.setMinimumWidth(foot.fontMetrics().horizontalAdvance("100 %"))
             button = QPushButton("Max", clicked=lambda _, name=key: self.go_to_max(name))
             button.setProperty("role", "ghost")
             button.setProperty("scale", "tiny")
