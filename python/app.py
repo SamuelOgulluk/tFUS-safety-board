@@ -28,7 +28,7 @@ from widgets import AMBER, COLORS, GREEN, RED, TONES, Dimension, Gauge, Proporti
 FORMULAS = {"mi": "MI = p / sqrt(f0)", "isppa": "ISPPA = p² / (2 rho c)", "ispta": "ISPTA = ISPPA x duty cycle"}
 TIPS = {
     "Experiment": "Experiment design: ON blocks of pulsed sonication separated by OFF rests.",
-    "Shape": "Planned drive envelope, shaped by the pulse window.\nRed dashed: ± max voltage before a FDA limit is exceeded.",
+    "Shape": "Planned drive envelope, shaped by the Tukey window.\nRed dashed: ± max voltage before a FDA limit is exceeded.",
 }
 TITLES = {"Experiment": "Experiment"}
 SESSION_NAMES = {"tr_s": "TR", "on_tr": "TR on", "off_tr": "TR off", "blocks": "blocks", "acq_min": "acquisition"}
@@ -149,7 +149,7 @@ class Console(QMainWindow):
         for text, slot, tip in (("Import", self.import_shot, "Load shot parameters from a JSON file."),
                                 ("Export", self.export_shot, "Save the shot parameters to a JSON file.")):
             button = QPushButton(text, clicked=slot)
-            button.setToolTip(tip + "\nTransducer, single pulse, window, transducer voltage, derating and experiment.")
+            button.setToolTip(tip + "\nTransducer, single pulse, Tukey alpha, transducer voltage, derating and experiment.")
             button.setProperty("role", "ghost")
             button.setProperty("scale", "small")
             button.setFixedHeight(28)
@@ -447,16 +447,13 @@ class Console(QMainWindow):
         self.duty = self.linked_spin(self.on_pulse, "duty_pct", 10, 0, 100, 2)
         self.pulse_order = ["on_ms", "prf_hz"]
         self.drive = self.spin(0, 0, 1000, 2, 0.1)
-        self.window_box = QComboBox()
-        self.window_box.addItems(signals.WINDOWS)
-        self.window_box.currentIndexChanged.connect(self.on_input)
+        self.tukey = self.spin(0.5, 0, 1, 2, 0.05)
         frame = card("blue")
         row = QHBoxLayout(frame)
         row.setContentsMargins(12, 8, 12, 8)
         row.setSpacing(6)
         row.addWidget(label("Single pulse", "section", tip="PRF, T_RF, T_gap and duty cycle are linked: editing one "
                                                     "recomputes the others,\nkeeping the one edited just before."))
-        self.window_box.setSizeAdjustPolicy(QComboBox.AdjustToContents)
         linked = QFrame()
         linked.setObjectName("linked")
         linked.setToolTip("Linked: set any two, the other two are computed (shown in italics).")
@@ -603,11 +600,14 @@ class Console(QMainWindow):
         top = QHBoxLayout()
         top.addWidget(label("Pulse shape", "section", tip="Planned envelope of the transducer voltage over 2.5 PRF periods."))
         top.addStretch(1)
-        hint = "Envelope of each pulse. The FDA limits still assume a rectangular pulse."
-        self.window_box.setToolTip(hint)
-        self.window_box.setProperty("compact", True)
-        top.addWidget(label("Window", tip=hint))
-        top.addWidget(self.window_box)
+        hint = ("Tukey window of each pulse: alpha is the fraction of the pulse in cosine ramps,\n"
+                "0 = rectangular, 1 = Hann. The FDA limits still assume a rectangular pulse.")
+        self.tukey.setToolTip(hint)
+        self.field_tips[self.tukey] = hint
+        self.tukey.setProperty("compact", True)
+        self.tukey.setFixedWidth(self.tukey.fontMetrics().horizontalAdvance("0.000") + 22)
+        top.addWidget(label("Tukey α", tip=hint))
+        top.addWidget(self.tukey)
         box.addLayout(top)
         plot = self.make_plot("Shape")
         plot.setToolTip(TIPS["Shape"] + "\nMouse wheel: zoom in time.")
@@ -839,7 +839,7 @@ class Console(QMainWindow):
             "prf_hz": self.prf.value(), "pulse_ms": self.pulse.value(), "duration_s": s["on_s"], "rest_s": s["off_s"],
             "tr_s": self.tr.value(), "on_tr": round(self.on_tr.value()), "off_tr": round(self.off_tr.value()),
             "blocks": round(self.blocks.value()), "total_s": s["total_s"],
-            "margin_pct": self.margin(), "window": self.window_box.currentText(),
+            "margin_pct": self.margin(), "tukey": self.tukey.value(),
             "depth_cm": td["focal_mm"] / 10 if self.derate_box.isChecked() and td["focal_mm"] else 0.0,
         }
 
@@ -1131,7 +1131,7 @@ class Console(QMainWindow):
             "pulse_range": spec["xrange"],
             "pulse": [("PRF", f"{self.prf.value():g} Hz"), ("T<sub>RF</sub>", f"{self.pulse.value():g} ms"),
                       ("T<sub>gap</sub>", f"{self.off.value():g} ms"), ("Duty cycle", f"{self.duty.value():g} %"),
-                      ("Window", self.window_box.currentText())],
+                      ("Tukey α", f"{self.tukey.value():g}")],
             "blocks": (s["on_s"], s["off_s"], blocks, unit),
             "experiment": [("TR", f"{self.tr.value():g} s"),
                            ("ON", f"{self.on_tr.value():g} TR  ·  {s['on_s']:g} s"),
@@ -1147,7 +1147,7 @@ class Console(QMainWindow):
     def shot_params(self):
         td = self.transducer()
         return {"tfus_shot": 1, "transducer": td["name"], "prf_hz": self.prf.value(), "pulse_ms": self.pulse.value(),
-                "window": self.window_box.currentText(), "drive_v": self.drive.value(),
+                "tukey": self.tukey.value(), "drive_v": self.drive.value(),
                 "derated": self.derate_box.isChecked(), "tr_s": self.tr.value(), "on_tr": round(self.on_tr.value()),
                 "off_tr": round(self.off_tr.value()), "blocks": round(self.blocks.value())}
 
@@ -1195,15 +1195,16 @@ class Console(QMainWindow):
             self.paint_transducer()
         elif wanted:
             self.log(f"Import: transducer {wanted} is not in {safety.TRANSDUCERS_FILE.name}, kept {self.transducer()['name']}.")
-        index = self.window_box.findText(str(data.get("window", "")))
+        try:
+            alpha = min(max(float(data["tukey"]), 0.0), 1.0)
+        except (KeyError, TypeError, ValueError):
+            alpha = None
         boxes = [(box, pulse[key]) for key, box in self.pulse_boxes().items()] + \
             [(box, session[key]) for key, box in self.session_boxes().items()] + [(self.drive, values["drive_v"])] + \
-            ([(self.window_box, index)] if index >= 0 else []) + [(self.derate_box, bool(data.get("derated", False)))]
+            ([(self.tukey, alpha)] if alpha is not None else []) + [(self.derate_box, bool(data.get("derated", False)))]
         for box, value in boxes:
             box.blockSignals(True)
-            if isinstance(box, QComboBox):
-                box.setCurrentIndex(value)
-            elif isinstance(box, QCheckBox):
+            if isinstance(box, QCheckBox):
                 box.setChecked(value)
             else:
                 box.setValue(value)
