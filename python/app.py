@@ -467,6 +467,8 @@ class Console(QMainWindow):
                 target.addSpacing(8)
             target.addWidget(label(text, tip=hint))
             target.addWidget(widget)
+        self.drive_limit = label("", "muted")
+        row.addWidget(self.drive_limit)
         row.addStretch(1)
         self.pulse_hints = {key: self.field_tips[box] for key, box in self.pulse_boxes().items()}
         self.paint_pulse_links()
@@ -521,8 +523,7 @@ class Console(QMainWindow):
         grid.addWidget(label("FDA limits", "section", tip=tip), 0, 0, 1, 5)
         self.readouts = {}
         names = [("pressure", "Pressure", "MPa")] + \
-            [(key, self.limits["limits"][key]["label"], self.limits["limits"][key]["unit"]) for key in safety.KEYS] + \
-            [("drive", "Drive", "V")]
+            [(key, self.limits["limits"][key]["label"], self.limits["limits"][key]["unit"]) for key in safety.KEYS]
         for row, (key, title, unit) in enumerate(names, start=1):
             name = label(title)
             value = label("-", bold=True)
@@ -871,15 +872,14 @@ class Console(QMainWindow):
                 self.paint_readout(key, fmt(r[key]), self.level(ratio), ratio,
                                    f"{FORMULAS[key]}\nLimit {lim['max']:g} {lim['unit']}.\n"
                                    f"Max drive for this limit: {r['vmax'][key]:.2f} V.")
-        drive = self.drive.value()
-        if r["errors"]:
-            self.paint_readout("drive", f"{drive:.2f}", c["text"], None, "Circuit threshold unknown: incomplete protocol.")
+        if r["errors"] or not math.isfinite(r["v_threshold"]):
+            self.drive_limit.setText("max -")
+            self.drive_limit.setToolTip("Circuit threshold unknown: incomplete protocol or no pressure per volt.")
         else:
-            ratio = drive / r["v_threshold"]
-            self.paint_readout("drive", f"{drive:.2f}", RED if ratio > 1 else self.level(ratio), ratio,
-                               f"Circuit threshold {r['v_threshold']:.2f} V = tightest drive limit "
-                               f"({self.limits['limits'][r['binding']]['label']}, {r['v_limit']:.2f} V) "
-                               f"minus the {self.margin():g} % margin.")
+            self.drive_limit.setText(f"max {r['v_threshold']:.2f} V")
+            self.drive_limit.setToolTip(f"Circuit threshold = tightest drive limit "
+                                        f"({self.limits['limits'][r['binding']]['label']}, {r['v_limit']:.2f} V) "
+                                        f"minus the {self.margin():g} % margin.\nArming is refused above it.")
 
     def paint_readout(self, key, text, color, ratio, tip):
         row = self.readouts[key]
