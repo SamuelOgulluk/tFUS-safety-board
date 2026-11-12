@@ -144,7 +144,7 @@ class BoardPanel(QWidget):
         return values
 
     def build_link(self):
-        frame = card()
+        frame = card("sky")
         layout = self.box(frame, "Safety board link", "USART2 through the ST-LINK virtual COM port, 115200 8N1.")
         row = QHBoxLayout()
         row.setSpacing(6)
@@ -175,7 +175,7 @@ class BoardPanel(QWidget):
         return frame
 
     def build_board(self):
-        frame = card()
+        frame = card("lavender")
         layout = self.box(frame, "Board state")
         self.state_badge = label("OFFLINE", bold=True, size=12)
         self.state_badge.setAlignment(Qt.AlignCenter)
@@ -202,7 +202,7 @@ class BoardPanel(QWidget):
         return frame
 
     def build_inputs(self):
-        frame = card()
+        frame = card("mint")
         layout = self.box(frame, "Inputs", "Logic inputs read by the MCU at each status frame.")
         grid = QGridLayout()
         grid.setHorizontalSpacing(8)
@@ -223,7 +223,7 @@ class BoardPanel(QWidget):
         return frame
 
     def build_faults(self):
-        frame = card()
+        frame = card("peach")
         layout = self.box(frame, "Faults", "Red: latched now. Amber: seen since connecting. Faults latch until CLEAR.")
         grid = QGridLayout()
         grid.setHorizontalSpacing(8)
@@ -248,7 +248,7 @@ class BoardPanel(QWidget):
         return frame
 
     def build_channels(self):
-        frame = card()
+        frame = card("butter")
         layout = self.box(frame, "MCP3208 monitor ADC", "External 12-bit ADC, 3.000 V reference, read by the MCU.")
         grid = QGridLayout()
         grid.setHorizontalSpacing(14)
@@ -276,7 +276,7 @@ class BoardPanel(QWidget):
         return frame
 
     def build_power(self):
-        frame = card()
+        frame = card("rose")
         layout = self.box(frame, "Firmware power estimate", "Values computed on the board from its calibration profile.")
         self.power_values = self.pairs(layout, [
             ("rms0", "Forward J1", "RMS upper bound, internal ADC PA0."),

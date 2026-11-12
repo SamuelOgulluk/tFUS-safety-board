@@ -350,8 +350,8 @@ class SimBoard:
             elif self.state not in (0, 6):
                 if phase == "ARMED":
                     self.configured, self.state = True, 4
-                elif phase == "FIRING" and self.state == 4:
-                    self.state = 5
+                elif phase == "FIRING" and self.state in (1, 4):
+                    self.configured, self.state = True, 5
                 elif self.state in (4, 5):
                     self.configured, self.state = False, 1
             self.last_phase = phase

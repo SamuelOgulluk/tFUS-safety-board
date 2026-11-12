@@ -172,7 +172,7 @@ def test_simulator():
     link.scene = {**link.scene, "phase": "CUT"}
     sim.step(time.monotonic())
     assert sim.state == 1 and sim.faults == 0
-    for phase in ("STANDBY", "ARMED", "FIRING"):
+    for phase in ("STANDBY", "FIRING"):
         link.scene = {**link.scene, "phase": phase}
         sim.step(time.monotonic())
     assert exchange(sim, board.STOP, 5)["ok"] and exchange(sim, board.ESTOP, 5)["ok"]

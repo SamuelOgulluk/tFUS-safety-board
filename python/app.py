@@ -10,7 +10,7 @@ from datetime import datetime
 from PySide6.QtCore import QFileSystemWatcher, Qt, QTimer, QUrl
 from PySide6.QtGui import QColor, QDesktopServices, QKeySequence, QShortcut, QWindow
 from PySide6.QtWidgets import (
-    QApplication, QCheckBox, QComboBox, QDoubleSpinBox, QFrame, QGridLayout, QHBoxLayout,
+    QApplication, QCheckBox, QComboBox, QDoubleSpinBox, QFileDialog, QFrame, QGridLayout, QHBoxLayout,
     QLabel, QMainWindow, QMessageBox, QPlainTextEdit, QPushButton, QScrollArea, QSizePolicy, QSplitter, QStackedWidget,
     QTabBar, QVBoxLayout, QWidget,
 )
@@ -22,7 +22,7 @@ import safety
 import timing
 from board_view import BoardPanel
 import signals
-from widgets import AMBER, COLORS, RED, Dimension, Gauge, ProportionalSplitter, card, fmt, font, label, number_box, repolish, tint
+from widgets import AMBER, COLORS, GREEN, RED, TONES, Dimension, Gauge, ProportionalSplitter, card, fmt, font, label, number_box, repolish, tint
 
 FORMULAS = {"mi": "MI = p / sqrt(f0)", "isppa": "ISPPA = p² / (2 rho c)", "ispta": "ISPTA = ISPPA x duty cycle"}
 TIPS = {
@@ -31,7 +31,9 @@ TIPS = {
 }
 TITLES = {"Experiment": "Experiment"}
 SESSION_NAMES = {"tr_s": "TR", "on_tr": "TR on", "off_tr": "TR off", "blocks": "blocks", "acq_min": "acquisition"}
-PHASE_TONES = {"STANDBY": "info", "ARMED": "warn", "FIRING": "ok", "DONE": "info", "CUT": "bad"}
+PHASE_TONES = {"STANDBY": "info", "FIRING": "ok", "DONE": "info", "CUT": "bad"}
+SHOT_KEYS = ("prf_hz", "pulse_ms", "drive_v", "tr_s", "on_tr", "off_tr", "blocks")
+SHOT_FOLDER = safety.ROOT / "protocols"
 
 
 def finite(value):
@@ -54,7 +56,6 @@ class Console(QMainWindow):
         self.bridge = mbn.MbnBridge()
         self.colors = COLORS
         self.result = None
-        self.counting = False
         self.firing = False
         self.emitting = False
         self.phase = "STANDBY"
@@ -144,13 +145,24 @@ class Console(QMainWindow):
         self.phase_label.setMinimumWidth(150)
         self.phase_label.hide()
         row.addWidget(self.phase_label)
-        arm = QPushButton("Arm", clicked=self.arm)
-        arm.setToolTip("3 s countdown, then the experiment blocks.\nRefused if the transducer voltage exceeds the FDA max.")
+        for text, slot, tip in (("Import", self.import_shot, "Load shot parameters from a JSON file."),
+                                ("Export", self.export_shot, "Save the shot parameters to a JSON file.")):
+            button = QPushButton(text, clicked=slot)
+            button.setToolTip(tip + "\nTransducer, single pulse, window, transducer voltage, derating and experiment.")
+            button.setProperty("role", "ghost")
+            button.setProperty("size", "small")
+            button.setFixedHeight(28)
+            row.addWidget(button)
+        row.addSpacing(6)
+        start = QPushButton("Start", clicked=self.start)
+        start.setProperty("role", "go")
+        start.setToolTip("Shows the shot and its FDA values, then starts on confirmation.\n"
+                         "Refused if the transducer voltage exceeds the FDA max.")
         stop = QPushButton("Stop", clicked=self.disarm)
         stop.setToolTip("Stops the console emission.\n"
                         "The safety board is not commanded: use EMERGENCY STOP for a hardware stop.")
         stop.setProperty("role", "danger")
-        for button in (arm, stop):
+        for button in (start, stop):
             button.setFixedSize(76, 28)
             row.addWidget(button)
         row.addSpacing(6)
@@ -232,9 +244,9 @@ class Console(QMainWindow):
         widget.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
         return widget
 
-    def form(self, title, columns, tip="", head=(), width=100):
+    def form(self, title, columns, tip="", head=(), width=100, tone=""):
         """Card with a section title, full-width rows, then label / field rows in side-by-side columns."""
-        frame = card()
+        frame = card(tone)
         grid = QGridLayout(frame)
         grid.setContentsMargins(16, 10, 16, 10)
         grid.setVerticalSpacing(6)
@@ -277,7 +289,7 @@ class Console(QMainWindow):
                                                  "Every limit is computed from it."),
              ("Focal length", reads["focal_mm"], "Focal distance: depth of the optional FDA derating."),
              ("Aperture", reads["aperture_mm"], "Aperture diameter. Information only.")],
-        ], tip, head=[("Name", self.probe, f"Transducers of {safety.TRANSDUCERS_FILE.name}.\n"
+        ], tip, tone="lavender", head=[("Name", self.probe, f"Transducers of {safety.TRANSDUCERS_FILE.name}.\n"
                                            "Only the choice is made here: edit the file to change the values.")])
         self.fill_probes("")
         return frame
@@ -352,7 +364,7 @@ class Console(QMainWindow):
         self.acq = self.linked_spin(self.on_session, "acq_min", 5, 0, 10000, 2)
         self.session_derived = "acq_min"
         self.session_values = {"tr_s": 2, "on_tr": 15, "off_tr": 15, "blocks": 5, "acq_min": 5}
-        frame = card()
+        frame = card("mint")
         column = QVBoxLayout(frame)
         column.setContentsMargins(16, 10, 16, 10)
         column.setSpacing(6)
@@ -437,11 +449,11 @@ class Console(QMainWindow):
         self.window_box = QComboBox()
         self.window_box.addItems(signals.WINDOWS)
         self.window_box.currentIndexChanged.connect(self.on_input)
-        frame = card()
+        frame = card("sky")
         row = QHBoxLayout(frame)
         row.setContentsMargins(12, 8, 12, 8)
         row.setSpacing(6)
-        row.addWidget(label("Pulse", "section", tip="PRF, T_RF, T_gap and duty cycle are linked: editing one "
+        row.addWidget(label("Single pulse", "section", tip="PRF, T_RF, T_gap and duty cycle are linked: editing one "
                                                     "recomputes the others,\nkeeping the one edited just before."))
         self.window_box.setSizeAdjustPolicy(QComboBox.AdjustToContents)
         linked = QFrame()
@@ -520,7 +532,7 @@ class Console(QMainWindow):
         self.on_input()
 
     def build_limits(self):
-        frame = card()
+        frame = card("peach")
         grid = QGridLayout(frame)
         grid.setContentsMargins(16, 10, 16, 10)
         grid.setVerticalSpacing(7)
@@ -578,7 +590,7 @@ class Console(QMainWindow):
         return plot
 
     def build_shape(self):
-        frame = card()
+        frame = card("butter")
         box = QVBoxLayout(frame)
         box.setContentsMargins(14, 10, 14, 12)
         box.setSpacing(6)
@@ -649,7 +661,7 @@ class Console(QMainWindow):
         plot.setLabel("left", "Voltage (shape)" if shape_only else f"Transducer voltage ({yp}V)", **style)
 
     def build_experiment(self):
-        frame = card()
+        frame = card("rose")
         box = QVBoxLayout(frame)
         box.setContentsMargins(14, 10, 14, 12)
         box.setSpacing(8)
@@ -832,7 +844,7 @@ class Console(QMainWindow):
 
     def on_input(self):
         self.refused = False
-        if self.counting or self.firing:
+        if self.firing:
             self.cutoff("Protocol changed during emission")
         else:
             if self.phase in ("DONE", "CUT"):
@@ -920,7 +932,7 @@ class Console(QMainWindow):
                   f"reaches its limit at {r['v_limit']:.3f} V."
             if self.margin():
                 tip += f"\nMinus the {self.margin():g} % margin of fda_limits.json."
-            self.drive_limit.setToolTip(tip + "\nArming is refused above it.")
+            self.drive_limit.setToolTip(tip + "\nStart is refused above it.")
 
     def paint_readout(self, key, text, color, ratio, tip):
         row = self.readouts[key]
@@ -995,16 +1007,14 @@ class Console(QMainWindow):
         return index, inside < on, inside if inside < on else inside - on
 
     def paint_status(self, elapsed=0.0):
-        """Header pill, hidden at rest: countdown, shot progress, or why the last shot was refused or cut."""
+        """Header pill, hidden at rest: shot progress, or why the last shot was refused or cut."""
         c = self.colors
         total = self.session_s()["total_s"]
         blocks = round(self.blocks.value())
         pulses = self.result["pulses"] if self.result else 0
         tone = PHASE_TONES[self.phase]
         progress = None
-        if self.phase == "ARMED":
-            text, tip = f"Armed  {max(1, math.ceil(3 - elapsed))}", "Countdown before emission."
-        elif self.phase == "FIRING":
+        if self.phase == "FIRING":
             index, emitting, inside = self.block_at(elapsed)
             text = f"{'Block' if emitting else 'Rest'} {index + 1}/{blocks}  {inside:.0f} s"
             if emitting:
@@ -1048,29 +1058,149 @@ class Console(QMainWindow):
             return r["failures"][0]
         return self.board.arm_block()
 
-    def arm(self):
-        if self.counting or self.firing:
+    def start(self):
+        if self.firing:
             return
         reason = self.arm_block()
         if reason:
             self.phase = "STANDBY"
             self.refused = True
             self.note = reason
-            self.log("Arming refused: " + reason)
+            self.log("Start refused: " + reason)
             self.paint_emission()
             return
+        if not self.confirm_shot():
+            self.log("Start cancelled.")
+            return
         self.refused = False
-        self.counting = True
+        self.firing = True
+        self.emitting = True
         self.t0 = time.monotonic()
-        self.phase = "ARMED"
+        self.phase = "FIRING"
         self.outcome = ""
         s = self.session_s()
-        sequence = f"{round(self.blocks.value())} x ({s['on_s']:g} s ON + {s['off_s']:g} s OFF), TR {self.tr.value():g} s"
-        self.log(f"Armed: {self.drive.value():.2f} V, FDA max {self.result['v_threshold']:.2f} V, {sequence}.")
+        self.log(f"Started (simulated): {self.drive.value():.2f} V, FDA max {self.result['v_threshold']:.2f} V, "
+                 f"{round(self.blocks.value())} x ({s['on_s']:g} s ON + {s['off_s']:g} s OFF), TR {self.tr.value():g} s.")
         self.paint_emission()
 
+    def shot_summary(self):
+        """HTML table of the shot and of its FDA values, for the start confirmation."""
+        r, td, s = self.result, self.transducer(), self.session_s()
+        lim = self.limits["limits"]
+        derated = r["derating"] < 1
+        alpha = self.limits.get("derating_db_cm_mhz", 0.3)
+        blocks = round(self.blocks.value())
+        rows = [
+            ("Transducer", f"{td['name']}, {td['f0_mhz']:g} MHz"),
+            ("Sensitivity", f"{td['kpa_per_v']:g} kPa/V" + ("" if td["measured"] else " (datasheet value)")),
+            ("Single pulse", f"PRF {self.prf.value():g} Hz, T<sub>RF</sub> {self.pulse.value():g} ms, "
+                             f"duty cycle {self.duty.value():g} %"),
+            ("Window", self.window_box.currentText()),
+            ("Transducer voltage", f"{self.drive.value():.2f} V (FDA max {r['v_threshold']:.2f} V), "
+                                   f"{r['pressure_mpa']:.3f} MPa in water"),
+            ("Experiment", f"{blocks} x ({self.on_tr.value():g} TR ON + {self.off_tr.value():g} TR OFF), "
+                           f"TR {self.tr.value():g} s"),
+            ("Duration", f"{self.acq.value():g} min, {blocks * s['on_s']:g} s of sonication, "
+                         f"{r['pulses']} pulses per block"),
+            ("FDA", f"Derated {alpha:g} dB/cm/MHz at {td['focal_mm']:g} mm" if derated else "In water, not derated"),
+        ]
+        for key in safety.KEYS:
+            name = lim[key]["label"] + (".3" if derated and key != "mi" else "")
+            unit = lim[key]["unit"].replace("cm2", "cm²")
+            unit = f" {unit}" if unit else ""
+            rows.append((name, f"{fmt(r[key])}{unit} / {lim[key]['max']:g}{unit} ({100 * r['ratio'][key]:.0f} %)"))
+        cells = "".join(f"<tr><td style='padding-right:14px'><b>{name}</b></td><td>{value}</td></tr>" for name, value in rows)
+        return f"<table cellspacing='3'>{cells}</table>"
+
+    def confirm_shot(self):
+        box = QMessageBox(QMessageBox.Question, "Start the shot", "<b>Are you sure you want to fire this shot?</b>",
+                          parent=self)
+        box.setInformativeText(self.shot_summary() + "<p>Simulated emission: no RF is sent to the amplifier.</p>")
+        go = box.addButton("Start", QMessageBox.AcceptRole)
+        cancel = box.addButton("Cancel", QMessageBox.RejectRole)
+        go.setProperty("role", "go")
+        cancel.setProperty("role", "ghost")
+        for button in (go, cancel):
+            repolish(button)
+        box.setDefaultButton(cancel)
+        box.setEscapeButton(cancel)
+        box.exec()
+        return box.clickedButton() is go
+
+    def shot_params(self):
+        td = self.transducer()
+        return {"tfus_shot": 1, "transducer": td["name"], "prf_hz": self.prf.value(), "pulse_ms": self.pulse.value(),
+                "window": self.window_box.currentText(), "drive_v": self.drive.value(),
+                "derated": self.derate_box.isChecked(), "tr_s": self.tr.value(), "on_tr": round(self.on_tr.value()),
+                "off_tr": round(self.off_tr.value()), "blocks": round(self.blocks.value())}
+
+    def export_shot(self):
+        try:
+            SHOT_FOLDER.mkdir(exist_ok=True)
+        except OSError:
+            pass
+        name = QFileDialog.getSaveFileName(self, "Export shot parameters", str(SHOT_FOLDER / f"shot_{datetime.now():%Y%m%d_%H%M%S}.json"),
+                                           "Shot parameters (*.json)")[0]
+        if not name:
+            return
+        try:
+            with open(name, "w", encoding="utf-8") as handle:
+                json.dump(self.shot_params(), handle, indent=2)
+        except OSError as error:
+            self.log(f"Shot parameters not saved ({error}).")
+            return
+        self.log(f"Shot parameters exported to {name}")
+
+    def import_shot(self):
+        name = QFileDialog.getOpenFileName(self, "Import shot parameters", str(SHOT_FOLDER if SHOT_FOLDER.exists() else safety.ROOT),
+                                           "Shot parameters (*.json)")[0]
+        if not name:
+            return
+        try:
+            with open(name, encoding="utf-8") as handle:
+                data = json.load(handle)
+            values = {key: float(data[key]) for key in SHOT_KEYS}
+        except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
+            self.log(f"Import failed, {name} is not a shot file ({error}).")
+            return
+        pulse = timing.solve(("prf_hz", values["prf_hz"]), ("on_ms", values["pulse_ms"]))
+        session = timing.session_update({"tr_s": values["tr_s"], "on_tr": values["on_tr"], "off_tr": values["off_tr"],
+                                         "blocks": values["blocks"], "acq_min": 0}, "blocks", "acq_min")[0]
+        if pulse is None or session is None or values["drive_v"] < 0:
+            self.log(f"Import failed, inconsistent values in {name}.")
+            return
+        names = [item["name"] for item in self.transducers]
+        wanted = str(data.get("transducer", ""))
+        if wanted in names:
+            self.probe.blockSignals(True)
+            self.probe.setCurrentIndex(names.index(wanted))
+            self.probe.blockSignals(False)
+            self.paint_transducer()
+        elif wanted:
+            self.log(f"Import: transducer {wanted} is not in {safety.TRANSDUCERS_FILE.name}, kept {self.transducer()['name']}.")
+        index = self.window_box.findText(str(data.get("window", "")))
+        boxes = [(box, pulse[key]) for key, box in self.pulse_boxes().items()] + \
+            [(box, session[key]) for key, box in self.session_boxes().items()] + [(self.drive, values["drive_v"])] + \
+            ([(self.window_box, index)] if index >= 0 else []) + [(self.derate_box, bool(data.get("derated", False)))]
+        for box, value in boxes:
+            box.blockSignals(True)
+            if isinstance(box, QComboBox):
+                box.setCurrentIndex(value)
+            elif isinstance(box, QCheckBox):
+                box.setChecked(value)
+            else:
+                box.setValue(value)
+            box.blockSignals(False)
+        self.pulse_order = ["on_ms", "prf_hz"]
+        self.session_derived = "acq_min"
+        self.session_values = session
+        self.paint_pulse_links()
+        self.paint_session_links()
+        self.on_input()
+        self.log(f"Shot parameters imported from {name}")
+
     def disarm(self):
-        if self.counting or self.firing:
+        if self.firing:
             self.cutoff("Stopped by the operator")
             return
         self.phase = "STANDBY"
@@ -1080,7 +1210,7 @@ class Console(QMainWindow):
     def emergency(self):
         """Cut at once (firmware STOP, then the console), and only then ask whether to latch the board."""
         sent = self.board.emergency()
-        if self.counting or self.firing:
+        if self.firing:
             self.cutoff("Emergency stop" + ("" if sent else " (safety board not connected)"))
         if self.confirming:
             return
@@ -1114,7 +1244,6 @@ class Console(QMainWindow):
             self.confirming = False
 
     def cutoff(self, why):
-        self.counting = False
         self.firing = False
         self.emitting = False
         self.phase = "CUT"
@@ -1124,25 +1253,13 @@ class Console(QMainWindow):
         self.paint_emission()
 
     def on_tick(self):
-        if not (self.counting or self.firing):
+        if not self.firing:
             return
         reason = self.arm_block()
         if reason:
             self.cutoff(reason)
             return
         elapsed = time.monotonic() - self.t0
-        if self.counting:
-            if elapsed < 3:
-                self.paint_status(elapsed)
-                return
-            self.counting = False
-            self.firing = True
-            self.emitting = True
-            self.t0 = time.monotonic()
-            self.phase = "FIRING"
-            self.log("Emission started (simulated).")
-            self.paint_emission()
-            return
         total = self.session_s()["total_s"]
         if elapsed >= total:
             self.firing = False
@@ -1263,10 +1380,14 @@ class Console(QMainWindow):
 
     def apply_style(self):
         c = self.colors
+        tones = "\n".join(f"QFrame#card[tone=\"{name}\"] {{ background: {fill}; border: 1px solid {edge}; }}\n"
+                          f"QFrame#card[tone=\"{name}\"] QLabel[role=\"section\"] {{ color: {title}; }}"
+                          for name, (fill, edge, title) in TONES.items())
         self.setStyleSheet(f"""
             QMainWindow, QWidget#page {{ background: {c['page']}; }}
             QFrame#header {{ background: {c['card']}; border: none; border-bottom: 1px solid {c['border']}; }}
             QFrame#card {{ background: {c['card']}; border: 1px solid {c['border']}; border-radius: 8px; }}
+            {tones}
             QFrame#footer {{ background: {c['card']}; border: none; border-top: 1px solid {c['border']}; }}
             QFrame#logpanel {{ background: {c['card']}; border: 1px solid {c['border']}; border-radius: 8px; }}
             QFrame#rule {{ background: {c['rule']}; border: none; }}
@@ -1278,6 +1399,8 @@ class Console(QMainWindow):
             QPushButton:hover {{ background: {c['info_fg']}; }}
             QPushButton[role="ghost"] {{ background: {c['card']}; color: {c['text']}; border: 1px solid {c['border']}; }}
             QPushButton[role="ghost"]:hover {{ background: {c['hover']}; }}
+            QPushButton[role="go"] {{ background: {GREEN}; color: white; }}
+            QPushButton[role="go"]:hover {{ background: #15803d; }}
             QPushButton[role="danger"] {{ background: {RED}; color: white; }}
             QPushButton[role="danger"]:hover {{ background: #b91c1c; }}
             QPushButton[size="small"] {{ padding: 3px 10px; font-weight: normal; }}

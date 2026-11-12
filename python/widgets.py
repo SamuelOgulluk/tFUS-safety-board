@@ -12,6 +12,9 @@ COLORS = {"page": "#97a3b5", "card": "#f8fafc", "border": "#4a5668", "text": "#0
           "measured": "#e04f00", "grid": 0.45, "section": "#1e3a8a", "plot": "#ffffff", "rule": "#9aa5b5",
           "ok_bg": "#d3f0dd", "ok_fg": "#14532d", "bad_bg": "#fcd9d9", "bad_fg": "#991b1b",
           "warn_bg": "#fde6b0", "warn_fg": "#7c3a03", "info_bg": "#d6e2fb", "info_fg": "#1e40af"}
+TONES = {"lavender": ("#efe9ff", "#9b87d9", "#5b3fb0"), "mint": ("#e2f6ec", "#6cbf95", "#1d7a4f"),
+         "peach": ("#ffece0", "#e3a074", "#a4511c"), "sky": ("#e3f1fd", "#79acdf", "#1f5f9e"),
+         "butter": ("#fff7d6", "#d9bf5c", "#86680a"), "rose": ("#fde8f1", "#dc8ab0", "#9c3768")}
 RED = "#dc2626"
 AMBER = "#d97706"
 GREEN = "#16a34a"
@@ -103,9 +106,11 @@ def label(text="", role="text", bold=False, size=None, tip=""):
     return widget
 
 
-def card():
+def card(tone=""):
+    """Rounded panel; `tone` picks its pastel colours in TONES."""
     frame = QFrame()
     frame.setObjectName("card")
+    frame.setProperty("tone", tone)
     return frame
 
 
