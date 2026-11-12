@@ -66,23 +66,15 @@ def font(size, bold=False, mono=False):
     return item
 
 
-def number_box():
-    """Spin box whose arrows the stylesheet shrinks to nothing: NoButtons empties the text field in Qt 6.12."""
-    box = QDoubleSpinBox()
-    box.setLocale(QLocale.c())
-    box.setAlignment(Qt.AlignRight)
-    box.lineEdit().setTextMargins(0, 0, 3, 0)
-    return box
-
-
 class UnitBox(QDoubleSpinBox):
-    """Value kept in a base unit, shown with the unit of `units` that keeps it between 1 and 999; the wheel steps the leading digit."""
+    """Value kept in a base unit, shown in the unit of `units` that keeps it from 1 to 999; the wheel steps the leading digit and never reaches 0."""
 
-    def __init__(self, units, floor, zero=False):
+    def __init__(self, units=((1, ""),), floor=1e-3, whole=False):
         super().__init__()
         self.units = sorted(units)
         self.floor = floor
-        self.zero = zero
+        self.whole = whole
+        self.stepper = None
         self.setLocale(QLocale.c())
         self.setAlignment(Qt.AlignRight)
         self.lineEdit().setTextMargins(0, 0, 3, 0)
@@ -96,7 +88,12 @@ class UnitBox(QDoubleSpinBox):
 
     def textFromValue(self, value):
         factor, suffix = self.unit(value)
-        return f"{value / factor:.4g}{suffix}"
+        shown = value / factor
+        digits = max(0, 3 - math.floor(math.log10(abs(shown)))) if shown else 0
+        number = f"{shown:.{digits}f}"
+        if "." in number:
+            number = number.rstrip("0").rstrip(".")
+        return number + suffix
 
     def parse(self, text):
         match = re.fullmatch(r"\s*([0-9]*\.?[0-9]*)\s*([^\s0-9.]*)\s*", text)
@@ -105,7 +102,8 @@ class UnitBox(QDoubleSpinBox):
         suffixes = {suffix.strip(): factor for factor, suffix in self.units}
         if match.group(2) and match.group(2) not in suffixes:
             return None, any(name.startswith(match.group(2)) for name in suffixes)
-        return float(match.group(1)) * suffixes.get(match.group(2), self.unit(self.value())[0]), True
+        value = float(match.group(1)) * suffixes.get(match.group(2), self.unit(self.value())[0])
+        return (round(value) if self.whole else value), True
 
     def valueFromText(self, text):
         value = self.parse(text)[0]
@@ -120,24 +118,29 @@ class UnitBox(QDoubleSpinBox):
     def stepBy(self, steps):
         fine = bool(QApplication.keyboardModifiers() & Qt.ControlModifier)
         if fine and abs(steps) >= 10:
-            steps //= 10
+            steps = int(steps / 10)
+        if self.stepper:
+            self.stepper(steps)
+            return
         value = self.value()
         for _ in range(abs(steps)):
-            if steps > 0:
-                value = self.floor if value < self.floor else self.next(value, 1, fine)
-            elif value <= self.floor * (1 + 1e-9):
-                value = self.minimum() if self.zero else self.floor
-            else:
-                value = max(self.floor, self.next(value, -1, fine))
-        self.setValue(min(max(value, self.minimum()), self.maximum()))
+            if steps > 0 and value < self.floor * (1 - 1e-9):
+                value = self.floor
+                continue
+            if steps < 0 and value <= self.floor * (1 + 1e-9):
+                continue
+            factor = self.unit(value)[0]
+            value = max(self.floor, self.next(value / factor, 1 if steps > 0 else -1, fine) * factor)
+        self.setValue(min(max(round(value) if self.whole else value, self.minimum()), self.maximum()))
 
-    @staticmethod
-    def next(value, direction, fine):
-        """Next multiple of the leading digit's decade, or of the decade below when `fine`."""
-        decade = 10 ** math.floor(math.log10(value * (1 - 1e-9 if direction < 0 else 1)))
+    def next(self, shown, direction, fine):
+        """Next multiple of the leading digit's decade, or of the decade below when `fine`, in the shown unit."""
+        decade = 10 ** math.floor(math.log10(shown * (1 - 1e-9 if direction < 0 else 1)))
         if fine:
             decade /= 10
-        count = value / decade
+        if self.whole:
+            decade = max(decade, 1)
+        count = shown / decade
         return (math.floor(count + 1e-6) + 1 if direction > 0 else math.ceil(count - 1e-6) - 1) * decade
 
 

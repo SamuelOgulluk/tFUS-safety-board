@@ -23,7 +23,7 @@ import timing
 from board_view import BoardPanel
 import shot_dialog
 import signals
-from widgets import AMBER, COLORS, GREEN, PARAMS, RED, TONES, Dimension, Gauge, ProportionalSplitter, UnitBox, card, fmt, font, label, mix, number_box, repolish, tint
+from widgets import AMBER, COLORS, GREEN, PARAMS, RED, TONES, Dimension, Gauge, ProportionalSplitter, UnitBox, card, fmt, font, label, mix, repolish, tint
 
 FORMULAS = {"mi": "MI = p / sqrt(f0)", "isppa": "ISPPA = p² / (2 rho c)", "ispta": "ISPTA = ISPPA x duty cycle"}
 TIPS = {
@@ -33,6 +33,7 @@ TIPS = {
 TITLES = {"Experiment": "Experiment"}
 SESSION_NAMES = {"tr_s": "TR", "on_tr": "TR on", "off_tr": "TR off", "blocks": "blocks", "acq_min": "acquisition"}
 PHASE_TONES = {"STANDBY": "info", "FIRING": "ok", "DONE": "info", "CUT": "bad"}
+WHEEL = "\nMouse wheel or arrows: leading digit, with Ctrl: next digit. The unit follows the value; type 0 for zero."
 SHOT_KEYS = ("prf_hz", "pulse_ms", "drive_v", "tr_s", "on_tr", "off_tr", "blocks")
 SHOT_FOLDER = safety.ROOT / "protocols"
 
@@ -232,13 +233,11 @@ class Console(QMainWindow):
         scroll.setMinimumWidth(inner.minimumSizeHint().width() + 10)
         return scroll
 
-    def spin(self, value, low, high, decimals, step):
-        box = number_box()
+    def spin(self, value, low, high, box):
         box.setRange(low, high)
-        box.setDecimals(decimals)
-        box.setSingleStep(step)
         box.setValue(value)
         box.valueChanged.connect(self.on_input)
+        box.setToolTip(WHEEL)
         return box
 
     def read(self):
@@ -359,11 +358,12 @@ class Console(QMainWindow):
         self.on_input()
 
     def build_exp(self):
-        self.tr = self.linked_spin(self.on_session, "tr_s", 2, 0.1, 60, 2)
-        self.on_tr = self.linked_spin(self.on_session, "on_tr", 15, 1, 10000, 0)
-        self.off_tr = self.linked_spin(self.on_session, "off_tr", 15, 0, 10000, 0)
-        self.blocks = self.linked_spin(self.on_session, "blocks", 5, 1, 1000, 0)
-        self.acq = self.linked_spin(self.on_session, "acq_min", 5, 0, 10000, 2)
+        self.tr = self.linked_spin(self.on_session, "tr_s", 2, 0.1, 60, UnitBox([(1e-3, " ms"), (1, " s")], 0.1))
+        self.on_tr = self.linked_spin(self.on_session, "on_tr", 15, 1, 10000, UnitBox(floor=1, whole=True))
+        self.off_tr = self.linked_spin(self.on_session, "off_tr", 15, 0, 10000, UnitBox(floor=1, whole=True))
+        self.blocks = self.linked_spin(self.on_session, "blocks", 5, 1, 1000, UnitBox(floor=1, whole=True))
+        self.acq = self.linked_spin(self.on_session, "acq_min", 5, 0, 10000, UnitBox([(1 / 60, " s"), (1, " min"), (60, " h")], 1 / 60))
+        self.acq.stepper = lambda steps: self.blocks.setValue(max(1, round(self.blocks.value()) + steps))
         self.session_derived = "acq_min"
         self.session_values = {"tr_s": 2, "on_tr": 15, "off_tr": 15, "blocks": 5, "acq_min": 5}
         frame = card("teal")
@@ -380,12 +380,14 @@ class Console(QMainWindow):
         grid.setVerticalSpacing(4)
         grid.setColumnStretch(0, 1)
         for row, (text, box, hint) in enumerate((
-                ("TR (s)", self.tr, "Repetition time of the MRI: one volume every TR."),
+                ("TR", self.tr, "Repetition time of the MRI: one volume every TR."),
                 ("TR<sub>on</sub>", self.on_tr, "ON part of each block, in TR: sonication = TR on x TR."),
                 ("TR<sub>off</sub>", self.off_tr, "OFF part after each ON, in TR: rest = TR off x TR."),
                 ("Blocks", self.blocks, "Number of ON + OFF blocks."),
-                ("Acquisition (min)", self.acq, "Acquisition time = blocks x (TR on + TR off) x TR, the last OFF included."))):
+                ("Acquisition", self.acq, "Acquisition time = blocks x (TR on + TR off) x TR, the last OFF included.\n"
+                                         "Mouse wheel: one block more or less."))):
             box.setFixedWidth(100)
+            hint += "" if box is self.acq else WHEEL
             self.field_tips[box] = hint
             name = label(text, tip=hint)
             color = {self.on_tr: PARAMS["tr_on"], self.off_tr: PARAMS["tr_off"]}.get(box)
@@ -447,15 +449,13 @@ class Console(QMainWindow):
 
     def build_pulse(self):
         times = [(1e-3, " µs"), (1, " ms"), (1e3, " s")]
-        self.prf = self.linked_spin(self.on_pulse, "prf_hz", 10, 0, 1e5, 3, UnitBox([(1, " Hz"), (1e3, " kHz")], 0.1))
-        self.pulse = self.linked_spin(self.on_pulse, "on_ms", 10, 0, 1e5, 3, UnitBox(times, 1e-3))
-        self.off = self.linked_spin(self.on_pulse, "off_ms", 90, 0, 1e6, 3, UnitBox(times, 1e-3))
-        self.duty = self.linked_spin(self.on_pulse, "duty_pct", 10, 0, 100, 2)
+        self.prf = self.linked_spin(self.on_pulse, "prf_hz", 10, 0, 1e5, UnitBox([(1, " Hz"), (1e3, " kHz")], 0.01))
+        self.pulse = self.linked_spin(self.on_pulse, "on_ms", 10, 0, 1e5, UnitBox(times, 1e-3))
+        self.off = self.linked_spin(self.on_pulse, "off_ms", 90, 0, 1e6, UnitBox(times, 1e-3))
+        self.duty = self.linked_spin(self.on_pulse, "duty_pct", 10, 0, 100, UnitBox([(1, " %")], 1e-3))
         self.pulse_order = ["on_ms", "prf_hz"]
-        self.drive = UnitBox([(1e-3, " mV"), (1, " V")], 0.01, zero=True)
-        self.drive.setRange(0, 1000)
-        self.drive.valueChanged.connect(self.on_input)
-        self.tukey = self.spin(0.5, 0, 1, 2, 0.05)
+        self.drive = self.spin(0, 0, 1000, UnitBox([(1e-3, " mV"), (1, " V")], 0.01))
+        self.tukey = self.spin(0.5, 0, 1, UnitBox(floor=1e-3))
         frame = card("blue")
         row = QHBoxLayout(frame)
         row.setContentsMargins(12, 8, 12, 8)
@@ -479,17 +479,12 @@ class Console(QMainWindow):
                  "0 = rectangular, 1 = Hann. The FDA limits still assume a rectangular pulse."),
                 ("Transducer voltage", self.drive, " V", "Peak voltage of the RF sine at the transducer input, on the 50 ohm cable "
                  "after the amplifier.\nNot the generator amplitude: that one is multiplied by the amplifier gain.")):
-            if isinstance(widget, UnitBox):
-                hint += "\nMouse wheel or arrows: leading digit, with Ctrl: next digit. The unit follows the value."
+            hint += WHEEL
             widget.setToolTip(hint)
             self.field_tips[widget] = hint
             widget.setProperty("compact", True)
-            if isinstance(widget, UnitBox):
-                widget.setFixedWidth(widget.fontMetrics().horizontalAdvance("000.0 kHz") + 22)
-            elif isinstance(widget, QDoubleSpinBox):
-                widget.setSuffix(unit)
-                widget.setDecimals(1 if widget is self.duty else 2)
-                widget.setFixedWidth(widget.fontMetrics().horizontalAdvance(f"{'00.00' if widget is self.tukey else '000.00'}{unit}") + 22)
+            sample = {self.duty: "00.00 %", self.tukey: "0.000"}.get(widget, "000.0 kHz")
+            widget.setFixedWidth(widget.fontMetrics().horizontalAdvance(sample) + 22)
             target = group if widget in self.pulse_boxes().values() else row
             if widget in (self.pulse, self.off, self.duty):
                 target.addWidget(label("·", "link"))
@@ -518,10 +513,7 @@ class Console(QMainWindow):
             self.field_tips[box] = f"{self.pulse_hints[key]}\n{note}"
             box.setToolTip(self.field_tips[box])
 
-    def linked_spin(self, slot, key, value, low, high, decimals, box=None):
-        if box is None:
-            box = number_box()
-            box.setDecimals(decimals)
+    def linked_spin(self, slot, key, value, low, high, box):
         box.setRange(low, high)
         box.setValue(value)
         box.setKeyboardTracking(False)
