@@ -150,7 +150,7 @@ class Console(QMainWindow):
             button = QPushButton(text, clicked=slot)
             button.setToolTip(tip + "\nTransducer, single pulse, window, transducer voltage, derating and experiment.")
             button.setProperty("role", "ghost")
-            button.setProperty("size", "small")
+            button.setProperty("scale", "small")
             button.setFixedHeight(28)
             row.addWidget(button)
         row.addSpacing(6)
@@ -535,35 +535,40 @@ class Console(QMainWindow):
         frame = card("amber")
         grid = QGridLayout(frame)
         grid.setContentsMargins(16, 10, 16, 10)
-        grid.setVerticalSpacing(7)
-        grid.setHorizontalSpacing(8)
+        grid.setVerticalSpacing(3)
+        grid.setHorizontalSpacing(6)
         tip = "Computed in free-field water from the pressure per volt and the transducer voltage. Bar: fraction of the limit."
         grid.addWidget(label("FDA limits", "section", tip=tip), 0, 0, 1, 3)
         self.derate_box = QCheckBox(f"{self.limits.get('derating_db_cm_mhz', 0.3):g} dB/cm/MHz")
         self.derate_box.toggled.connect(self.on_input)
-        grid.addWidget(self.derate_box, 0, 3, 1, 2, Qt.AlignRight)
-        self.max_button = QPushButton("Go to max")
-        self.max_button.setProperty("role", "ghost")
-        self.max_button.setProperty("size", "small")
-        self.max_button.clicked.connect(self.go_to_max)
+        grid.addWidget(self.derate_box, 0, 3, 1, 3, Qt.AlignRight)
+        grid.setRowMinimumHeight(1, 4)
         self.readouts = {}
-        names = [(key, self.limits["limits"][key]["label"], self.limits["limits"][key]["unit"]) for key in safety.KEYS]
-        for row, (key, title, unit) in enumerate(names, start=1):
-            name = label(title)
+        self.max_buttons = {}
+        for index, key in enumerate(safety.KEYS):
+            row = 2 + 3 * index
+            lim = self.limits["limits"][key]
+            unit = f" {lim['unit'].replace('cm2', 'cm²')}" if lim["unit"] else ""
+            name = label(lim["label"])
             value = label("-", bold=True)
             value.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
-            units = label(unit.replace("cm2", "cm²"), "muted", size=8)
+            limit = label(f"/ {lim['max']:g}{unit}", "muted")
             gauge = Gauge()
             foot = label("", "muted", size=8)
             foot.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
-            foot.setFixedWidth(36)
-            for column, widget in enumerate((name, value, units)):
+            foot.setMinimumWidth(30)
+            button = QPushButton("Max", clicked=lambda _, name=key: self.go_to_max(name))
+            button.setProperty("role", "ghost")
+            button.setProperty("scale", "tiny")
+            for column, widget in enumerate((name, value, limit)):
                 grid.addWidget(widget, row, column)
-            grid.addWidget(gauge, row, 3, Qt.AlignVCenter)
             grid.addWidget(foot, row, 4)
-            if key == "ispta":
-                grid.addWidget(self.max_button, row + 1, 0, 1, 5, Qt.AlignRight)
-            self.readouts[key] = {"row": (name, value, units, gauge, foot), "value": value, "gauge": gauge, "foot": foot}
+            grid.addWidget(button, row, 5, 2, 1, Qt.AlignVCenter)
+            grid.addWidget(gauge, row + 1, 0, 1, 5)
+            if index < len(safety.KEYS) - 1:
+                grid.setRowMinimumHeight(row + 2, 6)
+            self.max_buttons[key] = button
+            self.readouts[key] = {"row": (name, value, limit, gauge, foot), "value": value, "gauge": gauge, "foot": foot}
         grid.setColumnStretch(3, 1)
         return frame
 
@@ -739,7 +744,7 @@ class Console(QMainWindow):
         folder.setToolTip("Opens the reports folder.")
         for button in (export, folder):
             button.setProperty("role", "ghost")
-            button.setProperty("size", "small")
+            button.setProperty("scale", "small")
             top.addWidget(button)
         box.addLayout(top)
         self.log_view = QPlainTextEdit(readOnly=True)
@@ -760,7 +765,7 @@ class Console(QMainWindow):
         self.log_last.mousePressEvent = lambda _: self.toggle_log()
         self.log_button = QPushButton("Log ▴", clicked=self.toggle_log)
         self.log_button.setProperty("role", "ghost")
-        self.log_button.setProperty("size", "small")
+        self.log_button.setProperty("scale", "small")
         self.log_button.setToolTip("Shows or hides the session log (Ctrl+L).")
         row.addWidget(self.log_last, 1)
         row.addWidget(self.log_button)
@@ -889,9 +894,11 @@ class Console(QMainWindow):
             box.setToolTip(f"{self.field_tips[box]}\n\n⚠ {issue}" if issue else self.field_tips[box])
             repolish(box)
 
-    def go_to_max(self):
-        if not self.result["errors"] and math.isfinite(self.result["v_threshold"]):
-            self.drive.setValue(self.result["v_threshold"])
+    def go_to_max(self, key):
+        """Transducer voltage where `key` reaches its FDA limit, rounded down to the volt hundredth."""
+        top = self.result["vmax"][key]
+        if not self.result["errors"] and math.isfinite(top):
+            self.drive.setValue(math.floor(round(top * 100, 6)) / 100)
 
     def paint_readouts(self, r):
         c = self.colors
@@ -904,9 +911,17 @@ class Console(QMainWindow):
         self.derate_box.setToolTip(
             f"Derate by {alpha:g} dB/cm/MHz at the focal depth, as the FDA defines MI, ISPPA.3 and ISPTA.3.\n"
             "Off: values in water, stricter." if td["focal_mm"] else "Needs focal_mm of the transducer.")
-        self.max_button.setEnabled(calibrated and math.isfinite(r["v_threshold"]))
-        self.max_button.setToolTip(f"Set the transducer voltage to the FDA max ({r['v_threshold']:.2f} V)."
-                                   if self.max_button.isEnabled() else "FDA max unknown.")
+        for key, button in self.max_buttons.items():
+            name = self.limits["limits"][key]["label"]
+            button.setEnabled(calibrated and math.isfinite(r["vmax"][key]))
+            if not button.isEnabled():
+                button.setToolTip("Needs the pressure per volt and a complete protocol.")
+                continue
+            tip = f"Go to max: sets the transducer voltage where {name} reaches its limit, {r['vmax'][key]:.2f} V."
+            if key != r["binding"]:
+                tip += f"\nAbove the FDA max ({r['v_threshold']:.2f} V): " \
+                       f"{self.limits['limits'][r['binding']]['label']} would be exceeded and Start refused."
+            button.setToolTip(tip)
         for key in ("isppa", "ispta"):
             self.readouts[key]["row"][0].setText(self.limits["limits"][key]["label"] + (".3" if derated else ""))
         note = f"p = sensitivity x transducer voltage = {r['pressure_mpa']:.3f} MPa in water.\n"
@@ -1402,7 +1417,8 @@ class Console(QMainWindow):
             QPushButton[role="go"]:hover {{ background: #15803d; }}
             QPushButton[role="danger"] {{ background: {RED}; color: white; }}
             QPushButton[role="danger"]:hover {{ background: #b91c1c; }}
-            QPushButton[size="small"] {{ padding: 3px 10px; font-weight: normal; }}
+            QPushButton[scale="small"] {{ padding: 3px 10px; font-weight: normal; }}
+            QPushButton[scale="tiny"] {{ padding: 2px 8px; font-weight: normal; border-radius: 4px; }}
             QPushButton#emergency {{ background: #b91c1c; color: white; border: 2px solid #7f1d1d; border-radius: 6px;
                 padding: 4px 16px; font-weight: bold; letter-spacing: 1px; }}
             QPushButton#emergency:hover {{ background: #991b1b; }}

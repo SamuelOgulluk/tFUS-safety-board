@@ -154,7 +154,7 @@ class BoardPanel(QWidget):
         row.addWidget(self.port, 1)
         scan = QPushButton("Scan", clicked=self.scan)
         scan.setProperty("role", "ghost")
-        scan.setProperty("size", "small")
+        scan.setProperty("scale", "small")
         scan.setToolTip("List the serial ports again.")
         row.addWidget(scan)
         layout.addLayout(row)
@@ -320,7 +320,7 @@ class BoardPanel(QWidget):
         clear.setToolTip("Forget the plotted history and min / max.")
         for button in (self.pause_button, self.record_button, clear):
             button.setProperty("role", "ghost")
-            button.setProperty("size", "small")
+            button.setProperty("scale", "small")
             top.addSpacing(6)
             top.addWidget(button)
         layout.addLayout(top)
