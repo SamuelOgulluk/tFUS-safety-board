@@ -635,19 +635,16 @@ class Console(QMainWindow):
             plot.setYRange(0, 1, padding=0)
             layer["note"].setText("Set f0, PRF and T_RF", color=c["muted"])
             layer["note"].setPos(0.5, 0.5)
-            plot.setLabel("bottom", "", **style)
-            plot.setLabel("left", "", **style)
+            plot.setLabel("bottom", "Time (ms)", **style)
+            plot.setLabel("left", "Transducer voltage (V)", **style)
             return
         layer["note"].setText("")
-        shape_only = protocol["drive_v"] <= 0
-        preview = dict(protocol, drive_v=1.0) if shape_only else protocol
-        spec = signals.train_spec(preview, self.result)
+        spec = signals.train_spec(protocol, self.result)
         threshold = self.result["v_threshold"]
-        lines = [] if shape_only or not math.isfinite(threshold) else [threshold, -threshold]
-        a = preview["drive_v"]
-        reach = max([a] + [abs(value) for value in lines])
-        xs, xp = pg.siScale(max(abs(value) for value in spec["xrange"]))
-        ys, yp = pg.siScale(1.8 * reach)
+        lines = [threshold, -threshold] if math.isfinite(threshold) and threshold > 0 else []
+        reach = max([protocol["drive_v"]] + [abs(value) for value in lines]) or 1.0
+        a = protocol["drive_v"] if protocol["drive_v"] > 0 else 0.5 * reach
+        xs, ys = 1000, 1
         self.draw(view, "theory", dict(spec, lines=lines), pg.mkPen(c["primary"], width=2.2), RED, xs, ys,
                   [f"FDA max {threshold:.2f} V"] if lines else [])
         plot.setXRange(*(value * xs for value in spec["xrange"]), padding=0)
@@ -666,8 +663,8 @@ class Console(QMainWindow):
         else:
             dims[2].show(False)
         dims[1].set(0, period * xs, 1.65 * reach * ys, f"PRI = {1000 * period:.4g} ms", PARAMS["pri"], fill, center=True)
-        plot.setLabel("bottom", f"Time ({xp}s)", **style)
-        plot.setLabel("left", "Voltage (shape)" if shape_only else f"Transducer voltage ({yp}V)", **style)
+        plot.setLabel("bottom", "Time (ms)", **style)
+        plot.setLabel("left", "Transducer voltage (V)", **style)
 
     def build_experiment(self):
         frame = card("teal")
