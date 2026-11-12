@@ -28,7 +28,7 @@ from widgets import AMBER, COLORS, GREEN, PARAMS, RED, TONES, Dimension, Gauge, 
 FORMULAS = {"mi": "MI = p / sqrt(f0)", "isppa": "ISPPA = p² / (2 rho c)", "ispta": "ISPTA = ISPPA x duty cycle"}
 TIPS = {
     "Experiment": "Experiment design: ON blocks of pulsed sonication separated by OFF rests.",
-    "Shape": "Planned drive envelope, shaped by the Tukey window.\nRed dashed: ± max voltage before a FDA limit is exceeded.",
+    "Shape": "Planned drive envelope, shaped by the Tukey window.\nRed dashed: ± max voltage before a FDA limit is exceeded.\nBlue dashed: shape only, while the transducer voltage is 0 V.",
 }
 TITLES = {"Experiment": "Experiment"}
 SESSION_NAMES = {"tr_s": "TR", "on_tr": "TR on", "off_tr": "TR off", "blocks": "blocks", "acq_min": "acquisition"}
@@ -639,13 +639,15 @@ class Console(QMainWindow):
             plot.setLabel("left", "Transducer voltage (V)", **style)
             return
         layer["note"].setText("")
-        spec = signals.train_spec(protocol, self.result)
         threshold = self.result["v_threshold"]
         lines = [threshold, -threshold] if math.isfinite(threshold) and threshold > 0 else []
         reach = max([protocol["drive_v"]] + [abs(value) for value in lines]) or 1.0
-        a = protocol["drive_v"] if protocol["drive_v"] > 0 else 0.5 * reach
+        shape_only = protocol["drive_v"] <= 0
+        a = 0.5 * reach if shape_only else protocol["drive_v"]
+        spec = signals.train_spec(dict(protocol, drive_v=a), self.result)
+        pen = pg.mkPen(c["primary"], width=1.6, style=Qt.DashLine) if shape_only else pg.mkPen(c["primary"], width=2.2)
         xs, ys = 1000, 1
-        self.draw(view, "theory", dict(spec, lines=lines), pg.mkPen(c["primary"], width=2.2), RED, xs, ys,
+        self.draw(view, "theory", dict(spec, lines=lines), pen, RED, xs, ys,
                   [f"FDA max {threshold:.2f} V"] if lines else [])
         plot.setXRange(*(value * xs for value in spec["xrange"]), padding=0)
         plot.setYRange(-1.15 * reach * ys, 2.1 * reach * ys, padding=0)
