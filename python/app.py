@@ -23,7 +23,7 @@ import timing
 from board_view import BoardPanel
 import shot_dialog
 import signals
-from widgets import AMBER, COLORS, GREEN, PARAMS, RED, TONES, Dimension, Gauge, ProportionalSplitter, card, fmt, font, label, number_box, repolish, tint
+from widgets import AMBER, COLORS, GREEN, PARAMS, RED, TONES, Dimension, Gauge, ProportionalSplitter, card, fmt, font, label, mix, number_box, repolish, tint
 
 FORMULAS = {"mi": "MI = p / sqrt(f0)", "isppa": "ISPPA = p² / (2 rho c)", "ispta": "ISPTA = ISPPA x duty cycle"}
 TIPS = {
@@ -1387,7 +1387,8 @@ class Console(QMainWindow):
 
     def apply_style(self):
         c = self.colors
-        tones = "\n".join(f"QFrame#card[tone=\"{name}\"] {{ border: 1px solid {tint(accent, 0.75)}; }}\n"
+        tones = "\n".join(f"QFrame#card[tone=\"{name}\"] {{ background: {mix(accent, c['card'], 0.09)}; "
+                          f"border: 1px solid {tint(accent, 0.75)}; }}\n"
                           f"QFrame#card[tone=\"{name}\"] QLabel[role=\"section\"] {{ color: {accent}; "
                           f"border-left: 3px solid {accent}; padding-left: 6px; }}\n"
                           f"QFrame#card[tone=\"{name}\"] QFrame#linked {{ background: {tint(accent, 0.07)}; "

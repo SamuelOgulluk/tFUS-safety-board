@@ -89,6 +89,12 @@ def tint(color, alpha):
     return f"rgba({rgb.red()}, {rgb.green()}, {rgb.blue()}, {int(alpha * 255)})"
 
 
+def mix(color, base, amount):
+    """Solid hex colour `amount` of the way from `base` to `color`."""
+    a, b = QColor(color), QColor(base)
+    return QColor(*(round(y + amount * (x - y)) for x, y in zip(a.getRgb()[:3], b.getRgb()[:3]))).name()
+
+
 def label(text="", role="text", bold=False, size=None, tip=""):
     widget = QLabel(text)
     widget.setProperty("role", role)
