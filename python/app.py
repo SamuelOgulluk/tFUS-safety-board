@@ -529,8 +529,7 @@ class Console(QMainWindow):
         self.max_button.setProperty("size", "small")
         self.max_button.clicked.connect(self.go_to_max)
         self.readouts = {}
-        names = [("pressure", "Pressure", "MPa")] + \
-            [(key, self.limits["limits"][key]["label"], self.limits["limits"][key]["unit"]) for key in safety.KEYS]
+        names = [(key, self.limits["limits"][key]["label"], self.limits["limits"][key]["unit"]) for key in safety.KEYS]
         for row, (key, title, unit) in enumerate(names, start=1):
             name = label(title)
             value = label("-", bold=True)
@@ -889,26 +888,20 @@ class Console(QMainWindow):
                                    if self.max_button.isEnabled() else "FDA max unknown.")
         for key in ("isppa", "ispta"):
             self.readouts[key]["row"][0].setText(self.limits["limits"][key]["label"] + (".3" if derated else ""))
-        note = f"Derated at {td['focal_mm']:g} mm: p.3 = p x 10^(-{alpha:g} f0 z / 20) = {r['derated_mpa']:.3f} MPa.\n" \
-            if derated else ""
-        for key in ("pressure",) + safety.KEYS:
+        note = f"p = sensitivity x transducer voltage = {r['pressure_mpa']:.3f} MPa in water.\n"
+        if derated:
+            note += f"Derated at {td['focal_mm']:g} mm: p.3 = p x 10^(-{alpha:g} f0 z / 20) = {r['derated_mpa']:.3f} MPa.\n"
+        for key in safety.KEYS:
             if not calibrated:
                 why = f"Needs kpa_per_v in {safety.TRANSDUCERS_FILE.name}." if not measured else "Incomplete protocol."
                 self.paint_readout(key, "-", c["muted"], None, why)
                 continue
-            if key == "pressure":
-                pmax = min(r["pmax_mpa"].values())
-                ratio = r["pressure_mpa"] / pmax
-                self.paint_readout(key, f"{r['pressure_mpa']:.3f}", self.level(ratio), ratio,
-                                   f"Peak pressure in water = sensitivity x transducer voltage.\n{note}Max allowed by the tightest limit "
-                                   f"({self.limits['limits'][r['binding']]['label']}): {pmax:.3f} MPa.")
-            else:
-                lim = self.limits["limits"][key]
-                ratio = r["ratio"][key]
-                self.paint_readout(key, fmt(r[key]), self.level(ratio), ratio,
-                                   f"{note}{FORMULAS[key].replace('p', 'p.3', 1) if derated else FORMULAS[key]}\n"
-                                   f"Limit {lim['max']:g} {lim['unit']}.\n"
-                                   f"Max transducer voltage for this limit: {r['vmax'][key]:.2f} V.")
+            lim = self.limits["limits"][key]
+            ratio = r["ratio"][key]
+            self.paint_readout(key, fmt(r[key]), self.level(ratio), ratio,
+                               f"{note}{FORMULAS[key].replace('p', 'p.3', 1) if derated else FORMULAS[key]}\n"
+                               f"Limit {lim['max']:g} {lim['unit']}".rstrip() + ".\n"
+                               f"Max transducer voltage for this limit: {r['vmax'][key]:.2f} V.")
         if r["errors"] or not math.isfinite(r["v_threshold"]):
             self.drive_limit.setText("max -")
             self.drive_limit.setToolTip("FDA max unknown: incomplete protocol or no pressure per volt.")
