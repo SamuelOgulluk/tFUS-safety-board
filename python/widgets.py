@@ -7,7 +7,7 @@ from PySide6.QtGui import QColor, QFont, QPainter
 from PySide6.QtWidgets import QDoubleSpinBox, QFrame, QGridLayout, QLabel, QSplitter, QWidget
 import pyqtgraph as pg
 
-COLORS = {"page": "#97a3b5", "card": "#f8fafc", "border": "#4a5668", "text": "#05080f", "muted": "#2b3648",
+COLORS = {"page": "#a8a29e", "card": "#f8fafc", "border": "#4a5668", "text": "#05080f", "muted": "#2b3648",
           "primary": "#1d4ed8", "field": "#ffffff", "track": "#b8c1ce", "ok": "#15803d", "hover": "#dde4ee",
           "measured": "#e04f00", "grid": 0.45, "section": "#1e3a8a", "plot": "#ffffff", "rule": "#9aa5b5",
           "ok_bg": "#d3f0dd", "ok_fg": "#14532d", "bad_bg": "#fcd9d9", "bad_fg": "#991b1b",

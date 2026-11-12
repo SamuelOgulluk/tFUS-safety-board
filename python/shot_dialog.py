@@ -75,7 +75,7 @@ class ShotDialog(QDialog):
         super().__init__(parent)
         self.setWindowTitle("Start the shot")
         self.setObjectName("shot")
-        self.setStyleSheet("QDialog#shot { background: #edf1f6; }")
+        self.setStyleSheet("QDialog#shot { background: #eeedeb; }")
         layout = QVBoxLayout(self)
         layout.setContentsMargins(16, 14, 16, 14)
         layout.setSpacing(10)
