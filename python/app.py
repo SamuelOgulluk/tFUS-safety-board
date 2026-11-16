@@ -738,7 +738,7 @@ class Console(QMainWindow):
         y.append(0)
         color = QColor(PARAMS["tr_on"])
         fill = QColor(color)
-        fill.setAlpha(70)
+        fill.setAlpha(110)
         layer["curve"].setData(t, y, pen=pg.mkPen(color, width=2), fillLevel=0, brush=fill)
         self.plots["Experiment"].setXRange(t[0], end * 1.02, padding=0)
         sequence = f"{blocks} block{'s' if blocks > 1 else ''}, {blocks * on / unit:g} {'min' if unit == 60 else 's'} of sonication"
@@ -1460,12 +1460,12 @@ class Console(QMainWindow):
 
     def apply_style(self):
         c = self.colors
-        tones = "\n".join(f"QFrame#card[tone=\"{name}\"] {{ background: {mix(accent, c['card'], 0.09)}; "
-                          f"border: 1px solid {tint(accent, 0.75)}; }}\n"
+        tones = "\n".join(f"QFrame#card[tone=\"{name}\"] {{ background: {mix(accent, c['card'], 0.28)}; "
+                          f"border: 1px solid {mix(accent, c['border'], 0.70)}; }}\n"
                           f"QFrame#card[tone=\"{name}\"] QLabel[role=\"section\"] {{ color: {accent}; "
                           f"border-left: 3px solid {accent}; padding-left: 6px; }}\n"
-                          f"QFrame#card[tone=\"{name}\"] QFrame#linked {{ background: {tint(accent, 0.07)}; "
-                          f"border: 1px solid {tint(accent, 0.45)}; }}\n"
+                          f"QFrame#card[tone=\"{name}\"] QFrame#linked {{ background: {tint(accent, 0.14)}; "
+                          f"border: 1px solid {tint(accent, 0.55)}; }}\n"
                           f"QFrame#card[tone=\"{name}\"] QLabel[role=\"link\"] {{ color: {accent}; }}"
                           for name, accent in TONES.items())
         self.setStyleSheet(f"""
