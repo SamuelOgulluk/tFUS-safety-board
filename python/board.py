@@ -16,7 +16,7 @@ VERSION = 1
 MAX_PAYLOAD = 128
 BAUD = 115200
 STATUS, SESSION, CONFIG, START, STOP, HEARTBEAT, CLEAR, ESTOP = range(1, 9)
-MSG_STATUS, ACK, ERROR = 0x80, 0x81, 0x82
+MSG_STATUS, ACK, ERROR, MSG_TR = 0x80, 0x81, 0x82, 0x83
 COMMANDS = {STATUS: "STATUS", SESSION: "SESSION", CONFIG: "CONFIG", START: "START", STOP: "STOP",
             HEARTBEAT: "HEARTBEAT", CLEAR: "CLEAR", ESTOP: "ESTOP"}
 F_STOP = 1 << 17
@@ -144,6 +144,12 @@ def pack_status(s):
             + struct.pack("<4I", s["adc_age_us"], s["monitor_age_us"], s["history_ms"], int(s["configured"])))
 
 
+def decode_tr(payload):
+    """MRI TR trigger report: edge number, board time (us), interval since the previous edge (us), rejected, dropped."""
+    index, time_us, interval_us, rejected, dropped = struct.unpack("<5I", payload)
+    return {"index": index, "time_us": time_us, "interval_us": interval_us, "rejected": rejected, "dropped": dropped}
+
+
 def decode_reply(payload):
     command, result, digest, state, faults = struct.unpack("<5I", payload)
     return {"command": command, "ok": result == 0, "digest": digest, "state": state, "faults": faults}
@@ -180,6 +186,7 @@ class BoardLink(QThread):
     """Reads frames off the serial port and emits them; commands are written from the interface thread."""
     status = Signal(object)
     reply = Signal(object)
+    tr = Signal(object)
     failed = Signal(str)
 
     def __init__(self, port):
@@ -213,6 +220,10 @@ class BoardLink(QThread):
                         status = decode_status(payload)
                         status.update(seq=seq, sid=sid, received=time.monotonic())
                         self.status.emit(status)
+                    elif kind == MSG_TR and len(payload) == 20:
+                        tr = decode_tr(payload)
+                        tr.update(received=time.monotonic())
+                        self.tr.emit(tr)
                     elif kind in (ACK, ERROR) and len(payload) == 20:
                         self.reply.emit(decode_reply(payload))
         except Exception as err:
@@ -268,6 +279,9 @@ class SimBoard:
         self.forward = self.reflected = 0.0
         self.ceiling = 0.0
         self.inputs = 0
+        self.tr_index = 0
+        self.next_tr = self.t0 + 0.5
+        self.last_tr = self.t0
 
     def close(self):
         pass
@@ -337,6 +351,18 @@ class SimBoard:
             self.next_status = max(self.next_status + 0.1, now - 0.1)
             self.step(now)
             self.emit(MSG_STATUS, pack_status(self.snapshot()))
+            self.emit_tr(now)
+
+    def emit_tr(self, now):
+        """Simulated MRI TR edges at the console TR period, so Start with trigger can be tested without a scanner."""
+        period = max(float(self.link.scene.get("tr_s", 2) or 2), 0.05)
+        while now >= self.next_tr:
+            interval = 0 if self.tr_index == 0 else round(1e6 * (now - self.last_tr))
+            self.emit(MSG_TR, struct.pack("<5I", self.tr_index, round(1e6 * (now - self.t0)) & 0xFFFFFFFF,
+                                          interval, 0, 0))
+            self.tr_index += 1
+            self.last_tr = now
+            self.next_tr += period
 
     def step(self, now):
         scene = self.link.scene

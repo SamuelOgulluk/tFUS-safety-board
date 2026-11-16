@@ -84,8 +84,12 @@ class ShotDialog(QDialog):
         layout = QVBoxLayout(body)
         layout.setContentsMargins(16, 14, 16, 0)
         layout.setSpacing(10)
-        layout.addWidget(label("Fire this shot?", bold=True, size=14))
+        title = "Arm for the next MRI TR?" if shot.get("trigger") else "Fire this shot?"
+        layout.addWidget(label(title, bold=True, size=14))
         layout.addWidget(label(shot["transducer"], "muted"))
+        if shot.get("trigger"):
+            layout.addWidget(label("After confirmation, the console waits for the next TR edge on the Nucleo BNC input.",
+                                   "muted"))
 
         tiles = QHBoxLayout()
         tiles.setSpacing(8)
@@ -168,11 +172,11 @@ class ShotDialog(QDialog):
         bottom.addWidget(label("Simulated emission: no RF is sent to the amplifier.", "muted", size=8))
         bottom.addStretch(1)
         cancel = QPushButton("Cancel", clicked=self.reject)
-        go = QPushButton("Start", clicked=self.accept)
+        go = QPushButton("Arm for trigger" if shot.get("trigger") else "Start", clicked=self.accept)
         cancel.setProperty("role", "ghost")
         go.setProperty("role", "go")
         for button in (cancel, go):
-            button.setFixedSize(96, 30)
+            button.setFixedSize(130 if shot.get("trigger") else 96, 30)
             repolish(button)
             bottom.addWidget(button)
         cancel.setDefault(True)
@@ -190,5 +194,6 @@ class ShotDialog(QDialog):
         return note
 
 
-def confirm(parent, shot, colors):
+def confirm(parent, shot, colors, trigger=False):
+    shot = dict(shot, trigger=trigger)
     return ShotDialog(parent, shot, colors).exec() == QDialog.Accepted

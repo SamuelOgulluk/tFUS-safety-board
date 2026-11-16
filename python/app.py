@@ -32,7 +32,7 @@ TIPS = {
 }
 TITLES = {"Experiment": "Experiment"}
 SESSION_NAMES = {"tr_s": "TR", "on_tr": "TR on", "off_tr": "TR off", "blocks": "blocks", "acq_min": "acquisition"}
-PHASE_TONES = {"STANDBY": "info", "FIRING": "ok", "DONE": "info", "CUT": "bad"}
+PHASE_TONES = {"STANDBY": "info", "WAITING": "warn", "FIRING": "ok", "DONE": "info", "CUT": "bad"}
 WHEEL = "\nMouse wheel or arrows: leading digit, with Ctrl: next digit. The unit follows the value; type 0 for zero."
 SHOT_KEYS = ("prf_hz", "pulse_ms", "drive_v", "tr_s", "on_tr", "off_tr", "blocks")
 SHOT_FOLDER = safety.ROOT / "protocols"
@@ -59,6 +59,8 @@ class Console(QMainWindow):
         self.colors = COLORS
         self.result = None
         self.firing = False
+        self.waiting = False
+        self.wait_tr = -1
         self.emitting = False
         self.phase = "STANDBY"
         self.outcome = ""
@@ -90,6 +92,7 @@ class Console(QMainWindow):
         self.tab_pages = QStackedWidget()
         footer = self.build_log()
         self.board = BoardPanel(self.board_scene, self.log)
+        self.board.trigger_sink = self.on_mri_trigger
         for page, name in ((self.build_safety(), "Console"), (self.build_mbn(), "Neuronavigation (MBN)"),
                            (self.board, "Safety board (STM32)")):
             self.tab_bar.addTab(name)
@@ -161,14 +164,18 @@ class Console(QMainWindow):
         row.addSpacing(6)
         start = QPushButton("Start", clicked=self.start)
         start.setProperty("role", "go")
-        start.setToolTip("Shows the shot and its FDA values, then starts on confirmation.\n"
+        start.setToolTip("Shows the shot and its FDA values, then starts at once on confirmation.\n"
                          "Refused if the transducer voltage exceeds the FDA max.")
+        trigger = QPushButton("Start with trigger", clicked=self.start_triggered)
+        trigger.setProperty("role", "go")
+        trigger.setToolTip("Same confirmation, then waits for the next MRI TR edge on the Nucleo BNC input.\n"
+                           "Needs a live Safety board link. Stop cancels the wait.")
         stop = QPushButton("Stop", clicked=self.disarm)
-        stop.setToolTip("Stops the console emission.\n"
+        stop.setToolTip("Stops the console emission, or cancels a wait for the MRI TR.\n"
                         "The safety board is not commanded: use EMERGENCY STOP for a hardware stop.")
         stop.setProperty("role", "danger")
-        for button in (start, stop):
-            button.setFixedSize(76, 28)
+        for button, width in ((start, 76), (trigger, 128), (stop, 76)):
+            button.setFixedSize(width, 28)
             row.addWidget(button)
         row.addSpacing(6)
         emergency = QPushButton("EMERGENCY STOP", clicked=self.emergency)
@@ -854,12 +861,15 @@ class Console(QMainWindow):
     def board_scene(self):
         """What the simulated safety board sees: shot phase, peak power into 50 ohm and duty cycle."""
         p = self.protocol()
-        return {"phase": self.phase, "drive_w": p["drive_v"] ** 2 / 100, "duty": p["prf_hz"] * p["pulse_ms"] / 1000}
+        return {"phase": self.phase, "drive_w": p["drive_v"] ** 2 / 100, "duty": p["prf_hz"] * p["pulse_ms"] / 1000,
+                "tr_s": self.tr.value()}
 
     def on_input(self):
         self.refused = False
         if self.firing:
             self.cutoff("Protocol changed during emission")
+        elif self.waiting:
+            self.cancel_wait("Protocol changed while waiting for the MRI TR")
         else:
             if self.phase in ("DONE", "CUT"):
                 self.phase = "STANDBY"
@@ -1028,7 +1038,17 @@ class Console(QMainWindow):
         pulses = self.result["pulses"] if self.result else 0
         tone = PHASE_TONES[self.phase]
         progress = None
-        if self.phase == "FIRING":
+        if self.phase == "WAITING":
+            text = "Waiting for TR"
+            tip = "Armed: the next MRI TR edge on the Nucleo BNC starts the shot.\nStop cancels the wait."
+            last = self.board.tr_events[-1] if self.board.tr_events else None
+            if last is not None:
+                tip += f"\nLast TR seen: #{last['index']}"
+                if last["interval_us"]:
+                    tip += f", interval {last['interval_us'] / 1000:.1f} ms."
+                else:
+                    tip += "."
+        elif self.phase == "FIRING":
             index, emitting, inside = self.block_at(elapsed)
             text = f"{'Block' if emitting else 'Rest'} {index + 1}/{blocks}  {inside:.0f} s"
             if emitting:
@@ -1073,28 +1093,60 @@ class Console(QMainWindow):
         return self.board.arm_block()
 
     def start(self):
-        if self.firing:
+        self.begin_start(False)
+
+    def start_triggered(self):
+        self.begin_start(True)
+
+    def begin_start(self, trigger):
+        if self.firing or self.waiting:
             return
         reason = self.arm_block()
+        if not reason and trigger:
+            reason = self.board.trigger_ready()
         if reason:
             self.phase = "STANDBY"
             self.refused = True
             self.note = reason
-            self.log("Start refused: " + reason)
+            self.log(("Start with trigger" if trigger else "Start") + " refused: " + reason)
             self.paint_emission()
             return
-        if not self.confirm_shot():
-            self.log("Start cancelled.")
+        if not self.confirm_shot(trigger):
+            self.log(("Start with trigger" if trigger else "Start") + " cancelled.")
             return
         self.refused = False
+        self.outcome = ""
+        if trigger:
+            self.waiting = True
+            self.wait_tr = self.board.last_tr_index()
+            self.phase = "WAITING"
+            self.log(f"Waiting for the next MRI TR on the Nucleo (last seen #{self.wait_tr}). "
+                     f"Shot: {self.drive.value():.2f} V, TR {self.tr.value():g} s.")
+            self.paint_emission()
+            return
+        self.fire_shot("Started")
+
+    def fire_shot(self, how):
+        self.waiting = False
         self.firing = True
         self.emitting = True
         self.t0 = time.monotonic()
         self.phase = "FIRING"
-        self.outcome = ""
         s = self.session_s()
-        self.log(f"Started (simulated): {self.drive.value():.2f} V, FDA max {self.result['v_threshold']:.2f} V, "
+        self.log(f"{how} (simulated): {self.drive.value():.2f} V, FDA max {self.result['v_threshold']:.2f} V, "
                  f"{round(self.blocks.value())} x ({s['on_s']:g} s ON + {s['off_s']:g} s OFF), TR {self.tr.value():g} s.")
+        self.paint_emission()
+
+    def on_mri_trigger(self, tr):
+        if not self.waiting or tr["index"] <= self.wait_tr:
+            return
+        self.fire_shot(f"Triggered by MRI TR #{tr['index']}")
+
+    def cancel_wait(self, why):
+        self.waiting = False
+        self.phase = "STANDBY"
+        self.note = why
+        self.log(why + ".")
         self.paint_emission()
 
     def shot_view(self):
@@ -1139,8 +1191,8 @@ class Console(QMainWindow):
             "verdict": f"Within FDA limits, {where}  ·  tightest: {tightest} at {100 * r['ratio'][r['binding']]:.0f} %",
         }
 
-    def confirm_shot(self):
-        return shot_dialog.confirm(self, self.shot_view(), self.colors)
+    def confirm_shot(self, trigger=False):
+        return shot_dialog.confirm(self, self.shot_view(), self.colors, trigger=trigger)
 
     def shot_params(self):
         td = self.transducer()
@@ -1219,6 +1271,9 @@ class Console(QMainWindow):
         if self.firing:
             self.cutoff("Stopped by the operator")
             return
+        if self.waiting:
+            self.cancel_wait("Wait for MRI TR cancelled by the operator")
+            return
         self.phase = "STANDBY"
         self.refused = False
         self.paint_emission()
@@ -1226,6 +1281,8 @@ class Console(QMainWindow):
     def emergency(self):
         """Cut at once (firmware STOP, then the console), and only then ask whether to latch the board."""
         sent = self.board.emergency()
+        if self.waiting:
+            self.cancel_wait("Wait for MRI TR cancelled by emergency stop")
         if self.firing:
             self.cutoff("Emergency stop" + ("" if sent else " (safety board not connected)"))
         if self.confirming:
@@ -1269,6 +1326,13 @@ class Console(QMainWindow):
         self.paint_emission()
 
     def on_tick(self):
+        if self.waiting:
+            reason = self.arm_block() or self.board.trigger_ready()
+            if reason:
+                self.cancel_wait("Wait for MRI TR aborted: " + reason)
+            else:
+                self.paint_status()
+            return
         if not self.firing:
             return
         reason = self.arm_block()

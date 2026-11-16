@@ -73,6 +73,7 @@ class BoardPanel(QWidget):
         self.times = []
         self.rows = []
         self.arrivals = []
+        self.tr_events = []
         self.seen = 0
         self.extremes = [[math.inf, -math.inf] for _ in range(8)]
         self.window = 60
@@ -81,6 +82,7 @@ class BoardPanel(QWidget):
         self.paused = False
         self.record = None
         self.writer = None
+        self.trigger_sink = None
         row = QHBoxLayout(self)
         row.setContentsMargins(10, 10, 10, 10)
         row.setSpacing(10)
@@ -167,6 +169,7 @@ class BoardPanel(QWidget):
             ("crc", "Rejected", "Bytes skipped for bad version, length or CRC."),
             ("lost", "Lost", "Frames missing in the board sequence numbers."),
             ("session", "Session", "Session id of the telemetry; ours is required for CLEAR."),
+            ("tr", "MRI TR", "TR trigger edges received on the BNC input: count and last interval."),
         ])
         return frame
 
@@ -387,6 +390,7 @@ class BoardPanel(QWidget):
         self.link = board.BoardLink(port)
         self.link.status.connect(self.on_status)
         self.link.reply.connect(self.on_reply)
+        self.link.tr.connect(self.on_tr)
         self.link.failed.connect(self.on_failed)
         self.link.scene = self.scene()
         self.link.start()
@@ -409,6 +413,7 @@ class BoardPanel(QWidget):
 
     def reset_stats(self):
         self.arrivals = []
+        self.tr_events = []
         self.seen = 0
         self.last = None
 
@@ -491,6 +496,24 @@ class BoardPanel(QWidget):
         if self.link is None or s is None or time.monotonic() - s["received"] > 0.5 or s["state"] != 6:
             return ""
         return f"Safety board in FAULT ({', '.join(board.fault_names(s['faults']))}): Clear faults in its tab first."
+
+    def trigger_ready(self):
+        """Empty if the board can deliver MRI TR edges; otherwise why Start with trigger is refused."""
+        if self.link is None:
+            return "Safety board not connected: open the Safety board tab, connect the Nucleo, then try again."
+        s = self.last
+        if s is None or time.monotonic() - s["received"] > 0.5:
+            return "No live telemetry from the safety board: wait for frames, or reconnect the Nucleo."
+        return ""
+
+    def last_tr_index(self):
+        return self.tr_events[-1]["index"] if self.tr_events else -1
+
+    def on_tr(self, tr):
+        self.tr_events.append(tr)
+        del self.tr_events[:-1000]
+        if self.trigger_sink is not None:
+            self.trigger_sink(tr)
 
     def on_reply(self, reply):
         name = board.COMMANDS.get(reply["command"], str(reply["command"]))
@@ -654,6 +677,9 @@ class BoardPanel(QWidget):
         self.link_values["lost"].setText(str(link.lost) if link else "-")
         mine = link is not None and status is not None and status["sid"] == link.session
         self.link_values["session"].setText(f"0x{status['sid']:08x}{' (ours)' if mine else ''}" if status else "-")
+        last = self.tr_events[-1] if self.tr_events else None
+        self.link_values["tr"].setText("-" if not link else "none" if last is None else
+                                       f"{last['index']} ({last['interval_us'] / 1000:.1f} ms)" if last["interval_us"] else f"{last['index']}")
         for key in ("rate", "age"):
             self.link_values[key].setStyleSheet(f"color: {RED}; font-weight: bold" if link and not live else "")
         self.paint_board(status, tones)
