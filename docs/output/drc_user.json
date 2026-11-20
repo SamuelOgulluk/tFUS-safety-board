@@ -1,0 +1,824 @@
+{
+    "$schema": "https://schemas.kicad.org/drc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-11-13T11:32:30",
+    "ignored_checks": [
+        {
+            "description": "Footprint has no courtyard defined",
+            "key": "missing_courtyard"
+        },
+        {
+            "description": "Track endpoint not centered on via",
+            "key": "track_not_centered_on_via"
+        },
+        {
+            "description": "Tuning profile track geometries",
+            "key": "tuning_profile_track_geometries"
+        },
+        {
+            "description": "Footprint doesn't match symbol's footprint filters",
+            "key": "footprint_filters_mismatch"
+        },
+        {
+            "description": "Footprint component type doesn't match footprint pads",
+            "key": "footprint_type_mismatch"
+        },
+        {
+            "description": "Footprint doesn't match copy in library",
+            "key": "lib_footprint_mismatch"
+        }
+    ],
+    "included_severities": [
+        "error",
+        "warning",
+        "exclusion"
+    ],
+    "kicad_version": "10.0.6",
+    "schematic_parity": [],
+    "source": "board_safety.kicad_pcb",
+    "unconnected_items": [],
+    "violations": [
+        {
+            "description": "Violation d'isolation (zone isolation 0,3000 mm; réel 0,0000 mm)",
+            "items": [
+                {
+                    "description": "Via [TR_IN] sur F.Cu - B.Cu",
+                    "pos": {
+                        "x": 95.000001,
+                        "y": 126.900001
+                    },
+                    "uuid": "4063639c-1389-4db9-9835-396f0a743389"
+                },
+                {
+                    "description": "Zone [GND] sur B.Cu, priorité 0",
+                    "pos": {
+                        "x": 21.8,
+                        "y": 23.8
+                    },
+                    "uuid": "12d86628-0405-4a76-8058-afe2f5b950a6"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Violation d'isolation des trous (configuration des contraintes des trous isolation 0,2500 mm; réel 0,0000 mm)",
+            "items": [
+                {
+                    "description": "Via [TR_IN] sur F.Cu - B.Cu",
+                    "pos": {
+                        "x": 95.000001,
+                        "y": 126.900001
+                    },
+                    "uuid": "4063639c-1389-4db9-9835-396f0a743389"
+                },
+                {
+                    "description": "Zone [GND] sur B.Cu, priorité 0",
+                    "pos": {
+                        "x": 21.8,
+                        "y": 23.8
+                    },
+                    "uuid": "12d86628-0405-4a76-8058-afe2f5b950a6"
+                }
+            ],
+            "severity": "error",
+            "type": "hole_clearance"
+        },
+        {
+            "description": "Violation d'isolation (zone isolation 0,3000 mm; réel 0,0000 mm)",
+            "items": [
+                {
+                    "description": "Via [TR_IN] sur F.Cu - B.Cu",
+                    "pos": {
+                        "x": 95.000001,
+                        "y": 126.900001
+                    },
+                    "uuid": "4063639c-1389-4db9-9835-396f0a743389"
+                },
+                {
+                    "description": "Zone [+3.3V] sur In2.Cu, priorité 0",
+                    "pos": {
+                        "x": 110.470839,
+                        "y": 103.35
+                    },
+                    "uuid": "389fbabb-e83d-4d5a-bf11-6d4d7a7246ee"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Violation d'isolation des trous (configuration des contraintes des trous isolation 0,2500 mm; réel 0,0000 mm)",
+            "items": [
+                {
+                    "description": "Via [TR_IN] sur F.Cu - B.Cu",
+                    "pos": {
+                        "x": 95.000001,
+                        "y": 126.900001
+                    },
+                    "uuid": "4063639c-1389-4db9-9835-396f0a743389"
+                },
+                {
+                    "description": "Zone [+3.3V] sur In2.Cu, priorité 0",
+                    "pos": {
+                        "x": 110.470839,
+                        "y": 103.35
+                    },
+                    "uuid": "389fbabb-e83d-4d5a-bf11-6d4d7a7246ee"
+                }
+            ],
+            "severity": "error",
+            "type": "hole_clearance"
+        },
+        {
+            "description": "Violation d'isolation (zone isolation 0,3000 mm; réel 0,0000 mm)",
+            "items": [
+                {
+                    "description": "Via [+3.3V] sur F.Cu - B.Cu",
+                    "pos": {
+                        "x": 90.125,
+                        "y": 127.2
+                    },
+                    "uuid": "dda2638e-3ea6-4cfc-86ba-33bbd292c4f4"
+                },
+                {
+                    "description": "Zone [GND] sur B.Cu, priorité 0",
+                    "pos": {
+                        "x": 21.8,
+                        "y": 23.8
+                    },
+                    "uuid": "12d86628-0405-4a76-8058-afe2f5b950a6"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Violation d'isolation des trous (configuration des contraintes des trous isolation 0,2500 mm; réel 0,0000 mm)",
+            "items": [
+                {
+                    "description": "Via [+3.3V] sur F.Cu - B.Cu",
+                    "pos": {
+                        "x": 90.125,
+                        "y": 127.2
+                    },
+                    "uuid": "dda2638e-3ea6-4cfc-86ba-33bbd292c4f4"
+                },
+                {
+                    "description": "Zone [GND] sur B.Cu, priorité 0",
+                    "pos": {
+                        "x": 21.8,
+                        "y": 23.8
+                    },
+                    "uuid": "12d86628-0405-4a76-8058-afe2f5b950a6"
+                }
+            ],
+            "severity": "error",
+            "type": "hole_clearance"
+        },
+        {
+            "description": "Violation d'isolation (zone isolation 0,3000 mm; réel 0,0000 mm)",
+            "items": [
+                {
+                    "description": "Via [+3.3V] sur F.Cu - B.Cu",
+                    "pos": {
+                        "x": 92.137499,
+                        "y": 123.550001
+                    },
+                    "uuid": "2bf65916-09e8-4d4a-b792-430f24b04045"
+                },
+                {
+                    "description": "Zone [GND] sur B.Cu, priorité 0",
+                    "pos": {
+                        "x": 21.8,
+                        "y": 23.8
+                    },
+                    "uuid": "12d86628-0405-4a76-8058-afe2f5b950a6"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Violation d'isolation des trous (configuration des contraintes des trous isolation 0,2500 mm; réel 0,0000 mm)",
+            "items": [
+                {
+                    "description": "Via [+3.3V] sur F.Cu - B.Cu",
+                    "pos": {
+                        "x": 92.137499,
+                        "y": 123.550001
+                    },
+                    "uuid": "2bf65916-09e8-4d4a-b792-430f24b04045"
+                },
+                {
+                    "description": "Zone [GND] sur B.Cu, priorité 0",
+                    "pos": {
+                        "x": 21.8,
+                        "y": 23.8
+                    },
+                    "uuid": "12d86628-0405-4a76-8058-afe2f5b950a6"
+                }
+            ],
+            "severity": "error",
+            "type": "hole_clearance"
+        },
+        {
+            "description": "Violation d'isolation (zone isolation 0,3000 mm; réel 0,0000 mm)",
+            "items": [
+                {
+                    "description": "Via [GND] sur F.Cu - B.Cu",
+                    "pos": {
+                        "x": 91.674998,
+                        "y": 127.2
+                    },
+                    "uuid": "f0e616e1-08f5-4acd-b3fb-73a279e2455d"
+                },
+                {
+                    "description": "Zone [+3.3V] sur In2.Cu, priorité 0",
+                    "pos": {
+                        "x": 110.470839,
+                        "y": 103.35
+                    },
+                    "uuid": "389fbabb-e83d-4d5a-bf11-6d4d7a7246ee"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Violation d'isolation des trous (configuration des contraintes des trous isolation 0,2500 mm; réel 0,0000 mm)",
+            "items": [
+                {
+                    "description": "Via [GND] sur F.Cu - B.Cu",
+                    "pos": {
+                        "x": 91.674998,
+                        "y": 127.2
+                    },
+                    "uuid": "f0e616e1-08f5-4acd-b3fb-73a279e2455d"
+                },
+                {
+                    "description": "Zone [+3.3V] sur In2.Cu, priorité 0",
+                    "pos": {
+                        "x": 110.470839,
+                        "y": 103.35
+                    },
+                    "uuid": "389fbabb-e83d-4d5a-bf11-6d4d7a7246ee"
+                }
+            ],
+            "severity": "error",
+            "type": "hole_clearance"
+        },
+        {
+            "description": "Violation d'isolation (zone isolation 0,3000 mm; réel 0,0000 mm)",
+            "items": [
+                {
+                    "description": "Via [GND] sur F.Cu - B.Cu",
+                    "pos": {
+                        "x": 88.0,
+                        "y": 126.0
+                    },
+                    "uuid": "4d889dc2-12a9-4418-a348-62a3972228d8"
+                },
+                {
+                    "description": "Zone [+3.3V] sur In2.Cu, priorité 0",
+                    "pos": {
+                        "x": 110.470839,
+                        "y": 103.35
+                    },
+                    "uuid": "389fbabb-e83d-4d5a-bf11-6d4d7a7246ee"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Violation d'isolation des trous (configuration des contraintes des trous isolation 0,2500 mm; réel 0,0000 mm)",
+            "items": [
+                {
+                    "description": "Via [GND] sur F.Cu - B.Cu",
+                    "pos": {
+                        "x": 88.0,
+                        "y": 126.0
+                    },
+                    "uuid": "4d889dc2-12a9-4418-a348-62a3972228d8"
+                },
+                {
+                    "description": "Zone [+3.3V] sur In2.Cu, priorité 0",
+                    "pos": {
+                        "x": 110.470839,
+                        "y": 103.35
+                    },
+                    "uuid": "389fbabb-e83d-4d5a-bf11-6d4d7a7246ee"
+                }
+            ],
+            "severity": "error",
+            "type": "hole_clearance"
+        },
+        {
+            "description": "Violation d'isolation (zone isolation 0,3000 mm; réel 0,0000 mm)",
+            "items": [
+                {
+                    "description": "Via [GND] sur F.Cu - B.Cu",
+                    "pos": {
+                        "x": 81.250001,
+                        "y": 125.135001
+                    },
+                    "uuid": "213285fb-a389-4c2a-8377-f210fe620c1b"
+                },
+                {
+                    "description": "Zone [+5V] sur In2.Cu, priorité 1",
+                    "pos": {
+                        "x": 86.0,
+                        "y": 131.6
+                    },
+                    "uuid": "82309c1a-8fa8-44fb-a182-2f985599d67d"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Violation d'isolation des trous (configuration des contraintes des trous isolation 0,2500 mm; réel 0,0000 mm)",
+            "items": [
+                {
+                    "description": "Via [GND] sur F.Cu - B.Cu",
+                    "pos": {
+                        "x": 81.250001,
+                        "y": 125.135001
+                    },
+                    "uuid": "213285fb-a389-4c2a-8377-f210fe620c1b"
+                },
+                {
+                    "description": "Zone [+5V] sur In2.Cu, priorité 1",
+                    "pos": {
+                        "x": 86.0,
+                        "y": 131.6
+                    },
+                    "uuid": "82309c1a-8fa8-44fb-a182-2f985599d67d"
+                }
+            ],
+            "severity": "error",
+            "type": "hole_clearance"
+        },
+        {
+            "description": "Violation d'isolation (zone isolation 0,3000 mm; réel 0,0000 mm)",
+            "items": [
+                {
+                    "description": "Pad Métallisé [<no net>] de J24",
+                    "pos": {
+                        "x": 27.92,
+                        "y": 118.92
+                    },
+                    "uuid": "a5092d48-a0f5-4ae7-9d5e-d042eb1d7fd8"
+                },
+                {
+                    "description": "Zone [GND] sur B.Cu, priorité 0",
+                    "pos": {
+                        "x": 21.8,
+                        "y": 23.8
+                    },
+                    "uuid": "12d86628-0405-4a76-8058-afe2f5b950a6"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Violation d'isolation des trous (configuration des contraintes des trous isolation 0,2500 mm; réel 0,0000 mm)",
+            "items": [
+                {
+                    "description": "Pad Métallisé [<no net>] de J24",
+                    "pos": {
+                        "x": 27.92,
+                        "y": 118.92
+                    },
+                    "uuid": "a5092d48-a0f5-4ae7-9d5e-d042eb1d7fd8"
+                },
+                {
+                    "description": "Zone [GND] sur B.Cu, priorité 0",
+                    "pos": {
+                        "x": 21.8,
+                        "y": 23.8
+                    },
+                    "uuid": "12d86628-0405-4a76-8058-afe2f5b950a6"
+                }
+            ],
+            "severity": "error",
+            "type": "hole_clearance"
+        },
+        {
+            "description": "Violation d'isolation (zone isolation 0,3000 mm; réel 0,0000 mm)",
+            "items": [
+                {
+                    "description": "Pad Métallisé [<no net>] de J24",
+                    "pos": {
+                        "x": 27.92,
+                        "y": 118.92
+                    },
+                    "uuid": "a5092d48-a0f5-4ae7-9d5e-d042eb1d7fd8"
+                },
+                {
+                    "description": "Zone [+5V] sur In2.Cu, priorité 1",
+                    "pos": {
+                        "x": 86.0,
+                        "y": 131.6
+                    },
+                    "uuid": "82309c1a-8fa8-44fb-a182-2f985599d67d"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Violation d'isolation des trous (configuration des contraintes des trous isolation 0,2500 mm; réel 0,0000 mm)",
+            "items": [
+                {
+                    "description": "Pad Métallisé [<no net>] de J24",
+                    "pos": {
+                        "x": 27.92,
+                        "y": 118.92
+                    },
+                    "uuid": "a5092d48-a0f5-4ae7-9d5e-d042eb1d7fd8"
+                },
+                {
+                    "description": "Zone [+5V] sur In2.Cu, priorité 1",
+                    "pos": {
+                        "x": 86.0,
+                        "y": 131.6
+                    },
+                    "uuid": "82309c1a-8fa8-44fb-a182-2f985599d67d"
+                }
+            ],
+            "severity": "error",
+            "type": "hole_clearance"
+        },
+        {
+            "description": "Violation d'isolation (zone isolation 0,3000 mm; réel 0,0000 mm)",
+            "items": [
+                {
+                    "description": "Pad Métallisé [<no net>] de J24",
+                    "pos": {
+                        "x": 38.08,
+                        "y": 129.08
+                    },
+                    "uuid": "d083c718-eaed-4cb6-9bd3-d0150fd6e845"
+                },
+                {
+                    "description": "Zone [GND] sur B.Cu, priorité 0",
+                    "pos": {
+                        "x": 21.8,
+                        "y": 23.8
+                    },
+                    "uuid": "12d86628-0405-4a76-8058-afe2f5b950a6"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Violation d'isolation des trous (configuration des contraintes des trous isolation 0,2500 mm; réel 0,0000 mm)",
+            "items": [
+                {
+                    "description": "Pad Métallisé [<no net>] de J24",
+                    "pos": {
+                        "x": 38.08,
+                        "y": 129.08
+                    },
+                    "uuid": "d083c718-eaed-4cb6-9bd3-d0150fd6e845"
+                },
+                {
+                    "description": "Zone [GND] sur B.Cu, priorité 0",
+                    "pos": {
+                        "x": 21.8,
+                        "y": 23.8
+                    },
+                    "uuid": "12d86628-0405-4a76-8058-afe2f5b950a6"
+                }
+            ],
+            "severity": "error",
+            "type": "hole_clearance"
+        },
+        {
+            "description": "Violation d'isolation (zone isolation 0,3000 mm; réel 0,0000 mm)",
+            "items": [
+                {
+                    "description": "Pad Métallisé [<no net>] de J24",
+                    "pos": {
+                        "x": 38.08,
+                        "y": 129.08
+                    },
+                    "uuid": "d083c718-eaed-4cb6-9bd3-d0150fd6e845"
+                },
+                {
+                    "description": "Zone [+5V] sur In2.Cu, priorité 1",
+                    "pos": {
+                        "x": 86.0,
+                        "y": 131.6
+                    },
+                    "uuid": "82309c1a-8fa8-44fb-a182-2f985599d67d"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Violation d'isolation des trous (configuration des contraintes des trous isolation 0,2500 mm; réel 0,0000 mm)",
+            "items": [
+                {
+                    "description": "Pad Métallisé [<no net>] de J24",
+                    "pos": {
+                        "x": 38.08,
+                        "y": 129.08
+                    },
+                    "uuid": "d083c718-eaed-4cb6-9bd3-d0150fd6e845"
+                },
+                {
+                    "description": "Zone [+5V] sur In2.Cu, priorité 1",
+                    "pos": {
+                        "x": 86.0,
+                        "y": 131.6
+                    },
+                    "uuid": "82309c1a-8fa8-44fb-a182-2f985599d67d"
+                }
+            ],
+            "severity": "error",
+            "type": "hole_clearance"
+        },
+        {
+            "description": "Violation d'isolation (règle 'MRI_isolation' isolation 1,0000 mm; réel 0,0000 mm)",
+            "items": [
+                {
+                    "description": "Pad métallisé 1 [MRI_SIG] de J24",
+                    "pos": {
+                        "x": 33.0,
+                        "y": 124.0
+                    },
+                    "uuid": "b8830523-71a7-4ce1-a131-c73030d85eaa"
+                },
+                {
+                    "description": "Zone [GND] sur B.Cu, priorité 0",
+                    "pos": {
+                        "x": 21.8,
+                        "y": 23.8
+                    },
+                    "uuid": "12d86628-0405-4a76-8058-afe2f5b950a6"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Violation d'isolation des trous (configuration des contraintes des trous isolation 0,2500 mm; réel 0,0000 mm)",
+            "items": [
+                {
+                    "description": "Pad métallisé 1 [MRI_SIG] de J24",
+                    "pos": {
+                        "x": 33.0,
+                        "y": 124.0
+                    },
+                    "uuid": "b8830523-71a7-4ce1-a131-c73030d85eaa"
+                },
+                {
+                    "description": "Zone [GND] sur B.Cu, priorité 0",
+                    "pos": {
+                        "x": 21.8,
+                        "y": 23.8
+                    },
+                    "uuid": "12d86628-0405-4a76-8058-afe2f5b950a6"
+                }
+            ],
+            "severity": "error",
+            "type": "hole_clearance"
+        },
+        {
+            "description": "Violation d'isolation (règle 'MRI_isolation' isolation 1,0000 mm; réel 0,0000 mm)",
+            "items": [
+                {
+                    "description": "Pad métallisé 1 [MRI_SIG] de J24",
+                    "pos": {
+                        "x": 33.0,
+                        "y": 124.0
+                    },
+                    "uuid": "b8830523-71a7-4ce1-a131-c73030d85eaa"
+                },
+                {
+                    "description": "Zone [+5V] sur In2.Cu, priorité 1",
+                    "pos": {
+                        "x": 86.0,
+                        "y": 131.6
+                    },
+                    "uuid": "82309c1a-8fa8-44fb-a182-2f985599d67d"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Violation d'isolation des trous (configuration des contraintes des trous isolation 0,2500 mm; réel 0,0000 mm)",
+            "items": [
+                {
+                    "description": "Pad métallisé 1 [MRI_SIG] de J24",
+                    "pos": {
+                        "x": 33.0,
+                        "y": 124.0
+                    },
+                    "uuid": "b8830523-71a7-4ce1-a131-c73030d85eaa"
+                },
+                {
+                    "description": "Zone [+5V] sur In2.Cu, priorité 1",
+                    "pos": {
+                        "x": 86.0,
+                        "y": 131.6
+                    },
+                    "uuid": "82309c1a-8fa8-44fb-a182-2f985599d67d"
+                }
+            ],
+            "severity": "error",
+            "type": "hole_clearance"
+        },
+        {
+            "description": "Violation d'isolation (règle 'MRI_isolation' isolation 1,0000 mm; réel 0,0000 mm)",
+            "items": [
+                {
+                    "description": "Pad métallisé 2 [MRI_GND] de J24",
+                    "pos": {
+                        "x": 33.0,
+                        "y": 126.54
+                    },
+                    "uuid": "252a4f17-ad6f-4305-9aa7-063e00c9553b"
+                },
+                {
+                    "description": "Zone [GND] sur B.Cu, priorité 0",
+                    "pos": {
+                        "x": 21.8,
+                        "y": 23.8
+                    },
+                    "uuid": "12d86628-0405-4a76-8058-afe2f5b950a6"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Violation d'isolation des trous (configuration des contraintes des trous isolation 0,2500 mm; réel 0,0000 mm)",
+            "items": [
+                {
+                    "description": "Pad métallisé 2 [MRI_GND] de J24",
+                    "pos": {
+                        "x": 33.0,
+                        "y": 126.54
+                    },
+                    "uuid": "252a4f17-ad6f-4305-9aa7-063e00c9553b"
+                },
+                {
+                    "description": "Zone [GND] sur B.Cu, priorité 0",
+                    "pos": {
+                        "x": 21.8,
+                        "y": 23.8
+                    },
+                    "uuid": "12d86628-0405-4a76-8058-afe2f5b950a6"
+                }
+            ],
+            "severity": "error",
+            "type": "hole_clearance"
+        },
+        {
+            "description": "Violation d'isolation (règle 'MRI_isolation' isolation 1,0000 mm; réel 0,0000 mm)",
+            "items": [
+                {
+                    "description": "Pad métallisé 2 [MRI_GND] de J24",
+                    "pos": {
+                        "x": 33.0,
+                        "y": 126.54
+                    },
+                    "uuid": "252a4f17-ad6f-4305-9aa7-063e00c9553b"
+                },
+                {
+                    "description": "Zone [+5V] sur In2.Cu, priorité 1",
+                    "pos": {
+                        "x": 86.0,
+                        "y": 131.6
+                    },
+                    "uuid": "82309c1a-8fa8-44fb-a182-2f985599d67d"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Violation d'isolation des trous (configuration des contraintes des trous isolation 0,2500 mm; réel 0,0000 mm)",
+            "items": [
+                {
+                    "description": "Pad métallisé 2 [MRI_GND] de J24",
+                    "pos": {
+                        "x": 33.0,
+                        "y": 126.54
+                    },
+                    "uuid": "252a4f17-ad6f-4305-9aa7-063e00c9553b"
+                },
+                {
+                    "description": "Zone [+5V] sur In2.Cu, priorité 1",
+                    "pos": {
+                        "x": 86.0,
+                        "y": 131.6
+                    },
+                    "uuid": "82309c1a-8fa8-44fb-a182-2f985599d67d"
+                }
+            ],
+            "severity": "error",
+            "type": "hole_clearance"
+        },
+        {
+            "description": "L’ouverture du masque de soudure de dessous relie des éléments de différents nets",
+            "items": [
+                {
+                    "description": "Pad Métallisé [<no net>] de J24",
+                    "pos": {
+                        "x": 27.92,
+                        "y": 118.92
+                    },
+                    "uuid": "a5092d48-a0f5-4ae7-9d5e-d042eb1d7fd8"
+                },
+                {
+                    "description": "Zone [GND] sur B.Cu, priorité 0",
+                    "pos": {
+                        "x": 21.8,
+                        "y": 23.8
+                    },
+                    "uuid": "12d86628-0405-4a76-8058-afe2f5b950a6"
+                }
+            ],
+            "severity": "error",
+            "type": "solder_mask_bridge"
+        },
+        {
+            "description": "L’ouverture du masque de soudure de dessous relie des éléments de différents nets",
+            "items": [
+                {
+                    "description": "Pad Métallisé [<no net>] de J24",
+                    "pos": {
+                        "x": 38.08,
+                        "y": 129.08
+                    },
+                    "uuid": "d083c718-eaed-4cb6-9bd3-d0150fd6e845"
+                },
+                {
+                    "description": "Zone [GND] sur B.Cu, priorité 0",
+                    "pos": {
+                        "x": 21.8,
+                        "y": 23.8
+                    },
+                    "uuid": "12d86628-0405-4a76-8058-afe2f5b950a6"
+                }
+            ],
+            "severity": "error",
+            "type": "solder_mask_bridge"
+        },
+        {
+            "description": "L’ouverture du masque de soudure de dessous relie des éléments de différents nets",
+            "items": [
+                {
+                    "description": "Pad métallisé 1 [MRI_SIG] de J24",
+                    "pos": {
+                        "x": 33.0,
+                        "y": 124.0
+                    },
+                    "uuid": "b8830523-71a7-4ce1-a131-c73030d85eaa"
+                },
+                {
+                    "description": "Zone [GND] sur B.Cu, priorité 0",
+                    "pos": {
+                        "x": 21.8,
+                        "y": 23.8
+                    },
+                    "uuid": "12d86628-0405-4a76-8058-afe2f5b950a6"
+                }
+            ],
+            "severity": "error",
+            "type": "solder_mask_bridge"
+        },
+        {
+            "description": "L’ouverture du masque de soudure de dessous relie des éléments de différents nets",
+            "items": [
+                {
+                    "description": "Pad métallisé 2 [MRI_GND] de J24",
+                    "pos": {
+                        "x": 33.0,
+                        "y": 126.54
+                    },
+                    "uuid": "252a4f17-ad6f-4305-9aa7-063e00c9553b"
+                },
+                {
+                    "description": "Zone [GND] sur B.Cu, priorité 0",
+                    "pos": {
+                        "x": 21.8,
+                        "y": 23.8
+                    },
+                    "uuid": "12d86628-0405-4a76-8058-afe2f5b950a6"
+                }
+            ],
+            "severity": "error",
+            "type": "solder_mask_bridge"
+        }
+    ]
+}

@@ -1,0 +1,23 @@
+LTspice 26.1.1 for Windows
+Circuit: .\simulation\ltspice\tests\spi_receivers.net
+Start Time: Thu Oct 29 15:18:31 2026
+Options:threads=1 plotwinsize=0
+solver = Normal
+Maximum thread count: 1
+tnom = 27
+temp = 27
+method = trap
+Per .tran options, skipping operating point for transient analysis.
+Total elapsed time: 1.042 seconds.
+Total iterations: 71397
+
+Files loaded:
+.\simulation\ltspice\tests\spi_receivers.net
+.\simulation\ltspice\models\functional.lib
+
+o0_end: V(o0)=2.49996185303 at 0.003
+o1_end: V(o1)=0 at 0.003
+o2_end: V(o2)=2.49996185303 at 0.003
+o3_end: V(o3)=0 at 0.003
+avg_end: V(avg)=0.338745117188 at 0.003
+avg_b_end: V(avg_b)=0.338745117188 at 0.003

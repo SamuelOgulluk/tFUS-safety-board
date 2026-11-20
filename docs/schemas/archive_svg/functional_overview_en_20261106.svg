@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 800" width="1500" height="800" font-family="Segoe UI, Arial, sans-serif">
+<title>RF Safety Board - Functional Overview</title><defs>
+<marker id="aB" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L8,4 L0,8 z" fill="#1b6ca8"/></marker>
+<marker id="aR" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L8,4 L0,8 z" fill="#c0392b"/></marker>
+<marker id="aP" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L8,4 L0,8 z" fill="#6c3fa0"/></marker>
+<marker id="aG" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L8,4 L0,8 z" fill="#1e7e45"/></marker>
+<marker id="aK" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L8,4 L0,8 z" fill="#6b7280"/></marker>
+</defs>
+<rect width="1500" height="800" fill="#ffffff"/>
+<text x="30" y="40" font-size="24" font-weight="700" fill="#111827">RF Safety Board — Functional Overview</text>
+<text x="30" y="62" font-size="13" fill="#4b5563">Hardware-enforced protection between the RF amplifier and the ultrasound transducer</text>
+<rect x="730" y="92" width="360" height="460" rx="10" fill="#fafafa" stroke="#e5e7eb" stroke-dasharray="6 4"/>
+<text x="744" y="112" font-size="12" font-weight="700" fill="#6b7280">SAFETY LOGIC (HARDWARE, NO SOFTWARE REQUIRED)</text>
+<rect x="30" y="120" width="270" height="90" rx="8" fill="#e8f1fa" stroke="#1b6ca8" stroke-width="3.5"/>
+<text x="44" y="150" font-size="16" font-weight="600" fill="#111827">RF Sample Inputs</text>
+<text x="44" y="172" font-size="13" fill="#374151">Incident and reflected power</text>
+<text x="44" y="190" font-size="13" fill="#374151">from the directional coupler</text>
+<rect x="30" y="500" width="270" height="80" rx="8" fill="#f1f2f4" stroke="#6b7280" stroke-width="3.5"/>
+<text x="44" y="530" font-size="16" font-weight="600" fill="#111827">12 V Supply</text>
+<text x="44" y="552" font-size="13" fill="#374151">Fused, reverse-protected input</text>
+<rect x="30" y="640" width="270" height="90" rx="8" fill="#fbeae8" stroke="#c0392b" stroke-width="3.5"/>
+<text x="44" y="670" font-size="16" font-weight="600" fill="#111827">Emergency Stops</text>
+<text x="44" y="692" font-size="13" fill="#374151">Two stop loops + STOP button</text>
+<rect x="30" y="340" width="270" height="90" rx="8" fill="#f1eafa" stroke="#6c3fa0" stroke-width="3.5"/>
+<text x="44" y="370" font-size="16" font-weight="600" fill="#111827">Control PC</text>
+<text x="44" y="392" font-size="13" fill="#374151">Settings, calibration, logging</text>
+<rect x="380" y="92" width="290" height="100" rx="8" fill="#e8f1fa" stroke="#1b6ca8" stroke-width="1.8"/>
+<text x="394" y="122" font-size="16" font-weight="600" fill="#111827">Fast Trip Channels</text>
+<text x="394" y="144" font-size="13" fill="#374151">Instant detection of RF over-limit</text>
+<text x="394" y="162" font-size="13" fill="#374151">Hardware comparators, no software</text>
+<rect x="380" y="222" width="290" height="90" rx="8" fill="#e8f1fa" stroke="#1b6ca8" stroke-width="1.8"/>
+<text x="394" y="252" font-size="16" font-weight="600" fill="#111827">Power Measurement</text>
+<text x="394" y="274" font-size="13" fill="#374151">Average RF power, forwarded</text>
+<text x="394" y="292" font-size="13" fill="#374151">to the supervisor</text>
+<rect x="380" y="342" width="290" height="110" rx="8" fill="#f1eafa" stroke="#6c3fa0" stroke-width="1.8"/>
+<text x="394" y="372" font-size="16" font-weight="600" fill="#111827">Supervisor (STM32)</text>
+<text x="394" y="394" font-size="13" fill="#374151">Sets thresholds and ranges,</text>
+<text x="394" y="412" font-size="13" fill="#374151">monitors, requests emission</text>
+<rect x="380" y="500" width="290" height="80" rx="8" fill="#f1f2f4" stroke="#6b7280" stroke-width="1.8"/>
+<text x="394" y="530" font-size="16" font-weight="600" fill="#111827">Power Supervision</text>
+<text x="394" y="552" font-size="13" fill="#374151">Supply rails and watchdog</text>
+<rect x="760" y="130" width="300" height="90" rx="8" fill="#fbeae8" stroke="#c0392b" stroke-width="1.8"/>
+<text x="774" y="160" font-size="16" font-weight="600" fill="#111827">Fault Aggregation</text>
+<text x="774" y="182" font-size="13" fill="#374151">Any single fault disarms the system</text>
+<rect x="760" y="270" width="300" height="90" rx="8" fill="#fbeae8" stroke="#c0392b" stroke-width="1.8"/>
+<text x="774" y="300" font-size="16" font-weight="600" fill="#111827">Arming Latch</text>
+<text x="774" y="322" font-size="13" fill="#374151">Manual ARM required;</text>
+<text x="774" y="340" font-size="13" fill="#374151">no automatic re-arm</text>
+<rect x="760" y="410" width="300" height="100" rx="8" fill="#e6f4ea" stroke="#1e7e45" stroke-width="1.8"/>
+<text x="774" y="440" font-size="16" font-weight="600" fill="#111827">Emission Enable</text>
+<text x="774" y="462" font-size="13" fill="#374151">Armed AND supervisor request</text>
+<text x="774" y="480" font-size="13" fill="#374151">AND all supplies healthy</text>
+<rect x="1180" y="130" width="290" height="90" rx="8" fill="#e6f4ea" stroke="#1e7e45" stroke-width="3.5"/>
+<text x="1194" y="160" font-size="16" font-weight="600" fill="#111827">GATE to Amplifier</text>
+<text x="1194" y="182" font-size="13" fill="#374151">Forced off unless emission</text>
+<text x="1194" y="200" font-size="13" fill="#374151">is enabled</text>
+<rect x="1180" y="270" width="290" height="90" rx="8" fill="#e6f4ea" stroke="#1e7e45" stroke-width="3.5"/>
+<text x="1194" y="300" font-size="16" font-weight="600" fill="#111827">Amplifier Permission</text>
+<text x="1194" y="322" font-size="13" fill="#374151">Shutdown line, released only</text>
+<text x="1194" y="340" font-size="13" fill="#374151">when armed and loops closed</text>
+<rect x="760" y="640" width="250" height="90" rx="8" fill="#e8f1fa" stroke="#1b6ca8" stroke-width="3.5"/>
+<text x="774" y="670" font-size="16" font-weight="600" fill="#111827">Amplifier RF Output</text>
+<text x="774" y="692" font-size="13" fill="#374151">Up to 100 W</text>
+<rect x="1085" y="630" width="230" height="110" rx="8" fill="#fbeae8" stroke="#c0392b" stroke-width="1.8"/>
+<text x="1099" y="660" font-size="16" font-weight="600" fill="#111827">Transducer Cut-off</text>
+<text x="1099" y="682" font-size="13" fill="#374151">Opens the RF path in ~100 ns</text>
+<text x="1099" y="700" font-size="13" fill="#374151">and damps the line</text>
+<rect x="1345" y="640" width="125" height="90" rx="8" fill="#e8f1fa" stroke="#1b6ca8" stroke-width="3.5"/>
+<text x="1359" y="670" font-size="16" font-weight="600" fill="#111827">Transducer</text>
+<text x="1359" y="692" font-size="13" fill="#374151">Load</text>
+<path d="M300,150 L380,150" fill="none" stroke="#1b6ca8" stroke-width="2.6" marker-end="url(#aB)"/>
+<path d="M340,150 L340,267 L380,267" fill="none" stroke="#1b6ca8" stroke-width="2.6" marker-end="url(#aB)"/>
+<path d="M525,312 L525,342" fill="none" stroke="#6c3fa0" stroke-width="2.6" marker-end="url(#aP)"/>
+<path d="M300,385 L380,385" fill="none" stroke="#6c3fa0" stroke-width="2.6" marker-end="url(#aP)" marker-start="url(#aP)"/>
+<path d="M300,540 L380,540" fill="none" stroke="#6b7280" stroke-width="2.6" marker-end="url(#aK)"/>
+<path d="M670,142 L715,142" fill="none" stroke="#c0392b" stroke-width="2.6"/>
+<path d="M670,540 L715,540" fill="none" stroke="#c0392b" stroke-width="2.6"/>
+<path d="M300,685 L715,685" fill="none" stroke="#c0392b" stroke-width="2.6"/>
+<path d="M715,142 L715,685" fill="none" stroke="#c0392b" stroke-width="2.6"/>
+<path d="M715,175 L760,175" fill="none" stroke="#c0392b" stroke-width="2.6" marker-end="url(#aR)"/>
+<circle cx="715" cy="175" r="4.5" fill="#c0392b"/>
+<text x="676" y="136" font-size="12" font-weight="600" fill="#c0392b">fault</text>
+<path d="M670,400 L690,400 L690,470 L760,470" fill="none" stroke="#6c3fa0" stroke-width="2.6" marker-end="url(#aP)"/>
+<text x="692" y="462" font-size="12" font-weight="600" fill="#6c3fa0">enable</text>
+<path d="M910,220 L910,270" fill="none" stroke="#c0392b" stroke-width="2.6" marker-end="url(#aR)"/>
+<path d="M910,360 L910,410" fill="none" stroke="#1e7e45" stroke-width="2.6" marker-end="url(#aG)"/>
+<path d="M1060,460 L1135,460" fill="none" stroke="#1e7e45" stroke-width="2.6"/>
+<path d="M1135,175 L1135,630" fill="none" stroke="#1e7e45" stroke-width="2.6"/>
+<path d="M1135,175 L1180,175" fill="none" stroke="#1e7e45" stroke-width="2.6" marker-end="url(#aG)"/>
+<path d="M1135,315 L1180,315" fill="none" stroke="#1e7e45" stroke-width="2.6" marker-end="url(#aG)"/>
+<circle cx="1135" cy="175" r="4.5" fill="#1e7e45"/>
+<circle cx="1135" cy="315" r="4.5" fill="#1e7e45"/>
+<circle cx="1135" cy="460" r="4.5" fill="#1e7e45"/>
+<path d="M1010,685 L1085,685" fill="none" stroke="#1b6ca8" stroke-width="2.6" marker-end="url(#aB)"/>
+<path d="M1315,685 L1345,685" fill="none" stroke="#1b6ca8" stroke-width="2.6" marker-end="url(#aB)"/>
+<path d="M1135,590 L1135,630" fill="none" stroke="#1e7e45" stroke-width="2.6" marker-end="url(#aG)"/>
+<text x="1146" y="612" font-size="12" font-weight="600" fill="#1e7e45">enable</text>
+<line x1="30" y1="757" x2="1470" y2="757" stroke="#e5e7eb"/>
+<path d="M30,771 L70,771" stroke="#1b6ca8" stroke-width="2.6" marker-end="url(#aB)"/>
+<text x="80" y="775" font-size="12" fill="#374151">RF / measurement</text>
+<path d="M260,771 L300,771" stroke="#c0392b" stroke-width="2.6" marker-end="url(#aR)"/>
+<text x="310" y="775" font-size="12" fill="#374151">Hardware safety</text>
+<path d="M490,771 L530,771" stroke="#6c3fa0" stroke-width="2.6" marker-end="url(#aP)"/>
+<text x="540" y="775" font-size="12" fill="#374151">Supervisor / digital</text>
+<path d="M720,771 L760,771" stroke="#1e7e45" stroke-width="2.6" marker-end="url(#aG)"/>
+<text x="770" y="775" font-size="12" fill="#374151">Enable / output control</text>
+<path d="M950,771 L990,771" stroke="#6b7280" stroke-width="2.6" marker-end="url(#aK)"/>
+<text x="1000" y="775" font-size="12" fill="#374151">Power</text>
+<rect x="1180" y="761" width="30" height="16" rx="4" fill="none" stroke="#111827" stroke-width="3.5"/>
+<text x="1220" y="775" font-size="12" fill="#374151">External connection</text>
+</svg>

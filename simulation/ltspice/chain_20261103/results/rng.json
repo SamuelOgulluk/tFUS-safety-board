@@ -1,0 +1,338 @@
+[
+ {
+  "group": "RNG",
+  "id": "RNG-01",
+  "title": "REQ J1 changed while armed (no CONFIG_VALID edge)",
+  "stimulus": "event at 0.36 s while armed with Out and gate request high",
+  "expected": "ARMED low, GATE low",
+  "measured": {
+   "pre_event": {
+    "ARMED": 3.288,
+    "GATE": 4.954,
+    "SSR_IN": 4.978,
+    "STOP_N": 3.296,
+    "CLEAR_N": 3.296,
+    "PWR5_OK": 3.296,
+    "WD_OK": 3.296,
+    "SHUTDOWN_N": 4.502,
+    "OV_TRIP": 0.0,
+    "Blanking": 3.291
+   },
+   "latency_us": {
+    "ARMED_low": 0.045,
+    "GATE_low": 0.067,
+    "Blanking_low": 0.057,
+    "CLEAR_N_low": 0.041,
+    "SSR_IN_off": 0.046,
+    "SHUTDOWN_N_low": 1000.046,
+    "PWR5_OK_low": null
+   },
+   "end": {
+    "ARMED": -0.0,
+    "GATE": 0.0,
+    "SSR_IN": 0.0,
+    "STOP_N": 3.296,
+    "CLEAR_N": 0.0,
+    "PWR5_OK": 3.296,
+    "WD_OK": 3.296,
+    "SHUTDOWN_N": 0.0,
+    "OV_TRIP": 0.0,
+    "Blanking": 0.0
+   },
+   "GAIN_J1_ACT_end": 3.29,
+   "GAIN_J1_OK_min": -0.0
+  },
+  "criterion": "ARMED<0.8 V and GATE<0.8 V after the event",
+  "status": "PASS",
+  "deck": "simulation\\ltspice\\chain_20261103\\decks\\rng_01.net",
+  "note": ""
+ },
+ {
+  "group": "RNG",
+  "id": "RNG-02",
+  "title": "REQ J2 changed while armed",
+  "stimulus": "event at 0.36 s while armed with Out and gate request high",
+  "expected": "ARMED low, GATE low",
+  "measured": {
+   "pre_event": {
+    "ARMED": 3.288,
+    "GATE": 4.954,
+    "SSR_IN": 4.978,
+    "STOP_N": 3.296,
+    "CLEAR_N": 3.296,
+    "PWR5_OK": 3.296,
+    "WD_OK": 3.296,
+    "SHUTDOWN_N": 4.502,
+    "OV_TRIP": 0.0,
+    "Blanking": 3.291
+   },
+   "latency_us": {
+    "ARMED_low": 0.045,
+    "GATE_low": 0.067,
+    "Blanking_low": 0.057,
+    "CLEAR_N_low": 0.041,
+    "SSR_IN_off": 0.046,
+    "SHUTDOWN_N_low": 1000.046,
+    "PWR5_OK_low": null
+   },
+   "end": {
+    "ARMED": -0.0,
+    "GATE": 0.0,
+    "SSR_IN": 0.0,
+    "STOP_N": 3.296,
+    "CLEAR_N": 0.0,
+    "PWR5_OK": 3.296,
+    "WD_OK": 3.296,
+    "SHUTDOWN_N": 0.0,
+    "OV_TRIP": 0.0,
+    "Blanking": 0.0
+   },
+   "GAIN_J1_ACT_end": 3.29,
+   "GAIN_J1_OK_min": 3.3
+  },
+  "criterion": "ARMED<0.8 V and GATE<0.8 V after the event",
+  "status": "PASS",
+  "deck": "simulation\\ltspice\\chain_20261103\\decks\\rng_02.net",
+  "note": ""
+ },
+ {
+  "group": "RNG",
+  "id": "RNG-03",
+  "title": "REQ J1 glitch 20 us then restored",
+  "stimulus": "event at 0.36 s while armed with Out and gate request high",
+  "expected": "ARMED low (latched), GATE low",
+  "measured": {
+   "pre_event": {
+    "ARMED": 3.288,
+    "GATE": 4.954,
+    "SSR_IN": 4.978,
+    "STOP_N": 3.296,
+    "CLEAR_N": 3.296,
+    "PWR5_OK": 3.296,
+    "WD_OK": 3.296,
+    "SHUTDOWN_N": 4.502,
+    "OV_TRIP": 0.0,
+    "Blanking": 3.291
+   },
+   "latency_us": {
+    "ARMED_low": 0.045,
+    "GATE_low": 0.067,
+    "Blanking_low": 0.057,
+    "CLEAR_N_low": 0.041,
+    "SSR_IN_off": 0.046,
+    "SHUTDOWN_N_low": 1000.046,
+    "PWR5_OK_low": null
+   },
+   "end": {
+    "ARMED": 0.0,
+    "GATE": 0.0,
+    "SSR_IN": 0.0,
+    "STOP_N": 3.296,
+    "CLEAR_N": 3.296,
+    "PWR5_OK": 3.296,
+    "WD_OK": 3.296,
+    "SHUTDOWN_N": 0.0,
+    "OV_TRIP": 0.0,
+    "Blanking": 0.0
+   },
+   "GAIN_J1_ACT_end": 3.29,
+   "GAIN_J1_OK_min": -0.0
+  },
+  "criterion": "ARMED<0.8 V and GATE<0.8 V after the event",
+  "status": "PASS",
+  "deck": "simulation\\ltspice\\chain_20261103\\decks\\rng_03.net",
+  "note": ""
+ },
+ {
+  "group": "RNG",
+  "id": "RNG-04",
+  "title": "REQ J1 glitch 100 ns then restored",
+  "stimulus": "event at 0.36 s while armed with Out and gate request high",
+  "expected": "ARMED low if the 100 ns glitch propagates",
+  "measured": {
+   "pre_event": {
+    "ARMED": 3.288,
+    "GATE": 4.954,
+    "SSR_IN": 4.978,
+    "STOP_N": 3.296,
+    "CLEAR_N": 3.296,
+    "PWR5_OK": 3.296,
+    "WD_OK": 3.296,
+    "SHUTDOWN_N": 4.502,
+    "OV_TRIP": 0.0,
+    "Blanking": 3.291
+   },
+   "latency_us": {
+    "ARMED_low": 0.045,
+    "GATE_low": 0.067,
+    "Blanking_low": 0.057,
+    "CLEAR_N_low": 0.041,
+    "SSR_IN_off": 0.046,
+    "SHUTDOWN_N_low": 1000.045,
+    "PWR5_OK_low": null
+   },
+   "end": {
+    "ARMED": 0.0,
+    "GATE": 0.0,
+    "SSR_IN": 0.0,
+    "STOP_N": 3.296,
+    "CLEAR_N": 3.296,
+    "PWR5_OK": 3.296,
+    "WD_OK": 3.296,
+    "SHUTDOWN_N": 0.0,
+    "OV_TRIP": 0.0,
+    "Blanking": 0.0
+   },
+   "GAIN_J1_ACT_end": 3.29,
+   "GAIN_J1_OK_min": -0.0
+  },
+  "criterion": "ARMED<0.8 V and GATE<0.8 V after the event",
+  "status": "PASS",
+  "deck": "simulation\\ltspice\\chain_20261103\\decks\\rng_04.net",
+  "note": "glitch of 100 ns: result depends on macro delays (inertial?), real HC74/LVC2G86 propagation not modelled to this precision"
+ },
+ {
+  "group": "RNG",
+  "id": "RNG-05",
+  "title": "ACT J1 stuck low (switch/latch fault)",
+  "stimulus": "event at 0.36 s while armed with Out and gate request high",
+  "expected": "ARMED low, GATE low",
+  "measured": {
+   "pre_event": {
+    "ARMED": 3.288,
+    "GATE": 4.954,
+    "SSR_IN": 4.978,
+    "STOP_N": 3.296,
+    "CLEAR_N": 3.296,
+    "PWR5_OK": 3.296,
+    "WD_OK": 3.296,
+    "SHUTDOWN_N": 4.502,
+    "OV_TRIP": 0.0,
+    "Blanking": 3.291
+   },
+   "latency_us": {
+    "ARMED_low": 0.051,
+    "GATE_low": 0.072,
+    "Blanking_low": 0.063,
+    "CLEAR_N_low": 0.047,
+    "SSR_IN_off": 0.051,
+    "SHUTDOWN_N_low": 1000.051,
+    "PWR5_OK_low": null
+   },
+   "end": {
+    "ARMED": 0.0,
+    "GATE": 0.0,
+    "SSR_IN": 0.0,
+    "STOP_N": 3.296,
+    "CLEAR_N": 0.0,
+    "PWR5_OK": 3.296,
+    "WD_OK": 3.296,
+    "SHUTDOWN_N": 0.0,
+    "OV_TRIP": 0.0,
+    "Blanking": 0.0
+   },
+   "GAIN_J1_ACT_end": 0.01,
+   "GAIN_J1_OK_min": -0.01
+  },
+  "criterion": "ARMED<0.8 V and GATE<0.8 V after the event",
+  "status": "PASS",
+  "deck": "simulation\\ltspice\\chain_20261103\\decks\\rng_05.net",
+  "note": ""
+ },
+ {
+  "group": "RNG",
+  "id": "RNG-06",
+  "title": "ACT J2 stuck low",
+  "stimulus": "event at 0.36 s while armed with Out and gate request high",
+  "expected": "ARMED low, GATE low",
+  "measured": {
+   "pre_event": {
+    "ARMED": 3.288,
+    "GATE": 4.954,
+    "SSR_IN": 4.978,
+    "STOP_N": 3.296,
+    "CLEAR_N": 3.296,
+    "PWR5_OK": 3.296,
+    "WD_OK": 3.296,
+    "SHUTDOWN_N": 4.502,
+    "OV_TRIP": 0.0,
+    "Blanking": 3.291
+   },
+   "latency_us": {
+    "ARMED_low": 0.051,
+    "GATE_low": 0.072,
+    "Blanking_low": 0.063,
+    "CLEAR_N_low": 0.047,
+    "SSR_IN_off": 0.051,
+    "SHUTDOWN_N_low": 1000.051,
+    "PWR5_OK_low": null
+   },
+   "end": {
+    "ARMED": 0.0,
+    "GATE": 0.0,
+    "SSR_IN": 0.0,
+    "STOP_N": 3.296,
+    "CLEAR_N": 0.0,
+    "PWR5_OK": 3.296,
+    "WD_OK": 3.296,
+    "SHUTDOWN_N": 0.0,
+    "OV_TRIP": 0.0,
+    "Blanking": 0.0
+   },
+   "GAIN_J1_ACT_end": 3.29,
+   "GAIN_J1_OK_min": 3.3
+  },
+  "criterion": "ARMED<0.8 V and GATE<0.8 V after the event",
+  "status": "PASS",
+  "deck": "simulation\\ltspice\\chain_20261103\\decks\\rng_06.net",
+  "note": ""
+ },
+ {
+  "group": "RNG",
+  "id": "RNG-07",
+  "title": "CONFIG_VALID low 10 us (re-commit) with changed REQ",
+  "stimulus": "event at 0.36 s while armed with Out and gate request high",
+  "expected": "ARMED low; ACT latches new REQ",
+  "measured": {
+   "pre_event": {
+    "ARMED": 3.288,
+    "GATE": 4.954,
+    "SSR_IN": 4.978,
+    "STOP_N": 3.296,
+    "CLEAR_N": 3.296,
+    "PWR5_OK": 3.296,
+    "WD_OK": 3.296,
+    "SHUTDOWN_N": 4.502,
+    "OV_TRIP": 0.0,
+    "Blanking": 3.291
+   },
+   "latency_us": {
+    "ARMED_low": 0.045,
+    "GATE_low": 0.067,
+    "Blanking_low": 0.057,
+    "CLEAR_N_low": 0.041,
+    "SSR_IN_off": 0.046,
+    "SHUTDOWN_N_low": 1000.046,
+    "PWR5_OK_low": null
+   },
+   "end": {
+    "ARMED": 0.0,
+    "GATE": 0.0,
+    "SSR_IN": 0.0,
+    "STOP_N": 3.296,
+    "CLEAR_N": 3.296,
+    "PWR5_OK": 3.296,
+    "WD_OK": 3.296,
+    "SHUTDOWN_N": 0.0,
+    "OV_TRIP": 0.0,
+    "Blanking": 0.0
+   },
+   "GAIN_J1_ACT_end": 0.0,
+   "GAIN_J1_OK_min": -0.01
+  },
+  "criterion": "ARMED<0.8 V and GATE<0.8 V after the event",
+  "status": "PASS",
+  "deck": "simulation\\ltspice\\chain_20261103\\decks\\rng_07.net",
+  "note": ""
+ }
+]

@@ -1,0 +1,16 @@
+# outils et caches volumineux (reconstructibles)
+firmware/.tools/
+__pycache__/
+*.pyc
+.zig-cache/
+# anciennes sauvegardes manuelles : remplacees par l'historique git
+docs/archives/
+# resultats de simulation bruts
+*.raw
+# fichiers temporaires KiCad
+*-backups/
+*.lck
+~*
+fp-info-cache
+_autosave-*
+*.kicad_prl

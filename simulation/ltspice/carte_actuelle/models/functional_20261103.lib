@@ -1,0 +1,410 @@
+* Functional blocks 20261103: explicit behavioural approximations. Coverage of a part is NOT vendor validation.
+.model SIMSW SW(Ron=1 Roff=1e12 Vt=.5 Vh=.05)
+.model SIMOD SW(Ron=10 Roff=1e12 Vt=.5 Vh=.05)
+.model SIMOD25 SW(Ron=25 Roff=1e12 Vt=.5 Vh=.05)
+.model SIMCONTACT SW(Ron=.5 Roff=1e12 Vt=.5 Vh=.05)
+.model SIMFORCE SW(Ron=.05 Roff=1e12 Vt=.5 Vh=.05)
+.model SIMMCU SW(Ron=40 Roff=1e12 Vt=.5 Vh=.05)
+.model SIMBTN SW(Ron=.1 Roff=1e12 Vt=.5 Vh=.05)
+.model SIMD D(Is=2.5n N=1.75 Rs=.6 Cjo=2p Tt=4n Bv=100)
+.model BAT54 D(Is=3e-8 N=1.1 Rs=1 Cjo=7.6p Tt=.1n Bv=30)
+.model SIMMOS NMOS(Vto=1.1 Kp=8 Lambda=.01 Rd=.02 Rs=.02 Cgso=200p Cgdo=50p)
+.subckt SIM_AND3 A B C Y VP VN params: TD=5n VTH=0 HYS=.1 TDS=1
+BTH th 0 V=if(VTH>0,VTH,.5*max(V(VP,VN),.1))
+BA a0 0 V=V(A,VN)*.5/max(V(th),.05)
+BB b0 0 V=V(B,VN)*.5/max(V(th),.05)
+BC c0 0 V=V(C,VN)*.5/max(V(th),.05)
+AG a0 b0 c0 0 0 0 q 0 AND Vhigh=1 Ref=.5 Td={TD*TDS} Trise=1n
+BY y0 VN V=if(V(VP,VN)>1.6,V(q)*V(VP,VN),0)
+RY y0 Y 15
+CA A VN 2p
+CB B VN 2p
+CC C VN 2p
+.ends
+.subckt SIM_OR3 A B C Y VP VN params: TD=5n VTH=0 HYS=.1 TDS=1
+BTH th 0 V=if(VTH>0,VTH,.5*max(V(VP,VN),.1))
+BA a0 0 V=V(A,VN)*.5/max(V(th),.05)
+BB b0 0 V=V(B,VN)*.5/max(V(th),.05)
+BC c0 0 V=V(C,VN)*.5/max(V(th),.05)
+AG a0 b0 c0 0 0 0 q 0 OR Vhigh=1 Ref=.5 Td={TD*TDS} Trise=1n
+BY y0 VN V=if(V(VP,VN)>1.6,V(q)*V(VP,VN),0)
+RY y0 Y 15
+CA A VN 2p
+CB B VN 2p
+CC C VN 2p
+.ends
+.subckt SIM_INV A B C Y VP VN params: TD=5n VTH=0 HYS=.1 TDS=1
+BTH th 0 V=if(VTH>0,VTH,.5*max(V(VP,VN),.1))
+BA a0 0 V=V(A,VN)*.5/max(V(th),.05)
+BB b0 0 V=V(B,VN)*.5/max(V(th),.05)
+BC c0 0 V=V(C,VN)*.5/max(V(th),.05)
+AG a0 0 0 0 0 0 qb 0 SCHMITT Vhigh=1 Vt=.5 Vh={max(HYS,.001)} Td={TD*TDS} Trise=1n
+BQN q 0 V=1-V(qb)
+BY y0 VN V=if(V(VP,VN)>1.6,V(q)*V(VP,VN),0)
+RY y0 Y 15
+CA A VN 2p
+CB B VN 2p
+CC C VN 2p
+.ends
+.subckt SIM_BUF A B C Y VP VN params: TD=5n VTH=0 HYS=.1 TDS=1
+BTH th 0 V=if(VTH>0,VTH,.5*max(V(VP,VN),.1))
+BA a0 0 V=V(A,VN)*.5/max(V(th),.05)
+BB b0 0 V=V(B,VN)*.5/max(V(th),.05)
+BC c0 0 V=V(C,VN)*.5/max(V(th),.05)
+AG a0 0 0 0 0 0 q 0 SCHMITT Vhigh=1 Vt=.5 Vh={max(HYS,.001)} Td={TD*TDS} Trise=1n
+BY y0 VN V=if(V(VP,VN)>1.6,V(q)*V(VP,VN),0)
+RY y0 Y 15
+CA A VN 2p
+CB B VN 2p
+CC C VN 2p
+.ends
+* 2-input XOR (LVC2G86): normalised inputs, delayed through a Schmitt buffer
+.subckt SIM_XOR2 A B Y VP VN params: TD=4n TDS=1
+BTH th 0 V=.5*max(V(VP,VN),.1)
+BX x0 0 V=abs(if(V(A,VN)>V(th),1,0)-if(V(B,VN)>V(th),1,0))
+AG x0 0 0 0 0 0 q 0 SCHMITT Vhigh=1 Vt=.5 Vh=.1 Td={TD*TDS} Trise=1n
+BY y0 VN V=if(V(VP,VN)>1.6,V(q)*V(VP,VN),0)
+RY y0 Y 15
+CA A VN 2p
+CB B VN 2p
+.ends
+* open-drain buffer (74LVC1G07): Y low when A low, high-Z otherwise
+.subckt SIM_OD1 A Y VP VN params: TD=4n TDS=1
+BTH th 0 V=.5*max(V(VP,VN),.1)
+BA a0 0 V=V(A,VN)*.5/max(V(th),.05)
+AG a0 0 0 0 0 0 q 0 SCHMITT Vhigh=1 Vt=.5 Vh=.1 Td={TD*TDS} Trise=1n
+BL lo 0 V=if((V(VP,VN)>1.2)&(V(q)<.5),1,0)
+SO Y VN lo 0 SIMOD25
+CA A VN 2p
+.ends
+* rising-edge D flip-flop, active-low asynchronous clear (74LVC1G175). Ports follow the package pins.
+.subckt SIM_FF CLK VN D Q VP CLR params: INIT=0 TD=4n TDS=1
+BD d0 0 V=if(V(D,VN)>.5*V(VP,VN),1,0)
+BC c0 0 V=if(V(CLK,VN)>.5*V(VP,VN),1,0)
+BR r0 0 V=if((V(CLR,VN)<.5*V(VP,VN))|(V(VP,VN)<1.6),1,0)
+AF d0 0 c0 0 r0 0 qi 0 DFLOP Vhigh=1 Ref=.5 Td={TD*TDS} Trise=1n IC={INIT}
+BQ q0 VN V=V(qi)*max(V(VP,VN),0)
+RQ q0 Q 12
+CC CLK VN 2p
+.ends
+* dual D flip-flop half with async preset/clear active low (74HC74). Ports: CLK D PRE_N CLR_N Q QN VP VN
+.subckt SIM_FF74 CLK D PRE_N CLR_N Q QN VP VN params: TD=15n TDS=1
+BD d0 0 V=if(V(D,VN)>.5*V(VP,VN),1,0)
+BC c0 0 V=if(V(CLK,VN)>.5*V(VP,VN),1,0)
+BS s0 0 V=if((V(PRE_N,VN)<.5*V(VP,VN))&(V(VP,VN)>1.6)&(V(CLR_N,VN)>.5*V(VP,VN)),1,0)
+BR r0 0 V=if((V(CLR_N,VN)<.5*V(VP,VN))|(V(VP,VN)<1.6),1,0)
+AF d0 0 c0 s0 r0 0 qi 0 DFLOP Vhigh=1 Ref=.5 Td={TD*TDS} Trise=1n IC=0
+BQ q0 VN V=V(qi)*max(V(VP,VN),0)
+BQN qn0 VN V=if(V(VP,VN)>1.6,(1-V(qi))*V(VP,VN),0)
+RQ q0 Q 25
+RQN qn0 QN 25
+CC CLK VN 2p
+.ends
+.subckt SIM_AND4 A B C D Y VP VN params: TD=15n TDS=1
+BA a0 0 V=V(A,VN)/max(V(VP,VN),.1)
+BB b0 0 V=V(B,VN)/max(V(VP,VN),.1)
+BC c0 0 V=V(C,VN)/max(V(VP,VN),.1)
+BD d0 0 V=V(D,VN)/max(V(VP,VN),.1)
+AG a0 b0 c0 d0 0 0 q 0 AND Vhigh=1 Ref=.5 Td={TD*TDS} Trise=2n
+BY y0 VN V=if(V(VP,VN)>1.6,V(q)*V(VP,VN),0)
+RY y0 Y 15
+.ends
+.subckt SIM_NAND8 A B C D E F G H Y VP VN params: TD=10n TDS=1
+BA a0 0 V=V(A,VN)/max(V(VP,VN),.1)
+BB b0 0 V=V(B,VN)/max(V(VP,VN),.1)
+BC c0 0 V=V(C,VN)/max(V(VP,VN),.1)
+BD d0 0 V=V(D,VN)/max(V(VP,VN),.1)
+BE e0 0 V=V(E,VN)/max(V(VP,VN),.1)
+BF f0 0 V=V(F,VN)/max(V(VP,VN),.1)
+BG g0 0 V=V(G,VN)/max(V(VP,VN),.1)
+BH h0 0 V=V(H,VN)/max(V(VP,VN),.1)
+AAB a0 b0 c0 d0 0 0 qab 0 AND Vhigh=1 Ref=.5 Td={TD*TDS} Trise=2n
+ACD e0 f0 g0 h0 0 0 qcd 0 AND Vhigh=1 Ref=.5 Td={TD*TDS} Trise=2n
+AN qab qcd 0 0 0 0 qa 0 AND Vhigh=1 Ref=.5 Td={TD*TDS} Trise=2n
+BY y0 VN V=if(V(VP,VN)>1.6,(1-V(qa))*V(VP,VN),0)
+RY y0 Y 15
+.ends
+.subckt SIM_AMP IP IM VP VN OUT params: AO=100k RO=50
+BST out0 VN V=limit(AO*V(IP,IM),.005,max(V(VP,VN)-.005,.005))
+ROUT out0 OUT {RO}
+RDIFF IP IM 1T
+CINP IP VN 3p
+CINM IM VN 3p
+.ends
+* power stages
+.subckt SIM_TSR VIN GND VOUT params: VSET=6.5 DROP=1
+BR reg GND V=limit(VSET,0,max(V(VIN,GND)-DROP,0))
+RO reg VOUT .3
+.ends
+.subckt SIM_LDO5 OUT FB PG EN VN IN EP params: VSET=5 DROP=.35
+BRE reg VN V=if(V(EN,VN)>.9,limit(VSET,0,max(V(IN,VN)-DROP,0)),0)
+RREG reg OUT .1
+RPG PG VN 1T
+RFB FB VN 1T
+.ends
+.subckt SIM_LDO33 IN VN OUT params: VSET=3.3 DROP=2
+BRE reg VN V=limit(VSET,0,max(V(IN,VN)-DROP,0))
+RREG reg OUT .1
+.ends
+.subckt SIM_REF IN OUT VN params: VOLT=2.5
+BR out0 VN V=limit(VOLT,0,max(V(IN,VN)-.15,0))
+RO out0 OUT .2
+.ends
+* TPS3808G01 (WSON pin order VDD SENSE CT MR GND RESET). CT: 215 nA to 1.23 V -> 5.7 ms/nF (datasheet 1.03 s at 180 nF).
+.subckt SIM_3808 VDD SENSE CT MR GND RESET params: VIT=.405 TSC=1 SDELAY=20u
+AES SENSE GND 0 0 0 0 sok 0 SCHMITT Vhigh=1 Vt={VIT*1.005} Vh={VIT*.005} Td={SDELAY} Trise=10n
+BVALID good 0 V=if((V(sok)>.5)&(V(MR,GND)>.5*V(VDD,GND))&(V(VDD,GND)>1.5),1,0)
+BCH GND CT I=if(V(good)>.5,215n*TSC*limit((1.3-V(CT,GND))/.02,0,1),0)
+BDIS dis 0 V=1-V(good)
+SD CT GND dis 0 SIMSW
+RLEAK CT GND 1T
+BFAIL fail 0 V=if((V(good)<.5)|(V(CT,GND)<1.23),1,0)
+SO RESET GND fail 0 SIMOD
+.ends
+* TPS3702AX33: UV/OV thresholds -2 %/+2 % of 3.3 V on SENSE (datasheet-fixed option), 19 us delay (assumption, old macro)
+.subckt SIM_3702 UV VN SENSE SET VP OV
+AEUV SENSE VN 0 0 0 0 uvok 0 SCHMITT Vhigh=1 Vt=3.243 Vh=.009 Td=19u Trise=10n
+AEOV SENSE VN 0 0 0 0 ovhi 0 SCHMITT Vhigh=1 Vt=3.357 Vh=.009 Td=19u Trise=10n
+BU lu 0 V=if((V(uvok)<.5)&(V(VP,VN)>1.8),1,0)
+BO lo 0 V=if((V(ovhi)>.5)&(V(VP,VN)>1.8),1,0)
+S1 UV VN lu 0 SIMOD
+S2 OV VN lo 0 SIMOD
+.ends
+.subckt SIM_3700 UA VN INA INB VP UB
+AEUV INA VN 0 0 0 0 uvok 0 SCHMITT Vhigh=1 Vt=.39725 Vh=.00275 Td=18u Trise=10n
+AEOV INB VN 0 0 0 0 ovhi 0 SCHMITT Vhigh=1 Vt=.39725 Vh=.00275 Td=18u Trise=10n
+BU lu 0 V=if((V(uvok)<.5)&(V(VP,VN)>1.8),1,0)
+BO lo 0 V=if((V(ovhi)>.5)&(V(VP,VN)>1.8),1,0)
+S1 UA VN lu 0 SIMOD
+S2 UB VN lo 0 SIMOD
+.ends
+* TPS3430, SET0=SET1=1, CWD=10k to VDD (tWDL 1.85 ms, tWDU 11 ms), CRST=10k (tRST 10 ms).  WDI = falling edges.
+* Ports follow package pins: VDD1 CWD SET0 CRST GND SET1 WDI WDO NC VDD2 EP
+.subckt SIM_WD VDD1 CWD SET0 CRST GND SET1 WDI WDO NC VDD2 EP params: TWDL=1.85m TWDU=11m TRST=10m
+BN n 0 V=if(V(WDI,GND)>.5*V(VDD1,GND),1,0)
+AD n 0 0 0 0 0 nd 0 SCHMITT Vhigh=1 Vt=.5 Vh=.1 Td=50n Trise=1n
+BE edge 0 V=if((V(nd)>.5)&(V(n)<.5),1,0)
+BT now 0 V=time
+* TF: time of last fault / power-up; T0: start of the current window
+BRS inres 0 V=if(((time-V(TF))<TRST)|(V(VDD1,GND)<1.6),1,0)
+BAGE age 0 V=time-V(T0)
+BED ed 0 V=if(V(age)<TWDL,1,0)
+AE ed 0 edge 0 0 0 early 0 DFLOP Vhigh=1 Ref=.5 Td=1n Trise=1n IC=0
+BVIOL viol 0 V=if((V(edge)>.5)&(V(early)>.5)&(V(inres)<.5),1,0)
+BTO tout 0 V=if((V(age)>TWDU)&(V(inres)<.5),1,0)
+BFC fc 0 V=if((V(viol)>.5)|(V(tout)>.5)|(V(VDD1,GND)<1.6),1,0)
+SF TF now fc 0 SIMMEM
+CF TF 0 1n IC=0
+BS0 s0 0 V=if((V(inres)>.5)|((V(edge)>.5)&(V(early)<.5)),1,0)
+S0 T0 now s0 0 SIMMEM
+C0 T0 0 1n IC=0
+SO WDO GND inres 0 SIMOD
+.model SIMMEM SW(Ron=1 Roff=1e15 Vt=.5 Vh=.05)
+.ends
+* Finder 34.81 solid-state relay: 500 ohm input proxy, threshold 3.5 V (assumption), contact delay 1 ms (assumption)
+.subckt SIM_SSR A1 A2 P11 P14 params: TON=1m TOFF=1m
+RIN A1 A2 500
+BC coil 0 V=if(V(A1,A2)>3.5,1,0)
+BCON contact 0 V=if(V(coil)>.5,delay(V(coil),TON),delay(V(coil),TOFF))
+SOUT P11 P14 contact 0 SIMCONTACT
+.ends
+* ADL5511 behavioural RMS detector (NO vendor model; 0.2-2 MHz behaviour is an ASSUMPTION): Vout=OFF+K*Vrms(RFIN), first-order filter on FLT4
+.subckt SIM_ADL F3 RF F1 EN VN NC6 NC7 NC8 EREF ENV RMS NC12 NC13 F4 VP F2 EP params: K=2 OFF=.023
+RRF RF VN 250
+BPOW pwr VP V=V(RF,VN)*V(RF,VN)
+RFILT pwr F4 400
+R1 F1 VN 1T
+R2 F2 VP 400
+R3 F3 VP 250
+BR ro VN V=if((V(EN,VN)>3.0)&(V(VP,VN)>4.5),limit(OFF+K*sqrt(max(V(F4,VP),0)),0,3.8),0)
+RR ro RMS 100
+RSH RMS VN 10k
+BE EREF VN V=1.1
+BV ENV VN V=1.1
+IQ VP VN 21.5m
+.ends
+* TMUX1136: SEL=0 -> SxB to Dx ; SEL=1 -> SxA to Dx (datasheet Table 7-1). Ports: SEL1 S1A S1B D1 SEL2 S2A S2B D2 VDD GND (package order differs: see instance)
+.subckt SIM_TMUX SELA SA SB D VDD GND params: RON=2
+BS sel 0 V=if(V(SELA,GND)>1.2,1,0)
+BSA ca 0 V=if(V(VDD,GND)>1.08,V(sel),0)
+BSB cb 0 V=if(V(VDD,GND)>1.08,1-V(sel),0)
+.model SIMTMUX SW(Ron=2 Roff=1e12 Vt=.5 Vh=.05)
+S1 SA D ca 0 SIMTMUX
+S2 SB D cb 0 SIMTMUX
+CSD D GND 20p
+CSA SA GND 10p
+CSB SB GND 10p
+RSEL SELA GND 1T
+.ends
+* Wrapper around the TI TLV3501 core: core supply clamped >=3 V so the vendor POR chatter does not break cold-start transients;
+* output forced low below 2.3 V supply. Identical to the vendor core when V+ >= 3 V.
+.subckt SIM_TLV IP IM VP VN OUT
+BVC vci VN V=max(V(VP,VN),3.0)
+XC IP IM VN vci VN core TLV3501_TLV3501
+RCORE core VN 1Meg
+BOUT o0 VN V=if(V(VP,VN)>2.3,V(core,VN)*min(V(VP,VN)/V(vci,VN),1),0)
+ROUT o0 OUT 15
+.ends
+
+* TPS259630 functional approximation. NO supplier model, no thermal/single-fault qualification.
+.subckt SIM_EFUSE GN DV EN VI VO FL IL OV EP params: ILIMIT=.4 OVTH=1.2 DELAY=1.3u
+AUV VI GN 0 0 0 0 uv GN SCHMITT Vhigh=1 Vt=2.6 Vh=.1 Trise=10n
+AEN EN GN 0 0 0 0 enok GN SCHMITT Vhigh=1 Vt=1.15 Vh=.05 Trise=10n
+AOV OV GN 0 0 0 0 ovbad GN SCHMITT Vhigh=1 Vt=1.15 Vh=.05 Trise=10n
+BOK ok0 GN V=V(uv,GN)*V(enok,GN)*(1-V(ovbad,GN))
+RDELAY ok0 ok 1.875k
+CDELAY ok GN 1n
+BDVD GN DV I=if(V(ok,GN)>.5,2.11u*max(0,1-20.93*V(DV,GN)/max(V(VI,GN),.1)),-V(DV,GN)/1000)
+RDV DV GN 1G
+BPASS VI VO I=if(V(ok,GN)>.5,limit((min(V(VI,GN),max(0,20.93*V(DV,GN)))-V(VO,GN))/.1,0,ILIMIT),0)
+DBODY VO VI EFBODY
+BFAULT FL GN I=if(V(ok,GN)<.5,V(FL,GN)/10,0)
+RIL IL GN 1G
+.ends SIM_EFUSE
+.model EFBODY D(Is=1p Rs=.2)
+.subckt SHIFT24 CS SCK SDI VP VN Q0 Q1 Q2 Q3 Q4 Q5 Q6 Q7 Q8 Q9 Q10 Q11 Q12 Q13 Q14 Q15 Q16 Q17 Q18 Q19 Q20 Q21 Q22 Q23
+BC c0 0 V=if(V(CS,VN)<.5*V(VP,VN),1-V(SCK,VN)/max(V(VP,VN),.1),0)
+BD d0 0 V=if(V(SDI,VN)>.5*V(VP,VN),1,0)
+A0 d0 0 c0 0 0 0 Q0 0 DFLOP Vhigh=1 Ref=.5 Td=1n Trise=1n IC=0
+A1 Q0 0 c0 0 0 0 Q1 0 DFLOP Vhigh=1 Ref=.5 Td=1n Trise=1n IC=0
+A2 Q1 0 c0 0 0 0 Q2 0 DFLOP Vhigh=1 Ref=.5 Td=1n Trise=1n IC=0
+A3 Q2 0 c0 0 0 0 Q3 0 DFLOP Vhigh=1 Ref=.5 Td=1n Trise=1n IC=0
+A4 Q3 0 c0 0 0 0 Q4 0 DFLOP Vhigh=1 Ref=.5 Td=1n Trise=1n IC=0
+A5 Q4 0 c0 0 0 0 Q5 0 DFLOP Vhigh=1 Ref=.5 Td=1n Trise=1n IC=0
+A6 Q5 0 c0 0 0 0 Q6 0 DFLOP Vhigh=1 Ref=.5 Td=1n Trise=1n IC=0
+A7 Q6 0 c0 0 0 0 Q7 0 DFLOP Vhigh=1 Ref=.5 Td=1n Trise=1n IC=0
+A8 Q7 0 c0 0 0 0 Q8 0 DFLOP Vhigh=1 Ref=.5 Td=1n Trise=1n IC=0
+A9 Q8 0 c0 0 0 0 Q9 0 DFLOP Vhigh=1 Ref=.5 Td=1n Trise=1n IC=0
+A10 Q9 0 c0 0 0 0 Q10 0 DFLOP Vhigh=1 Ref=.5 Td=1n Trise=1n IC=0
+A11 Q10 0 c0 0 0 0 Q11 0 DFLOP Vhigh=1 Ref=.5 Td=1n Trise=1n IC=0
+A12 Q11 0 c0 0 0 0 Q12 0 DFLOP Vhigh=1 Ref=.5 Td=1n Trise=1n IC=0
+A13 Q12 0 c0 0 0 0 Q13 0 DFLOP Vhigh=1 Ref=.5 Td=1n Trise=1n IC=0
+A14 Q13 0 c0 0 0 0 Q14 0 DFLOP Vhigh=1 Ref=.5 Td=1n Trise=1n IC=0
+A15 Q14 0 c0 0 0 0 Q15 0 DFLOP Vhigh=1 Ref=.5 Td=1n Trise=1n IC=0
+A16 Q15 0 c0 0 0 0 Q16 0 DFLOP Vhigh=1 Ref=.5 Td=1n Trise=1n IC=0
+A17 Q16 0 c0 0 0 0 Q17 0 DFLOP Vhigh=1 Ref=.5 Td=1n Trise=1n IC=0
+A18 Q17 0 c0 0 0 0 Q18 0 DFLOP Vhigh=1 Ref=.5 Td=1n Trise=1n IC=0
+A19 Q18 0 c0 0 0 0 Q19 0 DFLOP Vhigh=1 Ref=.5 Td=1n Trise=1n IC=0
+A20 Q19 0 c0 0 0 0 Q20 0 DFLOP Vhigh=1 Ref=.5 Td=1n Trise=1n IC=0
+A21 Q20 0 c0 0 0 0 Q21 0 DFLOP Vhigh=1 Ref=.5 Td=1n Trise=1n IC=0
+A22 Q21 0 c0 0 0 0 Q22 0 DFLOP Vhigh=1 Ref=.5 Td=1n Trise=1n IC=0
+A23 Q22 0 c0 0 0 0 Q23 0 DFLOP Vhigh=1 Ref=.5 Td=1n Trise=1n IC=0
+.ends
+.subckt SIM_DAC80504 REF O0 O1 O2 O3 VN VP GAIN RSTSEL REFDIV LDAC CS SCK SDI SDO VIO EP
+XSHIFT CS SCK SDI VIO VN q0 q1 q2 q3 q4 q5 q6 q7 q8 q9 q10 q11 q12 q13 q14 q15 q16 q17 q18 q19 q20 q21 q22 q23 SHIFT24
+BCS cs0 0 V=V(CS,VN)/max(V(VIO,VN),.1)
+BREF re0 VN V=if(V(VP,VN)>2.7,2.5,0)
+RREF re0 REF .2
+BADDR addr 0 V=1*V(q16)+2*V(q17)+4*V(q18)+8*V(q19)+16*V(q20)+32*V(q21)+64*V(q22)+128*V(q23)
+BCLK0 k0 0 V=if(abs(V(addr)-8)<.2,V(cs0),0)
+A0_0 q0 0 k0 0 0 0 d0_0 0 DFLOP Vhigh=1 Ref=.5 Td=1n Trise=1n IC=0
+A0_1 q1 0 k0 0 0 0 d0_1 0 DFLOP Vhigh=1 Ref=.5 Td=1n Trise=1n IC=0
+A0_2 q2 0 k0 0 0 0 d0_2 0 DFLOP Vhigh=1 Ref=.5 Td=1n Trise=1n IC=0
+A0_3 q3 0 k0 0 0 0 d0_3 0 DFLOP Vhigh=1 Ref=.5 Td=1n Trise=1n IC=0
+A0_4 q4 0 k0 0 0 0 d0_4 0 DFLOP Vhigh=1 Ref=.5 Td=1n Trise=1n IC=0
+A0_5 q5 0 k0 0 0 0 d0_5 0 DFLOP Vhigh=1 Ref=.5 Td=1n Trise=1n IC=0
+A0_6 q6 0 k0 0 0 0 d0_6 0 DFLOP Vhigh=1 Ref=.5 Td=1n Trise=1n IC=0
+A0_7 q7 0 k0 0 0 0 d0_7 0 DFLOP Vhigh=1 Ref=.5 Td=1n Trise=1n IC=0
+A0_8 q8 0 k0 0 0 0 d0_8 0 DFLOP Vhigh=1 Ref=.5 Td=1n Trise=1n IC=0
+A0_9 q9 0 k0 0 0 0 d0_9 0 DFLOP Vhigh=1 Ref=.5 Td=1n Trise=1n IC=0
+A0_10 q10 0 k0 0 0 0 d0_10 0 DFLOP Vhigh=1 Ref=.5 Td=1n Trise=1n IC=0
+A0_11 q11 0 k0 0 0 0 d0_11 0 DFLOP Vhigh=1 Ref=.5 Td=1n Trise=1n IC=0
+A0_12 q12 0 k0 0 0 0 d0_12 0 DFLOP Vhigh=1 Ref=.5 Td=1n Trise=1n IC=0
+A0_13 q13 0 k0 0 0 0 d0_13 0 DFLOP Vhigh=1 Ref=.5 Td=1n Trise=1n IC=0
+A0_14 q14 0 k0 0 0 0 d0_14 0 DFLOP Vhigh=1 Ref=.5 Td=1n Trise=1n IC=0
+A0_15 q15 0 k0 0 0 0 d0_15 0 DFLOP Vhigh=1 Ref=.5 Td=1n Trise=1n IC=0
+BV0 v0 0 V=1*V(d0_0)+2*V(d0_1)+4*V(d0_2)+8*V(d0_3)+16*V(d0_4)+32*V(d0_5)+64*V(d0_6)+128*V(d0_7)+256*V(d0_8)+512*V(d0_9)+1024*V(d0_10)+2048*V(d0_11)+4096*V(d0_12)+8192*V(d0_13)+16384*V(d0_14)+32768*V(d0_15)
+BO0 o0 VN V=if(V(VP,VN)>2.7,limit(V(REF,VN)*V(v0)/65536,0,max(V(VP,VN)-.1,0)),0)
+RO0 o0 O0 1
+BCLK1 k1 0 V=if(abs(V(addr)-9)<.2,V(cs0),0)
+A1_0 q0 0 k1 0 0 0 d1_0 0 DFLOP Vhigh=1 Ref=.5 Td=1n Trise=1n IC=0
+A1_1 q1 0 k1 0 0 0 d1_1 0 DFLOP Vhigh=1 Ref=.5 Td=1n Trise=1n IC=0
+A1_2 q2 0 k1 0 0 0 d1_2 0 DFLOP Vhigh=1 Ref=.5 Td=1n Trise=1n IC=0
+A1_3 q3 0 k1 0 0 0 d1_3 0 DFLOP Vhigh=1 Ref=.5 Td=1n Trise=1n IC=0
+A1_4 q4 0 k1 0 0 0 d1_4 0 DFLOP Vhigh=1 Ref=.5 Td=1n Trise=1n IC=0
+A1_5 q5 0 k1 0 0 0 d1_5 0 DFLOP Vhigh=1 Ref=.5 Td=1n Trise=1n IC=0
+A1_6 q6 0 k1 0 0 0 d1_6 0 DFLOP Vhigh=1 Ref=.5 Td=1n Trise=1n IC=0
+A1_7 q7 0 k1 0 0 0 d1_7 0 DFLOP Vhigh=1 Ref=.5 Td=1n Trise=1n IC=0
+A1_8 q8 0 k1 0 0 0 d1_8 0 DFLOP Vhigh=1 Ref=.5 Td=1n Trise=1n IC=0
+A1_9 q9 0 k1 0 0 0 d1_9 0 DFLOP Vhigh=1 Ref=.5 Td=1n Trise=1n IC=0
+A1_10 q10 0 k1 0 0 0 d1_10 0 DFLOP Vhigh=1 Ref=.5 Td=1n Trise=1n IC=0
+A1_11 q11 0 k1 0 0 0 d1_11 0 DFLOP Vhigh=1 Ref=.5 Td=1n Trise=1n IC=0
+A1_12 q12 0 k1 0 0 0 d1_12 0 DFLOP Vhigh=1 Ref=.5 Td=1n Trise=1n IC=0
+A1_13 q13 0 k1 0 0 0 d1_13 0 DFLOP Vhigh=1 Ref=.5 Td=1n Trise=1n IC=0
+A1_14 q14 0 k1 0 0 0 d1_14 0 DFLOP Vhigh=1 Ref=.5 Td=1n Trise=1n IC=0
+A1_15 q15 0 k1 0 0 0 d1_15 0 DFLOP Vhigh=1 Ref=.5 Td=1n Trise=1n IC=0
+BV1 v1 0 V=1*V(d1_0)+2*V(d1_1)+4*V(d1_2)+8*V(d1_3)+16*V(d1_4)+32*V(d1_5)+64*V(d1_6)+128*V(d1_7)+256*V(d1_8)+512*V(d1_9)+1024*V(d1_10)+2048*V(d1_11)+4096*V(d1_12)+8192*V(d1_13)+16384*V(d1_14)+32768*V(d1_15)
+BO1 o1 VN V=if(V(VP,VN)>2.7,limit(V(REF,VN)*V(v1)/65536,0,max(V(VP,VN)-.1,0)),0)
+RO1 o1 O1 1
+BCLK2 k2 0 V=if(abs(V(addr)-10)<.2,V(cs0),0)
+A2_0 q0 0 k2 0 0 0 d2_0 0 DFLOP Vhigh=1 Ref=.5 Td=1n Trise=1n IC=0
+A2_1 q1 0 k2 0 0 0 d2_1 0 DFLOP Vhigh=1 Ref=.5 Td=1n Trise=1n IC=0
+A2_2 q2 0 k2 0 0 0 d2_2 0 DFLOP Vhigh=1 Ref=.5 Td=1n Trise=1n IC=0
+A2_3 q3 0 k2 0 0 0 d2_3 0 DFLOP Vhigh=1 Ref=.5 Td=1n Trise=1n IC=0
+A2_4 q4 0 k2 0 0 0 d2_4 0 DFLOP Vhigh=1 Ref=.5 Td=1n Trise=1n IC=0
+A2_5 q5 0 k2 0 0 0 d2_5 0 DFLOP Vhigh=1 Ref=.5 Td=1n Trise=1n IC=0
+A2_6 q6 0 k2 0 0 0 d2_6 0 DFLOP Vhigh=1 Ref=.5 Td=1n Trise=1n IC=0
+A2_7 q7 0 k2 0 0 0 d2_7 0 DFLOP Vhigh=1 Ref=.5 Td=1n Trise=1n IC=0
+A2_8 q8 0 k2 0 0 0 d2_8 0 DFLOP Vhigh=1 Ref=.5 Td=1n Trise=1n IC=0
+A2_9 q9 0 k2 0 0 0 d2_9 0 DFLOP Vhigh=1 Ref=.5 Td=1n Trise=1n IC=0
+A2_10 q10 0 k2 0 0 0 d2_10 0 DFLOP Vhigh=1 Ref=.5 Td=1n Trise=1n IC=0
+A2_11 q11 0 k2 0 0 0 d2_11 0 DFLOP Vhigh=1 Ref=.5 Td=1n Trise=1n IC=0
+A2_12 q12 0 k2 0 0 0 d2_12 0 DFLOP Vhigh=1 Ref=.5 Td=1n Trise=1n IC=0
+A2_13 q13 0 k2 0 0 0 d2_13 0 DFLOP Vhigh=1 Ref=.5 Td=1n Trise=1n IC=0
+A2_14 q14 0 k2 0 0 0 d2_14 0 DFLOP Vhigh=1 Ref=.5 Td=1n Trise=1n IC=0
+A2_15 q15 0 k2 0 0 0 d2_15 0 DFLOP Vhigh=1 Ref=.5 Td=1n Trise=1n IC=0
+BV2 v2 0 V=1*V(d2_0)+2*V(d2_1)+4*V(d2_2)+8*V(d2_3)+16*V(d2_4)+32*V(d2_5)+64*V(d2_6)+128*V(d2_7)+256*V(d2_8)+512*V(d2_9)+1024*V(d2_10)+2048*V(d2_11)+4096*V(d2_12)+8192*V(d2_13)+16384*V(d2_14)+32768*V(d2_15)
+BO2 o2 VN V=if(V(VP,VN)>2.7,limit(V(REF,VN)*V(v2)/65536,0,max(V(VP,VN)-.1,0)),0)
+RO2 o2 O2 1
+BCLK3 k3 0 V=if(abs(V(addr)-11)<.2,V(cs0),0)
+A3_0 q0 0 k3 0 0 0 d3_0 0 DFLOP Vhigh=1 Ref=.5 Td=1n Trise=1n IC=0
+A3_1 q1 0 k3 0 0 0 d3_1 0 DFLOP Vhigh=1 Ref=.5 Td=1n Trise=1n IC=0
+A3_2 q2 0 k3 0 0 0 d3_2 0 DFLOP Vhigh=1 Ref=.5 Td=1n Trise=1n IC=0
+A3_3 q3 0 k3 0 0 0 d3_3 0 DFLOP Vhigh=1 Ref=.5 Td=1n Trise=1n IC=0
+A3_4 q4 0 k3 0 0 0 d3_4 0 DFLOP Vhigh=1 Ref=.5 Td=1n Trise=1n IC=0
+A3_5 q5 0 k3 0 0 0 d3_5 0 DFLOP Vhigh=1 Ref=.5 Td=1n Trise=1n IC=0
+A3_6 q6 0 k3 0 0 0 d3_6 0 DFLOP Vhigh=1 Ref=.5 Td=1n Trise=1n IC=0
+A3_7 q7 0 k3 0 0 0 d3_7 0 DFLOP Vhigh=1 Ref=.5 Td=1n Trise=1n IC=0
+A3_8 q8 0 k3 0 0 0 d3_8 0 DFLOP Vhigh=1 Ref=.5 Td=1n Trise=1n IC=0
+A3_9 q9 0 k3 0 0 0 d3_9 0 DFLOP Vhigh=1 Ref=.5 Td=1n Trise=1n IC=0
+A3_10 q10 0 k3 0 0 0 d3_10 0 DFLOP Vhigh=1 Ref=.5 Td=1n Trise=1n IC=0
+A3_11 q11 0 k3 0 0 0 d3_11 0 DFLOP Vhigh=1 Ref=.5 Td=1n Trise=1n IC=0
+A3_12 q12 0 k3 0 0 0 d3_12 0 DFLOP Vhigh=1 Ref=.5 Td=1n Trise=1n IC=0
+A3_13 q13 0 k3 0 0 0 d3_13 0 DFLOP Vhigh=1 Ref=.5 Td=1n Trise=1n IC=0
+A3_14 q14 0 k3 0 0 0 d3_14 0 DFLOP Vhigh=1 Ref=.5 Td=1n Trise=1n IC=0
+A3_15 q15 0 k3 0 0 0 d3_15 0 DFLOP Vhigh=1 Ref=.5 Td=1n Trise=1n IC=0
+BV3 v3 0 V=1*V(d3_0)+2*V(d3_1)+4*V(d3_2)+8*V(d3_3)+16*V(d3_4)+32*V(d3_5)+64*V(d3_6)+128*V(d3_7)+256*V(d3_8)+512*V(d3_9)+1024*V(d3_10)+2048*V(d3_11)+4096*V(d3_12)+8192*V(d3_13)+16384*V(d3_14)+32768*V(d3_15)
+BO3 o3 VN V=if(V(VP,VN)>2.7,limit(V(REF,VN)*V(v3)/65536,0,max(V(VP,VN)-.1,0)),0)
+RO3 o3 O3 1
+RSDO SDO VN 1T
+.ends
+
+.model GENERIC_PMOS PMOS(Vto=-1.5 Kp=8 Rd=.05 Rs=.05)
+.model GENERIC_HV VDMOS(Vto=3.2 Kp=.45 Rd=.06 Rs=.03 Rg=1.5 Cgs=450p Cgdmax=250p Cgdmin=3p Cjo=1n)
+.model DZ18 D(BV=18 IBV=1m Rs=2)
+.model DZ15 D(BV=15 IBV=1m Rs=2)
+.model DTVS D(BV=189 IBV=1m Rs=7 Cjo=120p)
+.subckt SIM_ISODRV VDD IP IM GN VH OUT CLAMP ISO params: UVON=9.1 UVOFF=8.4
+BVH sensed 0 V=V(VH,ISO)
+AUV sensed 0 0 0 0 0 uvok 0 SCHMITT Vhigh=1 Vt={(UVON+UVOFF)/2} Vh={(UVON-UVOFF)/2} Trise=1n
+BCTL ctl 0 V=if((V(VDD,GN)>3.1)&(V(uvok)>.5)&(V(IP,GN)>1.65)&(V(IM,GN)<1.65),1,0)
+BG gate ISO V=delay(V(ctl),75n)*max(V(VH,ISO),0)
+RG gate OUT 2
+BVHLOAD VH ISO I=max(-V(gate,ISO)*I(BG),0)/max(V(VH,ISO),.1)+1.8m*limit(V(VH,ISO),0,1)
+BVDDLOAD VDD GN I=1.3m*limit(V(VDD,GN),0,1)
+RCL CLAMP ISO 1T
+.ends
+.subckt SIM_ISODCDC IP IM OM OP
+BO reg OM V=limit(3*V(IP,IM),0,17)
+RO reg OP 2
+BI IP IM I=max(-V(reg,OM)*I(BO),0)/max(.8*V(IP,IM),.1)+5m
+RISO OM IM 1T
+.ends
+.subckt SIM_OPTO A K E C
+DLED A K LEDSIM
+BS sense 0 V=max(I(DLED),0)
+RS sense filt 3k
+CS filt 0 1n
+BC C E I=.7*V(filt)*limit(V(C,E)/.2,0,1)
+.model LEDSIM D(Is=1e-18 N=1.8 Rs=5)
+.ends

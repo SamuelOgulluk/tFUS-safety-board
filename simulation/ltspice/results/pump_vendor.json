@@ -1,0 +1,35 @@
+{
+  "file": "simulation\\ltspice\\tests\\pump_vendor.cir",
+  "deck_sha256": "3b5fd916545382483284a675eb29193b774ec244022b7192a016ce916675383e",
+  "source_sha256": "c761a38a8625659f4c72f5b9eeb491180802d2d1163f1c9c208ff379bfbc8f9f",
+  "completed": true,
+  "reached_time_s": 0.003,
+  "timed_out": false,
+  "exit_code": 0,
+  "seconds": 2.53,
+  "launch_attempt": 1,
+  "measurements": {
+    "negative_end": -10.5596208572,
+    "negative_ripple": 0.00448513031006
+  },
+  "log_tail": [
+    "Circuit: .\\simulation\\ltspice\\tests\\pump_vendor.net",
+    "Start Time: Thu Oct 29 15:18:33 2026",
+    "Options:threads=1",
+    "solver = Normal",
+    "Maximum thread count: 1",
+    "tnom = 27",
+    "temp = 27",
+    "method = trap",
+    "Direct Newton iteration succeeded in finding operating point.",
+    "Total elapsed time: 1.835 seconds.",
+    "Total iterations: 723594",
+    "",
+    "Files loaded:",
+    ".\\simulation\\ltspice\\tests\\pump_vendor.net",
+    ".\\simulation\\ltspice\\models\\LTC3261.sub",
+    "",
+    "negative_end: V(neg)=-10.5596208572 at 0.003",
+    "negative_ripple: PP(V(neg))=0.00448513031006 FROM 0.0028 TO 0.003"
+  ]
+}

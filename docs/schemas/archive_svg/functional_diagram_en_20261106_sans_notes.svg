@@ -1,0 +1,317 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1640 1420" width="1640" height="1420" font-family="Segoe UI, Arial, sans-serif">
+<title>RF Safety Board - Functional Diagram</title>
+<defs>
+<marker id="aB" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L8,4 L0,8 z" fill="#1b6ca8"/></marker>
+<marker id="aR" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L8,4 L0,8 z" fill="#c0392b"/></marker>
+<marker id="aP" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L8,4 L0,8 z" fill="#6c3fa0"/></marker>
+<marker id="aG" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L8,4 L0,8 z" fill="#1e7e45"/></marker>
+<marker id="aK" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L8,4 L0,8 z" fill="#6b7280"/></marker>
+<style>
+.rf{fill:#e8f1fa;stroke:#1b6ca8;stroke-width:1.5}
+.sf{fill:#fbeae8;stroke:#c0392b;stroke-width:1.5}
+.pw{fill:#f1f2f4;stroke:#6b7280;stroke-width:1.5}
+.mc{fill:#f1eafa;stroke:#6c3fa0;stroke-width:1.5}
+.gt{fill:#e6f4ea;stroke:#1e7e45;stroke-width:1.5}
+.io{stroke-width:3.5}
+.t{font-size:13px;font-weight:600;fill:#111827}
+.s{font-size:11.5px;fill:#374151}
+.l{font-size:11px;font-weight:600}
+.lb{stroke:#1b6ca8;stroke-width:2.2;fill:none}
+.lr{stroke:#c0392b;stroke-width:2.2;fill:none}
+.lp{stroke:#6c3fa0;stroke-width:2.2;fill:none}
+.lg{stroke:#1e7e45;stroke-width:2.2;fill:none}
+.lk{stroke:#6b7280;stroke-width:2.2;fill:none}
+</style>
+</defs>
+<rect width="1640" height="1420" fill="#ffffff"/>
+
+<text x="20" y="30" font-size="21" font-weight="700" fill="#111827">RF Safety Board — Functional Diagram</text>
+<rect x="10" y="62" width="1620" height="148" rx="8" fill="#fafafa" stroke="#e5e7eb" stroke-dasharray="5 4"/>
+<text x="20" y="76" font-size="11" font-weight="700" fill="#6b7280">POWER AND SUPERVISION</text>
+
+<rect class="pw io" x="20" y="82" width="170" height="52" rx="6"/>
+<text class="t" x="30" y="104">J4 · protected +12 V</text>
+<text class="s" x="30" y="122">PTC + TVS + reverse FET</text>
+<line class="lk" x1="190" y1="108" x2="236" y2="108" marker-end="url(#aK)"/>
+<rect class="pw" x="240" y="82" width="210" height="52" rx="6"/>
+<text class="t" x="250" y="104">U80 · 12 V → 6.5 V</text>
+<text class="s" x="250" y="122">switching + protection U83</text>
+<line class="lk" x1="450" y1="108" x2="496" y2="108" marker-end="url(#aK)"/>
+<rect class="pw" x="500" y="82" width="210" height="52" rx="6"/>
+<text class="t" x="510" y="104">U7 · 6.5 V → +5 V</text>
+<text class="s" x="510" y="122">analog + protection U84</text>
+<path class="lk" d="M345,134 V166 H496" marker-end="url(#aK)"/>
+<rect class="pw" x="500" y="144" width="210" height="44" rx="6"/>
+<text class="t" x="510" y="162">U1 · 6.5 V → +3.3 V</text>
+<text class="s" x="510" y="178">logic + protection U85</text>
+<line class="lk" x1="710" y1="108" x2="1026" y2="108" marker-end="url(#aK)"/>
+<line class="lk" x1="710" y1="166" x2="1026" y2="166" marker-end="url(#aK)"/>
+<text class="l" x="760" y="101" fill="#6b7280">+5 V</text>
+<text class="l" x="760" y="159" fill="#6b7280">+3.3 V</text>
+<text class="s" x="868" y="138" text-anchor="middle" font-style="italic">+5 V / +3.3 V power the whole board</text>
+
+<rect class="sf" x="1030" y="78" width="300" height="116" rx="6"/>
+<text class="t" x="1040" y="98">Power supervisors</text>
+<text class="s" x="1040" y="116">+12 V window (U65) · +5 V (U18, U63, U64)</text>
+<text class="s" x="1040" y="132">+3.3 V (U44) · 2.5 V reference (U45)</text>
+<text class="s" x="1040" y="148">STM32 watchdog (U43, 1.85 to 11 ms window)</text>
+<text class="l" x="1040" y="180" fill="#6c3fa0">◄ receives WD from the STM32</text>
+
+<rect class="sf io" x="1400" y="82" width="200" height="52" rx="6"/>
+<text class="t" x="1410" y="104">J18 · emergency stop CH1</text>
+<text class="s" x="1410" y="122">monitored NC loop</text>
+<rect class="sf io" x="1400" y="142" width="200" height="48" rx="6"/>
+<text class="t" x="1410" y="164">SW1 · STOP / DISARM</text>
+<text class="s" x="1410" y="180">pulls STOP_N to 0</text>
+<line class="lr" x1="1400" y1="108" x2="1334" y2="108" marker-end="url(#aR)"/>
+<line class="lr" x1="1400" y1="166" x2="1334" y2="166" marker-end="url(#aR)"/>
+<text class="l" x="1338" y="101" fill="#c0392b">STOP_N</text>
+
+<line class="lr" x1="1100" y1="194" x2="1100" y2="326" marker-end="url(#aR)"/>
+<line class="lr" x1="1200" y1="194" x2="1200" y2="326" marker-end="url(#aR)"/>
+<line class="lr" x1="1300" y1="194" x2="1300" y2="326" marker-end="url(#aR)"/>
+<text class="l" x="1105" y="262" fill="#c0392b">PWR5_OK</text>
+<text class="l" x="1205" y="262" fill="#c0392b">HW_SUPPLY_OK</text>
+<text class="l" x="1305" y="262" fill="#c0392b">WD_OK</text>
+
+<text x="20" y="230" font-size="11" font-weight="700" fill="#6b7280">RF INPUTS</text>
+<rect class="rf io" x="20" y="243" width="170" height="64" rx="6"/>
+<text class="t" x="30" y="265">J1 · RF_J1 (edge SMA)</text>
+<text class="s" x="30" y="282">incident sample</text>
+<text class="s" x="30" y="297">(−40 dB coupler)</text>
+<rect class="rf io" x="20" y="513" width="170" height="64" rx="6"/>
+<text class="t" x="30" y="535">J2 · RF_J2 (edge SMA)</text>
+<text class="s" x="30" y="552">reflected sample</text>
+<text class="s" x="30" y="567">(−40 dB coupler)</text>
+
+<line class="lb" x1="190" y1="275" x2="236" y2="275" marker-end="url(#aB)"/>
+<circle cx="215" cy="275" r="3.5" fill="#1b6ca8"/>
+<path class="lb" d="M215,275 V665 H236" marker-end="url(#aB)"/>
+<path class="lb" d="M190,545 H210 a5 5 0 0 1 10 0 H236" marker-end="url(#aB)"/>
+<circle cx="200" cy="545" r="3.5" fill="#1b6ca8"/>
+<path class="lb" d="M200,545 V715 H236" marker-end="url(#aB)"/>
+
+<rect class="rf" x="240" y="230" width="230" height="90" rx="6"/>
+<text class="t" x="250" y="250">Fast channel J1 (incident)</text>
+<text class="s" x="250" y="268">OPA810: 1.25 V bias, gain ×0.8 / ×8</text>
+<text class="s" x="250" y="285">TLV3502 comparators (high/low threshold)</text>
+<text class="s" x="250" y="302">→ OV1_TRIP, instantaneous, no STM32</text>
+
+<rect class="mc" x="240" y="360" width="230" height="100" rx="6"/>
+<text class="t" x="250" y="380">Fast-channel settings</text>
+<text class="s" x="250" y="399">DAC U17 (SPI): 4 high/low thresholds</text>
+<text class="s" x="250" y="415">Range: TMUX U77 + latch U78</text>
+<text class="s" x="250" y="431">Check U79 · CONFIG_OK validation</text>
+<text class="s" x="250" y="447">gain and thresholds fixed before firing</text>
+<line class="lp" x1="330" y1="360" x2="330" y2="324" marker-end="url(#aP)"/>
+<line class="lp" x1="330" y1="460" x2="330" y2="496" marker-end="url(#aP)"/>
+<text class="l" x="338" y="346" fill="#6c3fa0">range + thresholds</text>
+
+<rect class="rf" x="240" y="500" width="230" height="90" rx="6"/>
+<text class="t" x="250" y="520">Fast channel J2 (reflected)</text>
+<text class="s" x="250" y="538">OPA810: 1.25 V bias, gain ×0.8 / ×8</text>
+<text class="s" x="250" y="555">TLV3502 comparators (high/low threshold)</text>
+<text class="s" x="250" y="572">→ OV2_TRIP, instantaneous, no STM32</text>
+
+<rect class="rf" x="240" y="640" width="230" height="100" rx="6"/>
+<text class="t" x="250" y="660">RMS detectors (ADL5511 ×2)</text>
+<text class="s" x="250" y="678">J1 → U8 · J2 → U9 · test pins J10 / J11</text>
+<text class="s" x="250" y="694">divider ×0.80 → Analog1 / Analog2</text>
+<text class="s" x="250" y="710">slow average-power measurement</text>
+<text class="s" x="250" y="726">(averaging done in the STM32)</text>
+
+<line class="lb" x1="470" y1="250" x2="536" y2="250" marker-end="url(#aB)"/>
+<text class="l" x="474" y="243" fill="#1b6ca8">RF_CMP</text>
+<path class="lr" d="M470,300 H510 V355 H536" marker-end="url(#aR)"/>
+<text class="l" x="474" y="293" fill="#c0392b">OV1_TRIP</text>
+<path class="lr" d="M470,545 H485 a5 5 0 0 1 10 0 H525 V385 H536" marker-end="url(#aR)"/>
+<text class="l" x="531" y="470" fill="#c0392b">OV2_TRIP</text>
+
+<rect class="sf" x="540" y="235" width="230" height="80" rx="6"/>
+<text class="t" x="550" y="255">RF presence before arming</text>
+<text class="s" x="550" y="273">U14 (RV1 window) → U46 (10 µs hold)</text>
+<text class="s" x="550" y="289">U47: RF OR GATE OR Out, inverted</text>
+<text class="s" x="550" y="305">→ HW_MASTER_D (high = idle)</text>
+
+<rect class="sf" x="540" y="330" width="230" height="70" rx="6"/>
+<text class="t" x="550" y="350">Instantaneous RF fault</text>
+<text class="s" x="550" y="368">OV_TRIP = OV1 OR OV2 (U76D)</text>
+<text class="s" x="550" y="384">stretch ≈ 1 µs → OV_OK</text>
+
+<line class="lb" x1="470" y1="670" x2="486" y2="670"/>
+<path class="lb" d="M470,670 H485 a5 5 0 0 1 10 0 H536" marker-end="url(#aB)"/>
+
+<rect class="mc" x="540" y="620" width="230" height="110" rx="6"/>
+<text class="t" x="550" y="640">Buffers U29 + ADC U28</text>
+<text class="s" x="550" y="658">MCP3208, 8 channels 12 bit, 8 ms scan</text>
+<text class="s" x="550" y="674">CH0/1: RMS J1, J2</text>
+<text class="s" x="550" y="690">CH2 to CH5: 4 thresholds actually applied</text>
+<text class="s" x="550" y="706">CH6/7: +5 V and +3.3 V rails (÷2)</text>
+<line class="lp" x1="655" y1="730" x2="655" y2="786" marker-start="url(#aP)" marker-end="url(#aP)"/>
+<text class="l" x="662" y="764" fill="#6c3fa0">SPI2 (MISO, CS)</text>
+
+<line class="lb" x1="355" y1="740" x2="355" y2="786" marker-end="url(#aB)"/>
+<text class="l" x="362" y="768" fill="#1b6ca8">PA0 / PA1, 200 kS/s</text>
+
+<path class="lp" d="M490,790 V395 H474" marker-end="url(#aP)"/>
+<text class="l" x="497" y="780" fill="#6c3fa0">SPI2 · REQ</text>
+
+<path class="lr" d="M770,365 H1055 a5 5 0 0 1 10 0 H1090" marker-end="url(#aR)"/>
+<text class="l" x="800" y="358" fill="#c0392b">OV_OK</text>
+<path class="lr" d="M470,435 H485 a5 5 0 0 1 10 0 H520 a5 5 0 0 1 10 0 H1055 a5 5 0 0 1 10 0 H1090" marker-end="url(#aR)"/>
+<text class="l" x="800" y="428" fill="#c0392b">GAIN_J1_OK · GAIN_J2_OK · CONFIG_OK</text>
+<path class="lr" d="M770,275 H1060 V525 H1090" marker-end="url(#aR)"/>
+<text class="l" x="800" y="268" fill="#c0392b">HW_MASTER_D</text>
+
+<rect class="sf" x="1090" y="330" width="240" height="120" rx="6"/>
+<text class="t" x="1100" y="350">CLEAR_N (U74, 8-input AND)</text>
+<text class="s" x="1100" y="370">AND of 8 conditions:</text>
+<text class="s" x="1100" y="387">5 V supply · 3.3 V/ref supply · watchdog</text>
+<text class="s" x="1100" y="404">RF fault · config · range J1 · range J2</text>
+<text class="s" x="1100" y="420">+ TRX_CUT_OK (cut-off status)</text>
+<text class="s" x="1100" y="436">any single condition at 0 → disarm</text>
+<line class="lr" x1="1210" y1="450" x2="1210" y2="496" marker-end="url(#aR)"/>
+<text class="l" x="1217" y="478" fill="#c0392b">CLEAR_N</text>
+
+<rect class="sf" x="1090" y="500" width="240" height="100" rx="6"/>
+<text class="t" x="1100" y="520">U58 · ARMED latch</text>
+<text class="s" x="1100" y="540">drops by itself if CLEAR_N = 0</text>
+<text class="s" x="1100" y="556">CK = SW2 press · D = idle required</text>
+<text class="s" x="1100" y="572">Armed ≠ emitting: Out + GATE needed</text>
+<text class="s" x="1100" y="588">(no automatic re-arming)</text>
+
+<rect class="sf io" x="830" y="535" width="200" height="56" rx="6"/>
+<text class="t" x="840" y="557">SW2 · manual ARM</text>
+<text class="s" x="840" y="575">22 ms debounce → HW_ACK</text>
+<line class="lr" x1="1030" y1="563" x2="1086" y2="563" marker-end="url(#aR)"/>
+
+<line class="lg" x1="1210" y1="600" x2="1210" y2="636" marker-end="url(#aG)"/>
+<text class="l" x="1217" y="624" fill="#1e7e45">ARMED</text>
+<rect class="gt" x="1090" y="640" width="240" height="90" rx="6"/>
+<text class="t" x="1100" y="660">U75B · emission enable</text>
+<text class="s" x="1100" y="678">Blanking = ARMED AND Out</text>
+<text class="s" x="1100" y="694">AND WD_OK AND CLEAR_N</text>
+<text class="l" x="1100" y="718" fill="#6c3fa0">◄ Out (STM32)</text>
+
+<path class="lr" d="M1330,550 H1345 V895 H1230 V911" marker-end="url(#aR)"/>
+<text class="l" x="1340" y="830" text-anchor="end" fill="#c0392b">ARMED → Q1</text>
+
+<path class="lg" d="M1330,685 H1340 a5 5 0 0 1 10 0 H1396" marker-end="url(#aG)"/>
+<text class="l" x="1334" y="676" fill="#1e7e45">Blanking</text>
+
+<text x="1400" y="506" font-size="11" font-weight="700" fill="#6b7280">GATE TO THE AMPLIFIER</text>
+<rect class="gt io" x="1400" y="520" width="200" height="64" rx="6"/>
+<text class="t" x="1410" y="542">J6 · TXgateIn</text>
+<text class="s" x="1410" y="560">GATE from the generator</text>
+<text class="s" x="1410" y="575">(coaxial)</text>
+<line class="lg" x1="1500" y1="584" x2="1500" y2="636" marker-end="url(#aG)"/>
+<rect class="gt" x="1400" y="640" width="200" height="90" rx="6"/>
+<text class="t" x="1410" y="660">U27 · AND gate (5 V)</text>
+<text class="s" x="1410" y="678">TXgateOut = TXgateIn</text>
+<text class="s" x="1410" y="694">AND Blanking</text>
+<text class="s" x="1410" y="714">Blanking low → GATE forced to 0</text>
+<line class="lg" x1="1500" y1="730" x2="1500" y2="776" marker-end="url(#aG)"/>
+<rect class="gt io" x="1400" y="780" width="200" height="64" rx="6"/>
+<text class="t" x="1410" y="802">J7 · TXgateOut</text>
+<text class="s" x="1410" y="820">→ amplifier GATE input</text>
+<text class="s" x="1410" y="835">(Tomco)</text>
+
+<rect class="mc io" x="20" y="790" width="170" height="90" rx="6"/>
+<text class="t" x="30" y="812">PC (UART)</text>
+<text class="s" x="30" y="830">diagnostics at 10 Hz</text>
+<text class="s" x="30" y="846">thresholds, ranges, profile</text>
+<text class="s" x="30" y="862">of calibration</text>
+<line class="lp" x1="190" y1="835" x2="236" y2="835" marker-start="url(#aP)" marker-end="url(#aP)"/>
+
+<rect class="mc" x="240" y="790" width="800" height="90" rx="6"/>
+<text class="t" x="250" y="812">Nucleo F401RE (STM32F401RE) — supervision, calibration, diagnostics</text>
+<text class="s" x="250" y="832">Inputs: internal ADC PA0/PA1 (RMS) · SPI2 to ADC U28 · MON readbacks (OV_TRIP, ARMED, GATE, RF_PRESENT)</text>
+<text class="s" x="250" y="850">Outputs: SPI2 to DAC U17 · GAIN_J1/J2_REQ · CONFIG_VALID · Out · WD (watchdog)</text>
+<text class="s" x="250" y="868">It does not cut the RF itself: the cut comes from hardware. It sets, measures and monitors.</text>
+
+<text x="700" y="902" font-size="11" font-weight="700" fill="#6b7280">HARDWARE PERMISSION TO THE AMPLIFIER (independent of the STM32 for emergency stop CH2)</text>
+<rect class="gt io" x="700" y="915" width="150" height="60" rx="6"/>
+<text class="t" x="710" y="937">J13/1 · AUX5</text>
+<text class="s" x="710" y="955">Tomco auxiliary +5 V</text>
+<line class="lg" x1="850" y1="945" x2="886" y2="945" marker-end="url(#aG)"/>
+<rect class="sf io" x="890" y="915" width="190" height="60" rx="6"/>
+<text class="t" x="900" y="937">J19 · emergency stop CH2</text>
+<text class="s" x="900" y="955">NC contact in series, no logic</text>
+<line class="lg" x1="1080" y1="945" x2="1116" y2="945" marker-end="url(#aG)"/>
+<rect class="gt" x="1120" y="915" width="220" height="60" rx="6"/>
+<text class="t" x="1130" y="937">U4 · solid-state relay</text>
+<text class="s" x="1130" y="955">closed when ARMED (via Q1)</text>
+<line class="lg" x1="1340" y1="945" x2="1386" y2="945" marker-end="url(#aG)"/>
+<rect class="gt io" x="1390" y="915" width="210" height="60" rx="6"/>
+<text class="t" x="1400" y="937">J13/2 · SHUTDOWN_N</text>
+<text class="s" x="1400" y="955">permission sent to the amplifier</text>
+
+<line x1="20" y1="995" x2="1620" y2="995" stroke="#e5e7eb"/>
+<text x="20" y="1018" font-size="13" font-weight="700" fill="#111827">TRANSDUCER CUT-OFF (KiCad sheet "TRANSDUCER CUT-OFF", page 8): Blanking opens the RF path to the transducer</text>
+
+<rect class="sf" x="20" y="1035" width="170" height="65" rx="6"/>
+<text class="t" x="30" y="1058">Blanking (U75B)</text>
+<text class="s" x="30" y="1076">existing net, already</text>
+<text class="s" x="30" y="1091">sent to U27 (GATE)</text>
+<line class="lr" x1="190" y1="1067" x2="236" y2="1067" marker-end="url(#aR)"/>
+<rect class="sf" x="240" y="1035" width="250" height="65" rx="6"/>
+<text class="t" x="250" y="1056">Delay logic (74LVC1G gates)</text>
+<text class="s" x="250" y="1074">series: opens fast, closes late</text>
+<text class="s" x="250" y="1090">shunt: closes after the series opens</text>
+<line class="lr" x1="490" y1="1067" x2="516" y2="1067" marker-end="url(#aR)"/>
+<rect class="mc" x="520" y="1035" width="250" height="65" rx="6"/>
+<text class="t" x="530" y="1056">Isolated drivers (STGAP2SCM ×2)</text>
+<text class="s" x="530" y="1074">isolated DC-DC R05P215S/P</text>
+<text class="s" x="530" y="1090">off by default · 18 V gate zeners D7/D8</text>
+<line class="lp" x1="770" y1="1067" x2="826" y2="1067" marker-end="url(#aP)"/>
+<text class="l" x="776" y="1060" fill="#6c3fa0">status</text>
+<rect class="sf" x="830" y="1035" width="270" height="65" rx="6"/>
+<text class="t" x="840" y="1056">Status check (optocouplers)</text>
+<text class="s" x="840" y="1074">series on while Blanking = 0?</text>
+<text class="s" x="840" y="1090">→ TRX_CUT_OK → CLEAR_N (8th input of U74)</text>
+
+<rect class="rf io" x="20" y="1160" width="170" height="65" rx="6"/>
+<text class="t" x="30" y="1183">J21 · RF FROM AMPLI</text>
+<text class="s" x="30" y="1201">amplifier output, 100 W</text>
+<path class="lb" d="M190,1192 H500 a5 5 0 0 1 10 0 H516" marker-end="url(#aB)"/>
+<rect class="sf" x="520" y="1160" width="250" height="65" rx="6"/>
+<text class="t" x="530" y="1181">Series switch</text>
+<text class="s" x="530" y="1199">2 × IPA60R360P7 (600 V) back-to-back</text>
+<text class="s" x="530" y="1215">off by default</text>
+<line class="lb" x1="770" y1="1192" x2="826" y2="1192" marker-end="url(#aB)"/>
+<rect class="rf io" x="830" y="1160" width="170" height="65" rx="6"/>
+<text class="t" x="840" y="1183">J22 · RF TO TRANSDUCER</text>
+<text class="s" x="840" y="1201">line after the switch</text>
+<text class="s" x="840" y="1215">+ TVS 1.5KE200CA</text>
+<line class="lb" x1="1000" y1="1192" x2="1316" y2="1192" marker-end="url(#aB)"/>
+<rect class="rf io" x="1320" y="1160" width="230" height="65" rx="6"/>
+<text class="t" x="1330" y="1183">LC network + transducer</text>
+<text class="s" x="1330" y="1201">off board</text>
+
+<line class="lp" x1="645" y1="1100" x2="645" y2="1156" marker-end="url(#aP)"/>
+<text class="l" x="652" y="1134" fill="#6c3fa0">series gate</text>
+<rect class="sf" x="520" y="1250" width="250" height="65" rx="6"/>
+<text class="t" x="530" y="1271">Damped shunt</text>
+<text class="s" x="530" y="1289">2 × IPA60R360P7 + 4.7 Ω R to GND</text>
+<text class="s" x="530" y="1305">closes after the series opens</text>
+<path class="lp" d="M520,1085 H505 V1282 H516" marker-end="url(#aP)"/>
+<text class="l" x="372" y="1276" fill="#6c3fa0">shunt gate</text>
+<path class="lb" d="M770,1282 H798 V1192"/>
+<circle cx="798" cy="1192" r="3.5" fill="#1b6ca8"/>
+<g transform="translate(0,350)">
+<line x1="20" y1="995" x2="1620" y2="995" stroke="#e5e7eb"/>
+<text x="20" y="1018" font-size="12" font-weight="700" fill="#111827">Legend</text>
+<line class="lb" x1="90" y1="1014" x2="130" y2="1014" marker-end="url(#aB)"/>
+<text class="s" x="138" y="1018">RF / analog measurement</text>
+<line class="lr" x1="300" y1="1014" x2="340" y2="1014" marker-end="url(#aR)"/>
+<text class="s" x="348" y="1018">hardware safety (no software)</text>
+<line class="lp" x1="580" y1="1014" x2="620" y2="1014" marker-end="url(#aP)"/>
+<text class="s" x="628" y="1018">STM32 / SPI / digital</text>
+<line class="lg" x1="790" y1="1014" x2="830" y2="1014" marker-end="url(#aG)"/>
+<text class="s" x="838" y="1018">enable / GATE to the amplifier</text>
+<line class="lk" x1="1050" y1="1014" x2="1090" y2="1014" marker-end="url(#aK)"/>
+<text class="s" x="1098" y="1018">power</text>
+<rect x="1200" y="1005" width="26" height="16" rx="3" fill="#ffffff" stroke="#374151" stroke-width="3.5"/>
+<text class="s" x="1234" y="1018">external input / output</text>
+</g>
+</svg>

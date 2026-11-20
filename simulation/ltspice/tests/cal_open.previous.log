@@ -1,0 +1,7 @@
+LTspice 26.1.1 for Windows
+Circuit: .\simulation\ltspice\tests\cal_open.cir
+Start Time: Tue Oct 27 16:33:28 2026
+Options:threads=1 method=gear plotwinsize=0 reltol=.002 abstol=1n
+.\simulation\ltspice\tests\cal_open.cir(27): Monotonically increasing value expected.
+VCALCTRL CALCTRL 0 PWL(0 0 0 0 1e-08 1 0.52 1 0.52000001 0)
+                           ^

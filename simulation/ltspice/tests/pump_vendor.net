@@ -1,0 +1,15 @@
+* LTC3261 official switching model, exact capacitor values; conservative 40mA load step for revised board
+.include ../models/LTC3261.sub
+VIN vp 0 PWL(0 0 100u 12)
+XU62 nc1 0 nc3 neg cm nc6 nc7 cp vp vp 0 nc12 0 LTC3261
+CIN vp 0 10u
+CFLY cp cm 1u
+COUT 0 neg 10u
+BLOAD neg 0 I=if(time>1m,-40m,0)
+.tran 0 3m 0 200n startup
+.save V(vp) V(neg) V(cp) V(cm)
+.meas TRAN negative_end FIND V(neg) AT=3m
+.meas TRAN negative_ripple PP V(neg) FROM=2.8m TO=3m
+.options threads=1
+.end
+.options threads=1

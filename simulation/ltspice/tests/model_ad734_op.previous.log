@@ -1,0 +1,3 @@
+.\simulation\ltspice\tests\model_ad734_op.cir(13): syntax error
+.options method=gear noopiter=1
+                             ^^

@@ -1,0 +1,242 @@
+[
+  {
+    "gate_rise_delay_s": 0,
+    "f": 250000.0,
+    "phase": 0
+  },
+  {
+    "gate_rise_delay_s": 0,
+    "f": 250000.0,
+    "phase": 0.25
+  },
+  {
+    "gate_rise_delay_s": 0,
+    "f": 250000.0,
+    "phase": 0.5
+  },
+  {
+    "gate_rise_delay_s": 0,
+    "f": 250000.0,
+    "phase": 0.75
+  },
+  {
+    "gate_rise_delay_s": 0,
+    "f": 517000.0,
+    "phase": 0
+  },
+  {
+    "gate_rise_delay_s": 0,
+    "f": 517000.0,
+    "phase": 0.25
+  },
+  {
+    "gate_rise_delay_s": 0,
+    "f": 517000.0,
+    "phase": 0.5
+  },
+  {
+    "gate_rise_delay_s": 0,
+    "f": 517000.0,
+    "phase": 0.75
+  },
+  {
+    "gate_rise_delay_s": 0,
+    "f": 1000000.0,
+    "phase": 0
+  },
+  {
+    "gate_rise_delay_s": 0,
+    "f": 1000000.0,
+    "phase": 0.25
+  },
+  {
+    "gate_rise_delay_s": 0,
+    "f": 1000000.0,
+    "phase": 0.5
+  },
+  {
+    "gate_rise_delay_s": 0,
+    "f": 1000000.0,
+    "phase": 0.75
+  },
+  {
+    "gate_rise_delay_s": 0,
+    "f": 2000000.0,
+    "phase": 0
+  },
+  {
+    "gate_rise_delay_s": 0,
+    "f": 2000000.0,
+    "phase": 0.25
+  },
+  {
+    "gate_rise_delay_s": 0,
+    "f": 2000000.0,
+    "phase": 0.5
+  },
+  {
+    "gate_rise_delay_s": 0,
+    "f": 2000000.0,
+    "phase": 0.75
+  },
+  {
+    "gate_rise_delay_s": 3.4e-06,
+    "f": 250000.0,
+    "phase": 0
+  },
+  {
+    "gate_rise_delay_s": 3.4e-06,
+    "f": 250000.0,
+    "phase": 0.25
+  },
+  {
+    "gate_rise_delay_s": 3.4e-06,
+    "f": 250000.0,
+    "phase": 0.5
+  },
+  {
+    "gate_rise_delay_s": 3.4e-06,
+    "f": 250000.0,
+    "phase": 0.75
+  },
+  {
+    "gate_rise_delay_s": 3.4e-06,
+    "f": 517000.0,
+    "phase": 0
+  },
+  {
+    "gate_rise_delay_s": 3.4e-06,
+    "f": 517000.0,
+    "phase": 0.25
+  },
+  {
+    "gate_rise_delay_s": 3.4e-06,
+    "f": 517000.0,
+    "phase": 0.5
+  },
+  {
+    "gate_rise_delay_s": 3.4e-06,
+    "f": 517000.0,
+    "phase": 0.75
+  },
+  {
+    "gate_rise_delay_s": 3.4e-06,
+    "f": 1000000.0,
+    "phase": 0
+  },
+  {
+    "gate_rise_delay_s": 3.4e-06,
+    "f": 1000000.0,
+    "phase": 0.25
+  },
+  {
+    "gate_rise_delay_s": 3.4e-06,
+    "f": 1000000.0,
+    "phase": 0.5
+  },
+  {
+    "gate_rise_delay_s": 3.4e-06,
+    "f": 1000000.0,
+    "phase": 0.75
+  },
+  {
+    "gate_rise_delay_s": 3.4e-06,
+    "f": 2000000.0,
+    "phase": 0
+  },
+  {
+    "gate_rise_delay_s": 3.4e-06,
+    "f": 2000000.0,
+    "phase": 0.25
+  },
+  {
+    "gate_rise_delay_s": 3.4e-06,
+    "f": 2000000.0,
+    "phase": 0.5
+  },
+  {
+    "gate_rise_delay_s": 3.4e-06,
+    "f": 2000000.0,
+    "phase": 0.75
+  },
+  {
+    "gate_rise_delay_s": 1.3e-05,
+    "f": 250000.0,
+    "phase": 0
+  },
+  {
+    "gate_rise_delay_s": 1.3e-05,
+    "f": 250000.0,
+    "phase": 0.25
+  },
+  {
+    "gate_rise_delay_s": 1.3e-05,
+    "f": 250000.0,
+    "phase": 0.5
+  },
+  {
+    "gate_rise_delay_s": 1.3e-05,
+    "f": 250000.0,
+    "phase": 0.75
+  },
+  {
+    "gate_rise_delay_s": 1.3e-05,
+    "f": 517000.0,
+    "phase": 0
+  },
+  {
+    "gate_rise_delay_s": 1.3e-05,
+    "f": 517000.0,
+    "phase": 0.25
+  },
+  {
+    "gate_rise_delay_s": 1.3e-05,
+    "f": 517000.0,
+    "phase": 0.5
+  },
+  {
+    "gate_rise_delay_s": 1.3e-05,
+    "f": 517000.0,
+    "phase": 0.75
+  },
+  {
+    "gate_rise_delay_s": 1.3e-05,
+    "f": 1000000.0,
+    "phase": 0
+  },
+  {
+    "gate_rise_delay_s": 1.3e-05,
+    "f": 1000000.0,
+    "phase": 0.25
+  },
+  {
+    "gate_rise_delay_s": 1.3e-05,
+    "f": 1000000.0,
+    "phase": 0.5
+  },
+  {
+    "gate_rise_delay_s": 1.3e-05,
+    "f": 1000000.0,
+    "phase": 0.75
+  },
+  {
+    "gate_rise_delay_s": 1.3e-05,
+    "f": 2000000.0,
+    "phase": 0
+  },
+  {
+    "gate_rise_delay_s": 1.3e-05,
+    "f": 2000000.0,
+    "phase": 0.25
+  },
+  {
+    "gate_rise_delay_s": 1.3e-05,
+    "f": 2000000.0,
+    "phase": 0.5
+  },
+  {
+    "gate_rise_delay_s": 1.3e-05,
+    "f": 2000000.0,
+    "phase": 0.75
+  }
+]

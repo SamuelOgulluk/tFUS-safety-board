@@ -1,0 +1,16 @@
+LTspice 26.1.1 for Windows
+Circuit: .\simulation\ltspice\chain_20261103\decks\cmp_tlv_adapted_50mV.net
+Start Time: Tue Nov  3 15:44:59 2026
+solver = Normal
+Maximum thread count: 8
+tnom = 27
+temp = 27
+method = trap
+Direct Newton iteration succeeded in finding operating point.
+Total elapsed time: 0.164 seconds.
+Total iterations: 7321
+
+Files loaded:
+.\simulation\ltspice\chain_20261103\decks\cmp_tlv_adapted_50mV.net
+.\simulation\ltspice\chain_20261103\models\TLV3501_LT.lib
+

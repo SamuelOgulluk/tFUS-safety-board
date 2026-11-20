@@ -1,0 +1,16 @@
+LTspice 26.1.1 for Windows
+Circuit: .\simulation\ltspice\coupure_transducteur_20261104\B_protege_ph500ns.cir
+Start Time: Wed Nov  4 16:32:23 2026
+Options:plotwinsize=0
+solver = Normal
+Maximum thread count: 8
+tnom = 27
+temp = 27
+method = trap
+Direct Newton iteration succeeded in finding operating point.
+Total elapsed time: 1.329 seconds.
+Total iterations: 164325
+
+Files loaded:
+.\simulation\ltspice\coupure_transducteur_20261104\B_protege_ph500ns.cir
+

@@ -1,0 +1,303 @@
+
+build production
+BUILD .\firmware\stm32f401\build\production\safety_core.o
+BUILD .\firmware\stm32f401\build\production\wire.o
+BUILD .\firmware\stm32f401\build\production\devices.o
+BUILD .\firmware\stm32f401\build\production\app.o
+BUILD .\firmware\stm32f401\build\production\board.o
+BUILD .\firmware\stm32f401\build\production\main.o
+BUILD .\firmware\stm32f401\build\production\runtime.o
+BUILD .\firmware\stm32f401\build\production\profile.o
+BUILD .\firmware\stm32f401\build\production\startup_stm32f401xe.o
+BUILD .\firmware\stm32f401\build\production\circuit_safety.elf
+BUILD .\firmware\stm32f401\build\production\circuit_safety.bin
+{
+  "source": ".\\firmware\\stm32f401\\profiles\\bench_example.json",
+  "sha256": "d5e8deca19198c33a7d4bbb730ec799b1680d0973c733a122262f28790d460f6",
+  "qualified": false,
+  "id": 1396789809,
+  "calibration_id": "SYNTHETIC-BENCH-ONLY-NOT-MEDICAL",
+  "bench": false,
+  "uart": 2,
+  "compiler": "Zig 0.14.1 / clang 19.1.7",
+  "binary_size": 23500,
+  "binary_sha256": "122df88bf5f2b0aa19c85357ad01c23b89463d845c10a24fc7518f4c8b56940a"
+}
+
+build bench
+BUILD .\firmware\stm32f401\build\bench\safety_core.o
+BUILD .\firmware\stm32f401\build\bench\wire.o
+BUILD .\firmware\stm32f401\build\bench\devices.o
+BUILD .\firmware\stm32f401\build\bench\app.o
+BUILD .\firmware\stm32f401\build\bench\board.o
+BUILD .\firmware\stm32f401\build\bench\main.o
+BUILD .\firmware\stm32f401\build\bench\runtime.o
+BUILD .\firmware\stm32f401\build\bench\profile.o
+BUILD .\firmware\stm32f401\build\bench\startup_stm32f401xe.o
+BUILD .\firmware\stm32f401\build\bench\circuit_safety.elf
+BUILD .\firmware\stm32f401\build\bench\circuit_safety.bin
+{
+  "source": ".\\firmware\\stm32f401\\profiles\\bench_example.json",
+  "sha256": "d5e8deca19198c33a7d4bbb730ec799b1680d0973c733a122262f28790d460f6",
+  "qualified": false,
+  "id": 1396789809,
+  "calibration_id": "SYNTHETIC-BENCH-ONLY-NOT-MEDICAL",
+  "bench": true,
+  "uart": 2,
+  "compiler": "Zig 0.14.1 / clang 19.1.7",
+  "binary_size": 23500,
+  "binary_sha256": "f6c3c7e344951fa75015a6508923a90dfd1f6476a455ff4ff577711941f6af01"
+}
+
+build UART1
+BUILD .\firmware\stm32f401\build\production_uart1\safety_core.o
+BUILD .\firmware\stm32f401\build\production_uart1\wire.o
+BUILD .\firmware\stm32f401\build\production_uart1\devices.o
+BUILD .\firmware\stm32f401\build\production_uart1\app.o
+BUILD .\firmware\stm32f401\build\production_uart1\board.o
+BUILD .\firmware\stm32f401\build\production_uart1\main.o
+BUILD .\firmware\stm32f401\build\production_uart1\runtime.o
+BUILD .\firmware\stm32f401\build\production_uart1\profile.o
+BUILD .\firmware\stm32f401\build\production_uart1\startup_stm32f401xe.o
+BUILD .\firmware\stm32f401\build\production_uart1\circuit_safety.elf
+BUILD .\firmware\stm32f401\build\production_uart1\circuit_safety.bin
+{
+  "source": ".\\firmware\\stm32f401\\profiles\\bench_example.json",
+  "sha256": "d5e8deca19198c33a7d4bbb730ec799b1680d0973c733a122262f28790d460f6",
+  "qualified": false,
+  "id": 1396789809,
+  "calibration_id": "SYNTHETIC-BENCH-ONLY-NOT-MEDICAL",
+  "bench": false,
+  "uart": 1,
+  "compiler": "Zig 0.14.1 / clang 19.1.7",
+  "binary_size": 23496,
+  "binary_sha256": "3d67872593f612e5d04d7b6c3f24b863d6cc99d1d7aed9a19c50d3c76b0d5f77"
+}
+
+C tests
+BUILD .\firmware\stm32f401\build\tests\test_firmware.exe
+PASS 100210 assertions; core, protocol fuzz, SPI failure injection, session integration
+ 
+
+Python adapter
+test_actual_gui_units (__main__.ClientTests.test_actual_gui_units) ... ok
+test_bench_opt_in (__main__.ClientTests.test_bench_opt_in) ... ok
+test_close_sends_stop (__main__.ClientTests.test_close_sends_stop) ... ok
+test_configuration_exact_layout (__main__.ClientTests.test_configuration_exact_layout) ... ok
+test_decoder_noise_crc_and_fragmentation (__main__.ClientTests.test_decoder_noise_crc_and_fragmentation) ... ok
+test_invalid_calibration_does_not_display_zero_power (__main__.ClientTests.test_invalid_calibration_does_not_display_zero_power) ... ok
+test_monitor_channel_order (__main__.ClientTests.test_monitor_channel_order) ... ok
+test_no_autonomous_heartbeat (__main__.ClientTests.test_no_autonomous_heartbeat) ... ok
+test_profile_identity (__main__.ClientTests.test_profile_identity) ... ok
+test_reader_failure_stops_renewal (__main__.ClientTests.test_reader_failure_stops_renewal) ... ok
+test_requires_physical_ready (__main__.ClientTests.test_requires_physical_ready) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.214s
+
+OK
+
+C/Python integration
+BUILD .\firmware\stm32f401\build\tests\native_server.exe
+test_crc_error_removes_permit (__main__.Integration.test_crc_error_removes_permit) ... ok
+test_emergency_stop_latches_until_clear (__main__.Integration.test_emergency_stop_latches_until_clear) ... ok
+test_host_timeout_stops (__main__.Integration.test_host_timeout_stops) ... ok
+test_profile_requires_explicit_bench_opt_in (__main__.Integration.test_profile_requires_explicit_bench_opt_in) ... ok
+test_roundtrip_ranges_manual_ack_and_stop (__main__.Integration.test_roundtrip_ranges_manual_ack_and_stop) ... ok
+test_serial_decoder_resync (__main__.Integration.test_serial_decoder_resync) ... ok
+test_shot_deadline_and_no_auto_restart (__main__.Integration.test_shot_deadline_and_no_auto_restart) ... ok
+test_tr_report_reaches_python (__main__.Integration.test_tr_report_reaches_python) ... ok
+test_wrong_digest_does_not_start (__main__.Integration.test_wrong_digest_does_not_start) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.374s
+
+OK
+
+resources
+[
+  {
+    "variant": "production",
+    "flash_bytes": 23500,
+    "ram_static_bytes": 42520,
+    "ram_remaining_after_8kb_stack": 47592,
+    "entry": "0x8004f85",
+    "initial_stack": "0x20018000",
+    "all_required_vectors_connected": true,
+    "sha256": "122df88bf5f2b0aa19c85357ad01c23b89463d845c10a24fc7518f4c8b56940a"
+  },
+  {
+    "variant": "bench",
+    "flash_bytes": 23500,
+    "ram_static_bytes": 42520,
+    "ram_remaining_after_8kb_stack": 47592,
+    "entry": "0x8004f85",
+    "initial_stack": "0x20018000",
+    "all_required_vectors_connected": true,
+    "sha256": "f6c3c7e344951fa75015a6508923a90dfd1f6476a455ff4ff577711941f6af01"
+  },
+  {
+    "variant": "production_uart1",
+    "flash_bytes": 23496,
+    "ram_static_bytes": 42520,
+    "ram_remaining_after_8kb_stack": 47592,
+    "entry": "0x8004f81",
+    "initial_stack": "0x20018000",
+    "all_required_vectors_connected": true,
+    "sha256": "3d67872593f612e5d04d7b6c3f24b863d6cc99d1d7aed9a19c50d3c76b0d5f77"
+  }
+]
+
+hardware interface
+16:02:44: Error: Can't create registry key 'HKCU\Software\kicad-cli' (error 5: AccÞs refusÚ.)
+16:02:44: Error: Can't open registry key 'HKCU\Software\kicad-cli' (error 5: AccÞs refusÚ.)
+16:02:46: Error: Can't create registry key 'HKCU\Software\kicad-cli' (error 5: AccÞs refusÚ.)
+16:02:46: Error: Can't open registry key 'HKCU\Software\kicad-cli' (error 5: AccÞs refusÚ.)
+Violations trouv├®es 3
+Rapport ERC sauvegard├® en ./docs/output/firmware_20261102/erc.json
+{
+  "pins_checked": 24,
+  "no_GPIO_allocation_conflicts": true,
+  "adc_channels": [
+    {
+      "channel": 0,
+      "pin": 1,
+      "source": "RMS_J1_BUFFER",
+      "role": "RMS J1 (incidente)",
+      "series_resistor": "R40"
+    },
+    {
+      "channel": 1,
+      "pin": 2,
+      "source": "RMS_J2_BUFFER",
+      "role": "RMS J2 (reflechie)",
+      "series_resistor": "R41"
+    },
+    {
+      "channel": 2,
+      "pin": 3,
+      "source": "V_OV_HI",
+      "role": "Seuil haut J1",
+      "series_resistor": "R42"
+    },
+    {
+      "channel": 3,
+      "pin": 4,
+      "source": "V_OV_LO",
+      "role": "Seuil bas J1",
+      "series_resistor": "R43"
+    },
+    {
+      "channel": 4,
+      "pin": 5,
+      "source": "V_OV2_HI",
+      "role": "Seuil haut J2",
+      "series_resistor": "R44"
+    },
+    {
+      "channel": 5,
+      "pin": 6,
+      "source": "V_OV2_LO",
+      "role": "Seuil bas J2",
+      "series_resistor": "R45"
+    },
+    {
+      "channel": 6,
+      "pin": 7,
+      "source": "Net-(U29C--)",
+      "role": "Alimentation +5V / 2",
+      "series_resistor": "R46"
+    },
+    {
+      "channel": 7,
+      "pin": 8,
+      "source": "Net-(U29D--)",
+      "role": "Alimentation +3.3V / 2",
+      "series_resistor": "R47"
+    }
+  ],
+  "mcu_adc_channels": [
+    "PA0 / ADC1_IN0 = RMS_J1_BUFFER via R136",
+    "PA1 / ADC1_IN1 = RMS_J2_BUFFER via R137"
+  ],
+  "hardware_changes": [
+    "U63 VDD + C134 to +3.3V",
+    "U64 VDD + C135 to +3.3V",
+    "U65 VDD + C136 to +3.3V"
+  ],
+  "only_three_power_symbols_added": null,
+  "all_existing_drawing_items_unchanged": null,
+  "other_sheets_and_PCB_unchanged": null,
+  "source_hash_checks": {
+    "board_safety.kicad_pcb": false,
+    "board_safety.kicad_pro": false,
+    "board_safety.kicad_sch": false,
+    "detection_rapide.kicad_sch": false,
+    "interface_tomco.kicad_sch": false,
+    "interverrouillage.kicad_sch": false,
+    "mesures_rms.kicad_sch": false,
+    "monitoring_adc.kicad_sch": false,
+    "RF_Verified.kicad_sym": false,
+    "Safety.kicad_sym": false,
+    "support_nucleo.kicad_sch": false
+  },
+  "provenance": "superseded: sources changed after 20261102 (see docs/audit_avant_routage_20261103.md); interface asserted directly",
+  "clock_source": "8MHz ST-LINK MCO / HSE bypass, no fallback, CSS enabled",
+  "core_clock_Hz": 80000000,
+  "adc_pair_rate_Hz": 200000,
+  "adc_conversion_budget_us": 4,
+  "adc_trigger_period_us": 5,
+  "spi_adc_Hz": 625000,
+  "spi_dac_Hz": 5000000,
+  "wd_falling_edge_period_us": 4000,
+  "dac_internal_reference_required_and_preserved": true,
+  "erc_issues": 3,
+  "erc_errors": 0,
+  "expected_isolated_ground_warnings": [
+    "U86",
+    "U89",
+    "U99"
+  ],
+  "unresolved_hardware": [
+    "Actual supply-current budget and inrush",
+    "Real transducer voltage limit",
+    "On-target fault and timing verification"
+  ],
+  "on_target_timing_measured": false,
+  "real_calibration_available": false,
+  "new_hardware_resource_shortage_identified": null
+}
+[
+  {
+    "step": "build production",
+    "exit_code": 0
+  },
+  {
+    "step": "build bench",
+    "exit_code": 0
+  },
+  {
+    "step": "build UART1",
+    "exit_code": 0
+  },
+  {
+    "step": "C tests",
+    "exit_code": 0
+  },
+  {
+    "step": "Python adapter",
+    "exit_code": 0
+  },
+  {
+    "step": "C/Python integration",
+    "exit_code": 0
+  },
+  {
+    "step": "resources",
+    "exit_code": 0
+  },
+  {
+    "step": "hardware interface",
+    "exit_code": 0
+  }
+]

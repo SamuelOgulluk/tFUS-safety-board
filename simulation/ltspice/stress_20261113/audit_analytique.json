@@ -1,0 +1,81 @@
+{
+  "efuses": {
+    "U83": {
+      "resistor_ohm": 2050.0,
+      "ilim_nom_A": 0.45168780487804877,
+      "conservative_10p4_percent_range_A": [
+        0.4047122731707317,
+        0.4986633365853659
+      ]
+    },
+    "U84": {
+      "resistor_ohm": 2320.0,
+      "ilim_nom_A": 0.4004241379310345,
+      "conservative_10p4_percent_range_A": [
+        0.3587800275862069,
+        0.4420682482758621
+      ]
+    },
+    "U85": {
+      "resistor_ohm": 7870.0,
+      "ilim_nom_A": 0.1259395171537484,
+      "conservative_10p4_percent_range_A": [
+        0.11284180736975857,
+        0.13903722693773826
+      ]
+    }
+  },
+  "rf_monte_carlo": [
+    {
+      "g": 0,
+      "limit_W": 100,
+      "trip_power_over_limit_quantiles": [
+        0.9397913654858805,
+        0.9425785744208552,
+        0.9551731003462464,
+        0.9645498260437911,
+        0.9659573503602928
+      ],
+      "hypotheses": "independent uniform bounded tolerances; no PCB noise; comparator offset +/-5mV assumed"
+    },
+    {
+      "g": 0,
+      "limit_W": 10,
+      "trip_power_over_limit_quantiles": [
+        0.817034787273319,
+        0.8268354305936935,
+        0.8649094958185297,
+        0.8944286089441189,
+        0.8987511585666041
+      ],
+      "hypotheses": "independent uniform bounded tolerances; no PCB noise; comparator offset +/-5mV assumed"
+    },
+    {
+      "g": 1,
+      "limit_W": 1,
+      "trip_power_over_limit_quantiles": [
+        0.9358629443143848,
+        0.9403677995711045,
+        0.9535878702156046,
+        0.9643615834308286,
+        0.9667257319180762
+      ],
+      "hypotheses": "independent uniform bounded tolerances; no PCB noise; comparator offset +/-5mV assumed"
+    },
+    {
+      "g": 1,
+      "limit_W": 0.1,
+      "trip_power_over_limit_quantiles": [
+        0.8164196014945069,
+        0.8259315968844142,
+        0.8640599877653934,
+        0.8933787618530605,
+        0.8986735804409446
+      ],
+      "hypotheses": "independent uniform bounded tolerances; no PCB noise; comparator offset +/-5mV assumed"
+    }
+  ],
+  "samples_per_range": 100000,
+  "STOP_N_disables_efuses": false,
+  "scope": "analytic screening, not hardware qualification"
+}

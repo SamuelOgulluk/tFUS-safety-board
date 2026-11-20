@@ -1,0 +1,25 @@
+LTspice 26.1.1 for Windows
+Circuit: .\simulation\ltspice\tests\ad734_dual_trim.net
+Start Time: Thu Oct 29 14:39:27 2026
+Options:threads=1 method=gear plotwinsize=0
+solver = Normal
+Maximum thread count: 1
+tnom = 27
+temp = 27
+method = Gear
+Direct Newton iteration failed to find operating point.
+Starting Gmin stepping
+Gmin stepping failed to find operating point. Use".option gminsteps=0" to skip all Gmin stepping.
+Starting source stepping with srcstepmethod=0
+Source stepping succeeded in finding the operating point.
+
+Total elapsed time: 0.356 seconds.
+Total iterations: 13171
+
+Files loaded:
+.\simulation\ltspice\tests\ad734_dual_trim.net
+.\simulation\ltspice\models\AD734.lib
+
+zero: V(prod)=-0.0201218295842 at 2e-05
+low: V(prod)=-0.00746019231156 at 6e-05
+high: V(prod)=0.0797380208969 at 0.00011

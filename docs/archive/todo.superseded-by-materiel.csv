@@ -1,0 +1,549 @@
+﻿Bloc fonctionnel,Composant,Référence suggérée,Spécifications et exigences critiques
+Architecture générale,Design basis / worst-case RF,Base de travail à confirmer,Bande RF : 200 kHz–2 MHz.
+,,,Impédance nominale : 50 Ω.
+,,,Base provisoire : 120 W CW ; maximum réel à confirmer.
+,,,"Priorité : patient, puis amplificateur."
+,,,"Défaut à couvrir : réflexion totale, toute phase."
+,,,Défauts de charge : ouvert et court-circuit.
+,,,Supposer l’ampli toujours actif après le défaut.
+,,,"À 120 W : 77,46 V RMS ; 109,54 V crête incidents."
+,,,"À 120 W : 1,55 A RMS ; 2,19 A crête incidents."
+,,,"Réflexion totale : jusqu’à 219,09 V crête localement."
+,,,"Réflexion totale : jusqu’à 4,38 A crête localement."
+,,,Ajouter les marges et surtensions de commutation.
+,,,Calculer séparément les contraintes du LC/piezo.
+,,,"À 100 W / 50 Ω : 70,71 V RMS ; 100 V crête."
+,,,Aucun atténuateur permanent dans la voie de puissance.
+Architecture générale,Safety1 / Safety2 interfaces,Schémas anglais pages 1–8,Safety1 RF IN : générateur.
+,,,Safety1 RF OUT : entrée ampli.
+,,,Safety1 commande : RF_ENABLE depuis Safety2.
+,,,Safety1 alimentation : DC POWER.
+,,,Safety2 RF IN : sortie ampli.
+,,,Safety2 RF OUT : réseau LC / transducteur.
+,,,"Safety2 entrées : E-stop, reset et alimentation."
+,,,Safety2 supervision : liaison PC isolée.
+,,,Safety2 sortie : RF_ENABLE vers Safety1.
+,,,Safety2 sortie complémentaire : INHIBIT ampli.
+,,,Ports homonymes : même signal entre pages.
+,,,"RF RETURN : retour coaxial, distinct de la terre."
+,,,Références candidates : qualification à effectuer.
+Chaîne RF externe,Waveform generator,À acquérir — référence à sélectionner,Fréquence réglable : 200 kHz–2 MHz.
+,,,Amplitude compatible avec Safety1 et l’ampli.
+,,,Nombre de cycles / durée de burst réglables.
+,,,PRF et duty cycle réglables.
+,,,Documenter amplitude maximale et transitoires.
+,,,Couvrir la panne AWG en émission continue.
+Chaîne RF externe,RF power amplifier,Tomco BT00100-AlphaS-CW — matériel présent,Interface RF nominale : 50 Ω.
+,,,Maximum provisoire de dimensionnement : 120 W.
+,,,Confirmer le maximum réel et ses tolérances.
+,,,Vérifier l’interface externe GATE / INHIBIT.
+,,,Aucune protection interne créditée pour la sécurité.
+,,,Déterminer la tenue à la première réflexion.
+,,,Ne pas supposer le succès de l’inhibit.
+Safety1 — RF,Absorptive RF switch,À sélectionner / dimensionner,1 voie RF : générateur → ampli.
+,,,Bande : 200 kHz–2 MHz ; impédance : 50 Ω.
+,,,RF_ENABLE = 1 : transmission autorisée.
+,,,RF_ENABLE = 0 : transmission bloquée.
+,,,Démarrage / fil ouvert / perte de rail : bloqué.
+,,,Terminaison côté AWG en état bloqué.
+,,,Vérifier le comportement absorptif hors tension.
+,,,Tenue en puissance : maximum AWG + transitoires.
+,,,Fixer puis mesurer pertes ON et isolation OFF.
+,,,Qualifier distorsion et délai de coupure.
+Safety1 — RF,50-ohm termination,Intégrée au switch absorptif ou réseau externe,Terminer le générateur lorsque Safety1 bloque.
+,,,Impédance : 50 Ω sur 200 kHz–2 MHz.
+,,,Dissiper toute la puissance AWG.
+,,,Tenir les transitoires et l’échauffement.
+,,,Vérifier le fonctionnement hors alimentation.
+Safety1 — commande,AND gate / enable logic,Logique rapide avec état bas imposé,Entrée 1 : RF_ENABLE.
+,,,Entrée 2 : SUPPLY_OK local.
+,,,Sortie : commande du buffer Safety1.
+,,,Autoriser uniquement si les deux entrées sont valides.
+,,,Rappels électriques vers l’inhibition.
+,,,Vérifier niveaux logiques et délai maximal.
+Safety1 — commande,Logic buffer / driver,Buffer adapté au switch RF retenu,Entrée : sortie de la porte AND.
+,,,Sortie : ENABLE du switch Safety1.
+,,,"Adapter niveaux, polarité et courant."
+,,,Aucune impulsion ON au démarrage / arrêt.
+,,,Inclure son délai dans le budget de coupure.
+Safety1 — alimentation,Supply monitor,Superviseur de sous-tension à sélectionner,Entrée : rail local Safety1.
+,,,Sortie : SUPPLY_OK vers la porte AND.
+,,,Sous-tension / rail absent : inhibition.
+,,,Seuil avant la zone de fonctionnement indéfinie.
+,,,Vérifier hystérésis et séquence des rails.
+Safety2 — captation RF,Dual directional coupler,À sélectionner / dimensionner,1 ligne RF principale IN / OUT.
+,,,Port de mesure 1 : FORWARD_RF.
+,,,Port de mesure 2 : REVERSE_RF.
+,,,Bande : 200 kHz–2 MHz.
+,,,Cible initiale : ≥ 150 W CW ; tenue à qualifier.
+,,,Couplage cible : −30 à −40 dB.
+,,,Directivité cible : ≥ 25 dB.
+,,,"Pertes d’insertion cibles : < 0,2 dB."
+,,,Étalonner les deux ports et leurs dérives.
+,,,"Qualifier réflexion totale, ouvert et court-circuit."
+,,,Inclure l’erreur de directivité dans les seuils.
+Safety2 — mesure CH1,Fixed RF attenuator,À sélectionner / dimensionner,Entrée : FORWARD_RF.
+,,,1 atténuateur par canal de mesure.
+,,,Impédance : 50 Ω ; bande : 200 kHz–2 MHz.
+,,,Atténuation calculée selon le détecteur.
+,,,"À 120 W / −30 dB : 0,12 W idéalement couplés."
+,,,"À 120 W / −40 dB : 0,012 W idéalement couplés."
+,,,"Ajouter saturation, transitoires et marge."
+,,,"Tolérance cible : ±0,2 dB."
+,,,Puissance à dimensionner ; pas dans la voie utile.
+Safety2 — mesure CH1,RF power detector,À sélectionner / dimensionner,Entrée : FORWARD_RF atténué.
+,,,Sortie : FORWARD_LEVEL.
+,,,Bande réelle : 200 kHz–2 MHz.
+,,,Plage adaptée aux niveaux et aux bursts.
+,,,Calibrer la sortie sur une échelle de puissance.
+,,,"Qualifier délai, bruit, dérive et saturation."
+,,,Boîtier double : 2 canaux distincts.
+,,,Analyser les pannes communes du boîtier.
+Safety2 — mesure CH2,Fixed RF attenuator,À sélectionner / dimensionner,Entrée : REVERSE_RF.
+,,,1 atténuateur par canal de mesure.
+,,,Impédance : 50 Ω ; bande : 200 kHz–2 MHz.
+,,,Atténuation calculée selon le détecteur.
+,,,"À 120 W / −30 dB : 0,12 W idéalement couplés."
+,,,"À 120 W / −40 dB : 0,012 W idéalement couplés."
+,,,"Ajouter saturation, transitoires et marge."
+,,,"Tolérance cible : ±0,2 dB."
+,,,Puissance à dimensionner ; pas dans la voie utile.
+Safety2 — mesure CH2,RF power detector,À sélectionner / dimensionner,Entrée : REVERSE_RF atténué.
+,,,Sortie : REVERSE_LEVEL.
+,,,Bande réelle : 200 kHz–2 MHz.
+,,,Plage adaptée aux niveaux et aux bursts.
+,,,Calibrer la sortie sur une échelle de puissance.
+,,,"Qualifier délai, bruit, dérive et saturation."
+,,,Boîtier double : 2 canaux distincts.
+,,,Analyser les pannes communes du boîtier.
+Safety2 — mesure CH3,RF voltage divider,Diviseur résistif/capacitif compensé HF,"Entrée : nœud A, avant PS1/PS2."
+,,,Sortie : AMPLIFIER_V_SAMPLE.
+,,,Bande : 200 kHz–2 MHz.
+,,,Charge sur la ligne à minimiser.
+,,,Cible initiale : impédance > 5 kΩ.
+,,,"Tenue : 219,09 V crête + surtensions + marge."
+,,,"Dimensionner distances, tensions et pertes."
+,,,Calibrer rapport et erreur sur toute la bande.
+Safety2 — mesure CH3,Input protection + buffer,À sélectionner / dimensionner,Entrée : AMPLIFIER_V_SAMPLE.
+,,,Sortie : détecteur de crête.
+,,,Limiter le niveau sans charger la ligne RF.
+,,,Vérifier capacité parasite et bande passante.
+,,,Qualifier récupération après surcharge.
+,,,Détecter perte de rail et rupture de capteur.
+Safety2 — mesure CH4,RF voltage divider,Diviseur résistif/capacitif compensé HF,"Entrée : nœud B, après PS1/PS2."
+,,,Sortie : OUTPUT_V_SAMPLE.
+,,,Bande : 200 kHz–2 MHz.
+,,,Charge sur la ligne à minimiser.
+,,,Cible initiale : impédance > 5 kΩ.
+,,,"Tenue : 219,09 V crête + surtensions + marge."
+,,,"Dimensionner distances, tensions et pertes."
+,,,Calibrer rapport et erreur sur toute la bande.
+Safety2 — mesure CH4,Input protection + buffer,À sélectionner / dimensionner,Entrée : OUTPUT_V_SAMPLE.
+,,,Sortie : détecteur d’enveloppe.
+,,,Limiter le niveau sans charger la ligne RF.
+,,,Vérifier capacité parasite et bande passante.
+,,,Qualifier récupération après surcharge.
+,,,Détecter perte de rail et rupture de capteur.
+Safety2 — mesure CH3,Peak detector,À sélectionner / dimensionner,Entrée : AMPLIFIER_V_SAMPLE protégé.
+,,,Sortie : PEAK_LEVEL.
+,,,Mesurer les crêtes RF pertinentes.
+,,,"Qualifier acquisition, droop et erreur de crête."
+,,,Mesurer la réponse aux bursts sur toute la bande.
+,,,Ne pas déduire la tension piezo sans modèle du LC.
+Safety2 — mesure CH4,Envelope detector,À sélectionner / dimensionner,Entrée : OUTPUT_V_SAMPLE protégé.
+,,,Sortie : OUTPUT_RF_LEVEL.
+,,,Révéler les fuites RF après coupure.
+,,,Fixer sensibilité et seuil résiduel.
+,,,Qualifier bruit et temps de décroissance.
+,,,Détecter un switch restant en court-circuit.
+Safety2 — voie RF principale,Bidirectional power switch PS1,Renesas TP65B110HRU — candidat non qualifié RF,PS1 : interrupteur série de la voie RF.
+,,,Commande : PS1_ON.
+,,,Inhibition prioritaire : STOP_1.
+,,,Bloquer et conduire les deux polarités RF.
+,,,Normally OFF hors alimentation.
+,,,Bande à qualifier : 200 kHz–2 MHz.
+,,,Tenue à qualifier : 120 W CW et réflexion totale.
+,,,2 grilles / 2 références de source séparées.
+,,,"Qualifier pertes ON, fuite OFF et distorsion."
+,,,650 V / faible R_ON seuls ne qualifient pas la RF.
+,,,Couvrir le court-circuit de l’autre switch.
+,,,Analyser les pannes communes des commandes.
+Safety2 — voie RF principale,Bidirectional power switch PS2,Renesas TP65B110HRU — candidat non qualifié RF,PS2 : interrupteur série de la voie RF.
+,,,Commande : PS2_ON.
+,,,Inhibition prioritaire : STOP_2.
+,,,Bloquer et conduire les deux polarités RF.
+,,,Normally OFF hors alimentation.
+,,,Bande à qualifier : 200 kHz–2 MHz.
+,,,Tenue à qualifier : 120 W CW et réflexion totale.
+,,,2 grilles / 2 références de source séparées.
+,,,"Qualifier pertes ON, fuite OFF et distorsion."
+,,,650 V / faible R_ON seuls ne qualifient pas la RF.
+,,,Couvrir le court-circuit de l’autre switch.
+,,,Analyser les pannes communes des commandes.
+Safety2 — décharge,Bidirectional load switch DA,Renesas TP65B110HRU — candidat non qualifié RF,DA : branche de charge A.
+,,,Commande : DA_ON.
+,,,2 canaux de commande de grille.
+,,,Normal : OFF ; défaut visé : ON.
+,,,Respecter la séquence de transfert validée.
+,,,"Qualifier courant, énergie et température."
+,,,Conduction hors tension non garantie.
+,,,Prévoir maintien d’énergie ou repli.
+Safety2 — décharge,Bidirectional load switch DB,Renesas TP65B110HRU — candidat non qualifié RF,DB : branche de charge B.
+,,,Commande : DB_ON.
+,,,2 canaux de commande de grille.
+,,,Normal : OFF ; défaut visé : ON.
+,,,Respecter la séquence de transfert validée.
+,,,"Qualifier courant, énergie et température."
+,,,Conduction hors tension non garantie.
+,,,Prévoir maintien d’énergie ou repli.
+Safety2 — décharge,Resistor load A / heatsink,Charge RF 50 ohms à sélectionner,Entrée : nœud A via DA ; retour RF.
+,,,Impédance : 50 Ω sur toute la bande.
+,,,Absorber toute la puissance CW de l’ampli.
+,,,Puissance admissible > maximum ampli confirmé.
+,,,Appliquer marge et déclassement thermique.
+,,,Dimensionner dissipateur et ventilation.
+,,,Surveiller la température de charge.
+,,,Diagnostiquer charge absente / défaillante.
+,,,Interdire l’armement si la charge est indisponible.
+Safety2 — décharge,Damping resistor load B,À sélectionner / dimensionner,Branche proposée : nœud B → DB → charge → retour RF.
+,,,Position à confirmer avec le modèle LC / câble / piezo.
+,,,Résistance à calculer ; 50 Ω non imposés.
+,,,Dimensionner pour l’énergie stockée.
+,,,"Qualifier tension, courant et énergie impulsionnels."
+,,,Couvrir les déclenchements répétés.
+,,,Mesurer l’amortissement électrique et acoustique.
+Safety2 — transitoires,Voltage clamps / RC snubbers,À sélectionner / dimensionner,Placement déterminé par le modèle RF réel.
+,,,Borner les surtensions de coupure.
+,,,Dimensionner énergie et répétition des défauts.
+,,,Couvrir charge ouverte / courte et ampli actif.
+,,,Vérifier l’impact des capacités parasites.
+,,,Ne pas compter sur une avalanche non spécifiée.
+Safety2 — commande de puissance,Isolated gate driver PS1 — CH1 + CH2,TI UCC21520 ou équivalent compatible — candidat,Commande commune CH1/CH2 : PS1_ON.
+,,,CH1 OUT → gate 1 / source 1.
+,,,CH2 OUT → gate 2 / source 2.
+,,,DISABLE CH1/CH2 : STOP_1.
+,,,1 alimentation flottante par canal.
+,,,8 canaux au total pour les 4 switches.
+,,,"Vérifier isolation, CMTI et capacités parasites."
+,,,"Adapter tension de grille, courant et UVLO."
+,,,Candidat Renesas : grille recommandée à 9 V.
+,,,Qualifier délais maximaux et dispersion.
+,,,33 ns typiques ne garantissent pas l’arrêt global.
+,,,Aucune activation parasite au démarrage.
+Safety2 — commande de puissance,Isolated gate driver PS2 — CH1 + CH2,TI UCC21520 ou équivalent compatible — candidat,Commande commune CH1/CH2 : PS2_ON.
+,,,CH1 OUT → gate 1 / source 1.
+,,,CH2 OUT → gate 2 / source 2.
+,,,DISABLE CH1/CH2 : STOP_2.
+,,,1 alimentation flottante par canal.
+,,,8 canaux au total pour les 4 switches.
+,,,"Vérifier isolation, CMTI et capacités parasites."
+,,,"Adapter tension de grille, courant et UVLO."
+,,,Candidat Renesas : grille recommandée à 9 V.
+,,,Qualifier délais maximaux et dispersion.
+,,,33 ns typiques ne garantissent pas l’arrêt global.
+,,,Aucune activation parasite au démarrage.
+Safety2 — commande de puissance,Isolated gate driver DA — CH1 + CH2,TI UCC21520 ou équivalent compatible — candidat,Commande commune CH1/CH2 : DA_ON.
+,,,CH1 OUT → gate 1 / source 1.
+,,,CH2 OUT → gate 2 / source 2.
+,,,ENABLE : DRIVER_SUPPLY_OK.
+,,,1 alimentation flottante par canal.
+,,,8 canaux au total pour les 4 switches.
+,,,"Vérifier isolation, CMTI et capacités parasites."
+,,,"Adapter tension de grille, courant et UVLO."
+,,,Candidat Renesas : grille recommandée à 9 V.
+,,,Qualifier délais maximaux et dispersion.
+,,,33 ns typiques ne garantissent pas l’arrêt global.
+,,,Aucune activation parasite au démarrage.
+Safety2 — commande de puissance,Isolated gate driver DB — CH1 + CH2,TI UCC21520 ou équivalent compatible — candidat,Commande commune CH1/CH2 : DB_ON.
+,,,CH1 OUT → gate 1 / source 1.
+,,,CH2 OUT → gate 2 / source 2.
+,,,ENABLE : DRIVER_SUPPLY_OK.
+,,,1 alimentation flottante par canal.
+,,,8 canaux au total pour les 4 switches.
+,,,"Vérifier isolation, CMTI et capacités parasites."
+,,,"Adapter tension de grille, courant et UVLO."
+,,,Candidat Renesas : grille recommandée à 9 V.
+,,,Qualifier délais maximaux et dispersion.
+,,,33 ns typiques ne garantissent pas l’arrêt global.
+,,,Aucune activation parasite au démarrage.
+Safety2 — commande de puissance,Gate resistors / clamps / pull-downs,À sélectionner / dimensionner,1 réseau par grille : 8 réseaux au total.
+,,,Rappel de grille vers l’état OFF.
+,,,Limiter oscillations et allumage induit par dv/dt.
+,,,Limiter les surtensions gate/source.
+,,,"Boucle gate/source courte, retour dédié."
+,,,Valeurs à calculer puis mesurer.
+Safety2 — détection,Reflection ratio comparators + scaling,À sélectionner / dimensionner,Entrée 1 : REVERSE_LEVEL.
+,,,Entrée 2 : FORWARD_LEVEL.
+,,,Sortie : REFLECTION_FAULT.
+,,,Défaut : P_rev ≥ α × P_fwd.
+,,,Définir α avec les erreurs de mesure.
+,,,Ramener les deux mesures à une échelle de puissance.
+,,,Ajouter une limite absolue de puissance inverse.
+,,,Définir la règle lorsque P_fwd est faible.
+,,,Combiner les sorties par portes logiques.
+,,,"Qualifier hystérésis, saturation et délai."
+Safety2 — détection,Peak voltage comparator,Comparateur rapide à sélectionner,Entrée 1 : PEAK_LEVEL.
+,,,Entrée 2 : PEAK_LIMIT.
+,,,Sortie : VOLTAGE_FAULT.
+,,,Défaut : PEAK_LEVEL > PEAK_LIMIT.
+,,,"Vérifier offset, mode commun et hystérésis."
+,,,"Cible initiale : propagation < 20 ns, à qualifier."
+Safety2 — détection,Average-power circuit + comparator,Intégrateur/filtre + comparateur ou équivalent à qualifier,Entrée de mesure : FORWARD_LEVEL.
+,,,Entrée de seuil : AVG_POWER_LIMIT.
+,,,Sortie : POWER_FAULT.
+,,,Défaut : puissance incidente moyenne > limite.
+,,,Fenêtre de moyenne définie par le protocole.
+,,,"Qualifier bursts, saturation et initialisation."
+,,,Ne pas effacer un historique d’exposition pertinent.
+,,,Puissance électrique moyenne ≠ puissance acoustique.
+Safety2 — détection,RF-presence comparator,À sélectionner / dimensionner,Entrée 1 : FORWARD_LEVEL.
+,,,Entrée 2 : RF_ON_THRESHOLD.
+,,,Sortie : RF_PRESENT.
+,,,Surveiller la RF réelle après ampli.
+,,,"Seuil : au-dessus du bruit, sous le niveau dangereux."
+,,,Aucun faux OFF entre cycles RF.
+,,,Qualifier hystérésis et temps de relâchement.
+Safety2 — temporisation,Hardware burst timer / anti-CW,Compteur ou temporisateur matériel avec plafond non contournable,Entrée 1 : RF_PRESENT.
+,,,Entrée 2 : BURST_TIME_LIMIT.
+,,,Sortie : BURST_FAULT.
+,,,Défaut : durée RF continue > limite.
+,,,Limite déterminée par le protocole.
+,,,Un nouveau trigger ne repousse pas le plafond.
+,,,Un monostable réarmable seul ne suffit pas.
+,,,Définir la durée OFF nécessaire au réarmement.
+,,,Qualifier résolution et tolérance d’horloge.
+Safety2 — temporisation,Sliding-duty-cycle counter / accumulator,Logique dédiée ou FPGA/MCU surveillé indépendamment,Entrée de mesure : RF_PRESENT.
+,,,Consignes : DUTY_LIMIT et durée de fenêtre.
+,,,Sortie : DUTY_FAULT.
+,,,Calcul sur une fenêtre réellement glissante.
+,,,Limite thermique dérivée du protocole validé.
+,,,Aucun plafond universel de duty cycle retenu.
+,,,La règle ITRUSST 30 s ne fixe pas seule un duty.
+,,,Conserver l’historique après arrêt / reprise.
+,,,Tester les rafales aux frontières de fenêtre.
+Safety2 — temporisation,Clock + independent watchdog,À sélectionner / dimensionner,Horloge définie pour les contrôleurs temporels.
+,,,Surveillance indépendante du contrôleur.
+,,,Horloge absente / ralentie ou blocage → défaut.
+,,,Délai watchdog compatible avec le risque.
+,,,Arrêt analogique et E-stop indépendants du PC.
+Safety2 — verrouillage,Multi-input OR gate / fault aggregation,Portes logiques compatibles avec les comparateurs,Entrées distinctes pour chaque signal FAULT.
+,,,"Inclure réflexion, tension, puissance, burst et duty."
+,,,"Inclure E-stop, rails, température et autotest."
+,,,Une faute quelconque → sortie TRIP.
+,,,TRIP alimente les entrées SET des deux latches.
+,,,Ne pas relier directement des sorties push-pull.
+,,,"Vérifier polarité, rappels et fan-out."
+,,,Traiter l’OR et les capteurs communs comme cause commune.
+Safety2 — verrouillage,Fault latch 1,Bascule de défaut à SET prioritaire,Entrée SET : TRIP.
+,,,Entrée RESET : bouton manuel qualifié.
+,,,Sortie : STOP_1.
+,,,SET prioritaire sur RESET.
+,,,Défaut conservé jusqu’au réarmement physique.
+,,,Démarrage en état inhibé.
+,,,STOP_1 inhibe directement PS1 CH1/CH2.
+,,,Deux latches ne prouvent pas l’indépendance.
+Safety2 — verrouillage,Fault latch 2,Bascule de défaut à SET prioritaire,Entrée SET : TRIP.
+,,,Entrée RESET : bouton manuel qualifié.
+,,,Sortie : STOP_2.
+,,,SET prioritaire sur RESET.
+,,,Défaut conservé jusqu’au réarmement physique.
+,,,Démarrage en état inhibé.
+,,,STOP_2 inhibe directement PS2 CH1/CH2.
+,,,Deux latches ne prouvent pas l’indépendance.
+Safety2 — transfert,Hardware transfer controller,Séquenceur matériel à concevoir,"Entrées : STOP_1, STOP_2, ARM_OK et diagnostics."
+,,,Sortie 1 : PS1_ON.
+,,,Sortie 2 : PS2_ON.
+,,,Sortie 3 : DA_ON.
+,,,Sortie 4 : DB_ON.
+,,,Normal : PS1/PS2 ON ; DA/DB OFF.
+,,,Défaut visé : PS1/PS2 OFF ; DA/DB ON.
+,,,STOP_1/2 inhibent les drivers PS1/2 directement.
+,,,Le séquenceur ne peut annuler un STOP.
+,,,Calculer délai ouvert et chevauchement des branches.
+,,,Aucune séquence de bascule présumée sûre.
+,,,Qualifier tout état avec ampli actif et charge résonante.
+,,,Cible étudiée : coupure < 1 µs après ordre valide.
+,,,Mesurer séparément détection et extinction acoustique.
+Safety2 — commande Safety1,Enable logic + output buffer,À sélectionner / dimensionner,Entrée 1 : STOP_1.
+,,,Entrée 2 : STOP_2.
+,,,Entrée 3 : ARM_OK.
+,,,Sortie : RF_ENABLE vers Safety1.
+,,,Autoriser seulement si armé et sans STOP.
+,,,Rail absent / câble coupé / démarrage → inhibition.
+,,,"Vérifier polarité, niveaux et immunité RF."
+Safety2 — action complémentaire,Amplifier inhibit buffer / line driver,À sélectionner / dimensionner,Entrée : arrêt matériel.
+,,,Sortie : GATE / INHIBIT ampli.
+,,,Vérifier polarité et interface électrique exacte.
+,,,Définir l’état en câble ouvert.
+,,,Action complémentaire ; aucun succès présumé.
+Safety2 — interlocks,E-stop button + NC loop,Poire ou bouton à contact normalement fermé,"Contact normalement fermé, boucle surveillée."
+,,,Sortie de surveillance : E_STOP_FAULT.
+,,,Contact ouvert / câble coupé → défaut mémorisé.
+,,,Perte de surveillance → défaut.
+,,,Déclenchement indépendant du PC.
+,,,Définir courant de boucle et anti-rebond.
+,,,Diagnostiquer les courts-circuits selon le risque.
+Safety2 — interlocks,Manual reset button,Bouton poussoir NO local,Bouton poussoir NO physique et local.
+,,,Sortie vers la qualification du reset.
+,,,Aucun réarmement par logiciel.
+,,,Un appui maintenu ne masque pas une nouvelle faute.
+,,,"Reset, armement et émission sont distincts."
+Safety2 — interlocks,Reset qualification / pre-arm checks,À sélectionner / dimensionner,"Entrées : reset, fautes et états matériels."
+,,,Sortie RESET vers chaque latch.
+,,,Autoriser uniquement après disparition des défauts.
+,,,"Vérifier rails, drivers et charges."
+,,,Vérifier la coupure RF avant armement.
+,,,TRIP reste prioritaire sur RESET.
+,,,Autotest sans exposition dangereuse du transducteur.
+Safety2 — interlocks,Residual-RF comparator / timeout,À sélectionner / dimensionner,Entrée de mesure : OUTPUT_RF_LEVEL.
+,,,Entrées : seuil résiduel et commande OFF.
+,,,Sortie : SELF_TEST_FAULT.
+,,,Fixer niveau et délai RF admissibles après coupure.
+,,,"Distinguer ring-down, fuite OFF et switch en court-circuit."
+,,,RF persistante → réarmement interdit.
+,,,Capteur coupé ≠ extinction confirmée.
+Safety2 — interlocks,Temperature sensors + comparators,À sélectionner / dimensionner,Canal thermique dédié à la charge A.
+,,,Canal thermique dédié aux switches / dissipateurs.
+,,,Ajouter un canal charge B si nécessaire.
+,,,Un comparateur par seuil thermique.
+,,,Sorties agrégées vers SUPPLY / TEMP_FAULT.
+,,,Seuils fondés sur le bilan thermique réel.
+,,,Diagnostiquer sonde ouverte / courte.
+,,,Couvrir la panne de ventilation.
+Safety2 — supervision,Microcontroller,Famille STM32G4 ou équivalent — à sélectionner,Configurer les seuils matériels bornés.
+,,,Lire mesures et états de sécurité.
+,,,Liaison PC : commandes RX et statuts TX.
+,,,"Interfaces locales : DAC, ADC et logique."
+,,,Aucun effacement logiciel de TRIP.
+,,,Démarrage inhibé et watchdog indépendant.
+,,,Définir l’arrêt en perte de communication.
+Safety2 — supervision,Digital isolator — RX channel,ISO77xx / ADuM ou équivalent adapté,Sens : PC → MCU ; commandes / consignes.
+,,,Canal distinct du retour TX.
+,,,"Définir débit, niveaux et état par défaut."
+,,,Dimensionner l’isolation à la frontière réelle.
+,,,3 kV RMS seuls ne prouvent pas la sécurité médicale.
+Safety2 — supervision,Digital isolator — TX channel,Même famille que le canal RX,Sens : MCU → PC ; télémétrie / statuts.
+,,,Défaut TX sans effet sur la coupure matérielle.
+,,,Isoler les autres bus seulement aux frontières utiles.
+,,,Compter chaque voie et son sens.
+Safety2 — seuils,DAC channel 1 — PEAK_LIMIT,DAC multicanal à sélectionner,CH1 IN : consigne MCU.
+,,,REF IN : DAC_REFERENCE.
+,,,CH1 OUT : PEAK_LIMIT après limitation.
+,,,Résolution cible : ≥ 12 bits.
+,,,16 bits si le budget d’erreur le justifie.
+,,,"Qualifier plage, bruit et dérive."
+,,,Démarrage / bus défaillant : état inhibé.
+,,,Relecture par ADC CH1.
+,,,2 sorties DAC requises dans le schéma actuel.
+Safety2 — seuils,Hardware threshold limit CH1,À sélectionner / dimensionner,Entrée : DAC CH1.
+,,,Sortie : PEAK_LIMIT.
+,,,Fixer un plafond absolu indépendant du logiciel.
+,,,Couvrir ouverture et court-circuit du circuit.
+,,,Inclure tolérances et dérive dans le seuil.
+Safety2 — relecture,ADC input CH1 — PEAK_LIMIT,ADC MCU ou convertisseur externe adapté,CH1 IN : PEAK_LIMIT après limitation.
+,,,CH1 OUT : MCU readback 1.
+,,,Résolution cible : ≥ 12 bits.
+,,,Protéger l’entrée et qualifier la précision.
+,,,Définir le temps de stabilisation.
+,,,Ne pas masquer une dérive DAC / ADC commune.
+Safety2 — seuils,DAC channel 2 — AVG_POWER_LIMIT,DAC multicanal à sélectionner,CH2 IN : consigne MCU.
+,,,REF IN : DAC_REFERENCE.
+,,,CH2 OUT : AVG_POWER_LIMIT après limitation.
+,,,Résolution cible : ≥ 12 bits.
+,,,16 bits si le budget d’erreur le justifie.
+,,,"Qualifier plage, bruit et dérive."
+,,,Démarrage / bus défaillant : état inhibé.
+,,,Relecture par ADC CH2.
+,,,2 sorties DAC requises dans le schéma actuel.
+Safety2 — seuils,Hardware threshold limit CH2,À sélectionner / dimensionner,Entrée : DAC CH2.
+,,,Sortie : AVG_POWER_LIMIT.
+,,,Fixer un plafond absolu indépendant du logiciel.
+,,,Couvrir ouverture et court-circuit du circuit.
+,,,Inclure tolérances et dérive dans le seuil.
+Safety2 — relecture,ADC input CH2 — AVG_POWER_LIMIT,ADC MCU ou convertisseur externe adapté,CH2 IN : AVG_POWER_LIMIT après limitation.
+,,,CH2 OUT : MCU readback 2.
+,,,Résolution cible : ≥ 12 bits.
+,,,Protéger l’entrée et qualifier la précision.
+,,,Définir le temps de stabilisation.
+,,,Ne pas masquer une dérive DAC / ADC commune.
+Safety2 — seuils,Stable voltage reference,Référence de tension à sélectionner,Sortie : DAC_REFERENCE vers les deux canaux DAC.
+,,,Cible initiale de dérive : < 5 ppm/°C.
+,,,Précision et bruit selon le budget d’erreur.
+,,,Vérifier charge et découplage.
+,,,Référence absente / erronée → inhibition.
+Safety2 — télémétrie,Additional ADC input channels,Nombre final à établir dans le pinout MCU,Entrées séparées : FORWARD_LEVEL et REVERSE_LEVEL.
+,,,Entrées séparées : PEAK_LEVEL et OUTPUT_RF_LEVEL.
+,,,Entrées supplémentaires : températures et rails.
+,,,"Définir filtres, protection et acquisition par voie."
+,,,Ne pas charger les comparateurs rapides.
+,,,La télémétrie n’est pas le chemin de coupure.
+Alimentation,Isolated AC/DC power supply,Famille Traco TPP / Recom Medical ou équivalent — à qualifier,Dimensionner les rails selon le bilan réel.
+,,,"Confirmer +5 V, −5 V, +12 V et rails supplémentaires."
+,,,Choisir protection secteur / fuite pour l’architecture.
+,,,Un module 2 MOPP ne qualifie pas tout le boîtier.
+,,,"Vérifier terre, châssis et chemins RF / PC."
+,,,"Qualifier EMI, démarrage et coupure."
+Safety2 — alimentation,Floating DC/DC gate supplies,8 domaines flottants pour l’approche 4 switches à double grille,8 domaines flottants : 2 par switch.
+,,,Chaque domaine référencé à sa source locale.
+,,,Pas de masse commune entre sources RF distinctes.
+,,,Vérifier isolation répétitive et entre domaines.
+,,,Limiter capacités parasites et bruit RF.
+,,,Rails compatibles avec grilles et UVLO.
+,,,Découplage local par driver.
+Safety2 — alimentation,Rail supervisors / driver UVLO,À sélectionner / dimensionner,Surveiller rails de contrôle et de grille.
+,,,Sortie de statut : DRIVER_SUPPLY_OK.
+,,,Sous-tension → PS1/PS2 inhibés.
+,,,Coordonner l’arrêt avec les charges de décharge.
+,,,Qualifier perte d’un seul domaine.
+,,,Aucune commande parasite pendant les transitions.
+Safety2 — alimentation,Hold-up energy / power-loss fallback,À sélectionner / dimensionner,Perte d’énergie : PS1/PS2 doivent bloquer.
+,,,DA/DB OFF ne connectent pas leurs charges.
+,,,Prévoir maintien d’énergie ou repli passif.
+,,,Dimensionner pour l’ampli potentiellement actif.
+,,,Surveiller stockage disponible et vieillissement.
+,,,Énergie insuffisante → armement interdit.
+Chaîne RF externe,LC matching network,À sélectionner / dimensionner,Entrée nominale : 50 Ω depuis Safety2.
+,,,Sortie adaptée au câble / piezo réel.
+,,,Mesurer impédance complexe et facteur de qualité.
+,,,Accord à définir selon fréquence et milieu.
+,,,"Dimensionner L/C en tension, courant et pertes."
+,,,Calculer l’énergie stockée.
+,,,Modèle nécessaire pour charge B et protections.
+,,,Décider des capteurs directement au transducteur.
+Chaîne RF externe,RF cable / connectors / enclosure,À sélectionner / dimensionner,Coax / connecteurs adaptés à la ligne 50 Ω.
+,,,Tenue au pire cas tension et courant.
+,,,Modéliser longueur électrique et retours.
+,,,Couvrir débranchement et contacts intermittents.
+,,,"Séparer RF, mesures et commandes."
+,,,Identifier retour RF et terre.
+,,,Prévoir blindage et dissipation.
+,,,Points de test protégés et accessibles.
+Chaîne RF externe,Ultrasound transducer,BrainSonix mono-élément — matériel présent selon inventaire,"Confirmer modèle, fréquence et limites fabricant."
+,,,"Inventaire : BrainSonix mono-élément, foyer 35 mm."
+,,,Mesurer impédance avec câble et adaptation.
+,,,"Qualifier puissance, température et ring-down."
+,,,Calibrer le lien électrique / acoustique.
+,,,Fixer les limites du protocole avant usage.
+Option hors coupure rapide,Mechanical RF relay,Option de coupure secondaire différée — non figée,Option de coupure secondaire différée.
+,,,Absent du chemin de coupure rapide.
+,,,Tenue > maximum ampli confirmé.
+,,,Placement et commutation à qualifier.
+,,,Ouvrir seulement selon une séquence sûre validée.
+,,,Aucune cible < 10 ms approuvée.
+Validation système,Acceptance measurements / fault tests,Banc RF avec charges et instrumentation adaptés,Fixer les critères mesurables avant essais.
+,,,Mesurer délai phénomène → détection.
+,,,Mesurer délai détection → commande.
+,,,Mesurer délai commande → RF résiduelle.
+,,,Mesurer séparément extinction acoustique.
+,,,"Qualifier pertes ON, fuite OFF et température."
+,,,Tester ouvert / court-circuit / toute phase pertinente.
+,,,Tester PS1 et PS2 en court-circuit séparément.
+,,,Tester charge absente et capteur défaillant.
+,,,Tester MCU / horloge bloqués et perte de rail.
+,,,Tester E-stop ouvert et reset maintenu.
+,,,Analyser les défauts communs.
+,,,Dériver les seuils du protocole validé.
+,,,
+Matériel déjà présent :,Matériel à acquérir,,
+"tosco, BT00100-AlphaS-CW",waveform generator,,
+tête de transducteur mono-élément BrainSonix standard avec une distance focale de 35 mm,,,

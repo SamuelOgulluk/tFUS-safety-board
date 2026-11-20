@@ -1,0 +1,15 @@
+LTspice 26.1.1 for Windows
+Circuit: .\simulation\ltspice\filter_candidates_20261113\filters.net
+Start Time: Fri Nov 13 16:37:40 2026
+Options:plotwinsize=0 numdgt=7
+
+.step k=0
+solver = Normal
+Maximum thread count: 8
+tnom = 27
+temp = 27
+method = trap
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=1
+Direct Newton iteration succeeded in finding operating point.

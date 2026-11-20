@@ -1,0 +1,16 @@
+{
+  "hardware": {
+    "file": "materiel.xlsx",
+    "blocks": 91,
+    "constraints": 522,
+    "merges": 273
+  },
+  "integration": {
+    "file": "integration.xlsx",
+    "blocks": 52,
+    "requirements": 278,
+    "merges": 156
+  },
+  "csv": "materiel.csv",
+  "archiveErrors": []
+}

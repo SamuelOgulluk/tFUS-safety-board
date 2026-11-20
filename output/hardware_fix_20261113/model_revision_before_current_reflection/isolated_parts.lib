@@ -1,0 +1,1380 @@
+.subckt PART_C1 P1 P2
+C1 P1 P2 10u
+.ends
+.subckt PART_C2 P1 P2
+C2 P1 P2 100n
+.ends
+.subckt PART_C5 P1 P2
+C5 P1 P2 330n
+.ends
+.subckt PART_C6 P1 P2
+C6 P1 P2 100n
+.ends
+.subckt PART_C12 P1 P2
+C12 P1 P2 2.2u
+.ends
+.subckt PART_C13 P1 P2
+C13 P1 P2 4.7u
+.ends
+.subckt PART_C16 P1 P2
+C16 P1 P2 10u
+.ends
+.subckt PART_C17 P1 P2
+C17 P1 P2 100n
+.ends
+.subckt PART_C161 P1 P2
+C161 P1 P2 10u
+.ends
+.subckt PART_C162 P1 P2
+C162 P1 P2 10u
+.ends
+.subckt PART_C167 P1 P2
+C167 P1 P2 33n
+.ends
+.subckt PART_C168 P1 P2
+C168 P1 P2 47u
+.ends
+.subckt PART_C169 P1 P2
+C169 P1 P2 33n
+.ends
+.subckt PART_C170 P1 P2
+C170 P1 P2 47u
+.ends
+.subckt PART_C171 P1 P2
+C171 P1 P2 33n
+.ends
+.subckt PART_C172 P1 P2
+C172 P1 P2 47u
+.ends
+.subckt PART_D9 P1 P2
+D9 P2 P1 DZ15
+.ends
+.subckt PART_D10 P1 P2
+D10 P2 P1 DZ15
+.ends
+.subckt PART_F1 P1 P2
+RF1 P1 P2 .15
+.ends
+.subckt PART_J4 P1 P2
+RNC0 P1 P1 1T
+RNC1 P2 P2 1T
+.ends
+.subckt PART_J5 P1 P2 P3 P4 P5 P6 P7 P8 P9 P10 P11 P12 P13 P14 P15 P16 P17 P18 P19 P20 P21 P22 P23 P24 P25 P26 P27 P28 P29 P30 P31 P32
+RTIE2 P3 P1 1u
+RTIE11 P12 P1 1u
+RTIE13 P14 P1 1u
+RTIE15 P16 P1 1u
+RTIE31 P32 P1 1u
+.ends
+.subckt PART_J9 P1 P2 P3 P4 P5 P6 P7 P8 P9 P10 P11 P12 P13 P14 P15 P16 P17 P18 P19 P20
+RTIE3 P4 P2 1u
+RTIE5 P6 P2 1u
+RTIE7 P8 P2 1u
+RTIE9 P10 P2 1u
+RTIE11 P12 P2 1u
+RTIE13 P14 P2 1u
+RTIE15 P16 P2 1u
+RTIE17 P18 P2 1u
+RTIE19 P20 P2 1u
+.ends
+.subckt PART_Q6 P1 P2 P3
+MQ6 P3 P1 P2 P2 GENERIC_PMOS
+.ends
+.subckt PART_R3 P1 P2
+R3 P1 P2 10k
+.ends
+.subckt PART_R4 P1 P2
+R4 P1 P2 10k
+.ends
+.subckt PART_R5 P1 P2
+R5 P1 P2 10k
+.ends
+.subckt PART_R138 P1 P2
+R138 P1 P2 30.9k
+.ends
+.subckt PART_R139 P1 P2
+R139 P1 P2 10.2k
+.ends
+.subckt PART_R165 P1 P2
+R165 P1 P2 49.9k
+.ends
+.subckt PART_R166 P1 P2
+R166 P1 P2 10k
+.ends
+.subckt PART_R167 P1 P2
+R167 P1 P2 2.05k
+.ends
+.subckt PART_R168 P1 P2
+R168 P1 P2 34k
+.ends
+.subckt PART_R169 P1 P2
+R169 P1 P2 10k
+.ends
+.subckt PART_R170 P1 P2
+R170 P1 P2 2.32k
+.ends
+.subckt PART_R171 P1 P2
+R171 P1 P2 20.5k
+.ends
+.subckt PART_R172 P1 P2
+R172 P1 P2 10k
+.ends
+.subckt PART_R173 P1 P2
+R173 P1 P2 7.87k
+.ends
+.subckt PART_R186 P1 P2
+R186 P1 P2 100k
+.ends
+.subckt PART_U1 P1 P2 P3
+XU1 P1 P2 P3 SIM_LDO33 VSET=3.3 DROP=2
+.ends
+.subckt PART_U7 P1 P2 P3 P4 P5 P6 P7
+XU7 P1 P2 P3 P4 P5 P4 P5 SIM_LDO5 VSET=4.99647 DROP=.35
+RTIE5 P6 P4 1u
+RTIE6 P7 P5 1u
+.ends
+.subckt PART_U80 P1 P2 P3
+XU80 P1 P2 P3 SIM_TSR VSET=6.5 DROP=1
+.ends
+.subckt PART_U83 P1 P2 P3 P4 P5 P6 P7 P8 P9
+XU83 P1 P2 P3 P3 P5 P6 P7 P8 P1 SIM_EFUSE ILIMIT=0.451687805
+RTIE3 P4 P3 1u
+RTIE8 P9 P1 1u
+.ends
+.subckt PART_U84 P1 P2 P3 P4 P5 P6 P7 P8 P9
+XU84 P1 P2 P3 P3 P5 P6 P7 P8 P1 SIM_EFUSE ILIMIT=0.400424138
+RTIE3 P4 P3 1u
+RTIE8 P9 P1 1u
+.ends
+.subckt PART_U85 P1 P2 P3 P4 P5 P6 P7 P8 P9
+XU85 P1 P2 P3 P3 P5 P6 P7 P8 P1 SIM_EFUSE ILIMIT=0.125939517
+RTIE3 P4 P3 1u
+RTIE8 P9 P1 1u
+.ends
+.subckt PART_C3 P1 P2
+C3 P1 P2 100p
+.ends
+.subckt PART_C4 P1 P2
+C4 P1 P2 100p
+.ends
+.subckt PART_C18 P1 P2
+C18 P1 P2 100n
+.ends
+.subckt PART_C19 P1 P2
+C19 P1 P2 1n
+.ends
+.subckt PART_C20 P1 P2
+C20 P1 P2 100n
+.ends
+.subckt PART_C21 P1 P2
+C21 P1 P2 1n
+.ends
+.subckt PART_C22 P1 P2
+C22 P1 P2 22n
+.ends
+.subckt PART_C23 P1 P2
+C23 P1 P2 22n
+.ends
+.subckt PART_C24 P1 P2
+C24 P1 P2 8.2n
+.ends
+.subckt PART_C25 P1 P2
+C25 P1 P2 4.7n
+.ends
+.subckt PART_C26 P1 P2
+C26 P1 P2 4.7n
+.ends
+.subckt PART_C27 P1 P2
+C27 P1 P2 8.2n
+.ends
+.subckt PART_C28 P1 P2
+C28 P1 P2 100n
+.ends
+.subckt PART_C29 P1 P2
+C29 P1 P2 100n
+.ends
+.subckt PART_C30 P1 P2
+C30 P1 P2 1u
+.ends
+.subckt PART_C31 P1 P2
+C31 P1 P2 1u
+.ends
+.subckt PART_C130 P1 P2
+C130 P1 P2 100n
+.ends
+.subckt PART_J1 P1 P2
+RNC0 P1 P1 1T
+RNC1 P2 P2 1T
+.ends
+.subckt PART_J2 P1 P2
+RNC0 P1 P1 1T
+RNC1 P2 P2 1T
+.ends
+.subckt PART_J10 P1 P2
+RNC0 P1 P1 1T
+RNC1 P2 P2 1T
+.ends
+.subckt PART_J11 P1 P2
+RNC0 P1 P1 1T
+RNC1 P2 P2 1T
+.ends
+.subckt PART_R1 P1 P2
+R1 P1 P2 4.99k
+.ends
+.subckt PART_R2 P1 P2
+R2 P1 P2 4.99k
+.ends
+.subckt PART_R6 P1 P2
+R6 P1 P2 75
+.ends
+.subckt PART_R7 P1 P2
+R7 P1 P2 75
+.ends
+.subckt PART_R8 P1 P2
+R8 P1 P2 20k
+.ends
+.subckt PART_R9 P1 P2
+R9 P1 P2 20k
+.ends
+.subckt PART_TP11 P1
+RNC0 P1 P1 1T
+.ends
+.subckt PART_TP12 P1
+RNC0 P1 P1 1T
+.ends
+.subckt PART_U8 P1 P2 P3 P4 P5 P6 P7 P8 P9 P10 P11 P12 P13 P14 P15 P16 P17
+XU8 P1 P2 P3 P4 P5 P6 P7 P8 P9 P10 P11 P12 P13 P14 P15 P16 P5 SIM_ADL
+RTIE16 P17 P5 1u
+.ends
+.subckt PART_U9 P1 P2 P3 P4 P5 P6 P7 P8 P9 P10 P11 P12 P13 P14 P15 P16 P17
+XU9 P1 P2 P3 P4 P5 P6 P7 P8 P9 P10 P11 P12 P13 P14 P15 P16 P5 SIM_ADL
+RTIE16 P17 P5 1u
+.ends
+.subckt PART_U66 P1 P2 P3 P4 P5
+XU66 P2 P3 P3 P4 P5 P3 SIM_INV TD=5n HYS=.1 VTH=1.6 TDS={TDS}
+.ends
+.subckt PART_C32 P1 P2
+C32 P1 P2 100n
+.ends
+.subckt PART_C33 P1 P2
+C33 P1 P2 100n
+.ends
+.subckt PART_C34 P1 P2
+C34 P1 P2 100n
+.ends
+.subckt PART_C35 P1 P2
+C35 P1 P2 1u
+.ends
+.subckt PART_C36 P1 P2
+C36 P1 P2 1u
+.ends
+.subckt PART_C37 P1 P2
+C37 P1 P2 1u
+.ends
+.subckt PART_C38 P1 P2
+C38 P1 P2 100n
+.ends
+.subckt PART_C39 P1 P2
+C39 P1 P2 100n
+.ends
+.subckt PART_C40 P1 P2
+C40 P1 P2 100n
+.ends
+.subckt PART_C41 P1 P2
+C41 P1 P2 100n
+.ends
+.subckt PART_C42 P1 P2
+C42 P1 P2 1u
+.ends
+.subckt PART_C43 P1 P2
+C43 P1 P2 100n
+.ends
+.subckt PART_C44 P1 P2
+C44 P1 P2 100n
+.ends
+.subckt PART_C45 P1 P2
+C45 P1 P2 1u
+.ends
+.subckt PART_C46 P1 P2
+C46 P1 P2 1u
+.ends
+.subckt PART_C47 P1 P2
+C47 P1 P2 1n
+.ends
+.subckt PART_C48 P1 P2
+C48 P1 P2 1n
+.ends
+.subckt PART_C49 P1 P2
+C49 P1 P2 1n
+.ends
+.subckt PART_C50 P1 P2
+C50 P1 P2 1n
+.ends
+.subckt PART_C81 P1 P2
+C81 P1 P2 100n
+.ends
+.subckt PART_C82 P1 P2
+C82 P1 P2 100n
+.ends
+.subckt PART_C83 P1 P2
+C83 P1 P2 1u
+.ends
+.subckt PART_C84 P1 P2
+C84 P1 P2 100n
+.ends
+.subckt PART_C85 P1 P2
+C85 P1 P2 1u
+.ends
+.subckt PART_C86 P1 P2
+C86 P1 P2 100n
+.ends
+.subckt PART_C87 P1 P2
+C87 P1 P2 100n
+.ends
+.subckt PART_C91 P1 P2
+C91 P1 P2 1n
+.ends
+.subckt PART_C92 P1 P2
+C92 P1 P2 1n
+.ends
+.subckt PART_C96 P1 P2
+C96 P1 P2 100n
+.ends
+.subckt PART_C97 P1 P2
+C97 P1 P2 1u
+.ends
+.subckt PART_C158 P1 P2
+C158 P1 P2 100n
+.ends
+.subckt PART_C159 P1 P2
+C159 P1 P2 100n
+.ends
+.subckt PART_C160 P1 P2
+C160 P1 P2 100n
+.ends
+.subckt PART_C166 P1 P2
+C166 P1 P2 100n
+.ends
+.subckt PART_C191 P1 P2
+C191 P1 P2 100n
+.ends
+.subckt PART_C193 P1 P2
+C193 P1 P2 100n
+.ends
+.subckt PART_J16 P1 P2 P3 P4 P5 P6
+RTIE5 P6 P2 1u
+.ends
+.subckt PART_R10 P1 P2
+R10 P1 P2 560
+.ends
+.subckt PART_R11 P1 P2
+R11 P1 P2 2.49k
+.ends
+.subckt PART_R12 P1 P2
+R12 P1 P2 10k
+.ends
+.subckt PART_R13 P1 P2
+R13 P1 P2 10k
+.ends
+.subckt PART_R14 P1 P2
+R14 P1 P2 10k
+.ends
+.subckt PART_R15 P1 P2
+R15 P1 P2 2k
+.ends
+.subckt PART_R16 P1 P2
+R16 P1 P2 2k
+.ends
+.subckt PART_R17 P1 P2
+R17 P1 P2 2k
+.ends
+.subckt PART_R18 P1 P2
+R18 P1 P2 2k
+.ends
+.subckt PART_R28 P1 P2
+R28 P1 P2 10k
+.ends
+.subckt PART_R29 P1 P2
+R29 P1 P2 10k
+.ends
+.subckt PART_R30 P1 P2
+R30 P1 P2 10k
+.ends
+.subckt PART_R31 P1 P2
+R31 P1 P2 10k
+.ends
+.subckt PART_R60 P1 P2
+R60 P1 P2 2.49k
+.ends
+.subckt PART_R61 P1 P2
+R61 P1 P2 10k
+.ends
+.subckt PART_R62 P1 P2
+R62 P1 P2 560
+.ends
+.subckt PART_R76 P1 P2
+R76 P1 P2 4.99k
+.ends
+.subckt PART_R77 P1 P2
+R77 P1 P2 237
+.ends
+.subckt PART_R78 P1 P2
+R78 P1 P2 1k
+.ends
+.subckt PART_R79 P1 P2
+R79 P1 P2 4.99k
+.ends
+.subckt PART_R109 P1 P2
+R109 P1 P2 1.78k
+.ends
+.subckt PART_R110 P1 P2
+R110 P1 P2 30.1k
+.ends
+.subckt PART_R111 P1 P2
+R111 P1 P2 30.1k
+.ends
+.subckt PART_R112 P1 P2
+R112 P1 P2 1.78k
+.ends
+.subckt PART_R113 P1 P2
+R113 P1 P2 10k
+.ends
+.subckt PART_R114 P1 P2
+R114 P1 P2 1.78k
+.ends
+.subckt PART_R115 P1 P2
+R115 P1 P2 30.1k
+.ends
+.subckt PART_R116 P1 P2
+R116 P1 P2 30.1k
+.ends
+.subckt PART_R117 P1 P2
+R117 P1 P2 1.78k
+.ends
+.subckt PART_R118 P1 P2
+R118 P1 P2 47k
+.ends
+.subckt PART_R119 P1 P2
+R119 P1 P2 47k
+.ends
+.subckt PART_R154 P1 P2
+R154 P1 P2 9.09k
+.ends
+.subckt PART_R155 P1 P2
+R155 P1 P2 1k
+.ends
+.subckt PART_R156 P1 P2
+R156 P1 P2 9.09k
+.ends
+.subckt PART_R157 P1 P2
+R157 P1 P2 1k
+.ends
+.subckt PART_R158 P1 P2
+R158 P1 P2 100k
+.ends
+.subckt PART_R159 P1 P2
+R159 P1 P2 100k
+.ends
+.subckt PART_R160 P1 P2
+R160 P1 P2 10k
+.ends
+.subckt PART_R161 P1 P2
+R161 P1 P2 10k
+.ends
+.subckt PART_RV1 P1 P2 P3
+RV1 P1 P2 500
+RTIE2 P3 P2 1u
+.ends
+.subckt PART_TP1 P1
+RNC0 P1 P1 1T
+.ends
+.subckt PART_TP2 P1
+RNC0 P1 P1 1T
+.ends
+.subckt PART_TP3 P1
+RNC0 P1 P1 1T
+.ends
+.subckt PART_TP4 P1
+RNC0 P1 P1 1T
+.ends
+.subckt PART_TP5 P1
+RNC0 P1 P1 1T
+.ends
+.subckt PART_TP6 P1
+RNC0 P1 P1 1T
+.ends
+.subckt PART_TP13 P1
+RNC0 P1 P1 1T
+.ends
+.subckt PART_TP14 P1
+RNC0 P1 P1 1T
+.ends
+.subckt PART_TP15 P1
+RNC0 P1 P1 1T
+.ends
+.subckt PART_TP27 P1
+RNC0 P1 P1 1T
+.ends
+.subckt PART_TP28 P1
+RNC0 P1 P1 1T
+.ends
+.subckt PART_TP29 P1
+RNC0 P1 P1 1T
+.ends
+.subckt PART_TP30 P1
+RNC0 P1 P1 1T
+.ends
+.subckt PART_U12 P1 P2 P3 P4 P5 P6 P7 P8
+XU12 P3 P2 P7 P4 P6 SIM_AMP
+.ends
+.subckt PART_U13 P1 P2 P3 P4 P5 P6 P7 P8
+XU13A P1 P2 P8 P5 P7 SIM_TLV
+XU13B P3 P1 P8 P5 P6 SIM_TLV
+RTIE3 P4 P1 1u
+.ends
+.subckt PART_U14 P1 P2 P3 P4 P5 P6 P7 P8
+XU14A P1 P2 P8 P5 P7 SIM_TLV
+XU14B P3 P1 P8 P5 P6 SIM_TLV
+RTIE3 P4 P1 1u
+.ends
+.subckt PART_U17 P1 P2 P3 P4 P5 P6 P7 P8 P9 P10 P11 P12 P13 P14 P15 P16 P17
+XU17 P1 P2 P3 P4 P5 P6 P7 P8 P6 P8 P11 P12 P13 P14 P15 P8 P6 SIM_DAC80504
+RTIE8 P9 P6 1u
+RTIE9 P10 P8 1u
+RTIE15 P16 P8 1u
+RTIE16 P17 P6 1u
+.ends
+.subckt PART_U32 P1 P2 P3 P4 P5 P6 P7 P8
+XU32 P3 P2 P7 P4 P6 SIM_AMP
+.ends
+.subckt PART_U33 P1 P2 P3 P4 P5 P6 P7 P8
+XU33A P1 P2 P8 P5 P7 SIM_TLV
+XU33B P3 P1 P8 P5 P6 SIM_TLV
+RTIE3 P4 P1 1u
+.ends
+.subckt PART_U38 P1 P2 P3
+XU38 P1 P2 P3 SIM_REF VOLT=2.5
+.ends
+.subckt PART_U76 P1 P2 P3 P4 P5 P6 P7 P8 P9 P10 P11 P12 P13 P14
+XU76_3 P1 P2 P7 P3 P14 P7 SIM_OR3 TD=4n TDS={TDS}
+XU76_6 P4 P5 P7 P6 P14 P7 SIM_OR3 TD=4n TDS={TDS}
+XU76_8 P9 P10 P7 P8 P14 P7 SIM_OR3 TD=4n TDS={TDS}
+XU76_11 P3 P8 P7 P11 P14 P7 SIM_OR3 TD=4n TDS={TDS}
+RTIE11 P12 P3 1u
+RTIE12 P13 P8 1u
+.ends
+.subckt PART_U77 P1 P2 P3 P4 P5 P6 P7 P8 P9 P10
+XU77A P1 P2 P9 P10 P8 P3 SIM_TMUX
+XU77B P5 P2 P7 P6 P8 P3 SIM_TMUX
+RTIE3 P4 P2 1u
+.ends
+.subckt PART_U78 P1 P2 P3 P4 P5 P6 P7 P8 P9 P10 P11 P12 P13 P14
+XU78A P3 P2 P4 P1 P5 P6 P4 P7 SIM_FF74 TDS={TDS}
+XU78B P3 P12 P4 P1 P9 P8 P4 P7 SIM_FF74 TDS={TDS}
+RTIE9 P10 P4 1u
+RTIE10 P11 P3 1u
+RTIE12 P13 P1 1u
+RTIE13 P14 P4 1u
+.ends
+.subckt PART_U79 P1 P2 P3 P4 P5 P6 P7 P8
+XU79A P1 P2 P7 P8 P4 SIM_XOR2 TDS={TDS}
+XU79B P5 P6 P3 P8 P4 SIM_XOR2 TDS={TDS}
+.ends
+.subckt PART_U82 P1 P2 P3 P4 P5 P6
+XU82A P1 P2 P2 P6 P5 P2 SIM_INV TD=4n HYS=.15 TDS={TDS}
+XU82B P3 P2 P2 P4 P5 P2 SIM_INV TD=4n HYS=.15 TDS={TDS}
+.ends
+.subckt PART_C51 P1 P2
+C51 P1 P2 1n
+.ends
+.subckt PART_C52 P1 P2
+C52 P1 P2 33n
+.ends
+.subckt PART_C53 P1 P2
+C53 P1 P2 100n
+.ends
+.subckt PART_C102 P1 P2
+C102 P1 P2 100n
+.ends
+.subckt PART_C103 P1 P2
+C103 P1 P2 1n
+.ends
+.subckt PART_C104 P1 P2
+C104 P1 P2 100n
+.ends
+.subckt PART_C105 P1 P2
+C105 P1 P2 10n
+.ends
+.subckt PART_C106 P1 P2
+C106 P1 P2 1n
+.ends
+.subckt PART_C107 P1 P2
+C107 P1 P2 100n
+.ends
+.subckt PART_C108 P1 P2
+C108 P1 P2 10n
+.ends
+.subckt PART_C109 P1 P2
+C109 P1 P2 100n
+.ends
+.subckt PART_C110 P1 P2
+C110 P1 P2 100n
+.ends
+.subckt PART_C118 P1 P2
+C118 P1 P2 100n
+.ends
+.subckt PART_C123 P1 P2
+C123 P1 P2 100n
+.ends
+.subckt PART_C126 P1 P2
+C126 P1 P2 1u
+.ends
+.subckt PART_C134 P1 P2
+C134 P1 P2 100n
+.ends
+.subckt PART_C135 P1 P2
+C135 P1 P2 100n
+.ends
+.subckt PART_C136 P1 P2
+C136 P1 P2 100n
+.ends
+.subckt PART_C156 P1 P2
+C156 P1 P2 100n
+.ends
+.subckt PART_C157 P1 P2
+C157 P1 P2 100n
+.ends
+.subckt PART_C163 P1 P2
+C163 P1 P2 100n
+.ends
+.subckt PART_C164 P1 P2
+C164 P1 P2 100n
+.ends
+.subckt PART_C165 P1 P2
+C165 P1 P2 22p
+.ends
+.subckt PART_C192 P1 P2
+C192 P1 P2 100n
+.ends
+.subckt PART_D3 P1 P2
+D3 P2 P1 BAT54
+.ends
+.subckt PART_J18 P1 P2
+RNC0 P1 P1 1T
+RNC1 P2 P2 1T
+.ends
+.subckt PART_J20 P1 P2 P3 P4 P5 P6 P7 P8 P9 P10
+RTIE9 P10 P9 1u
+.ends
+.subckt PART_R19 P1 P2
+R19 P1 P2 100k
+.ends
+.subckt PART_R20 P1 P2
+R20 P1 P2 10k
+.ends
+.subckt PART_R21 P1 P2
+R21 P1 P2 10k
+.ends
+.subckt PART_R25 P1 P2
+R25 P1 P2 10k
+.ends
+.subckt PART_R27 P1 P2
+R27 P1 P2 10k
+.ends
+.subckt PART_R32 P1 P2
+R32 P1 P2 10k
+.ends
+.subckt PART_R80 P1 P2
+R80 P1 P2 10k
+.ends
+.subckt PART_R81 P1 P2
+R81 P1 P2 10k
+.ends
+.subckt PART_R82 P1 P2
+R82 P1 P2 10k
+.ends
+.subckt PART_R83 P1 P2
+R83 P1 P2 63.4k
+.ends
+.subckt PART_R84 P1 P2
+R84 P1 P2 10k
+.ends
+.subckt PART_R85 P1 P2
+R85 P1 P2 48.7k
+.ends
+.subckt PART_R86 P1 P2
+R86 P1 P2 10k
+.ends
+.subckt PART_R87 P1 P2
+R87 P1 P2 10k
+.ends
+.subckt PART_R88 P1 P2
+R88 P1 P2 499k
+.ends
+.subckt PART_R105 P1 P2
+R105 P1 P2 10k
+.ends
+.subckt PART_R122 P1 P2
+R122 P1 P2 47k
+.ends
+.subckt PART_R123 P1 P2
+R123 P1 P2 47k
+.ends
+.subckt PART_R124 P1 P2
+R124 P1 P2 22k
+.ends
+.subckt PART_R125 P1 P2
+R125 P1 P2 47k
+.ends
+.subckt PART_R127 P1 P2
+R127 P1 P2 47k
+.ends
+.subckt PART_R146 P1 P2
+R146 P1 P2 487
+.ends
+.subckt PART_R147 P1 P2
+R147 P1 P2 1k
+.ends
+.subckt PART_R148 P1 P2
+R148 P1 P2 536
+.ends
+.subckt PART_R149 P1 P2
+R149 P1 P2 1k
+.ends
+.subckt PART_R150 P1 P2
+R150 P1 P2 237k
+.ends
+.subckt PART_R151 P1 P2
+R151 P1 P2 10k
+.ends
+.subckt PART_R152 P1 P2
+R152 P1 P2 348k
+.ends
+.subckt PART_R153 P1 P2
+R153 P1 P2 10k
+.ends
+.subckt PART_R162 P1 P2
+R162 P1 P2 1k
+.ends
+.subckt PART_R163 P1 P2
+R163 P1 P2 10k
+.ends
+.subckt PART_R164 P1 P2
+R164 P1 P2 47k
+.ends
+.subckt PART_SW1 P1 P2
+SSW1 P1 P2 SW1_CMD P2 SIMBTN
+.ends
+.subckt PART_SW2 P1 P2
+SSW2 P1 P2 SW2_CMD 0 SIMBTN
+.ends
+.subckt PART_TP7 P1
+RNC0 P1 P1 1T
+.ends
+.subckt PART_TP8 P1
+RNC0 P1 P1 1T
+.ends
+.subckt PART_TP9 P1
+RNC0 P1 P1 1T
+.ends
+.subckt PART_TP10 P1
+RNC0 P1 P1 1T
+.ends
+.subckt PART_U18 P1 P2 P3 P4 P5 P6 P7
+XU18 P1 P2 P3 P4 P5 P6 SIM_3808 TSC={TSC}
+RTIE6 P7 P5 1u
+.ends
+.subckt PART_U43 P1 P2 P3 P4 P5 P6 P7 P8 P9 P10 P11
+XU43 P1 P2 P1 P4 P5 P1 P7 P8 P9 P1 P5 SIM_WD TWDL={TWDL} TWDU={TWDU} TRST=10m
+RTIE2 P3 P1 1u
+RTIE5 P6 P1 1u
+RTIE9 P10 P1 1u
+RTIE10 P11 P5 1u
+.ends
+.subckt PART_U44 P1 P2 P3 P4 P5 P6 P7
+XU44 P1 P2 P3 P1 P5 P6 SIM_3808 TSC={TSC}
+RTIE3 P4 P1 1u
+RTIE6 P7 P5 1u
+.ends
+.subckt PART_U45 P1 P2 P3 P4 P5 P6 P7
+XU45 P1 P2 P3 P1 P5 P6 SIM_3808 TSC={TSC}
+RTIE3 P4 P1 1u
+RTIE6 P7 P5 1u
+.ends
+.subckt PART_U46 P1 P2 P3 P4 P5 P6
+XU46 P1 P2 P3 P2 P5 P6 SYS_MONO
+RTIE3 P4 P2 1u
+.ends
+.subckt PART_U47 P1 P2 P3 P4 P5 P6 P7 P8 P9 P10 P11 P12 P13 P14
+XU47_3 P1 P2 P7 P3 P14 P7 SIM_OR3 TD=12n TDS={TDS}
+XU47_6 P4 P3 P7 P6 P14 P7 SIM_OR3 TD=12n TDS={TDS}
+RTIE4 P5 P3 1u
+RTIE8 P9 P7 1u
+RTIE9 P10 P7 1u
+RTIE11 P12 P7 1u
+RTIE12 P13 P7 1u
+.ends
+.subckt PART_U53 P1 P2 P3 P4 P5 P6 P7 P8 P9 P10 P11 P12 P13 P14
+XU53_2 P1 P7 P7 P2 P14 P7 SIM_INV TD=14n HYS=.15 TDS={TDS}
+XU53_4 P3 P7 P7 P4 P14 P7 SIM_INV TD=14n HYS=.15 TDS={TDS}
+XU53_6 P5 P7 P7 P6 P14 P7 SIM_INV TD=14n HYS=.15 TDS={TDS}
+XU53_8 P6 P7 P7 P8 P14 P7 SIM_INV TD=14n HYS=.15 TDS={TDS}
+XU53_10 P11 P7 P7 P10 P14 P7 SIM_INV TD=14n HYS=.15 TDS={TDS}
+XU53_12 P13 P7 P7 P12 P14 P7 SIM_INV TD=14n HYS=.15 TDS={TDS}
+RTIE8 P9 P6 1u
+.ends
+.subckt PART_U58 P1 P2 P3 P4 P5 P6
+XU58 P1 P2 P3 P4 P5 P6 SIM_FF INIT=0 TDS={TDS}
+.ends
+.subckt PART_U63 P1 P2 P3 P4 P5 P6
+XU63 P1 P2 P3 P4 P4 P6 SIM_3702
+RTIE4 P5 P4 1u
+.ends
+.subckt PART_U64 P1 P2 P3 P4 P5 P6
+XU64 P1 P2 P3 P4 P4 P6 SIM_3702
+RTIE4 P5 P4 1u
+.ends
+.subckt PART_U65 P1 P2 P3 P4 P5 P6
+XU65 P1 P2 P3 P4 P5 P1 SIM_3700
+RTIE5 P6 P1 1u
+.ends
+.subckt PART_U74 P1 P2 P3 P4 P5 P6 P7 P8 P9 P10 P11
+XU74 P1 P2 P3 P4 P5 P6 P9 P10 P8 P11 P7 SIM_NAND8 TDS={TDS}
+.ends
+.subckt PART_U75 P1 P2 P3 P4 P5 P6 P7 P8 P9 P10 P11 P12
+XU75A P1 P2 P3 P4 P5 P3 P6 SIM_AND4 TDS={TDS}
+XU75B P8 P9 P10 P11 P7 P3 P6 SIM_AND4 TDS={TDS}
+RTIE11 P12 P3 1u
+.ends
+.subckt PART_U81 P1 P2 P3 P4 P5
+XU81 P2 P4 P5 P3 SIM_OD1 TDS={TDS}
+.ends
+.subckt PART_C14 P1 P2
+C14 P1 P2 10u
+.ends
+.subckt PART_C15 P1 P2
+C15 P1 P2 100n
+.ends
+.subckt PART_C65 P1 P2
+C65 P1 P2 100n
+.ends
+.subckt PART_D1 P1 P2
+D1 P2 P1 SIMD
+.ends
+.subckt PART_J6 P1 P2
+RNC0 P1 P1 1T
+RNC1 P2 P2 1T
+.ends
+.subckt PART_J7 P1 P2
+RNC0 P1 P1 1T
+RNC1 P2 P2 1T
+.ends
+.subckt PART_J13 P1 P2 P3
+RNC0 P1 P1 1T
+RNC1 P2 P2 1T
+RNC2 P3 P3 1T
+.ends
+.subckt PART_J19 P1 P2
+RNC0 P1 P1 1T
+RNC1 P2 P2 1T
+.ends
+.subckt PART_Q1 P1 P2 P3
+MQ1 P3 P1 P2 P2 SIMMOS
+.ends
+.subckt PART_R33 P1 P2
+R33 P1 P2 100
+.ends
+.subckt PART_R34 P1 P2
+R34 P1 P2 10k
+.ends
+.subckt PART_R35 P1 P2
+R35 P1 P2 33
+.ends
+.subckt PART_R36 P1 P2
+R36 P1 P2 10k
+.ends
+.subckt PART_R37 P1 P2
+R37 P1 P2 10k
+.ends
+.subckt PART_R38 P1 P2
+R38 P1 P2 10k
+.ends
+.subckt PART_R39 P1 P2
+R39 P1 P2 1k
+.ends
+.subckt PART_U4 P1 P2 P3 P4
+XU4 P3 P4 P1 P2 SIM_SSR
+.ends
+.subckt PART_U27 P1 P2 P3 P4 P5
+XU27 P1 P2 P5 P4 P5 P3 SIM_AND3 TD=5n VTH=1.6 TDS={TDS}
+.ends
+.subckt PART_C66 P1 P2
+C66 P1 P2 1n
+.ends
+.subckt PART_C67 P1 P2
+C67 P1 P2 1n
+.ends
+.subckt PART_C68 P1 P2
+C68 P1 P2 100n
+.ends
+.subckt PART_C69 P1 P2
+C69 P1 P2 100n
+.ends
+.subckt PART_C70 P1 P2
+C70 P1 P2 100n
+.ends
+.subckt PART_C71 P1 P2
+C71 P1 P2 100n
+.ends
+.subckt PART_C72 P1 P2
+C72 P1 P2 100n
+.ends
+.subckt PART_C73 P1 P2
+C73 P1 P2 100n
+.ends
+.subckt PART_C74 P1 P2
+C74 P1 P2 100n
+.ends
+.subckt PART_C75 P1 P2
+C75 P1 P2 1u
+.ends
+.subckt PART_C76 P1 P2
+C76 P1 P2 1u
+.ends
+.subckt PART_C77 P1 P2
+C77 P1 P2 100n
+.ends
+.subckt PART_C78 P1 P2
+C78 P1 P2 100n
+.ends
+.subckt PART_C79 P1 P2
+C79 P1 P2 1u
+.ends
+.subckt PART_C80 P1 P2
+C80 P1 P2 100n
+.ends
+.subckt PART_R40 P1 P2
+R40 P1 P2 100
+.ends
+.subckt PART_R41 P1 P2
+R41 P1 P2 100
+.ends
+.subckt PART_R42 P1 P2
+R42 P1 P2 1k
+.ends
+.subckt PART_R43 P1 P2
+R43 P1 P2 1k
+.ends
+.subckt PART_R44 P1 P2
+R44 P1 P2 1k
+.ends
+.subckt PART_R45 P1 P2
+R45 P1 P2 1k
+.ends
+.subckt PART_R46 P1 P2
+R46 P1 P2 1k
+.ends
+.subckt PART_R47 P1 P2
+R47 P1 P2 1k
+.ends
+.subckt PART_R48 P1 P2
+R48 P1 P2 10k
+.ends
+.subckt PART_R49 P1 P2
+R49 P1 P2 10k
+.ends
+.subckt PART_R50 P1 P2
+R50 P1 P2 10k
+.ends
+.subckt PART_R51 P1 P2
+R51 P1 P2 10k
+.ends
+.subckt PART_R52 P1 P2
+R52 P1 P2 10k
+.ends
+.subckt PART_R53 P1 P2
+R53 P1 P2 100
+.ends
+.subckt PART_R54 P1 P2
+R54 P1 P2 1k
+.ends
+.subckt PART_R55 P1 P2
+R55 P1 P2 1k
+.ends
+.subckt PART_R56 P1 P2
+R56 P1 P2 10k
+.ends
+.subckt PART_R57 P1 P2
+R57 P1 P2 10k
+.ends
+.subckt PART_R58 P1 P2
+R58 P1 P2 100k
+.ends
+.subckt PART_R59 P1 P2
+R59 P1 P2 100k
+.ends
+.subckt PART_R136 P1 P2
+R136 P1 P2 1k
+.ends
+.subckt PART_R137 P1 P2
+R137 P1 P2 1k
+.ends
+.subckt PART_TP16 P1
+RNC0 P1 P1 1T
+.ends
+.subckt PART_TP17 P1
+RNC0 P1 P1 1T
+.ends
+.subckt PART_TP18 P1
+RNC0 P1 P1 1T
+.ends
+.subckt PART_TP19 P1
+RNC0 P1 P1 1T
+.ends
+.subckt PART_TP20 P1
+RNC0 P1 P1 1T
+.ends
+.subckt PART_TP21 P1
+RNC0 P1 P1 1T
+.ends
+.subckt PART_TP22 P1
+RNC0 P1 P1 1T
+.ends
+.subckt PART_TP23 P1
+RNC0 P1 P1 1T
+.ends
+.subckt PART_TP24 P1
+RNC0 P1 P1 1T
+.ends
+.subckt PART_TP25 P1
+RNC0 P1 P1 1T
+.ends
+.subckt PART_TP26 P1
+RNC0 P1 P1 1T
+.ends
+.subckt PART_U28 P1 P2 P3 P4 P5 P6 P7 P8 P9 P10 P11 P12 P13 P14 P15 P16
+CU281 P1 P9 7p
+CU282 P2 P9 7p
+CU283 P3 P9 7p
+CU284 P4 P9 7p
+CU285 P5 P9 7p
+CU286 P6 P9 7p
+CU287 P7 P9 7p
+CU288 P8 P9 7p
+RU28D P12 P9 1T
+RTIE13 P14 P9 1u
+.ends
+.subckt PART_U29 P1 P2 P3 P4 P5 P6 P7 P8 P9 P10 P11 P12 P13 P14
+XU291 P3 P1 P4 P11 P1 SIM_AMP
+XU297 P5 P6 P4 P11 P6 SIM_AMP
+XU298 P10 P8 P4 P11 P8 SIM_AMP
+XU2914 P12 P13 P4 P11 P13 SIM_AMP
+RTIE1 P2 P1 1u
+RTIE6 P7 P6 1u
+RTIE8 P9 P8 1u
+RTIE13 P14 P13 1u
+.ends
+.subckt PART_U30 P1 P2 P3
+XU30 P1 P2 P3 SIM_REF VOLT=3
+.ends
+.subckt PART_U31 P1 P2 P3 P4 P5 P6
+XU31A P1 P2 P2 P6 P5 P2 SIM_BUF TD=4n HYS=.15 TDS={TDS}
+XU31B P3 P2 P2 P4 P5 P2 SIM_BUF TD=4n HYS=.15 TDS={TDS}
+.ends
+.subckt PART_C200 P1 P2
+C200 P1 P2 100n
+.ends
+.subckt PART_D13 P1 P2
+D13 P2 P1 SIMD
+.ends
+.subckt PART_H1 P1
+RNC0 P1 P1 1T
+.ends
+.subckt PART_H2 P1
+RNC0 P1 P1 1T
+.ends
+.subckt PART_H3 P1
+RNC0 P1 P1 1T
+.ends
+.subckt PART_J14 P1 P2 P3 P4 P5 P6 P7 P8 P9 P10 P11 P12 P13 P14 P15 P16 P17 P18 P19 P20 P21 P22 P23 P24 P25 P26 P27 P28 P29 P30 P31 P32 P33 P34 P35 P36 P37 P38
+RTIE18 P19 P7 1u
+RTIE19 P20 P7 1u
+RTIE20 P21 P7 1u
+.ends
+.subckt PART_J15 P1 P2 P3 P4 P5 P6 P7 P8 P9 P10 P11 P12 P13 P14 P15 P16 P17 P18 P19 P20 P21 P22 P23 P24 P25 P26 P27 P28 P29 P30 P31 P32 P33 P34 P35 P36 P37 P38
+RTIE18 P19 P10 1u
+RTIE30 P31 P10 1u
+.ends
+.subckt PART_J24 P1 P2
+RNC0 P1 P1 1T
+RNC1 P2 P2 1T
+.ends
+.subckt PART_R190 P1 P2
+R190 P1 P2 470
+.ends
+.subckt PART_R191 P1 P2
+R191 P1 P2 2.2k
+.ends
+.subckt PART_TP34 P1
+RNC0 P1 P1 1T
+.ends
+.subckt PART_U102 P1 P2 P3 P4
+XU102 P1 P2 P3 P4 SIM_OPTO
+.ends
+.subckt PART_U103 P1 P2 P3 P4 P5
+XU103 P2 P3 P3 P4 P5 P3 SIM_INV TD=4n HYS=.1 TDS={TDS}
+.ends
+.subckt PART_C173 P1 P2
+C173 P1 P2 100n
+.ends
+.subckt PART_C174 P1 P2
+C174 P1 P2 2.2u
+.ends
+.subckt PART_C175 P1 P2
+C175 P1 P2 100n
+.ends
+.subckt PART_C176 P1 P2
+C176 P1 P2 4.7u
+.ends
+.subckt PART_C177 P1 P2
+C177 P1 P2 100n
+.ends
+.subckt PART_C178 P1 P2
+C178 P1 P2 2.2u
+.ends
+.subckt PART_C179 P1 P2
+C179 P1 P2 100n
+.ends
+.subckt PART_C180 P1 P2
+C180 P1 P2 4.7u
+.ends
+.subckt PART_C181 P1 P2
+C181 P1 P2 100n
+.ends
+.subckt PART_C182 P1 P2
+C182 P1 P2 1.5n
+.ends
+.subckt PART_C183 P1 P2
+C183 P1 P2 100n
+.ends
+.subckt PART_C184 P1 P2
+C184 P1 P2 2.2n
+.ends
+.subckt PART_C185 P1 P2
+C185 P1 P2 100n
+.ends
+.subckt PART_C186 P1 P2
+C186 P1 P2 100n
+.ends
+.subckt PART_C187 P1 P2
+C187 P1 P2 100n
+.ends
+.subckt PART_C188 P1 P2
+C188 P1 P2 100n
+.ends
+.subckt PART_C189 P1 P2
+C189 P1 P2 4.7n
+.ends
+.subckt PART_C190 P1 P2
+C190 P1 P2 100n
+.ends
+.subckt PART_C194 P1 P2
+C194 P1 P2 2.2u
+.ends
+.subckt PART_C195 P1 P2
+C195 P1 P2 100n
+.ends
+.subckt PART_C196 P1 P2
+C196 P1 P2 4.7u
+.ends
+.subckt PART_C197 P1 P2
+C197 P1 P2 100n
+.ends
+.subckt PART_C198 P1 P2
+C198 P1 P2 2.2n
+.ends
+.subckt PART_C199 P1 P2
+C199 P1 P2 100n
+.ends
+.subckt PART_D4 P1 P2
+D4A P1 D4MID DTVS
+D4B P2 D4MID DTVS
+.ends
+.subckt PART_D5 P1 P2
+RNC0 P1 P1 1T
+RNC1 P2 P2 1T
+.ends
+.subckt PART_D6 P1 P2
+D6 P2 P1 BAT54
+.ends
+.subckt PART_D7 P1 P2
+D7 P2 P1 DZ18
+.ends
+.subckt PART_D8 P1 P2
+D8 P2 P1 DZ18
+.ends
+.subckt PART_D11 P1 P2
+D11 P2 P1 DZ18
+.ends
+.subckt PART_D12 P1 P2
+D12 P2 P1 BAT54
+.ends
+.subckt PART_J21 P1 P2
+RNC0 P1 P1 1T
+RNC1 P2 P2 1T
+.ends
+.subckt PART_J22 P1 P2
+RNC0 P1 P1 1T
+RNC1 P2 P2 1T
+.ends
+.subckt PART_J23 P1 P2
+RNC0 P1 P1 1T
+RNC1 P2 P2 1T
+.ends
+.subckt PART_Q2 P1 P2 P3
+MQ2 P2 P1 P3 GENERIC_HV
+.ends
+.subckt PART_Q3 P1 P2 P3
+MQ3 P2 P1 P3 GENERIC_HV
+.ends
+.subckt PART_Q4 P1 P2 P3
+MQ4 P2 P1 P3 GENERIC_HV
+.ends
+.subckt PART_Q5 P1 P2 P3
+MQ5 P2 P1 P3 GENERIC_HV
+.ends
+.subckt PART_Q7 P1 P2 P3
+MQ7 P2 P1 P3 GENERIC_HV
+.ends
+.subckt PART_Q8 P1 P2 P3
+MQ8 P2 P1 P3 GENERIC_HV
+.ends
+.subckt PART_R174 P1 P2
+R174 P1 P2 4.7R
+.ends
+.subckt PART_R175 P1 P2
+R175 P1 P2 4.7
+.ends
+.subckt PART_R176 P1 P2
+R176 P1 P2 10k
+.ends
+.subckt PART_R177 P1 P2
+R177 P1 P2 2.2k
+.ends
+.subckt PART_R178 P1 P2
+R178 P1 P2 10k
+.ends
+.subckt PART_R179 P1 P2
+R179 P1 P2 4.7
+.ends
+.subckt PART_R180 P1 P2
+R180 P1 P2 10k
+.ends
+.subckt PART_R181 P1 P2
+R181 P1 P2 2.2k
+.ends
+.subckt PART_R182 P1 P2
+R182 P1 P2 10k
+.ends
+.subckt PART_R183 P1 P2
+R183 P1 P2 1k
+.ends
+.subckt PART_R184 P1 P2
+R184 P1 P2 1k
+.ends
+.subckt PART_R185 P1 P2
+R185 P1 P2 47k
+.ends
+.subckt PART_R187 P1 P2
+R187 P1 P2 4.7
+.ends
+.subckt PART_R188 P1 P2
+R188 P1 P2 10k
+.ends
+.subckt PART_R189 P1 P2
+R189 P1 P2 1k
+.ends
+.subckt PART_TP31 P1
+RNC0 P1 P1 1T
+.ends
+.subckt PART_TP32 P1
+RNC0 P1 P1 1T
+.ends
+.subckt PART_TP33 P1
+RNC0 P1 P1 1T
+.ends
+.subckt PART_U86 P1 P2 P3 P4 P5 P6 P7 P8
+XU86 P1 P2 P3 P3 P5 P6 P7 P8 SIM_ISODRV
+RTIE3 P4 P3 1u
+.ends
+.subckt PART_U87 P1 P2 P3 P4
+XU87 P1 P2 P3 P4 INJECT_U87
+.ends
+.subckt PART_U88 P1 P2 P3 P4
+XU88 P1 P2 P3 P4 SIM_OPTO
+.ends
+.subckt PART_U89 P1 P2 P3 P4 P5 P6 P7 P8
+XU89 P1 P2 P3 P3 P5 P6 P7 P8 SIM_ISODRV
+RTIE3 P4 P3 1u
+.ends
+.subckt PART_U90 P1 P2 P3 P4
+XU90 P1 P2 P3 P4 INJECT_U90
+.ends
+.subckt PART_U91 P1 P2 P3 P4
+XU91 P1 P2 P3 P4 SIM_OPTO
+.ends
+.subckt PART_U92 P1 P2 P3 P4 P5
+XU92 P2 P3 P3 P4 P5 P3 SIM_INV TD=4n HYS=.1 TDS={TDS}
+.ends
+.subckt PART_U93 P1 P2 P3 P4 P5
+XU93 P2 P3 P3 P4 P5 P3 SIM_BUF TD=4n HYS=.1 TDS={TDS}
+.ends
+.subckt PART_U94 P1 P2 P3 P4 P5
+XU94 P2 P3 P3 P4 P5 P3 SIM_BUF TD=4n HYS=.1 TDS={TDS}
+.ends
+.subckt PART_U95 P1 P2 P3 P4 P5
+XU95 P1 P2 P4 P5 P3 SIM_XOR2 TD=4n TDS={TDS}
+.ends
+.subckt PART_U96 P1 P2 P3 P4 P5
+XU96 P1 P2 P4 P5 P3 SIM_XOR2 TD=4n TDS={TDS}
+.ends
+.subckt PART_U97 P1 P2 P3 P4 P5
+XU97 P1 P2 P5 P4 P5 P3 SIM_AND3 TD=4n HYS=.1 TDS={TDS}
+.ends
+.subckt PART_U98 P1 P2 P3 P4 P5
+XU98 P2 P3 P3 P4 P5 P3 SIM_BUF TD=4n HYS=.1 TDS={TDS}
+.ends
+.subckt PART_U99 P1 P2 P3 P4 P5 P6 P7 P8
+XU99 P1 P2 P3 P3 P5 P6 P7 P8 SIM_ISODRV
+RTIE3 P4 P3 1u
+.ends
+.subckt PART_U100 P1 P2 P3 P4
+XU100 P1 P2 P3 P4 INJECT_U100
+.ends
+.subckt PART_U101 P1 P2 P3 P4 P5
+XU101 P2 P3 P3 P4 P5 P3 SIM_INV TD=4n HYS=.1 TDS={TDS}
+.ends
+
+* Injection acts only on the converter transfer. Output capacitors and gate feedback remain real circuit elements.
+.subckt INJECT_U87 IP IM OM OP
+BO reg OM V=limit(3*V(IP,IM),0,17)*(if(((k==9)|(k==11))&(time>240m),0,if((k==12)&(time>274m),0,1)))
+RO reg OP 2
+BI IP IM I=(if(((k==9)|(k==11))&(time>240m),0,if((k==12)&(time>274m),0,1)))*abs(V(OP,OM)*I(BO))/max(.8*V(IP,IM),.1)+5m
+RISO OM IM 1T
+.ends
+
+* Injection acts only on the converter transfer. Output capacitors and gate feedback remain real circuit elements.
+.subckt INJECT_U90 IP IM OM OP
+BO reg OM V=limit(3*V(IP,IM),0,17)*(if(((k==10)|(k==11))&(time>240m),0,if((k==13)&(time>274m),0,1)))
+RO reg OP 2
+BI IP IM I=(if(((k==10)|(k==11))&(time>240m),0,if((k==13)&(time>274m),0,1)))*abs(V(OP,OM)*I(BO))/max(.8*V(IP,IM),.1)+5m
+RISO OM IM 1T
+.ends
+
+* Injection acts only on the converter transfer. Output capacitors and gate feedback remain real circuit elements.
+.subckt INJECT_U100 IP IM OM OP
+BO reg OM V=limit(3*V(IP,IM),0,17)*(if(((k==11)|(k==14))&(time>240m),0,1))
+RO reg OP 2
+BI IP IM I=(if(((k==11)|(k==14))&(time>240m),0,1))*abs(V(OP,OM)*I(BO))/max(.8*V(IP,IM),.1)+5m
+RISO OM IM 1T
+.ends

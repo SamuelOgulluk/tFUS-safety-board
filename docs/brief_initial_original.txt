@@ -1,0 +1,153 @@
+Ce projet vise la conception, la caractérisation et l'intégration sécurisée d'une chaîne expérimentale de stimulation ultrasonore transcrânienne focalisée (tFUS) couplée à un environnement de neuronavigation basée sur modèle (Model-Based Navigation / MBN).
+
+---
+
+### 1. Chaîne matérielle et architecture globale
+
+Le système se compose de la chaîne d'actionnement et de contrôle suivante :
+
+* **Générateur de signaux (AWG) :** Génération de formes d'ondes arbitraires (200 kHz à 2 MHz, paramétrage fin du nombre de cycles par impulsion, PRF et rapport cyclique).
+* **Amplificateur de puissance RF :** Tomco BT00100-AlphaS-CW (50 ohms, commande externe via port BNC *Blanking / Inhibit*).
+* **Circuit de sécurité intermédiaire (Safety Interlock Box) :** Boîtier matériel dédié inséré sur la ligne RF 50 ohms entre le Tomco et le transducteur. Il assure la détection de surtension, de surpuissance, d'impulsions trop longues, de désadaptation d'impédance et coupe l'émission de manière autonome et ultra-rapide (< 1 microseconde).
+* **Transducteur ultrasonore :** Transducteur piézoélectrique focalisé mono-élément pour applications tFUS.
+* **Logiciel hôte (GUI) :** Interface unifiée pilotant la neuronavigation MBN, le calcul des seuils de sécurité personnalisés, le chargement des consignes matérielles, le contrôle de pose et l'autorisation de tir.
+
+---
+
+### 2. Caractérisation en cuve hydrophone et lois d'échelle
+
+#### Lois d'échelle physiques
+
+En régime acoustique linéaire, la pression crête au foyer $p_0$ évolue comme la racine carrée de la puissance électrique injectée $P_e$ :
+
+$$p_0 \propto \sqrt{P_e}$$
+
+La puissance acoustique totale émise $P_{ac}$ dépend du rendement électroacoustique $\eta$ (typiquement entre 0.3 et 0.7 pour du PZT) :
+
+$$P_{ac} = \eta \cdot P_e$$
+
+$$I = \frac{p_0^2}{2 \rho c}$$
+
+* **Ordres de grandeur en tFUS focalisé :** Pour environ 10 W électriques d'entrée, les pressions focales atteignent couramment 1 à 3 MPa. En régime d'ablation (> 50 à 100 W), elles dépassent 5 à 10 MPa.
+* **Phénomènes non linéaires à forte amplitude :** Distorsion harmonique (formation d'ondes en dents de scie où $\vert{}p_+\vert{} > \vert{}p_-\vert{}$), saturation acoustique réduisant le gain effectif, et baisse du rendement $\eta$ par échauffement du transducteur.
+
+#### Données obtenues par hydrophone
+
+* **Mesure brute :** Trace temporelle de tension $V(t)$ convertie en pression $p(t) = V(t) / M(f)$ via la sensibilité étalonnée $M(f)$ de l'hydrophone.
+* **Repère cartésien 3D :** Déplacement de l'hydrophone sur une platine motorisée en coordonnées $(x, y, z)$ (axe $z$ aligné avec l'axe acoustique de propagation).
+* **Métriques extraites :** Pression positive de crête ($p_+$), pression négative de crête ($p_-$ conditionnant le risque de cavitation), intégrale d'intensité par impulsion (PII), $I_{\text{sppa}}$ et $I_{\text{spta}}$.
+* **Géométrie focale à -6 dB (FWHM) :** Diamètre transverse typique de 1 à 2 mm (autour de 500 à 700 kHz) et longueur axiale de 8 à 15 mm.
+* **Rôle des mesures cuve :** Elles constituent la calibration source en champ libre ("free-water") requise pour modéliser le transducteur équivalent (ouverture, courbure, vitesse de surface, rendement $\eta$) injecté dans les codes de propagation.
+
+---
+
+### 3. Exigences réglementaires IRB et intégration de MBN
+
+#### Insuffisance de la caractérisation dans l'eau
+
+Les mesures en cuve à eau ne suffisent pas pour obtenir l'approbation d'un comité d'éthique (IRB). L'IRB exige une évaluation de la sécurité dosimétrique *in situ* (dans le tissu cérébral et au niveau de la boîte crânienne) selon les repères FDA / CEI 60601-2-37 et les consensus ITRUSST :
+
+* $I_{\text{spta.in situ}} \le 720\text{ mW/cm}^2$ (risque thermique moyen).
+* $I_{\text{sppa.in situ}} \le 190\text{ W/cm}^2$ (risque mécanique impulsionnel).
+* Indice mécanique $\text{MI} \le 1.9$ (risque de cavitation acoustique lié à $p_-$).
+* Échauffement crânien local $\Delta T_{\text{skull}} < 1.0\text{ }^\circ\text{C}$ (équation de biotransfert de Pennes).
+
+Le *derating* standard homogène ($0.3\text{ dB/cm/MHz}$) étant inadapté au crâne humain (qui absorbe et réfléchit 60 à 80% de l'onde), des simulations complètes spécifiques au sujet sont requises.
+
+#### Apport de MBN (Model-Based Navigation)
+
+Le pipeline MBN (développé par Daneshzand, Guérin et coll.) utilise les CT ou pseudo-CT IRM du sujet pour exécuter des simulations full-wave (solveur k-Wave) tenant compte des réfractions, de la densité osseuse locale et du profil thermique.
+
+MBN résout le problème inverse pour une pose donnée du transducteur et transmet au système :
+
+1. Le facteur d'atténuation crânienne $\alpha_{\text{skull}} = p_{-,in\,situ} / p_{-,water}$.
+2. Le coefficient d'échauffement osseux crânien $\Delta T_{\text{max}} / P_e$.
+3. Les plafonds de sécurité électriques absolus admissibles :
+* Tension crête maximale tolérée : $V_{\text{max,threshold}}$.
+* Puissance moyenne maximale tolérée : $P_{\text{avg,threshold}}$.
+
+
+
+---
+
+### 4. Architecture matérielle du circuit de sécurité (Interlock)
+
+Le circuit fonctionne sur une chaîne de décision **100% matérielle**, indépendante du système d'exploitation hôte :
+
+```
+[ Tomco RF Out ] ---> [ Coupleur Directionnel / Pick-off ] ---> [ Relais RF Série ] ---> [ Transducteur ]
+                              |             |
+                         P_fwd / P_rev     V_rf
+                              |             |
+                     [ Conditionnement & Détection ]
+                              |
+             [ Comparateurs de seuils & Watchdogs ]
+                              |
+                   Signal Défaut (Latch Bistable)
+                     /           |            \
+    [ Port Blanking Tomco ]  [ E-Stop ]  [ Coupure Relais ]
+
+```
+
+#### Éléments constitutifs et composants critiques
+
+* **Captation RF en ligne :**
+* Coupleur directionnel double (Werlatone C10257 ou Mini-Circuits, 200 kHz - 2 MHz, puissance admissible $\ge 150\text{ W}$ CW sous 50 ohms, directivité $\ge 25\text{ dB}$, couplage -30 à -40 dB) pour mesurer la puissance incidente ($P_{\text{fwd}}$) et la puissance réfléchie ($P_{\text{rev}}$).
+* Atténuateurs RF fixes 50 ohms calibrés (Mini-Circuits série BW / HAT).
+* Diviseur capacitif/résistif haute tension compensé HF (tenue $\ge 250\text{ V}_{\text{peak}}$).
+
+
+* **Conditionnement analogique et détection :**
+* Détecteur de crête rapide ($V_{\text{peak}} \to p_-, \text{MI}$) : diodes Schottky ultra-rapides (BAT15-02LRH) ou circuit dédié (AD8361 / AD8318) avec temps de réponse $< 1\ \mu\text{s}$.
+* Détecteur True-RMS / Intégrateur ($P_{\text{avg}} \to I_{\text{spta}}, \Delta T$) : AD8362 ou intégrateur actif AOP (OPA350) à constante de temps calibrée (100 ms à 1 s).
+* Détecteur de durée d'impulsion (Watchdog de Pulse Duration) : monostable réarmable 74HC123 coupant en cas de tir continu intempestif (CW runaway).
+* Détecteur de désadaptation : comparateur analogique du ratio $P_{\text{rev}} / P_{\text{fwd}}$ (défaut si VSWR $> 3:1$).
+
+
+* **Génération de seuils et comparaison :**
+* DAC 12 ou 16 bits multivoies (TI DAC7562 ou MCP4822) configuré par SPI isolé pour fixer les tensions de référence.
+* Comparateurs de seuils analogiques ultra-rapides (ADCMP600, MAX903 ou LM361, temps de propagation $< 20\text{ ns}$) à hystérésis.
+
+
+* **Logique de déclenchement et Latch :**
+* Combinatoire logique OR rapide (74LVC32) regroupant les alarmes ($V_{\text{peak}}$, $P_{\text{avg}}$, pulse trop long, VSWR excessif, arrêt d'urgence sujet, timeout de session).
+* Bascule bistable de mémorisation (Latch 74LVC74) : tout défaut fige la coupure. Le redémarrage automatique est impossible ; un réarmement physique manuel (Hardware Reset) est requis.
+
+
+* **Actionneurs de coupure à double niveau :**
+* Coupure ultra-rapide ($< 1\ \mu\text{s}$) : driver MOSFET rapide (TC4420) tirant à la masse l'entrée *Blanking / Inhibit* TTL du Tomco.
+* Coupure électromécanique série ($< 10\text{ ms}$) : relais RF coaxial de puissance Normalement Ouvert (NO) (Tohtsu CX-120P ou relais reed sous vide Meder).
+* Inhibition synchrone de l'entrée Gate/Trigger du générateur AWG.
+
+
+* **Sécurité opérateur / sujet et supervision :**
+* Poire d'arrêt d'urgence sujet (E-stop) à contact sec Normalement Fermé (NC) en boucle de courant directe.
+* Microcontrôleur isolé (STM32G4 ou Teensy 4.0) séparé de la logique de coupure, connecté via isolateurs numériques (TI ISO7741, isolation $\ge 3\text{ kV}_{\text{rms}}$). Il assure le rechargement des seuils DAC, la relecture par ADC (Hardware Readback) et la remontée de télémétrie vers le PC.
+* Alimentation médicale certifiée 2x MOPP (courant de fuite $< 100\ \mu\text{A}$, Traco Power TPP ou Recom REM).
+
+
+
+---
+
+### 5. Workflow logiciel du GUI et protocole d'armement
+
+Le déroulement des opérations dans l'interface suit un séquençage strict évitant tout angle mort :
+
+1. **Calcul MBN préopératoire :** Simulation sur le volume anatomique du sujet, localisation du foyer et calcul des seuils limites admissibles $V_{\text{max,threshold}}$ et $P_{\text{avg,threshold}}$.
+2. **Définition de l'onde :** Saisie des paramètres de stimulation ($f_0$, PRF, Pulse Duration, Duty Cycle, durée totale, pression cible au foyer $p_{\text{target}}$).
+3. **Contrôle de cohérence logique :** Le logiciel calcule la tension d'attaque théorique requise $V_{\text{req}}$. Si $V_{\text{req}} > V_{\text{max,threshold}}$ ou si la puissance moyenne dépasse la limite, le tir est verrouillé. Si les paramètres sont valides, les seuils du circuit de sécurité sont fixés légèrement au-dessus du régime nominal (ex. +10% à +15%) sans jamais dépasser le plafond MBN.
+4. **Verrouillage matériel (Handshake) :** Le PC programme les DACs de la carte de sécurité via SPI, relit les valeurs via les ADCs du microcontrôleur et confirme l'intégrité de la consigne.
+5. **Vérification du couplage acoustique :** Émission d'un tir test à très basse puissance (Low-Power Ping à -20 dB). Mesure du signal réfléchi via le coupleur ; blocage si le VSWR révèle la présence de bulles d'air.
+6. **Verrouillage de ciblage (Target Lock) :** La neuronavigation optique vérifie que le transducteur est maintenu dans la zone de tolérance ($< 2\text{ mm}$ et $< 3^\circ$) en continu pendant 2 à 3 secondes.
+7. **Armement et tir :** Vérification de la boucle E-stop sujet $\to$ Déblocage du Tomco (*Unblank*) $\to$ Déclenchement de l'AWG $\to$ Surveillance continue par les comparateurs analogiques.
+8. **Logging et clôture :** Désarmement immédiat post-tir, archivage des tracés RF acquis par le microcontrôleur et génération d'un rapport de conformité dosimétrique.
+
+---
+
+### 6. État de l'art et justification du développement sur mesure
+
+Il n'existe aucun dispositif commercial sur étagère (COMS / COTS) remplissant cette fonction d'interfaçage :
+
+* Les systèmes tFUS fermés clés en main (Sonic Concepts NeuroFUS PRO, BrainSonix BXPulser) intègrent leur propre chaîne d'amplification propriétaire sans permettre l'insertion d'un amplificateur tiers (Tomco) ni le contrôle externe dynamique des seuils via MBN.
+* Les wattmètres RF industriels (Bird Technologies) sont conçus pour le régime continu ou des mesures lentes (temps de réponse de l'ordre de dizaines à centaines de millisecondes), inaptes à stopper un train d'ondes ultrasonores en régime impulsionnel microseconde, et ne disposent pas de logiques d'interlock dédiées aux amplificateurs RF médicaux.
+* La conception d'un boîtier d'interlock sur mesure constitue le standard des laboratoires de recherche académiques et cliniques (Stanford, Harvard/MGH, etc.). Elle offre une transparence totale du schéma électronique, une justification démontrable du temps de coupure sub-microseconde et une indépendance absolue face aux défaillances logicielles, facilitant la validation par les comités de sécurité hospitaliers et l'IRB.

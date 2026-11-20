@@ -1,0 +1,53 @@
+Bloc fonctionnel,Composant,Référence suggérée,Spécifications et exigences critiques
+Captation RF,Coupleur directionnel double,"Werlatone C10257, Mini-Circuits ou tore ferrite type FT50-43 (bobinage custom)",Bande passante : 200 kHz à 2 MHz.
+,,,Puissance admissible : au moins 150 W CW sous 50 ohms.
+,,,Couplage : -30 dB à -40 dB.
+,,,Directivité : au moins 25 dB.
+,,,Pertes d'insertion inférieures à 0.2 dB.
+Captation RF,Atténuateurs RF fixes,Mini-Circuits BW-S10W2+ (-10 dB) ou série HAT,Puissance nominale : 2 W à 5 W.
+,,,Impédance : 50 ohms.
+,,,Tolérance : +/- 0.2 dB.
+,,,Connectique SMA.
+Captation RF,Pick-off tension ligne,Diviseur résistif haute tension compensé HF,Impédance d'entrée élevée (supérieure à 5 kohms).
+,,,"Tension crête admissible : au moins 250 V crête (100 W sous 50 ohms équivaut à environ 100 V RMS, soit 141 V crête)."
+Détection RF,Détecteur de crête rapide (V_peak),Diodes Schottky BAT15-02LRH ou détecteur rapide AD8361 / AD8318,Temps de montée inférieur à 1 microseconde pour capter le premier cycle d'onde.
+,,,Faible capacité parasite (Ct inférieur à 0.5 pF).
+Détection RF,Détecteur de puissance moyenne (P_avg),AD8362 (True RMS) ou amplificateur opérationnel intégrateur (ex. OPA350),Précision RMS indépendante du rapport cyclique (duty cycle de 1% à 100%).
+,,,Constante de temps d'intégration : 100 ms à 1 s.
+Détection temporelle,Détecteur de dépassement de durée (Pulse Watchdog),Monostable réarmable 74HC123 ou circuit temporisateur précis,Détection de dépassement de la durée d'impulsion programmée (seuil ajustable de 10 microsecondes à plusieurs secondes).
+,,,Déclenchement sur front montant.
+Génération de seuils,DAC multi-canaux (Seuils MBN),TI DAC7562 ou Microchip MCP4822,Résolution d'au moins 12 bits (idéalement 16 bits).
+,,,Interface SPI.
+,,,Référence de tension interne stable (dérive inférieure à 5 ppm par degré C).
+,,,4 canaux analogiques indépendants.
+Comparaison analogique,Comparateurs de seuils,"Analog Devices ADCMP600, MAX903 ou LM361",Temps de propagation ultra-court (inférieur à 20 ns).
+,,,Hystérésis intégrée ou ajustable (quelques millivolts) pour éliminer les oscillations au franchissement de seuil.
+,,,Sortie compatible logique TTL/CMOS.
+Logique de verrouillage,Portes logiques OR & Bascule de verrouillage (Latch),74LVC32 (portes OU rapides) + 74LVC74 (Bascule D à Reset asynchrone),Temps de propagation combinatoire global inférieur à 15 ns.
+,,,Verrouillage bistable strict (mémorisation de l'erreur jusqu'au bouton de réarmement physique).
+Actionneur ultra-rapide,Buffer / Driver de ligne Inhibit,Driver MOSFET rapide type TC4420 ou buffer 74ACT244,Sortie 5 V TTL vers connecteur BNC arrière du Tomco (External Blanking / Inhibit).
+,,,Courant de commande d'au moins 50 mA.
+,,,Temps de basculement inférieur à 50 ns.
+Actionneur électromécanique,Relais RF de puissance (Déconnexion série),"Relais coaxial Tohtsu CX-120P, Teledyne ou relais reed sous vide (Meder)","Type Normalement Ouvert (NO, coupure automatique hors tension)."
+,,,Tenue en puissance RF : au moins 100 W à 2 MHz.
+,,,Temps d'ouverture inférieur à 10 ms.
+,,,Isolation RF hors tension supérieure à 40 dB.
+Sécurité opérateur / sujet,Bouton d'arrêt d'urgence sujet (E-Stop),Poire médicale ou bouton coup de poing industriel,Contact sec Normalement Fermé (NC).
+,,,Câblé en boucle de courant directe dans le circuit de Latch (toute coupure mécanique déclenche l'arrêt immédiat).
+Sécurité opérateur / sujet,Bouton de réarmement manuel,Bouton poussoir momentané Normalement Ouvert (NO),Réarmement physique manuel obligatoire sur la carte.
+,,,Ne peut pas être court-circuité par logiciel.
+Supervision & Télémétrie,Microcontrôleur de gestion,Famille STM32G4 (ex. STM32G474) ou Teensy 4.0,ADC 12 bits intégrés pour relecture des seuils DAC (Hardware Readback) et mesure de télémétrie.
+,,,Timers matériels de session.
+,,,Bus SPI et UART isolés.
+Isolation galvanique,Isolateurs numériques de bus,Texas Instruments série ISO7741 / ISO7742 ou ADI ADuM1401,Tension d'isolement : au moins 3 kV RMS.
+,,,"Isolation complète des lignes SPI, UART et signaux d'état entre le microcontrôleur et le PC hôte."
+Alimentation,Module d'alimentation AC/DC & DC/DC,Traco Power série TPP ou Recom Medical (ex. REM series),"Homologation médicale (2x MOPP, courant de fuite inférieur à 100 microampères)."
+,,,"Rails régulés +5 V, -5 V et +12 V pour relais, AOP et comparateurs."
+,,,Blindage contre les bruits RF émis par le Tomco.
+,,,
+,,,
+,,,
+,,,
+Matériel déjà présent :,Matériel à acquérir,,
+"tosco, BT00100-AlphaS-CW",waveform generator,,
+tête de transducteur mono-élément BrainSonix standard avec une distance focale de 35 mm,,,

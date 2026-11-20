@@ -1,0 +1,36 @@
+{
+  "file": "simulation\\ltspice\\tests\\vendor_rf_200000_0p25.cir",
+  "deck_sha256": "aaaf99ad771cb371cfc87ef2bbe75c957c2c53cc5f84a46c97a1374df9be34e7",
+  "source_sha256": "c761a38a8625659f4c72f5b9eeb491180802d2d1163f1c9c208ff379bfbc8f9f",
+  "completed": true,
+  "reached_time_s": 3.9999999999999996e-05,
+  "timed_out": false,
+  "exit_code": 0,
+  "seconds": 2.62,
+  "launch_attempt": 1,
+  "measurements": {
+    "high_peak": 6.07201067204e-10,
+    "low_peak": 6.07201067204e-10,
+    "sense_peak": 1.29973256588
+  },
+  "log_tail": [
+    "Changing Tseed to 1e-14",
+    "Changing Tseed to 1e-22",
+    "Changing Tseed to 1e-13",
+    "Changing Tseed to 1e-23",
+    "Changing Tseed to 1e-12",
+    "Changing Tseed to 1e-24",
+    "to 3.0000000000000002e-18 seconds.",
+    "Total elapsed time: 1.913 seconds.",
+    "Total iterations: 47462",
+    "",
+    "Files loaded:",
+    ".\\simulation\\ltspice\\tests\\vendor_rf_200000_0p25.net",
+    ".\\simulation\\ltspice\\models\\OPA810_LT.lib",
+    ".\\simulation\\ltspice\\models\\TLV3501_LT.lib",
+    "",
+    "high_peak: MAX(V(Net__U13_OUT_A__94dac3ab))=6.07201067204e-10 FROM 1.2e-05 TO 3e-05",
+    "low_peak: MAX(V(Net__U13_OUT_B__b262857e))=6.07201067204e-10 FROM 1.2e-05 TO 3e-05",
+    "sense_peak: MAX(V(RF_CMP))=1.29973256588 FROM 1.2e-05 TO 3e-05"
+  ]
+}

@@ -1,0 +1,347 @@
+[
+  {
+    "name": "f200000_g0_p1_r560_v3",
+    "frequency_Hz": 200000.0,
+    "low_range": false,
+    "power_W": 1,
+    "status": "completed_previously",
+    "measures": {
+      "out_hi": 1.33562242985,
+      "out_lo": 1.16444349289,
+      "in_hi": 0.106953024864,
+      "in_lo": -0.106908850372,
+      "bias_hi": 1.25001251698,
+      "bias_lo": 1.25000011921,
+      "trip_peak": 6.07200123515e-10,
+      "final": 1.24725449085
+    }
+  },
+  {
+    "name": "f200000_g0_p100_r560_v3",
+    "frequency_Hz": 200000.0,
+    "low_range": false,
+    "power_W": 100,
+    "status": "completed_previously",
+    "measures": {
+      "out_hi": 2.10558772087,
+      "out_lo": 0.394706338644,
+      "in_hi": 1.06953012943,
+      "in_lo": -1.06908881664,
+      "bias_hi": 1.2501257658,
+      "bias_lo": 1.25000095367,
+      "trip_peak": 3.30000162125,
+      "final": 1.22190833092
+    }
+  },
+  {
+    "name": "f200000_g1_p0p01_r560_v3",
+    "frequency_Hz": 200000.0,
+    "low_range": true,
+    "power_W": 0.01,
+    "status": "completed_previously",
+    "measures": {
+      "out_hi": 1.33726763725,
+      "out_lo": 1.164894104,
+      "in_hi": 0.0106953112409,
+      "in_lo": -0.0106908762828,
+      "bias_hi": 1.25040125847,
+      "bias_lo": 1.25038743019,
+      "trip_peak": 6.07199956981e-10,
+      "final": 1.24596834183
+    }
+  },
+  {
+    "name": "f200000_g1_p1_r560_v3",
+    "frequency_Hz": 200000.0,
+    "low_range": true,
+    "power_W": 1,
+    "status": "completed_previously",
+    "measures": {
+      "out_hi": 2.1121609211,
+      "out_lo": 0.397199302912,
+      "in_hi": 0.106953203678,
+      "in_lo": -0.106908746064,
+      "bias_hi": 1.25052881241,
+      "bias_lo": 1.25039291382,
+      "trip_peak": 3.30000162125,
+      "final": 1.1991571188
+    }
+  },
+  {
+    "name": "f200000_g1_p100_r560_v3",
+    "frequency_Hz": 200000.0,
+    "low_range": true,
+    "power_W": 100,
+    "status": "completed_previously",
+    "measures": {
+      "out_hi": 5.27865839005,
+      "out_lo": -0.207894667983,
+      "in_hi": 1.06954419613,
+      "in_lo": -1.06907010078,
+      "bias_hi": 1.25884199142,
+      "bias_lo": 1.2566639185,
+      "trip_peak": 3.30000162125,
+      "final": 0.690197825432
+    }
+  },
+  {
+    "name": "f517000_g0_p1_r560_v3",
+    "frequency_Hz": 517000.0,
+    "low_range": false,
+    "power_W": 1,
+    "status": "completed_previously",
+    "measures": {
+      "out_hi": 1.33552181721,
+      "out_lo": 1.16459071636,
+      "in_hi": 0.106925539672,
+      "in_lo": -0.106907598674,
+      "bias_hi": 1.25000488758,
+      "bias_lo": 1.25,
+      "trip_peak": 6.07199956981e-10,
+      "final": 1.2405974865
+    }
+  },
+  {
+    "name": "f517000_g0_p100_r560_v3",
+    "frequency_Hz": 517000.0,
+    "low_range": false,
+    "power_W": 100,
+    "status": "completed_previously",
+    "measures": {
+      "out_hi": 2.10458183289,
+      "out_lo": 0.396164953709,
+      "in_hi": 1.06925165653,
+      "in_lo": -1.06907939911,
+      "bias_hi": 1.25004863739,
+      "bias_lo": 1.25000047684,
+      "trip_peak": 3.30000162125,
+      "final": 1.15533900261
+    }
+  },
+  {
+    "name": "f517000_g1_p0p01_r560_v3",
+    "frequency_Hz": 517000.0,
+    "low_range": true,
+    "power_W": 0.01,
+    "status": "completed_previously",
+    "measures": {
+      "out_hi": 1.33709490299,
+      "out_lo": 1.16516816616,
+      "in_hi": 0.0106925377622,
+      "in_lo": -0.0106908055022,
+      "bias_hi": 1.25039303303,
+      "bias_lo": 1.25038766861,
+      "trip_peak": 6.07199956981e-10,
+      "final": 1.24768340588
+    }
+  },
+  {
+    "name": "f517000_g1_p1_r560_v3",
+    "frequency_Hz": 517000.0,
+    "low_range": true,
+    "power_W": 1,
+    "status": "completed_previously",
+    "measures": {
+      "out_hi": 2.11043810844,
+      "out_lo": 0.399485349655,
+      "in_hi": 0.106925740838,
+      "in_lo": -0.106907777488,
+      "bias_hi": 1.25044703484,
+      "bias_lo": 1.25039374828,
+      "trip_peak": 3.30000162125,
+      "final": 1.21630907059
+    }
+  },
+  {
+    "name": "f517000_g1_p100_r560_v3",
+    "frequency_Hz": 517000.0,
+    "low_range": true,
+    "power_W": 100,
+    "status": "completed_previously",
+    "measures": {
+      "out_hi": 5.27762174606,
+      "out_lo": -0.207893624902,
+      "in_hi": 1.06926178932,
+      "in_lo": -1.06905436516,
+      "bias_hi": 1.25865852833,
+      "bias_lo": 1.25673369485,
+      "trip_peak": 3.30000162125,
+      "final": 0.850764334202
+    }
+  },
+  {
+    "name": "f2000000_g0_p1_r560_v3",
+    "frequency_Hz": 2000000.0,
+    "low_range": false,
+    "power_W": 1,
+    "status": "completed_previously",
+    "measures": {
+      "out_hi": 1.33371722698,
+      "out_lo": 1.16641664505,
+      "in_hi": 0.106899775565,
+      "in_lo": -0.106895074248,
+      "bias_hi": 1.25000119209,
+      "bias_lo": 1.25,
+      "trip_peak": 6.07200068004e-10,
+      "final": 1.22585248947
+    }
+  },
+  {
+    "name": "f2000000_g0_p100_r560_v3",
+    "frequency_Hz": 2000000.0,
+    "low_range": false,
+    "power_W": 100,
+    "status": "completed_previously",
+    "measures": {
+      "out_hi": 2.08652377129,
+      "out_lo": 0.414292156696,
+      "in_hi": 1.06899523735,
+      "in_lo": -1.06894493103,
+      "bias_hi": 1.25001251698,
+      "bias_lo": 1.25000011921,
+      "trip_peak": 3.30000162125,
+      "final": 1.00790417194
+    }
+  },
+  {
+    "name": "f2000000_g1_p0p01_r560_v3",
+    "frequency_Hz": 2000000.0,
+    "low_range": true,
+    "power_W": 0.01,
+    "status": "completed_previously",
+    "measures": {
+      "out_hi": 1.33371222019,
+      "out_lo": 1.16859805584,
+      "in_hi": 0.0106902020052,
+      "in_lo": -0.010689791292,
+      "bias_hi": 1.25038909912,
+      "bias_lo": 1.25038778782,
+      "trip_peak": 6.07199956981e-10,
+      "final": 1.2067835331
+    }
+  },
+  {
+    "name": "f2000000_g1_p1_r560_v3",
+    "frequency_Hz": 2000000.0,
+    "low_range": true,
+    "power_W": 1,
+    "status": "completed_previously",
+    "measures": {
+      "out_hi": 2.07661867142,
+      "out_lo": 0.430216252804,
+      "in_hi": 0.106902256608,
+      "in_lo": -0.106897801161,
+      "bias_hi": 1.25040709972,
+      "bias_lo": 1.25039279461,
+      "trip_peak": 3.30000162125,
+      "final": 0.808063387871
+    }
+  },
+  {
+    "name": "f2000000_g1_p100_r560_v3",
+    "frequency_Hz": 2000000.0,
+    "low_range": true,
+    "power_W": 100,
+    "status": "completed_previously",
+    "measures": {
+      "out_hi": 5.2552781105,
+      "out_lo": -0.207702055573,
+      "in_hi": 1.06897974014,
+      "in_lo": -1.06889355183,
+      "bias_hi": 1.25841712952,
+      "bias_lo": 1.25663125515,
+      "trip_peak": 3.30000162125,
+      "final": -0.0121165504679
+    }
+  },
+  {
+    "name": "f517000_g1_p0p01_r560_v3_burst50",
+    "frequency_Hz": 517000.0,
+    "low_range": true,
+    "power_W": 0.01,
+    "burst_duration_us": 50,
+    "status": 0,
+    "measures": {
+      "out_hi": 1.3371077776,
+      "out_lo": 1.16518032551,
+      "in_hi": 0.010694003664,
+      "in_lo": -0.0106890359893,
+      "bias_hi": 1.25039303303,
+      "bias_lo": 1.25038778782,
+      "trip_peak": 6.07199734937e-10,
+      "final": 1.25113749504
+    }
+  },
+  {
+    "name": "f517000_g0_p100_r560_v3_burst50",
+    "frequency_Hz": 517000.0,
+    "low_range": false,
+    "power_W": 100,
+    "burst_duration_us": 50,
+    "status": 0,
+    "measures": {
+      "out_hi": 2.10469961166,
+      "out_lo": 0.396304875612,
+      "in_hi": 1.06940221786,
+      "in_lo": -1.0689021349,
+      "bias_hi": 1.25004899502,
+      "bias_lo": 1.25000107288,
+      "trip_peak": 3.30000162125,
+      "final": 1.24986982346
+    }
+  },
+  {
+    "name": "f517000_g1_p100_r560_v3_burst50",
+    "frequency_Hz": 517000.0,
+    "low_range": true,
+    "power_W": 100,
+    "burst_duration_us": 50,
+    "status": 0,
+    "measures": {
+      "out_hi": 5.2792429924,
+      "out_lo": -0.207877919078,
+      "in_hi": 1.06941068172,
+      "in_lo": -1.06888854504,
+      "bias_hi": 1.25508189201,
+      "bias_lo": 1.25456949438,
+      "trip_peak": 3.30000162125,
+      "final": 1.22006988525
+    }
+  },
+  {
+    "name": "f517000_g0_p100_r560_v3_coupling_plus1p5dB",
+    "frequency_Hz": 517000.0,
+    "low_range": false,
+    "power_W": 100,
+    "coupling_error_dB": 1.5,
+    "status": 0,
+    "measures": {
+      "out_hi": 2.26565957069,
+      "out_lo": 0.241840794683,
+      "in_hi": 1.27081108093,
+      "in_lo": -1.27060234547,
+      "bias_hi": 1.25005781651,
+      "bias_lo": 1.25000047684,
+      "trip_peak": 3.30000162125,
+      "final": 1.13748180866
+    }
+  },
+  {
+    "name": "f517000_g1_p1_r560_v3_coupling_plus1p5dB",
+    "frequency_Hz": 517000.0,
+    "low_range": true,
+    "power_W": 1,
+    "coupling_error_dB": 1.5,
+    "status": 0,
+    "measures": {
+      "out_hi": 2.2722094059,
+      "out_lo": 0.276297837496,
+      "in_hi": 0.12708131969,
+      "in_lo": -0.127060100436,
+      "bias_hi": 1.25049555302,
+      "bias_lo": 1.25042521954,
+      "trip_peak": 3.30000162125,
+      "final": 1.2094861269
+    }
+  }
+]

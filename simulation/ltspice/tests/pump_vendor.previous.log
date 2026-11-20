@@ -1,0 +1,9 @@
+LTspice 26.1.1 for Windows
+Circuit: .\simulation\ltspice\tests\pump_vendor.cir
+Start Time: Tue Oct 27 16:10:33 2026
+solver = Normal
+Maximum thread count: 8
+tnom = 27
+temp = 27
+method = trap
+Direct Newton iteration succeeded in finding operating point.

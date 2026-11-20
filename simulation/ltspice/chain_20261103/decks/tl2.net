@@ -1,0 +1,9 @@
+* t
+.include ../models/TLV3501_LT.lib
+V3 v3 0 3.3
+Vp ip 0 1.0
+Vm im 0 1.2
+X1 ip im 0 v3 0 out TLV3501_TLV3501
+Rl out 0 100k
+.tran 0 1m 0 100u uic
+.end

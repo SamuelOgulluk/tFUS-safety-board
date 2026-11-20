@@ -1,0 +1,12 @@
+* LTC6993-2 manufacturer retriggerable presence one-shot
+.include ../models/LTC6993-2.sub
+VCC vp 0 3.3
+VTRIG trig 0 PULSE(0 3.3 20u 5n 5n 100n 5u 7)
+RSET set 0 499k
+XU46 trig 0 set 0 vp out LTC6993-2
+.tran 0 100u 0 100n
+.save V(trig) V(out)
+.meas TRAN final_high FIND V(out) AT=55u
+.meas TRAN final_low FIND V(out) AT=70u
+.options threads=1
+.end

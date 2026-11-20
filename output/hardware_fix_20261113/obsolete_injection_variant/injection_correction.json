@@ -1,0 +1,12 @@
+{
+  "changed": "Only primary input power calculation after converter failure; all healthy cases have identical expressions (multiplier=1)",
+  "reason": "Energy drained from the isolated output capacitor into the failed secondary is not supplied by the primary",
+  "superseded_fault_results": "feedback_checked raw steps 9..14 must not be used to claim isolated-supply fault coverage",
+  "retained_baseline_results": "feedback_checked raw steps 0..8 are unchanged by this injection correction",
+  "files_sha256": {
+    "fault_parts.lib": "bd63c17247767e133e21e13ef91f9dc9b45654381296ab698ee087dcedd71d9f",
+    "isolated_parts.lib": "15079e1f0d55310e976ad59060196601f31d9408a74ca7d4db4ceb0ab7be4356",
+    "feedback_checked.net": "91acb560fe271fda6e6fd47abbd80aa6ac1f7b3c6710fa32cd8a202e4aa8890a",
+    "feedback_isolated.net": "60432222850c6a22d6002ed71dfd2a7165c1971c16f94e223109e57a049b6ca6"
+  }
+}

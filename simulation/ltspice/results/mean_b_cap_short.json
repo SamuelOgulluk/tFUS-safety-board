@@ -1,0 +1,38 @@
+{
+  "file": "simulation\\ltspice\\tests\\mean_b_cap_short.cir",
+  "deck_sha256": "fe2268abfa2611ee16d53cf8da6a883e385dee580d5292e9e0dbbc24fd9000e5",
+  "source_sha256": "9e4eb64f92bf2e4865b563445ab006ce53a995db8c72d94d171026fbc310f4a0",
+  "completed": true,
+  "reached_time_s": 7.0,
+  "timed_out": false,
+  "exit_code": 0,
+  "seconds": 8.53,
+  "launch_attempt": 1,
+  "measurements": {
+    "armed_before": 3.29208445549,
+    "armed_after": 3.29208445549,
+    "mean_at_end": 0.257858604193,
+    "dac_limit": 0.256957858801,
+    "watchdog_after": 3.29994630814
+  },
+  "log_tail": [
+    "temp = 27",
+    "method = Gear",
+    "abstol = 1e-09",
+    "reltol = 0.002",
+    "Direct Newton iteration succeeded in finding operating point.",
+    "Total elapsed time: 7.865 seconds.",
+    "Total iterations: 263324",
+    "",
+    "Files loaded:",
+    ".\\simulation\\ltspice\\tests\\mean_b_cap_short.net",
+    ".\\simulation\\ltspice\\models\\functional.lib",
+    ".\\simulation\\ltspice\\board_slow.inc",
+    "",
+    "armed_before: V(ARMED)=3.29208445549 at 0.51",
+    "armed_after: V(ARMED)=3.29208445549 at 0.65",
+    "mean_at_end: V(AVG_J1_POWER_BUFFER)=0.257858604193 at 7",
+    "dac_limit: V(AVG_J1_LIMIT)=0.256957858801 at 0.49",
+    "watchdog_after: V(WD_OK)=3.29994630814 at 0.65"
+  ]
+}

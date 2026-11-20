@@ -1,0 +1,10 @@
+* dflop pin order test
+Vd d 0 PWL(0 0 1u 0 1.001u 1 5u 1 5.001u 0)
+Vc c 0 PULSE(0 1 2u 1n 1n 1u 4u)
+Vs s 0 PWL(0 0 6u 0 6.001u 1 7u 1 7.001u 0)
+Vr r 0 PWL(0 0 8u 0 8.001u 1 9u 1 9.001u 0)
+A1 d s c r 0 0 q qn DFLOP Vhigh=1 Ref=.5 Td=1n Trise=1n IC=0
+A2 d 0 c 0 r 0 q2 q2n DFLOP Vhigh=1 Ref=.5 Td=1n Trise=1n IC=0
+.tran 0 12u
+.save V(d) V(c) V(s) V(r) V(q) V(qn) V(q2) V(q2n)
+.end

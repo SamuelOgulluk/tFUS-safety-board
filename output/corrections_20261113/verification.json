@@ -1,0 +1,101 @@
+{
+  "checks_passed": 39,
+  "checks": [
+    "missing current evidence cannot pass",
+    "unknown currents do not display green per-rail results",
+    "upstream design margin rejects combined overload",
+    "electrical fit never qualifies acoustic or production use",
+    "independent channel/range measured lower envelopes",
+    "reject incomplete/frequency-mismatched/unresolvable measurements",
+    "reject incomplete/frequency-mismatched/unresolvable measurements",
+    "reject incomplete/frequency-mismatched/unresolvable measurements",
+    "full-system LTspice completes without relaxed tolerances",
+    "all 15 step cases present; baseline checks use first nine",
+    "case 0: no gate permission during startup",
+    "case 0: missing manual arm or watchdog prevents emission",
+    "case 0: no automatic rearm after fault with button held",
+    "case 1: no gate permission during startup",
+    "case 1: nominal remains enabled continuously; no vacuous all-off pass",
+    "case 1: fault starts from an enabled state",
+    "case 2: no gate permission during startup",
+    "case 2: fault starts from an enabled state",
+    "case 2: no automatic rearm after fault with button held",
+    "case 3: no gate permission during startup",
+    "case 3: missing manual arm or watchdog prevents emission",
+    "case 3: no automatic rearm after fault with button held",
+    "case 4: no gate permission during startup",
+    "case 4: fault starts from an enabled state",
+    "case 4: no automatic rearm after fault with button held",
+    "case 5: no gate permission during startup",
+    "case 5: fault starts from an enabled state",
+    "case 5: no automatic rearm after fault with button held",
+    "case 6: no gate permission during startup",
+    "case 6: fault starts from an enabled state",
+    "case 6: no automatic rearm after fault with button held",
+    "case 7: no gate permission during startup",
+    "case 7: fault starts from an enabled state",
+    "case 7: no automatic rearm after fault with button held",
+    "case 8: no gate permission during startup",
+    "case 8: fault starts from an enabled state",
+    "case 8: no automatic rearm after fault with button held",
+    "two-input AND unused model input tied high",
+    "simulation source manifest matches current hardware"
+  ],
+  "system_cases": [
+    {
+      "case": 0,
+      "name": "cold_no_manual_arm",
+      "gate_before_fault_max_v": 0.0,
+      "gate_after_fault_max_v": 0.0
+    },
+    {
+      "case": 1,
+      "name": "nominal_manual_arm",
+      "gate_before_fault_max_v": 4.936922550201416,
+      "gate_after_fault_max_v": 4.937131404876709
+    },
+    {
+      "case": 2,
+      "name": "stop_then_release",
+      "gate_before_fault_max_v": 4.936922550201416,
+      "gate_after_fault_max_v": 0.0
+    },
+    {
+      "case": 3,
+      "name": "watchdog_stops",
+      "gate_before_fault_max_v": 0.0,
+      "gate_after_fault_max_v": 0.0
+    },
+    {
+      "case": 4,
+      "name": "J1_overlimit",
+      "gate_before_fault_max_v": 4.936922550201416,
+      "gate_after_fault_max_v": 0.0
+    },
+    {
+      "case": 5,
+      "name": "J2_overlimit",
+      "gate_before_fault_max_v": 4.936922550201416,
+      "gate_after_fault_max_v": 0.0
+    },
+    {
+      "case": 6,
+      "name": "input_power_lost",
+      "gate_before_fault_max_v": 4.936922550201416,
+      "gate_after_fault_max_v": 0.0
+    },
+    {
+      "case": 7,
+      "name": "config_revoked",
+      "gate_before_fault_max_v": 4.936922550201416,
+      "gate_after_fault_max_v": 0.0
+    },
+    {
+      "case": 8,
+      "name": "range_changed",
+      "gate_before_fault_max_v": 4.936922550201416,
+      "gate_after_fault_max_v": 0.0
+    }
+  ],
+  "functional_macros_not_vendor_qualification": true
+}

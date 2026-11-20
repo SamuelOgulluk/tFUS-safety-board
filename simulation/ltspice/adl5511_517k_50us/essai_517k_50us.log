@@ -1,0 +1,19 @@
+LTspice 26.1.1 for Windows
+Circuit: .\simulation\ltspice\adl5511_517k_50us\essai_517k_50us.net
+Start Time: Fri Oct 30 14:06:45 2026
+Options:plotwinsize=0 reltol=.0001 abstol=1n numdgt=10
+solver = Normal
+Maximum thread count: 8
+tnom = 27
+temp = 27
+method = trap
+abstol = 1e-09
+reltol = 0.0001
+Direct Newton iteration succeeded in finding operating point.
+Total elapsed time: 0.322 seconds.
+Total iterations: 94598
+
+Files loaded:
+.\simulation\ltspice\adl5511_517k_50us\essai_517k_50us.net
+.\simulation\ltspice\adl5511_517k_50us\pulse_50us.inc
+

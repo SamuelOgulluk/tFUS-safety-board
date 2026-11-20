@@ -1,0 +1,17 @@
+[
+  "cold_no_manual_arm",
+  "nominal_manual_arm",
+  "stop_then_release",
+  "watchdog_stops",
+  "J1_overlimit",
+  "J2_overlimit",
+  "input_power_lost",
+  "config_revoked",
+  "range_changed",
+  "series_supply_lost_before_rf",
+  "shunt_supply_lost_before_rf",
+  "all_isolated_supplies_lost_before_rf",
+  "series_supply_lost_during_rf",
+  "shunt_supply_lost_during_rf",
+  "dummy_supply_lost_before_rf"
+]

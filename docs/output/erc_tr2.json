@@ -1,0 +1,117 @@
+{
+    "$schema": "https://schemas.kicad.org/erc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-11-13T11:00:16",
+    "ignored_checks": [
+        {
+            "description": "Global label only appears once in the schematic",
+            "key": "single_global_label"
+        },
+        {
+            "description": "Four connection points are joined together",
+            "key": "four_way_junction"
+        },
+        {
+            "description": "SPICE model issue",
+            "key": "simulation_model_issue"
+        },
+        {
+            "description": "Assigned footprint doesn't match footprint filters",
+            "key": "footprint_filter"
+        }
+    ],
+    "included_severities": [
+        "error",
+        "warning"
+    ],
+    "kicad_version": "10.0.6",
+    "sheets": [
+        {
+            "path": "/",
+            "uuid_path": "/2472ee6c-2b58-45e1-8d90-f820df896460",
+            "violations": []
+        },
+        {
+            "path": "/ANALOG / J1 A+B / J2/",
+            "uuid_path": "/2472ee6c-2b58-45e1-8d90-f820df896460/d67a7a84-c63d-48cc-8a5b-71b7729c2ff7",
+            "violations": []
+        },
+        {
+            "path": "/FAST RF DETECTION/",
+            "uuid_path": "/2472ee6c-2b58-45e1-8d90-f820df896460/00abc52f-4150-47d7-a295-8b83f65bf180",
+            "violations": []
+        },
+        {
+            "path": "/SAFETY LOGIC / SHUTDOWN/",
+            "uuid_path": "/2472ee6c-2b58-45e1-8d90-f820df896460/ca5b29c8-93b1-4de3-814f-4e76c4b1c9db",
+            "violations": []
+        },
+        {
+            "path": "/TOMCO INTERFACE/",
+            "uuid_path": "/2472ee6c-2b58-45e1-8d90-f820df896460/db53c8f8-45a8-4c38-bb25-fedf8419b9cd",
+            "violations": []
+        },
+        {
+            "path": "/ADC MONITORING / LOGGING/",
+            "uuid_path": "/2472ee6c-2b58-45e1-8d90-f820df896460/ca7b9f37-aabc-4def-81aa-5377de119350",
+            "violations": []
+        },
+        {
+            "path": "/NUCLEO F401RE SUPPORT/",
+            "uuid_path": "/2472ee6c-2b58-45e1-8d90-f820df896460/80220d7a-be26-445f-8cc2-5a68badd2099",
+            "violations": []
+        },
+        {
+            "path": "/TRANSDUCER CUT-OFF/",
+            "uuid_path": "/2472ee6c-2b58-45e1-8d90-f820df896460/263a4057-2602-4ef8-956f-0074ac3c5237",
+            "violations": [
+                {
+                    "description": "Pin GNDISO not connectée à un net de \"GND\"",
+                    "items": [
+                        {
+                            "description": "Symbol U86 Pin 8 [GNDISO, Power input, Line]",
+                            "pos": {
+                                "x": 1.6764,
+                                "y": 0.6858
+                            },
+                            "uuid": "63b2911d-b2bd-48f6-b398-c9bb61599328"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "ground_pin_not_ground"
+                },
+                {
+                    "description": "Pin GNDISO not connectée à un net de \"GND\"",
+                    "items": [
+                        {
+                            "description": "Symbol U89 Pin 8 [GNDISO, Power input, Line]",
+                            "pos": {
+                                "x": 1.6764,
+                                "y": 1.4478
+                            },
+                            "uuid": "0f9747ef-0fd9-4fe1-bb34-050844a422cb"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "ground_pin_not_ground"
+                },
+                {
+                    "description": "Pin GNDISO not connectée à un net de \"GND\"",
+                    "items": [
+                        {
+                            "description": "Symbol U99 Pin 8 [GNDISO, Power input, Line]",
+                            "pos": {
+                                "x": 3.0734,
+                                "y": 2.0701
+                            },
+                            "uuid": "db2f9e67-923c-42f3-83d5-7c0a47d325a4"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "ground_pin_not_ground"
+                }
+            ]
+        }
+    ],
+    "source": "board_safety.kicad_sch"
+}

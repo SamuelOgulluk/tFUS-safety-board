@@ -1,0 +1,26 @@
+* Actual trim network; ADI macro, nominal conditions
+.include ../models/AD734.lib
+.param PXY=0.6 PZ=0.5
+VP vp 0 12
+VN vn 0 -12
+VR ref 0 2.5
+VNB nb 0 -2.5
+VIN vin 0 PWL(0 .023 30u .023 30.001u .373 70u .373 70.001u 1.023 120u 1.023)
+RXY1 ref wx {10k*PXY}
+RXY2 wx 0 {10k*(1-PXY)}
+RXY3 wx nx 10k
+RXY4 nx 0 332
+RZ1 ref wz {10k*PZ}
+RZ2 wz nb {10k*(1-PZ)}
+RZ3 wz nz 10k
+RZ4 nz 0 332
+Xmult vin nx 0 0 0 vin nx vn dd prod prod nz er vp AD734
+RLOAD prod 0 100k
+.nodeset V(Xmult:U)=10
+.tran 0 120u 0 100n
+.options threads=1 method=gear plotwinsize=0
+.save V(vin) V(nx) V(nz) V(prod)
+.meas TRAN zero FIND V(prod) AT=20u
+.meas TRAN low FIND V(prod) AT=60u
+.meas TRAN high FIND V(prod) AT=110u
+.end

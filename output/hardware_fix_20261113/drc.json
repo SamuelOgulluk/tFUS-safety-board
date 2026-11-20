@@ -1,0 +1,240 @@
+{
+    "$schema": "https://schemas.kicad.org/drc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-11-13T16:27:17",
+    "ignored_checks": [
+        {
+            "description": "Footprint has no courtyard defined",
+            "key": "missing_courtyard"
+        },
+        {
+            "description": "Track endpoint not centered on via",
+            "key": "track_not_centered_on_via"
+        },
+        {
+            "description": "Tuning profile track geometries",
+            "key": "tuning_profile_track_geometries"
+        },
+        {
+            "description": "Footprint doesn't match symbol's footprint filters",
+            "key": "footprint_filters_mismatch"
+        },
+        {
+            "description": "Footprint component type doesn't match footprint pads",
+            "key": "footprint_type_mismatch"
+        },
+        {
+            "description": "Footprint doesn't match copy in library",
+            "key": "lib_footprint_mismatch"
+        }
+    ],
+    "included_severities": [
+        "error",
+        "warning"
+    ],
+    "kicad_version": "10.0.6",
+    "schematic_parity": [
+        {
+            "description": "Le net (Q6_G) du pad ne correspond pas à celui donné par la schématique (GND)",
+            "items": [
+                {
+                    "description": "Pad 1 [Q6_G] de R186 sur F.Cu",
+                    "pos": {
+                        "x": 153.088,
+                        "y": 94.095
+                    },
+                    "uuid": "f8f9d8fe-c8c5-4c85-9366-ad6f521a324f"
+                }
+            ],
+            "severity": "warning",
+            "type": "net_conflict"
+        },
+        {
+            "description": "Le net (GND) du pad ne correspond pas à celui donné par la schématique (Q6_G)",
+            "items": [
+                {
+                    "description": "Pad 2 [GND] de R186 sur F.Cu",
+                    "pos": {
+                        "x": 153.088,
+                        "y": 92.445
+                    },
+                    "uuid": "ae86d207-6ccf-4d83-af6b-03a97343d66e"
+                }
+            ],
+            "severity": "warning",
+            "type": "net_conflict"
+        },
+        {
+            "description": "Le champ 'Description' diffère (PCB: '', Schématique 'Single XOR gate; verifies gate feedback against command in both states')",
+            "items": [
+                {
+                    "description": "Empreinte U95",
+                    "pos": {
+                        "x": 198.2525,
+                        "y": 87.9325
+                    },
+                    "uuid": "dec09d60-1584-4861-af02-e1334a04049d"
+                }
+            ],
+            "severity": "warning",
+            "type": "footprint_symbol_field_mismatch"
+        },
+        {
+            "description": "Le champ 'Description' diffère (PCB: '', Schématique 'Single XOR gate; verifies gate feedback against command in both states')",
+            "items": [
+                {
+                    "description": "Empreinte U96",
+                    "pos": {
+                        "x": 198.2525,
+                        "y": 81.4325
+                    },
+                    "uuid": "66970e4c-06f2-4ab5-b6dc-77aafa1fd84f"
+                }
+            ],
+            "severity": "warning",
+            "type": "footprint_symbol_field_mismatch"
+        }
+    ],
+    "source": "board_safety.kicad_pcb",
+    "unconnected_items": [],
+    "violations": [
+        {
+            "description": "Violation d'isolation (zone isolation 0,3000 mm; réel 0,2905 mm)",
+            "items": [
+                {
+                    "description": "Via [Blanking_MON] sur F.Cu - B.Cu",
+                    "pos": {
+                        "x": 157.975,
+                        "y": 43.57
+                    },
+                    "uuid": "7d2b7c0e-e614-4f44-96ea-45557118819f"
+                },
+                {
+                    "description": "Zone [GND] sur B.Cu, priorité 0",
+                    "pos": {
+                        "x": 21.8,
+                        "y": 23.8
+                    },
+                    "uuid": "12d86628-0405-4a76-8058-afe2f5b950a6"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Violation d'isolation (zone isolation 0,3000 mm; réel 0,2905 mm)",
+            "items": [
+                {
+                    "description": "Via [Blanking_MON] sur F.Cu - B.Cu",
+                    "pos": {
+                        "x": 157.975,
+                        "y": 43.57
+                    },
+                    "uuid": "7d2b7c0e-e614-4f44-96ea-45557118819f"
+                },
+                {
+                    "description": "Zone [+3.3V] sur In2.Cu, priorité 0",
+                    "pos": {
+                        "x": 110.470839,
+                        "y": 103.35
+                    },
+                    "uuid": "389fbabb-e83d-4d5a-bf11-6d4d7a7246ee"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Violation d'isolation (zone isolation 0,3000 mm; réel 0,0897 mm)",
+            "items": [
+                {
+                    "description": "Via [ARMED_MON] sur F.Cu - B.Cu",
+                    "pos": {
+                        "x": 123.0,
+                        "y": 28.210762
+                    },
+                    "uuid": "a866a410-6b42-49bc-b7fa-ca24e3250640"
+                },
+                {
+                    "description": "Zone [GND] sur B.Cu, priorité 0",
+                    "pos": {
+                        "x": 21.8,
+                        "y": 23.8
+                    },
+                    "uuid": "12d86628-0405-4a76-8058-afe2f5b950a6"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Violation d'isolation des trous (configuration des contraintes des trous isolation 0,2500 mm; réel 0,2397 mm)",
+            "items": [
+                {
+                    "description": "Via [ARMED_MON] sur F.Cu - B.Cu",
+                    "pos": {
+                        "x": 123.0,
+                        "y": 28.210762
+                    },
+                    "uuid": "a866a410-6b42-49bc-b7fa-ca24e3250640"
+                },
+                {
+                    "description": "Zone [GND] sur B.Cu, priorité 0",
+                    "pos": {
+                        "x": 21.8,
+                        "y": 23.8
+                    },
+                    "uuid": "12d86628-0405-4a76-8058-afe2f5b950a6"
+                }
+            ],
+            "severity": "error",
+            "type": "hole_clearance"
+        },
+        {
+            "description": "Violation d'isolation (zone isolation 0,3000 mm; réel 0,0897 mm)",
+            "items": [
+                {
+                    "description": "Via [ARMED_MON] sur F.Cu - B.Cu",
+                    "pos": {
+                        "x": 123.0,
+                        "y": 28.210762
+                    },
+                    "uuid": "a866a410-6b42-49bc-b7fa-ca24e3250640"
+                },
+                {
+                    "description": "Zone [+3.3V] sur In2.Cu, priorité 0",
+                    "pos": {
+                        "x": 110.470839,
+                        "y": 103.35
+                    },
+                    "uuid": "389fbabb-e83d-4d5a-bf11-6d4d7a7246ee"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Violation d'isolation des trous (configuration des contraintes des trous isolation 0,2500 mm; réel 0,2397 mm)",
+            "items": [
+                {
+                    "description": "Via [ARMED_MON] sur F.Cu - B.Cu",
+                    "pos": {
+                        "x": 123.0,
+                        "y": 28.210762
+                    },
+                    "uuid": "a866a410-6b42-49bc-b7fa-ca24e3250640"
+                },
+                {
+                    "description": "Zone [+3.3V] sur In2.Cu, priorité 0",
+                    "pos": {
+                        "x": 110.470839,
+                        "y": 103.35
+                    },
+                    "uuid": "389fbabb-e83d-4d5a-bf11-6d4d7a7246ee"
+                }
+            ],
+            "severity": "error",
+            "type": "hole_clearance"
+        }
+    ]
+}

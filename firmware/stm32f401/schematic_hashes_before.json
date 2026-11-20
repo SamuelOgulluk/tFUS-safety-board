@@ -1,0 +1,14 @@
+{
+  "board_safety.kicad_pcb": "0ed8bd93f26436f275a986aae341bee4ddb489ffff57d18baa29a8c655254761",
+  "board_safety.kicad_prl": "6979f999acf9c5b6d7ddd30d0fd4f29fa3767157723b9652cc181ff3cf516309",
+  "board_safety.kicad_pro": "f0c76c89acd89fadf68840d88181939a3de2581f25fbc2b2677e7f8ce90985bd",
+  "board_safety.kicad_sch": "c3efd4ac7bda9889873cf9e3281b9f0fbfea34a2c6775fe1ac2cf1878ab66f0b",
+  "detection_rapide.kicad_sch": "cadc6c5f61fdddfd3530052a00de318e4c20f98887e75e35379f708f6661693b",
+  "interface_tomco.kicad_sch": "d05038e99a72b277944acacf2926e2b5f80d8cbb1854eaaa8070ea5df41b7d13",
+  "interverrouillage.kicad_sch": "daa1934048934a2d60e7de920d3d7a7a6ab30fd0a4a4e9d24bd9f446705bf013",
+  "mesures_rms.kicad_sch": "6d8009fdb1d8ff75face820ead7869a530cfb97f8707afc73c0a67b23ca2d1da",
+  "monitoring_adc.kicad_sch": "5296faba6e6c54c11b250029680b1d31e90e1e7198301250369d50c188409013",
+  "RF_Verified.kicad_sym": "bdb890bd54e2b085eccfd725ba884f14df85781ae9c040e8b1998f0e5cb84723",
+  "Safety.kicad_sym": "ae26cdb5b6f1f8ba124be7adcb7488636497e4bebfb1068c499ab51ac7ab95a8",
+  "support_nucleo.kicad_sch": "bf44fc8257030f4c648cfe77c91ecb6f3616551e9e8f176c3c63e16d8808f6ce"
+}

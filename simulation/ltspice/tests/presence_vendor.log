@@ -1,0 +1,19 @@
+LTspice 26.1.1 for Windows
+Circuit: .\simulation\ltspice\tests\presence_vendor.cir
+Start Time: Tue Oct 27 16:46:41 2026
+Options:threads=1
+solver = Normal
+Maximum thread count: 1
+tnom = 27
+temp = 27
+method = trap
+Direct Newton iteration succeeded in finding operating point.
+Total elapsed time: 0.084 seconds.
+Total iterations: 5208
+
+Files loaded:
+.\simulation\ltspice\tests\presence_vendor.cir
+.\simulation\ltspice\models\LTC6993-2.sub
+
+final_high: V(out)=3.29985332489 at 5.5e-05
+final_low: V(out)=6.60631267237e-05 at 7e-05

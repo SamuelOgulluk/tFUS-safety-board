@@ -1,0 +1,264 @@
+LTspice 26.1.1 for Windows
+Circuit: .\simulation\ltspice\filter_candidates_20261113\filters_focused.net
+Start Time: Fri Nov 13 16:44:44 2026
+Options:plotwinsize=0 numdgt=7
+
+.step k=0
+solver = Normal
+Maximum thread count: 8
+tnom = 27
+temp = 27
+method = trap
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=1
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=2
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=3
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=4
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=5
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=6
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=7
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=8
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=9
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=10
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=11
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=12
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=13
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=14
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=15
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=16
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=17
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=18
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=19
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=20
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=21
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=22
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=23
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=24
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=25
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=26
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=27
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=28
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=29
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=30
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=31
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=32
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=33
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=34
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=35
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=36
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=37
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=38
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=39
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=40
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=41
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=42
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=43
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=44
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=45
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=46
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=47
+Direct Newton iteration succeeded in finding operating point.
+Total elapsed time: 18.508 seconds.
+Total iterations: 20251
+
+Files loaded:
+.\simulation\ltspice\filter_candidates_20261113\filters_focused.net
+.\simulation\ltspice\chain_20261103\models\OPA810_LT.lib
+.\simulation\ltspice\chain_20261103\models\TLV3501_LT.lib
+.\simulation\ltspice\chain_20261103\models\functional_20261103.lib
+
+
+Measurement: event
+  step	MAX(V(outa))	FROM	TO
+     1	9.19155977188e-10	8e-06	2e-05
+     2	9.19155977188e-10	8e-06	2e-05
+     3	9.19155977188e-10	8e-06	2e-05
+     4	4.99541133029	8e-06	2e-05
+     5	4.99541152904	8e-06	2e-05
+     6	4.99541152907	8e-06	2e-05
+     7	9.19155977188e-10	8e-06	2e-05
+     8	9.19155977188e-10	8e-06	2e-05
+     9	9.19155977188e-10	8e-06	2e-05
+    10	4.99541238524	8e-06	2e-05
+    11	4.99541152904	8e-06	2e-05
+    12	4.99541153382	8e-06	2e-05
+    13	9.19155977188e-10	8e-06	2e-05
+    14	9.19155977188e-10	8e-06	2e-05
+    15	9.19155977188e-10	8e-06	2e-05
+    16	4.99541142591	8e-06	2e-05
+    17	4.99541152906	8e-06	2e-05
+    18	4.99541152904	8e-06	2e-05
+    19	9.19155977188e-10	8e-06	2e-05
+    20	9.19155977188e-10	8e-06	2e-05
+    21	9.19155977188e-10	8e-06	2e-05
+    22	4.99541101162	8e-06	2e-05
+    23	4.99541153375	8e-06	2e-05
+    24	4.99541153382	8e-06	2e-05
+    25	9.19155977188e-10	8e-06	2e-05
+    26	9.19155977188e-10	8e-06	2e-05
+    27	9.19155977188e-10	8e-06	2e-05
+    28	4.9954111023	8e-06	2e-05
+    29	4.99541152903	8e-06	2e-05
+    30	4.99541152907	8e-06	2e-05
+    31	9.19155977188e-10	8e-06	2e-05
+    32	9.19155977188e-10	8e-06	2e-05
+    33	9.19155977188e-10	8e-06	2e-05
+    34	9.19155977188e-10	8e-06	2e-05
+    35	9.19156335845e-10	8e-06	2e-05
+    36	9.19156335845e-10	8e-06	2e-05
+    37	9.19155977188e-10	8e-06	2e-05
+    38	9.19155977188e-10	8e-06	2e-05
+    39	9.19155977188e-10	8e-06	2e-05
+    40	9.19155977188e-10	8e-06	2e-05
+    41	4.99541152905	8e-06	2e-05
+    42	4.99541152903	8e-06	2e-05
+    43	9.19155977188e-10	8e-06	2e-05
+    44	9.19155977188e-10	8e-06	2e-05
+    45	9.19155977188e-10	8e-06	2e-05
+    46	9.19155977188e-10	8e-06	2e-05
+    47	9.19156467622e-10	8e-06	2e-05
+    48	9.19156335845e-10	8e-06	2e-05
+
+Measurement: event_low
+  step	MAX(V(outb))	FROM	TO
+     1	9.19155977188e-10	8e-06	2e-05
+     2	9.19155977188e-10	8e-06	2e-05
+     3	9.19155977188e-10	8e-06	2e-05
+     4	9.19157297455e-10	8e-06	2e-05
+     5	4.99541152905	8e-06	2e-05
+     6	4.99541152907	8e-06	2e-05
+     7	9.19155977188e-10	8e-06	2e-05
+     8	9.19155977188e-10	8e-06	2e-05
+     9	9.19155977188e-10	8e-06	2e-05
+    10	9.19158551908e-10	8e-06	2e-05
+    11	4.99541153375	8e-06	2e-05
+    12	4.99541153382	8e-06	2e-05
+    13	9.19155977188e-10	8e-06	2e-05
+    14	9.19155977188e-10	8e-06	2e-05
+    15	9.19155977188e-10	8e-06	2e-05
+    16	9.19158718509e-10	8e-06	2e-05
+    17	4.99541152906	8e-06	2e-05
+    18	4.99541152907	8e-06	2e-05
+    19	9.19155977188e-10	8e-06	2e-05
+    20	9.19155977188e-10	8e-06	2e-05
+    21	9.19155977188e-10	8e-06	2e-05
+    22	9.19162205836e-10	8e-06	2e-05
+    23	4.99541153375	8e-06	2e-05
+    24	4.99541153382	8e-06	2e-05
+    25	9.19155977188e-10	8e-06	2e-05
+    26	9.19155977188e-10	8e-06	2e-05
+    27	9.19155977188e-10	8e-06	2e-05
+    28	9.19162205836e-10	8e-06	2e-05
+    29	4.99541152904	8e-06	2e-05
+    30	4.99541152904	8e-06	2e-05
+    31	9.19155977188e-10	8e-06	2e-05
+    32	9.19155977188e-10	8e-06	2e-05
+    33	9.19155977188e-10	8e-06	2e-05
+    34	9.19155977188e-10	8e-06	2e-05
+    35	9.19156341081e-10	8e-06	2e-05
+    36	9.19156335812e-10	8e-06	2e-05
+    37	9.19155977188e-10	8e-06	2e-05
+    38	9.19155977188e-10	8e-06	2e-05
+    39	9.19155977188e-10	8e-06	2e-05
+    40	9.19155977188e-10	8e-06	2e-05
+    41	4.99541152903	8e-06	2e-05
+    42	4.99541152903	8e-06	2e-05
+    43	9.19155977188e-10	8e-06	2e-05
+    44	9.19155977188e-10	8e-06	2e-05
+    45	9.19155977188e-10	8e-06	2e-05
+    46	9.19155977188e-10	8e-06	2e-05
+    47	9.19156467107e-10	8e-06	2e-05
+    48	9.19156335845e-10	8e-06	2e-05

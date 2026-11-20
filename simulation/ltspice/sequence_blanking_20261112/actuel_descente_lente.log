@@ -1,0 +1,16 @@
+LTspice 26.1.1 for Windows
+Circuit: .\simulation\ltspice\sequence_blanking_20261112\actuel_descente_lente.cir
+Start Time: Thu Nov 12 13:39:05 2026
+Options:plotwinsize=0
+solver = Normal
+Maximum thread count: 8
+tnom = 27
+temp = 27
+method = trap
+Direct Newton iteration succeeded in finding operating point.
+Total elapsed time: 1.337 seconds.
+Total iterations: 76472
+
+Files loaded:
+.\simulation\ltspice\sequence_blanking_20261112\actuel_descente_lente.cir
+

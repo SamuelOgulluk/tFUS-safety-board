@@ -1,0 +1,26 @@
+{
+ "cmp_tlv_orig_10mV": {
+  "rise_delay_ns": 5.37,
+  "fall_delay_ns": 5.42,
+  "points": 3592,
+  "completed": true
+ },
+ "cmp_tlv_orig_50mV": {
+  "rise_delay_ns": 5.33,
+  "fall_delay_ns": 5.34,
+  "points": 3612,
+  "completed": true
+ },
+ "cmp_tlv_adapted_10mV": {
+  "rise_delay_ns": 7.05,
+  "fall_delay_ns": 4.0,
+  "points": 3619,
+  "completed": true
+ },
+ "cmp_tlv_adapted_50mV": {
+  "rise_delay_ns": 7.04,
+  "fall_delay_ns": 4.01,
+  "points": 3591,
+  "completed": true
+ }
+}

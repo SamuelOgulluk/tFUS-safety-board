@@ -1,0 +1,187 @@
+{
+  "date": "2026-11-03",
+  "components": 324,
+  "removed": [
+    "D2",
+    "D61",
+    "D62",
+    "J17",
+    "J3",
+    "J8",
+    "R104",
+    "U5"
+  ],
+  "diagnostic_header": "J20 1x10",
+  "pin_net_changes": [
+    [
+      [
+        "C33",
+        "1"
+      ],
+      "+3.3V",
+      "+5V"
+    ],
+    [
+      [
+        "C34",
+        "1"
+      ],
+      "+3.3V",
+      "+5V"
+    ],
+    [
+      [
+        "C36",
+        "1"
+      ],
+      "+3.3V",
+      "+5V"
+    ],
+    [
+      [
+        "C37",
+        "1"
+      ],
+      "+3.3V",
+      "+5V"
+    ],
+    [
+      [
+        "C6",
+        "1"
+      ],
+      "+3.3V",
+      "+3V3_RAW"
+    ],
+    [
+      [
+        "C84",
+        "1"
+      ],
+      "+3.3V",
+      "+5V"
+    ],
+    [
+      [
+        "C85",
+        "1"
+      ],
+      "+3.3V",
+      "+5V"
+    ],
+    [
+      [
+        "U1",
+        "3"
+      ],
+      "+3.3V",
+      "+3V3_RAW"
+    ],
+    [
+      [
+        "U13",
+        "8"
+      ],
+      "+3.3V",
+      "+5V"
+    ],
+    [
+      [
+        "U14",
+        "8"
+      ],
+      "+3.3V",
+      "+5V"
+    ],
+    [
+      [
+        "U33",
+        "8"
+      ],
+      "+3.3V",
+      "+5V"
+    ],
+    [
+      [
+        "C13",
+        "1"
+      ],
+      "+5V",
+      "+5V_RAW"
+    ],
+    [
+      [
+        "R138",
+        "1"
+      ],
+      "+5V",
+      "+5V_RAW"
+    ],
+    [
+      [
+        "U7",
+        "1"
+      ],
+      "+5V",
+      "+5V_RAW"
+    ],
+    [
+      [
+        "C162",
+        "1"
+      ],
+      "+6V5",
+      "+6V5_RAW"
+    ],
+    [
+      [
+        "U80",
+        "3"
+      ],
+      "+6V5",
+      "+6V5_RAW"
+    ],
+    [
+      [
+        "U74",
+        "6"
+      ],
+      "HW_CAL_OK",
+      "+3.3V"
+    ]
+  ],
+  "retained_schematic_positions_unchanged": true,
+  "retained_PCB_positions_unchanged": true,
+  "I03_symbols_unchanged": [
+    "D1",
+    "R39",
+    "J13",
+    "U4"
+  ],
+  "PCB_schematic_parity_issues": 0,
+  "PCB_unrouted": 499,
+  "logic_tests_passed": 11,
+  "logic_test_scope": "eFuse stages bypassed; not a power-stage validation",
+  "new_power_model_status": "Nonconvergent full-card behavioural simulation; no PASS claimed",
+  "uv5_initial_with_input_bias": [
+    4.761828429692307,
+    4.8561505686906905
+  ],
+  "uv5_total_0_35pct_with_input_bias": [
+    4.754059500176382,
+    4.864132120849975
+  ],
+  "rail5_min_at_250mA_total_feedback_0_2pct": 4.868993054479277,
+  "physical_tests_performed": false,
+  "ready_for_medical_use": false,
+  "native_sha256": {
+    "board_safety.kicad_pcb": "f6be91e072e90fe17bf6985077ae2b73f6cd7c05fa94e95db2ecdf06a1138f3a",
+    "board_safety.kicad_sch": "bc1ecdc10f201b99e5933f54b75c141edd714efbaf3cb85614eb1fd4d2b11a9a",
+    "detection_rapide.kicad_sch": "64dce704e27c90e5ff59c7becea41418c1c9b0159d245c959e43a506c8a404ee",
+    "interface_tomco.kicad_sch": "da11b4af67dd08e790799df28b6e2700934630dc0cf66a9109b0bcef1b084a59",
+    "interverrouillage.kicad_sch": "dfdcc651683205731f95bc2999f27c84a92af88ac9d90f1920a70afa7e939a92",
+    "mesures_rms.kicad_sch": "38a6aac71f8bda72e5deb9d0af149cb13eb8ab01a411ea88d47fe6a6f698995e",
+    "monitoring_adc.kicad_sch": "6e68e144a8437785dad8cdf58a39991f59f57d0a27ba7e7c8a795920a72ed77a",
+    "support_nucleo.kicad_sch": "cd5a60f534d4ebea2716af8a3ab5e9a91f974dacffeec1c506e7792aefa16936"
+  }
+}

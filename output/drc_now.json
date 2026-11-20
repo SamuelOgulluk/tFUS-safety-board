@@ -1,0 +1,72 @@
+{
+    "$schema": "https://schemas.kicad.org/drc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-11-13T14:51:25",
+    "ignored_checks": [
+        {
+            "description": "Footprint has no courtyard defined",
+            "key": "missing_courtyard"
+        },
+        {
+            "description": "Track endpoint not centered on via",
+            "key": "track_not_centered_on_via"
+        },
+        {
+            "description": "Tuning profile track geometries",
+            "key": "tuning_profile_track_geometries"
+        },
+        {
+            "description": "Footprint doesn't match symbol's footprint filters",
+            "key": "footprint_filters_mismatch"
+        },
+        {
+            "description": "Footprint component type doesn't match footprint pads",
+            "key": "footprint_type_mismatch"
+        },
+        {
+            "description": "Footprint doesn't match copy in library",
+            "key": "lib_footprint_mismatch"
+        }
+    ],
+    "included_severities": [
+        "error",
+        "warning",
+        "exclusion"
+    ],
+    "kicad_version": "10.0.6",
+    "schematic_parity": [
+        {
+            "description": "Le net (Q6_G) du pad ne correspond pas à celui donné par la schématique (GND)",
+            "items": [
+                {
+                    "description": "Pad 1 [Q6_G] de R186 sur F.Cu",
+                    "pos": {
+                        "x": 153.088,
+                        "y": 94.095
+                    },
+                    "uuid": "f8f9d8fe-c8c5-4c85-9366-ad6f521a324f"
+                }
+            ],
+            "severity": "warning",
+            "type": "net_conflict"
+        },
+        {
+            "description": "Le net (GND) du pad ne correspond pas à celui donné par la schématique (Q6_G)",
+            "items": [
+                {
+                    "description": "Pad 2 [GND] de R186 sur F.Cu",
+                    "pos": {
+                        "x": 153.088,
+                        "y": 92.445
+                    },
+                    "uuid": "ae86d207-6ccf-4d83-af6b-03a97343d66e"
+                }
+            ],
+            "severity": "warning",
+            "type": "net_conflict"
+        }
+    ],
+    "source": "board_safety.kicad_pcb",
+    "unconnected_items": [],
+    "violations": []
+}

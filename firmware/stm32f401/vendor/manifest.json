@@ -1,0 +1,68 @@
+{
+  "revisions": {
+    "st": "9192c7b9df75a142f2027ab266601fe061fc00b3",
+    "arm": "2b7495b8535bdcb306dac29b9ded4cfb679d7e5c"
+  },
+  "files": [
+    {
+      "file": "stm32f401xe.h",
+      "url": "https://raw.githubusercontent.com/STMicroelectronics/cmsis-device-f4/9192c7b9df75a142f2027ab266601fe061fc00b3/Include/stm32f401xe.h",
+      "sha256": "9db8f3e317c6029ebdd1538f827885cf538850a20b17ac8491247e783134098c"
+    },
+    {
+      "file": "system_stm32f4xx.h",
+      "url": "https://raw.githubusercontent.com/STMicroelectronics/cmsis-device-f4/9192c7b9df75a142f2027ab266601fe061fc00b3/Include/system_stm32f4xx.h",
+      "sha256": "02c067d5a135f540c03215dc834b1e60a97bbd4e55bfd3994b0c82a15ea3012a"
+    },
+    {
+      "file": "startup_stm32f401xe.s",
+      "url": "https://raw.githubusercontent.com/STMicroelectronics/cmsis-device-f4/9192c7b9df75a142f2027ab266601fe061fc00b3/Source/Templates/gcc/startup_stm32f401xe.s",
+      "sha256": "ab49e36ce3174819abbb275e4342af602b52e14a981fca9e2c22d7f09ad24af8"
+    },
+    {
+      "file": "LICENSE_ST.md",
+      "url": "https://raw.githubusercontent.com/STMicroelectronics/cmsis-device-f4/9192c7b9df75a142f2027ab266601fe061fc00b3/LICENSE.md",
+      "sha256": "dadb755f51d36614173b28c5790cb4a991e8f4cc822e5b634fd66a4f4145824d"
+    },
+    {
+      "file": "core_cm4.h",
+      "url": "https://raw.githubusercontent.com/ARM-software/CMSIS_5/2b7495b8535bdcb306dac29b9ded4cfb679d7e5c/CMSIS/Core/Include/core_cm4.h",
+      "sha256": "f5b63d52dd1557b15ca414cb59c264f595a7b5669db2a5878dffe22f4caedc8c"
+    },
+    {
+      "file": "cmsis_version.h",
+      "url": "https://raw.githubusercontent.com/ARM-software/CMSIS_5/2b7495b8535bdcb306dac29b9ded4cfb679d7e5c/CMSIS/Core/Include/cmsis_version.h",
+      "sha256": "184c19fd3ee73632edf35a0b4d49cd48be75fbf49e6ccb19d9db05fa83bea4b3"
+    },
+    {
+      "file": "cmsis_compiler.h",
+      "url": "https://raw.githubusercontent.com/ARM-software/CMSIS_5/2b7495b8535bdcb306dac29b9ded4cfb679d7e5c/CMSIS/Core/Include/cmsis_compiler.h",
+      "sha256": "b51963d271c1571ca3463654c76aa7ea50c4eac5d0a2710df10414ac64d9e0f8"
+    },
+    {
+      "file": "cmsis_gcc.h",
+      "url": "https://raw.githubusercontent.com/ARM-software/CMSIS_5/2b7495b8535bdcb306dac29b9ded4cfb679d7e5c/CMSIS/Core/Include/cmsis_gcc.h",
+      "sha256": "43bfd1fe69fbbc2ca70aaf7d43cc3e20f16e0c7f66e1bdef9b51af6dc14b2617"
+    },
+    {
+      "file": "cmsis_armclang.h",
+      "url": "https://raw.githubusercontent.com/ARM-software/CMSIS_5/2b7495b8535bdcb306dac29b9ded4cfb679d7e5c/CMSIS/Core/Include/cmsis_armclang.h",
+      "sha256": "d5da2b48204f0d0cf1ff38ffccb527e5706cd0a091ff0a331eb41d6596c33fe5"
+    },
+    {
+      "file": "mpu_armv7.h",
+      "url": "https://raw.githubusercontent.com/ARM-software/CMSIS_5/2b7495b8535bdcb306dac29b9ded4cfb679d7e5c/CMSIS/Core/Include/mpu_armv7.h",
+      "sha256": "29206b52ee02290ed6f5a5415ebd4187de802cf176d9b3cb844390d8e5571372"
+    },
+    {
+      "file": "LICENSE_CMSIS.txt",
+      "url": "https://raw.githubusercontent.com/ARM-software/CMSIS_5/2b7495b8535bdcb306dac29b9ded4cfb679d7e5c/LICENSE.txt",
+      "sha256": "b40930bbcf80744c86c46a12bc9da056641d722716c378f5659b9e555ef833e1"
+    }
+  ],
+  "compiler": {
+    "tarball": "https://ziglang.org/download/0.14.1/zig-x86_64-windows-0.14.1.zip",
+    "shasum": "554f5378228923ffd558eac35e21af020c73789d87afeabf4bfd16f2e6feed2c",
+    "size": "82229343"
+  }
+}

@@ -1,0 +1,274 @@
+[
+  {
+    "ref": "C81",
+    "value": "100nF",
+    "footprint": "Capacitor_SMD:C_0603_1608Metric",
+    "role": "AC coupling, >=25 V",
+    "file": "detection_rapide.kicad_sch",
+    "unit": 1
+  },
+  {
+    "ref": "R60",
+    "value": "2.2k",
+    "footprint": "Resistor_SMD:R_0603_1608Metric",
+    "role": "Input attenuation",
+    "file": "detection_rapide.kicad_sch",
+    "unit": 1
+  },
+  {
+    "ref": "R61",
+    "value": "2.2k",
+    "footprint": "Resistor_SMD:R_0603_1608Metric",
+    "role": "Shared 1.25 V bias",
+    "file": "detection_rapide.kicad_sch",
+    "unit": 1
+  },
+  {
+    "ref": "U32",
+    "value": "OPA810ID",
+    "footprint": "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+    "role": "J2 fast input buffer",
+    "file": "detection_rapide.kicad_sch",
+    "unit": 1
+  },
+  {
+    "ref": "C82",
+    "value": "100nF",
+    "footprint": "Capacitor_SMD:C_0603_1608Metric",
+    "role": "Decouplage U32",
+    "file": "detection_rapide.kicad_sch",
+    "unit": 1
+  },
+  {
+    "ref": "C83",
+    "value": "1uF",
+    "footprint": "Capacitor_SMD:C_0603_1608Metric",
+    "role": "U32 local reservoir",
+    "file": "detection_rapide.kicad_sch",
+    "unit": 1
+  },
+  {
+    "ref": "R62",
+    "value": "47",
+    "footprint": "Resistor_SMD:R_0603_1608Metric",
+    "role": "Buffer capacitive-load isolation",
+    "file": "detection_rapide.kicad_sch",
+    "unit": 1
+  },
+  {
+    "ref": "U33",
+    "value": "TLV3502AIDR",
+    "footprint": "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+    "role": "J2 upper and lower amplitude comparators",
+    "file": "detection_rapide.kicad_sch",
+    "unit": 1
+  },
+  {
+    "ref": "C84",
+    "value": "100nF",
+    "footprint": "Capacitor_SMD:C_0603_1608Metric",
+    "role": "Decouplage U33",
+    "file": "detection_rapide.kicad_sch",
+    "unit": 1
+  },
+  {
+    "ref": "C85",
+    "value": "1uF",
+    "footprint": "Capacitor_SMD:C_0603_1608Metric",
+    "role": "U33 local reservoir",
+    "file": "detection_rapide.kicad_sch",
+    "unit": 1
+  },
+  {
+    "ref": "U34",
+    "value": "SN74LVC1G32DBVR",
+    "footprint": "Package_TO_SOT_SMD:SOT-23-5",
+    "role": "J2 comparator OR",
+    "file": "detection_rapide.kicad_sch",
+    "unit": 1
+  },
+  {
+    "ref": "U35",
+    "value": "SN74LVC1G32DBVR",
+    "footprint": "Package_TO_SOT_SMD:SOT-23-5",
+    "role": "Combined J1/J2 trip to existing asynchronous latch",
+    "file": "detection_rapide.kicad_sch",
+    "unit": 1
+  },
+  {
+    "ref": "C86",
+    "value": "100nF",
+    "footprint": "Capacitor_SMD:C_0603_1608Metric",
+    "role": "Decouplage U34",
+    "file": "detection_rapide.kicad_sch",
+    "unit": 1
+  },
+  {
+    "ref": "C87",
+    "value": "100nF",
+    "footprint": "Capacitor_SMD:C_0603_1608Metric",
+    "role": "Decouplage U35",
+    "file": "detection_rapide.kicad_sch",
+    "unit": 1
+  },
+  {
+    "ref": "U36",
+    "value": "DAC8552IDGKR",
+    "footprint": "Package_SO:VSSOP-8_3x3mm_P0.65mm",
+    "role": "J2 two-channel 16-bit threshold DAC, external reference",
+    "file": "detection_rapide.kicad_sch",
+    "unit": 1
+  },
+  {
+    "ref": "C88",
+    "value": "100nF",
+    "footprint": "Capacitor_SMD:C_0603_1608Metric",
+    "role": "Decouplage U36",
+    "file": "detection_rapide.kicad_sch",
+    "unit": 1
+  },
+  {
+    "ref": "C89",
+    "value": "1uF",
+    "footprint": "Capacitor_SMD:C_0603_1608Metric",
+    "role": "U36 local reservoir",
+    "file": "detection_rapide.kicad_sch",
+    "unit": 1
+  },
+  {
+    "ref": "C90",
+    "value": "100nF",
+    "footprint": "Capacitor_SMD:C_0603_1608Metric",
+    "role": "U36 reference bypass",
+    "file": "detection_rapide.kicad_sch",
+    "unit": 1
+  },
+  {
+    "ref": "R63",
+    "value": "100",
+    "footprint": "Resistor_SMD:R_0603_1608Metric",
+    "role": "Upper threshold output isolation",
+    "file": "detection_rapide.kicad_sch",
+    "unit": 1
+  },
+  {
+    "ref": "R64",
+    "value": "100",
+    "footprint": "Resistor_SMD:R_0603_1608Metric",
+    "role": "Lower threshold output isolation",
+    "file": "detection_rapide.kicad_sch",
+    "unit": 1
+  },
+  {
+    "ref": "R65",
+    "value": "10k",
+    "footprint": "Resistor_SMD:R_0603_1608Metric",
+    "role": "DAC2 CS inactive at reset",
+    "file": "detection_rapide.kicad_sch",
+    "unit": 1
+  },
+  {
+    "ref": "C91",
+    "value": "1nF",
+    "footprint": "Capacitor_SMD:C_0603_1608Metric",
+    "role": "Upper threshold filter",
+    "file": "detection_rapide.kicad_sch",
+    "unit": 1
+  },
+  {
+    "ref": "C92",
+    "value": "1nF",
+    "footprint": "Capacitor_SMD:C_0603_1608Metric",
+    "role": "Lower threshold filter",
+    "file": "detection_rapide.kicad_sch",
+    "unit": 1
+  },
+  {
+    "ref": "R66",
+    "value": "1k",
+    "footprint": "Resistor_SMD:R_0603_1608Metric",
+    "role": "STM32 PC4 readback isolation",
+    "file": "detection_rapide.kicad_sch",
+    "unit": 1
+  },
+  {
+    "ref": "R67",
+    "value": "1k",
+    "footprint": "Resistor_SMD:R_0603_1608Metric",
+    "role": "STM32 PC5 readback isolation",
+    "file": "detection_rapide.kicad_sch",
+    "unit": 1
+  },
+  {
+    "ref": "C93",
+    "value": "1nF",
+    "footprint": "Capacitor_SMD:C_0603_1608Metric",
+    "role": "ADC readback filter",
+    "file": "detection_rapide.kicad_sch",
+    "unit": 1
+  },
+  {
+    "ref": "C94",
+    "value": "1nF",
+    "footprint": "Capacitor_SMD:C_0603_1608Metric",
+    "role": "ADC readback filter",
+    "file": "detection_rapide.kicad_sch",
+    "unit": 1
+  },
+  {
+    "ref": "U37",
+    "value": "SN74LVC1G08DBVR",
+    "footprint": "Package_TO_SOT_SMD:SOT-23-5",
+    "role": "Both threshold DACs must be idle for CONFIG_OK",
+    "file": "detection_rapide.kicad_sch",
+    "unit": 1
+  },
+  {
+    "ref": "C95",
+    "value": "100nF",
+    "footprint": "Capacitor_SMD:C_0603_1608Metric",
+    "role": "Decouplage U37",
+    "file": "detection_rapide.kicad_sch",
+    "unit": 1
+  },
+  {
+    "ref": "J16",
+    "value": "STM32_J2_LIMIT",
+    "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x06_P2.54mm_Vertical",
+    "role": "Additional STM32 harness, see pin notes",
+    "file": "detection_rapide.kicad_sch",
+    "unit": 1
+  },
+  {
+    "ref": "TP27",
+    "value": "V_OV2_HI",
+    "footprint": "TestPoint:TestPoint_Pad_D1.5mm",
+    "role": "Point de test V_OV2_HI",
+    "file": "detection_rapide.kicad_sch",
+    "unit": 1
+  },
+  {
+    "ref": "TP28",
+    "value": "V_OV2_LO",
+    "footprint": "TestPoint:TestPoint_Pad_D1.5mm",
+    "role": "Point de test V_OV2_LO",
+    "file": "detection_rapide.kicad_sch",
+    "unit": 1
+  },
+  {
+    "ref": "TP29",
+    "value": "RF2_CMP",
+    "footprint": "TestPoint:TestPoint_Pad_D1.5mm",
+    "role": "Point de test RF2_CMP",
+    "file": "detection_rapide.kicad_sch",
+    "unit": 1
+  },
+  {
+    "ref": "TP30",
+    "value": "OV2_TRIP",
+    "footprint": "TestPoint:TestPoint_Pad_D1.5mm",
+    "role": "Point de test OV2_TRIP",
+    "file": "detection_rapide.kicad_sch",
+    "unit": 1
+  }
+]

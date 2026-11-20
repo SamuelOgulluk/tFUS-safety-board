@@ -1,0 +1,15 @@
+* isolated manufacturer model check
+.include ../models/OPAx192_LT.lib
+V5 v5 0 5
+V3 v3 0 3.3
+VP vp 0 12
+VN vn 0 -12
+V1 one 0 1
+V12 lo 0 1.2
+V13 hi 0 1.3
+Xprec one pbuf vp vn pbuf OPAx192_OPAx192
+Rload pbuf 0 100k
+.tran 0 20u 0 100n uic
+.options method=gear
+.meas TRAN level FIND V(pbuf) AT=20u
+.end

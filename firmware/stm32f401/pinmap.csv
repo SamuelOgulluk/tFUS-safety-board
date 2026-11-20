@@ -1,0 +1,25 @@
+﻿J5;Net;MCU_pin;Function;Direction
+2;Analog1_MCU;PA0;ADC1_IN0 / DMA2_Stream0 channel 0;input
+4;Analog2_MCU;PA1;ADC1_IN1 / DMA2_Stream0 channel 0;input
+5;WD;PB10;GPIO falling watchdog edge every 4 ms from main;output
+6;Out;PB5;GPIO permit / TIM5 deadline interrupt;output
+7;RESERVED_RESET;PB4;Reserved, input only;input
+8;CONFIG_VALID;PC7;GPIO configuration commit;output
+9;TX;PA9;USART1_TX AF7, optional UART1 build;output
+10;RX;PA10;USART1_RX AF7, optional UART1 build;input
+13;GAIN_J1_REQ;PA4;GPIO range request;output
+15;GAIN_J2_REQ;PB0;GPIO range request;output
+17;GAIN_J1_ACT;PC1;GPIO captured range readback;input
+18;GAIN_J2_ACT;PC0;GPIO captured range readback;input
+19;GATE_OUT_MON;PB9;TIM4_CH4 AF2, both-edge capture;input
+20;GATE_IN_MON;PB8;TIM4_CH3 AF2, both-edge capture;input
+21;SPI2_SCK;PB13;SPI2 AF5;output
+22;SPI2_MISO;PB14;SPI2 AF5;input
+23;SPI2_MOSI;PB15;SPI2 AF5;output
+24;DAC_CS_N;PB12;GPIO DAC80504 select;output
+25;RF_EVENTS_MON;PA8;GPIO only, no carrier-rate interrupt;input
+26;RF_PRESENT_MON;PC6;GPIO presence;input
+27;ADC_CS_N;PC8;GPIO MCP3208 select;output
+28;DAC_LDAC_N;PC9;GPIO DAC80504 update;output
+29;OV_TRIP_MON;PC2;GPIO / EXTI2 rising edge;input
+30;ARMED_MON;PC3;GPIO / EXTI3 falling edge;input

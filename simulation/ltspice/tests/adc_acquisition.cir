@@ -1,0 +1,35 @@
+* MCP3208 functional acquisition and quantization; master stimulus is explicit
+.param REF_ERR=0 REG_ERR=0 SUP_ERR=0 R_MEAN_ERR=0 C_MEAN_ERR=0 MULT_OFF=0 RMS_GAIN=1.9 HOLD_WD_GOOD=0 CSHORT=0 CSHORT_B=0 TRIM_1=.5 TRIM_2=.5 TRIM_3=.6545 TRIM_4=.6545 AMP_LOAD=1Meg
+.param WARM=0 SLOW=1
+.include ../models/functional.lib
+VDD vdd 0 3.3
+VREF vref 0 3
+VCS cs 0 0
+VDIN din 0 0
+VSCK sck 0 0
+VAC ADC_ACQ 0 1
+VBIT ADC_BIT 0 11
+VC0 c0 0 0.150
+VC1 c1 0 0.450
+VC2 c2 0 0.750
+VC3 c3 0 1.050
+VC4 c4 0 1.350
+VC5 c5 0 1.650
+VC6 c6 0 1.950
+VC7 c7 0 2.250
+VSEL ADC_SELECT 0 PWL(0 0 9.9999e-05 0 0.0001 1 0.000199999 1 0.0002 2 0.000299999 2
++ 0.0003 3 0.000399999 3 0.0004 4 0.000499999 4 0.0005 5 0.000599999 5
++ 0.0006 6 0.000699999 6 0.0007 7)
+XADC c0 c1 c2 c3 c4 c5 c6 c7 0 cs din dout sck 0 vref vdd SIM_ADC
+.tran 0 .0008 0 100n uic
+.options threads=1 plotwinsize=0
+.save V(ADC_SELECT) V(XADC:hold) V(XADC:code) V(dout)
+.meas tran ch0_code FIND V(XADC:code) AT=0.00009000
+.meas tran ch1_code FIND V(XADC:code) AT=0.00019000
+.meas tran ch2_code FIND V(XADC:code) AT=0.00029000
+.meas tran ch3_code FIND V(XADC:code) AT=0.00039000
+.meas tran ch4_code FIND V(XADC:code) AT=0.00049000
+.meas tran ch5_code FIND V(XADC:code) AT=0.00059000
+.meas tran ch6_code FIND V(XADC:code) AT=0.00069000
+.meas tran ch7_code FIND V(XADC:code) AT=0.00079000
+.end

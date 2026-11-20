@@ -1,0 +1,33 @@
+RNG-08 FAIL {"armed_pre": -0.0, "gate_pre": 0.0, "armed_post": 0.0, "ov_trip_peak": 0.0, "tripped": false, "lat": {"OV_TRIP": null, "OV_TRIP_STR": null, "OV_OK": null, "FAULT_ANY": null, "CLEAR_N": null, "Blanking": null, "TXgateOut": null, "ARMED": null, "RF_EVENTS": 2.9778789623069457e-07, "RF_PRESENT": 3.153
+Traceback (most recent call last):
+  File ".\tools\run_chain_scenarios2_20261103.py", line 761, in <module>
+    globals()['g_' + g]()
+    ~~~~~~~~~~~~~~~~~~~^^
+  File ".\tools\run_chain_scenarios2_20261103.py", line 703, in g_extra
+    sc, R, r, m = burst_trip(name, port, 517e3, 1, 0.5, 1.0, dur=10e-6, forces=[dict(node=node, v=0, on=ev - 0.01, ron=0.05)], keep=True)
+                  ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ".\tools\run_chain_scenarios2_20261103.py", line 33, in burst_trip
+    R, r, m = eval_burst(sc, port)
+              ~~~~~~~~~~^^^^^^^^^^
+  File ".\tools\run_chain_scenarios_20261103.py", line 103, in eval_burst
+    R, r = run_it(sc)
+           ~~~~~~^^^^
+  File ".\tools\run_chain_scenarios_20261103.py", line 31, in run_it
+    p, r = run_scen(sc, timeout=timeout)
+           ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File ".\tools\sim_chain_20261103.py", line 308, in run_scen
+    r = run_spice(p, timeout=timeout)
+  File ".\tools\run_ltspice_20261103.py", line 10, in run
+    if raw.exists():raw.unlink()
+                    ~~~~~~~~~~^^
+  File "~\AppData\Local\Python\pythoncore-3.14-64\Lib\pathlib\__init__.py", line 1042, in unlink
+    os.unlink(self)
+    ~~~~~~~~~^^^^^^
+PermissionError: [WinError 32] Le processus ne peut pas accéder au fichier car ce fichier est utilisé par un autre processus: '.\\simulation\\ltspice\\chain_20261103\\decks\\extra_RNG-09.raw'
+PWR-01 PASS {"GATE_max_V": 0.0, "ARMED_max_V_after_10ms": 0.0, "ARMED_max_V_first_10ms_modelglitch": 1.597, "SHUTDOWN_N_max_V": 0.0, "SSR_input_max_V": 3.235, "PWR5_OK_rise_ms": 193.0, "end": {"ARMED": 0.0, "GATE": 0.0, "SSR_IN": 0.0, "STOP_N": 3.296, "CLEAR_N": 3.296, "PWR5_OK": 3.296, "WD_OK": 3.296, "SHUTDOW
+PWR-02 PASS {"ARMED_rise_ms": 283.1, "GATE_rise_ms": 310.0, "GATE_max_before_ARMED_V": 0.0, "end": {"ARMED": 3.288, "GATE": 4.954, "SSR_IN": 4.978, "STOP_N": 3.296, "CLEAR_N": 3.296, "PWR5_OK": 3.296, "WD_OK": 3.296, "SHUTDOWN_N": 4.502, "OV_TRIP": 0.0, "Blanking": 3.291}, "SSR_IN_on": 4.98}
+PWR-03 PASS {"HW_ACK_rise_ms": 123.1, "PWR5_OK_rise_ms": 193.0, "ARMED_max_V": 0.0, "end": {"ARMED": -0.0, "GATE": 0.0, "SSR_IN": 0.0, "STOP_N": 3.296, "CLEAR_N": 3.296, "PWR5_OK": 3.296, "WD_OK": 3.296, "SHUTDOWN_N": 0.0, "OV_TRIP": 0.0, "Blanking": 0.0}}
+PWR-04 PASS {"ARMED_max_V": 0.0, "HW_BUSY_at_ACK": 3.3, "end": {"ARMED": 0.0, "GATE": 0.0, "SSR_IN": 0.0, "STOP_N": 3.296, "CLEAR_N": 3.296, "PWR5_OK": 3.296, "WD_OK": 3.296, "SHUTDOWN_N": 0.0, "OV_TRIP": 0.0, "Blanking": 0.0}}
+PWR-05 NOT RUN {"error": "LTspice run failed", "log": ["Changing Tseed to 0.000117", "Changing Tseed to 1.17e-16", "Changing Tseed to 1e-17"]}
+PWR-06 PASS {"GATE_fall_after_loss_us": 36.9, "GATE_max_after_restore_V": 0.0, "ARMED_max_after_restore_V": 0.0, "V5_at_GATE_fall": 4.98}
+SW2-01 NOT RUN {"error": "LTspice run failed", "log": ["Changing Tseed to 0.000117", "Changing Tseed to 1.17e-16", "Changing Tseed to 1e-17"]}

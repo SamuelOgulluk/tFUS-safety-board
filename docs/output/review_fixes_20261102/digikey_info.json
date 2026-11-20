@@ -1,0 +1,480 @@
+{
+ "1N4148WS-7-F": {
+  "url": "https://www.digikey.com/en/products/detail/diodes-incorporated/1N4148WS-7-F/815127",
+  "stock": 236118,
+  "price": 0.18,
+  "warn": false,
+  "note": ""
+ },
+ "BAT54HT1G": {
+  "url": "https://www.digikey.com/en/products/detail/onsemi/BAT54HT1G/918315",
+  "stock": "non verifie (DigiKey 403)",
+  "price": 0.15,
+  "warn": true,
+  "note": "Stock a confirmer ; SOD-323 cathode broche 1"
+ },
+ "BAT54WS-7-F": {
+  "url": "https://www.digikey.com/en/products/detail/diodes-incorporated/BAT54WS-7-F/804865",
+  "stock": "0 (44 sem.)",
+  "price": 0.22,
+  "warn": true,
+  "note": "Delai 44 semaines : prendre un Schottky SOD-323 equivalent en stock (ex. onsemi BAT54HT1G, a verifier)"
+ },
+ "AO3400A": {
+  "url": "https://www.digikey.com/en/products/detail/alpha-omega-semiconductor-inc/AO3400A/1855772",
+  "stock": 180536,
+  "price": 0.52,
+  "warn": false,
+  "note": ""
+ },
+ "34.81.7.005.9024": {
+  "url": "https://www.digikey.com/en/products/detail/finder-relays-inc/34-81-7-005-9024/10822332",
+  "stock": 79,
+  "price": 26.58,
+  "warn": false,
+  "note": "Verifier la polarite de sortie DC (11/14) sur la fiche Finder"
+ },
+ "74LVC1G175GW,125": {
+  "url": "https://www.digikey.com/en/products/detail/nexperia-usa-inc/74LVC1G175GW-125/1231443",
+  "stock": 32998,
+  "price": 0.14,
+  "warn": false,
+  "note": ""
+ },
+ "ADL5511ACPZ-R7": {
+  "url": "https://www.digikey.com/en/products/detail/analog-devices-inc/ADL5511ACPZ-R7/2709341",
+  "stock": 8528,
+  "price": 24.27,
+  "warn": false,
+  "note": "Brochage du symbole a verifier sur la fiche ADI rev. E"
+ },
+ "CD74HC30M96": {
+  "url": "https://www.digikey.com/en/products/detail/texas-instruments/CD74HC30M96/555806",
+  "stock": 7584,
+  "price": 0.64,
+  "warn": false,
+  "note": ""
+ },
+ "DAC80504RTET": {
+  "url": "https://www.digikey.com/en/products/detail/texas-instruments/DAC80504RTET/9692594",
+  "stock": 574,
+  "price": 30.85,
+  "warn": false,
+  "note": ""
+ },
+ "LTC6993HS6-2#TRMPBF": {
+  "url": "https://www.digikey.com/en/products/detail/analog-devices-inc/LTC6993HS6-2-TRMPBF/2399200",
+  "stock": 3906,
+  "price": 7.12,
+  "warn": false,
+  "note": ""
+ },
+ "MCP3208-CI/SL": {
+  "url": "https://www.digikey.com/en/products/detail/microchip-technology/MCP3208-CI-SL/305929",
+  "stock": 8083,
+  "price": 2.78,
+  "warn": false,
+  "note": ""
+ },
+ "MCP6004-I/SL": {
+  "url": "https://www.digikey.com/en/products/detail/microchip-technology/MCP6004-I-SL/523061",
+  "stock": 3523,
+  "price": 0.53,
+  "warn": false,
+  "note": ""
+ },
+ "OPA810IDR": {
+  "url": "https://www.digikey.com/en/products/detail/texas-instruments/OPA810IDR/11308739",
+  "stock": 3230,
+  "price": 3.85,
+  "warn": false,
+  "note": ""
+ },
+ "REF3025AIDBZR": {
+  "url": "https://www.digikey.com/en/products/detail/texas-instruments/REF3025AIDBZR/1573911",
+  "stock": "0 (3000 annonces 5/11)",
+  "price": 1.46,
+  "warn": true,
+  "note": "Rupture courte"
+ },
+ "REF3030AIDBZR": {
+  "url": "https://www.digikey.com/en/products/detail/texas-instruments/REF3030AIDBZR/1573913",
+  "stock": 2784,
+  "price": 1.46,
+  "warn": false,
+  "note": ""
+ },
+ "SN74AHCT1G08DBVR": {
+  "url": "https://www.digikey.com/en/products/detail/texas-instruments/SN74AHCT1G08DBVR/276757",
+  "stock": 17541,
+  "price": 0.16,
+  "warn": false,
+  "note": ""
+ },
+ "SN74AHCT1G14DBVR": {
+  "url": "https://www.digikey.com/en/products/detail/texas-instruments/SN74AHCT1G14DBVR/276758",
+  "stock": 32619,
+  "price": 0.13,
+  "warn": false,
+  "note": ""
+ },
+ "SN74HC14DR": {
+  "url": "https://www.digikey.com/en/products/detail/texas-instruments/SN74HC14DR/276837",
+  "stock": 2228,
+  "price": 0.4,
+  "warn": false,
+  "note": ""
+ },
+ "SN74HC21DR": {
+  "url": "https://www.digikey.com/en/products/detail/texas-instruments/SN74HC21DR/562929",
+  "stock": 6040,
+  "price": 0.54,
+  "warn": false,
+  "note": ""
+ },
+ "SN74HC32DR": {
+  "url": "https://www.digikey.com/en/products/detail/texas-instruments/SN74HC32DR/276842",
+  "stock": 6155,
+  "price": 0.4,
+  "warn": false,
+  "note": ""
+ },
+ "SN74HC74DR": {
+  "url": "https://www.digikey.com/en/products/detail/texas-instruments/SN74HC74DR/276847",
+  "stock": 21264,
+  "price": 0.49,
+  "warn": false,
+  "note": ""
+ },
+ "SN74LVC1G07DBVR": {
+  "url": "https://www.digikey.com/en/products/detail/texas-instruments/SN74LVC1G07DBVR/377455",
+  "stock": 131421,
+  "price": 0.15,
+  "warn": false,
+  "note": ""
+ },
+ "SN74LVC2G17DBVR": {
+  "url": "https://www.digikey.com/en/products/detail/texas-instruments/SN74LVC2G17DBVR/479735",
+  "stock": 266828,
+  "price": 0.22,
+  "warn": false,
+  "note": ""
+ },
+ "SN74LVC2G86DCUR": {
+  "url": "https://www.digikey.com/en/products/detail/texas-instruments/SN74LVC2G86DCUT/1592324",
+  "stock": 1354,
+  "price": 1.21,
+  "warn": false,
+  "note": "DCUR en rupture : DCUT = meme puce, petite bobine",
+  "mpn": "SN74LVC2G86DCUT"
+ },
+ "SN74LVC32ADR": {
+  "stock": 6416,
+  "price": 0.41
+ },
+ "TLV3502AIDR": {
+  "url": "https://www.digikey.com/en/products/detail/texas-instruments/TLV3502AIDR/1669430",
+  "stock": 1840,
+  "price": 5.15,
+  "warn": false,
+  "note": ""
+ },
+ "TMUX1136DGSR": {
+  "url": "https://www.digikey.com/en/products/detail/texas-instruments/TMUX1136DGSR/10273239",
+  "stock": 5046,
+  "price": 3.87,
+  "warn": false,
+  "note": ""
+ },
+ "TPS3430WDRCR": {
+  "url": "https://www.digikey.com/en/products/detail/texas-instruments/TPS3430WDRCR/9597845",
+  "stock": 3161,
+  "price": 2.7,
+  "warn": false,
+  "note": ""
+ },
+ "TPS3700DDCR": {
+  "url": "https://www.digikey.com/en/products/detail/texas-instruments/TPS3700DDCR/3137548",
+  "stock": 54988,
+  "price": 2.52,
+  "warn": false,
+  "note": ""
+ },
+ "TPS3702AX33DDCR": {
+  "url": "https://www.digikey.com/en/products/detail/texas-instruments/TPS3702AX33DDCR/5163107",
+  "stock": 308,
+  "price": 2.66,
+  "warn": false,
+  "note": ""
+ },
+ "TPS3808G01QDBVRQ1": {
+  "url": "https://www.digikey.com/en/products/detail/texas-instruments/TPS3808G01QDBVRQ1/1907769",
+  "stock": "0 (1799 annonces 30/11)",
+  "price": 2.33,
+  "warn": true,
+  "note": "Aucune version DBV en stock : commander en backorder"
+ },
+ "TPS7A2601DRVT": {
+  "url": "https://www.digikey.com/en/products/detail/texas-instruments/TPS7A2601DRVT/10820265",
+  "stock": 6761,
+  "price": 2.02,
+  "warn": false,
+  "note": ""
+ },
+ "TSR 0.5-2465": {
+  "url": "https://www.digikey.com/en/products/detail/traco-power/TSR-0-5-2465/9383739",
+  "stock": 191,
+  "price": 7.41,
+  "warn": false,
+  "note": ""
+ },
+ "UA78M33QDCYRG4Q1": {
+  "url": "https://www.digikey.com/en/products/detail/texas-instruments/UA78M33QDCYRG4Q1/1770955",
+  "stock": 13902,
+  "price": 1.04,
+  "warn": false,
+  "note": ""
+ },
+ "132134": {
+  "url": "https://www.digikey.com/en/products/detail/amphenol-rf/132134/1011907",
+  "stock": 19942,
+  "price": 7.3,
+  "warn": false,
+  "note": ""
+ },
+ "1715721": {
+  "url": "https://www.digikey.com/en/products/detail/phoenix-contact/1715721/260631",
+  "stock": "0 (250 annonces 30/11)",
+  "price": 1.16,
+  "warn": true,
+  "note": ""
+ },
+ "1803277": {
+  "url": "https://www.digikey.com/en/products/detail/phoenix-contact/1803277/260574",
+  "stock": 25667,
+  "price": 0.73,
+  "warn": false,
+  "note": ""
+ },
+ "1803578": {
+  "url": "https://www.digikey.com/en/products/detail/phoenix-contact/1803578/260529",
+  "stock": 32072,
+  "price": 2.11,
+  "warn": false,
+  "note": ""
+ },
+ "031-5539": {
+  "url": "https://www.digikey.com/en/products/detail/amphenol-rf/031-5539/252798",
+  "stock": 245,
+  "price": 8.76,
+  "warn": false,
+  "note": "Empreinte KiCad BNC_Amphenol_031-5539_Vertical",
+  "mpn": "031-5539",
+  "maker": "Amphenol RF"
+ },
+ "61800929321": {
+  "url": "https://www.digikey.com/en/products/detail/w%C3%BCrth-elektronik/61800929321/17737777",
+  "stock": 6167,
+  "price": 1.57,
+  "warn": true,
+  "note": "Fiche Wurth protegee : confirmer 2,77x2,84 mm et entraxe 25 mm avant commande"
+ },
+ "PPPC192LFBN-RC": {
+  "url": "https://www.digikey.com/en/products/result?keywords=PPPC192LFBN-RC",
+  "price": null,
+  "warn": true,
+  "note": "Support Nucleo 2x19 : reference a confirmer (recherche DigiKey)"
+ },
+ "GRM1885C1H220JA01D": {
+  "url": "https://www.digikey.com/en/products/result?keywords=GRM1885C1H220JA01D",
+  "warn": true,
+  "note": "Stock non verifie"
+ },
+ "DE9_VERT_old": {
+  "url": "https://www.digikey.com/en/products/detail/amphenol-cs-fci/D09S24A4GV00LF/1001799",
+  "stock": 2231,
+  "price": 3.23,
+  "warn": true,
+  "note": "Verifier le gabarit de percage avec DSUB-9_Socket_Vertical_MountingHoles",
+  "mpn": "D09S24A4GV00LF",
+  "maker": "Amphenol CS"
+ },
+ "TL3342F160QG": {
+  "url": "https://www.digikey.com/en/products/detail/e-switch/TL3342F160QG-TR/379003",
+  "stock": 72013,
+  "price": 0.59,
+  "warn": false,
+  "note": "",
+  "mpn": "TL3342F160QG/TR",
+  "maker": "E-Switch"
+ },
+ "B3F-1000": {
+  "url": "https://www.digikey.com/en/products/detail/aratas-formerly-omron-components/B3F-1000/33150",
+  "stock": 21409,
+  "price": 0.35,
+  "warn": false,
+  "note": ""
+ },
+ "GRM188R71H104KA93D": {
+  "mpn": "CC0603KRX7R9BB104",
+  "maker": "YAGEO",
+  "stock": 3980000,
+  "note": "Murata GRM188R71H104KA93D obsolete"
+ },
+ "GRM188R71E105KA12D": {
+  "url": "https://www.digikey.com/en/products/detail/kemet/C0603C105K4RACTU/2199788",
+  "stock": 3100000,
+  "price": null,
+  "warn": false,
+  "note": "",
+  "mpn": "C0603C105K4RACTU",
+  "maker": "KEMET",
+  "desc": "1 uF 16 V X7R 10 % 0603"
+ },
+ "GRM31CR71E106KA12L": {
+  "url": "https://www.digikey.com/en/products/detail/murata-electronics/GRM31CR71E106KA12L/2345330",
+  "stock": 12702,
+  "price": 0.35,
+  "warn": false,
+  "note": ""
+ },
+ "GRM1885C1H101JA01D": {
+  "url": "https://www.digikey.com/en/products/detail/murata-electronics/GRM1885C1H101JA01D/586921",
+  "stock": 2937361,
+  "price": 0.11,
+  "warn": false,
+  "note": ""
+ },
+ "GRM1885C1H470JA01D": {
+  "url": "https://www.digikey.com/en/products/detail/murata-electronics/GRM1885C1H470JA01D/586904",
+  "stock": 145140,
+  "price": 0.13,
+  "warn": false,
+  "note": ""
+ },
+ "RC0603FR-0710KL": {
+  "url": "https://www.digikey.com/en/products/detail/yageo/AC0603FR-0710KL/2827814",
+  "stock": 969000,
+  "price": 0.1,
+  "warn": false,
+  "note": "RC0603FR-0710KL en rupture",
+  "mpn": "AC0603FR-0710KL"
+ },
+ "RT0603BRD0710KL": {
+  "url": "https://www.digikey.com/en/products/detail/bourns-inc/CRT0603-BY-1002ELF/1775019",
+  "stock": 67868,
+  "price": null,
+  "warn": false,
+  "note": "RT0603BRD0710KL en rupture (21/12)",
+  "mpn": "CRT0603-BY-1002ELF",
+  "maker": "Bourns"
+ },
+ "RT0603BRD07348KL": {
+  "stock": "0 (5000 annonces 9/11)",
+  "warn": true
+ },
+ "C40-112-481/5N": {
+  "url": "https://www.pulsarmicrowave.com/product/directional_coupler/C40-112-481-5N",
+  "price": 433.0,
+  "stock": "1 (Pulsar)",
+  "digikey": false,
+  "note": "Hors DigiKey : achat direct Pulsar (devis recu)"
+ },
+ "FB1W-HW1B-V402R": {
+  "url": "https://www.digikey.com/en/products/detail/idec/FB1W-HW1B-V402R/19191810",
+  "stock": 78,
+  "price": 90.47,
+  "warn": false,
+  "note": "Verifier IEC 60947-5-5 / ouverture forcee sur la fiche IDEC"
+ },
+ "415-0061-036": {
+  "url": "https://www.digikey.com/en/products/detail/cinch-connectivity-solutions-johnson/415-0061-036/457199",
+  "stock": 110,
+  "price": 52.98,
+  "warn": false,
+  "note": ""
+ },
+ "CBA-NM-NM1": {
+  "url": "https://www.digikey.com/en/products/detail/rf-solutions/CBA-NM-NM1/2781757",
+  "stock": 112,
+  "price": 13.16,
+  "warn": false,
+  "note": "Connecteur cote transducteur BrainSonix a confirmer"
+ },
+ "115101-19-M1.00": {
+  "url": "https://www.digikey.com/en/products/detail/amphenol-rf/115101-19-M1-00/4865132",
+  "stock": 669,
+  "price": 15.92,
+  "warn": false,
+  "note": ""
+ },
+ "BW-B20W2+": {
+  "url": "https://www.minicircuits.com/WebStore/dashboard.html?model=BW-B20W2%2B",
+  "warn": true,
+  "digikey": false,
+  "note": "Achat direct Mini-Circuits ; confirmer le modele BNC 20 dB / 2 W"
+ },
+ "GSM25U12-P1J": {
+  "warn": true,
+  "note": "Stock non verifie ; prevoir adaptateur jack -> bornier"
+ },
+ "NUCLEO-F401RE": {
+  "note": "DigiKey 497-14360-ND, stock non reverifie"
+ },
+ "_offboard": [
+  [
+   "Pulsar Microwave",
+   "C40-112-481/5N",
+   "Coupleur bidirectionnel 40 dB, 0,1-500 MHz, 200 W",
+   1
+  ],
+  [
+   "IDEC",
+   "FB1W-HW1B-V402R",
+   "Arret d urgence en boitier, 2 NC (canal 1 -> J18, canal 2 -> J19)",
+   1
+  ],
+  [
+   "Cinch",
+   "415-0061-036",
+   "Cable SMA male - N male 0,9 m (coupleur -> J1/J2)",
+   2
+  ],
+  [
+   "RF Solutions",
+   "CBA-NM-NM1",
+   "Cable N male - N male 1 m (Tomco -> coupleur -> transducteur)",
+   2
+  ],
+  [
+   "Amphenol RF",
+   "115101-19-M1.00",
+   "Cable BNC - BNC 1 m (GATE AD3 -> J6, J7 -> Tomco)",
+   2
+  ],
+  [
+   "Mini-Circuits",
+   "BW-B20W2+",
+   "Attenuateur fixe 20 dB 2 W BNC a l entree RF IN du Tomco (plafond AD3 : 10 Vpp = +24 dBm -> +4 dBm < 10 dBm admissible)",
+   1
+  ],
+  [
+   "A choisir",
+   "Entretoises M2 12 mm isolantes + vis M2",
+   "Fixation Nucleo sur H1-H3 (x3)",
+   3
+  ],
+  [
+   "STMicroelectronics",
+   "NUCLEO-F401RE",
+   "Carte Nucleo F401RE",
+   1
+  ],
+  [
+   "Mean Well",
+   "GSM25U12-P1J",
+   "Alimentation 12 V medicale",
+   1
+  ]
+ ]
+}

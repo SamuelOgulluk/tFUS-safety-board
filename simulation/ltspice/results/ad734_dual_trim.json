@@ -1,0 +1,15 @@
+{
+  "file": "simulation\\ltspice\\tests\\ad734_dual_trim.cir",
+  "deck_sha256": "08595aaf70da0cc2724b7247c7d0d35bbe18bcda775299c71279094c2825222f",
+  "source_sha256": "c761a38a8625659f4c72f5b9eeb491180802d2d1163f1c9c208ff379bfbc8f9f",
+  "completed": false,
+  "reached_time_s": null,
+  "timed_out": false,
+  "exit_code": 0,
+  "seconds": 0.65,
+  "launch_attempt": 4,
+  "measurements": {},
+  "log_tail": [
+    "Could not open input circuit for reading: .\\simulation\\ltspice\\tests\\ad734_dual_trim.log"
+  ]
+}

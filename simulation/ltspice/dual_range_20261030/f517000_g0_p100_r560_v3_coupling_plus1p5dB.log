@@ -1,0 +1,26 @@
+LTspice 26.1.1 for Windows
+Circuit: .\simulation\ltspice\dual_range_20261030\f517000_g0_p100_r560_v3_coupling_plus1p5dB.cir
+Start Time: Fri Oct 30 16:54:58 2026
+Options:method=gear plotwinsize=0
+solver = Normal
+Maximum thread count: 8
+tnom = 27
+temp = 27
+method = Gear
+Direct Newton iteration succeeded in finding operating point.
+Total elapsed time: 2.657 seconds.
+Total iterations: 127455
+
+Files loaded:
+.\simulation\ltspice\dual_range_20261030\f517000_g0_p100_r560_v3_coupling_plus1p5dB.cir
+.\simulation\ltspice\models\OPA810_LT.lib
+.\simulation\ltspice\models\TLV3501_LT.lib
+
+out_hi: MAX(V(cmp))=2.26565957069 FROM 8e-05 TO 0.0001
+out_lo: MIN(V(cmp))=0.241840794683 FROM 8e-05 TO 0.0001
+in_hi: MAX(V(j1))=1.27081108093 FROM 8e-05 TO 0.0001
+in_lo: MIN(V(j1))=-1.27060234547 FROM 8e-05 TO 0.0001
+bias_hi: MAX(V(bias))=1.25005781651 FROM 8e-05 TO 0.0001
+bias_lo: MIN(V(bias))=1.25000047684 FROM 8e-05 TO 0.0001
+trip_peak: MAX(V(fault))=3.30000162125 FROM 8e-05 TO 0.0001
+final: V(cmp)=1.13748180866 at 0.0001

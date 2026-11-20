@@ -1,0 +1,117 @@
+[
+  {
+    "name": "nominal",
+    "mode": "slow",
+    "stop_s": 0.7
+  },
+  {
+    "name": "watchdog_stuck",
+    "mode": "slow",
+    "stop_s": 0.7
+  },
+  {
+    "name": "watchdog_fast",
+    "mode": "slow",
+    "stop_s": 0.7
+  },
+  {
+    "name": "negative_loss",
+    "mode": "slow",
+    "stop_s": 0.7
+  },
+  {
+    "name": "estop",
+    "mode": "slow",
+    "stop_s": 0.7
+  },
+  {
+    "name": "cal_open",
+    "mode": "slow",
+    "stop_s": 0.7
+  },
+  {
+    "name": "supply_uv",
+    "mode": "slow",
+    "stop_s": 0.7
+  },
+  {
+    "name": "mean_cw",
+    "mode": "slow",
+    "stop_s": 7
+  },
+  {
+    "name": "duty_1pct",
+    "mode": "slow",
+    "stop_s": 10
+  },
+  {
+    "name": "mean_cap_short",
+    "mode": "slow",
+    "stop_s": 7
+  },
+  {
+    "name": "detector_stuck",
+    "mode": "slow",
+    "stop_s": 7
+  },
+  {
+    "name": "mean_b_cap_short",
+    "mode": "slow",
+    "stop_s": 7
+  },
+  {
+    "name": "detector_b_stuck",
+    "mode": "slow",
+    "stop_s": 7
+  },
+  {
+    "name": "rf_j1",
+    "mode": "functional_fast",
+    "stop_s": 0.50006
+  },
+  {
+    "name": "rf_j2",
+    "mode": "functional_fast",
+    "stop_s": 0.50006
+  },
+  {
+    "name": "rf_below",
+    "mode": "functional_fast",
+    "stop_s": 0.50006
+  },
+  {
+    "name": "rf_j1_200k",
+    "mode": "functional_fast",
+    "stop_s": 0.50006
+  },
+  {
+    "name": "startup_no_ack",
+    "mode": "slow",
+    "stop_s": 0.7
+  },
+  {
+    "name": "config_update",
+    "mode": "slow",
+    "stop_s": 0.7
+  },
+  {
+    "name": "dac_update",
+    "mode": "slow",
+    "stop_s": 0.7
+  },
+  {
+    "name": "ack_held_after_fault",
+    "mode": "slow",
+    "stop_s": 0.8
+  },
+  {
+    "name": "software_reset_after_fault",
+    "mode": "slow",
+    "stop_s": 0.8
+  },
+  {
+    "name": "rearm_after_fault",
+    "mode": "slow",
+    "stop_s": 1.05
+  }
+]

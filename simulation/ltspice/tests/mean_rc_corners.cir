@@ -1,0 +1,15 @@
+* Isolated actual R140/C128 nominal and specified R/C corners; no device-leakage claim
+VIN in 0 PULSE(0 1 .01 1n 1n 40 100)
+Rnom in out_nom 1000000
+Cnom out_nom 0 1e-05
+.meas tran tau_nom TRIG V(in) VAL=.5 RISE=1 TARG V(out_nom) VAL=.6321205588 RISE=1
+Rmin in out_min 998000
+Cmin out_min 0 9.5e-06
+.meas tran tau_min TRIG V(in) VAL=.5 RISE=1 TARG V(out_min) VAL=.6321205588 RISE=1
+Rmax in out_max 1002000
+Cmax out_max 0 1.05e-05
+.meas tran tau_max TRIG V(in) VAL=.5 RISE=1 TARG V(out_max) VAL=.6321205588 RISE=1
+.tran 0 35 0 1m uic
+.options threads=1 plotwinsize=0
+.save V(in) V(out_nom) V(out_min) V(out_max)
+.end

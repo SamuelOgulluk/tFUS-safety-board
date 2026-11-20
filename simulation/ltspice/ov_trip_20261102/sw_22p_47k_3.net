@@ -1,0 +1,13 @@
+* C=22p R=47k
+.model BAT54 D(Is=2e-7 Rs=4 N=1.0 Cjo=9p M=0.5 Vj=0.4 Bv=30 Ibv=1e-4 tt=1n)
+Vp p 0 PULSE(0 3.0 10n 1.5n 1.5n 3n 10u)
+Rout p a 25
+D1 a x BAT54
+C165 x 0 22p
+Cin x 0 5p
+R164 x 0 47k
+.tran 0 6u 0 0.1n
+.meas tran vpk MAX V(x)
+.meas tran h24 TRIG V(x) VAL=2.4 RISE=1 TARG V(x) VAL=2.4 FALL=1
+.meas tran h12 TRIG V(x) VAL=1.2 RISE=1 TARG V(x) VAL=1.2 FALL=1
+.end

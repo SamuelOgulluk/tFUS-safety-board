@@ -1,0 +1,1073 @@
+{
+  "changes": [
+    [
+      "board_safety.kicad_sch",
+      "text",
+      "PROTECTION +5V : OVLO + COURANT",
+      "+5V PROTECTION: OVLO + CURRENT LIMIT"
+    ],
+    [
+      "board_safety.kicad_sch",
+      "text",
+      "ALIMENTATIONS ET INTERFACE STM32",
+      "POWER SUPPLIES AND STM32 INTERFACE"
+    ],
+    [
+      "board_safety.kicad_sch",
+      "text",
+      "PROTECTION +6V5 : OVLO + COURANT",
+      "+6V5 PROTECTION: OVLO + CURRENT LIMIT"
+    ],
+    [
+      "board_safety.kicad_sch",
+      "text",
+      "PRE-REGULATEUR 12 V -> 6,5 V (decharge thermique de U7)",
+      "12 V -> 6.5 V PRE-REGULATOR (reduces U7 power dissipation)"
+    ],
+    [
+      "board_safety.kicad_sch",
+      "text",
+      "PROTECTION +3.3V : OVLO + COURANT",
+      "+3.3V PROTECTION: OVLO + CURRENT LIMIT"
+    ],
+    [
+      "board_safety.kicad_sch",
+      "Role",
+      "Protection +6V5 OVLO courant",
+      "Protection +6V5 OVLO / current limit"
+    ],
+    [
+      "board_safety.kicad_sch",
+      "Role",
+      "Protection +3.3V OVLO courant",
+      "Protection +3.3V OVLO / current limit"
+    ],
+    [
+      "board_safety.kicad_sch",
+      "Role",
+      "Protection +5V OVLO courant",
+      "Protection +5V OVLO / current limit"
+    ],
+    [
+      "board_safety.kicad_sch",
+      "Sheetname",
+      "DETECTION RAPIDE RF",
+      "FAST RF DETECTION"
+    ],
+    [
+      "board_safety.kicad_sch",
+      "Sheetname",
+      "SUPPORT NUCLEO F401RE",
+      "NUCLEO F401RE SUPPORT"
+    ],
+    [
+      "board_safety.kicad_sch",
+      "Sheetname",
+      "LOGIQUE SECURITE / COUPURE",
+      "SAFETY LOGIC / SHUTDOWN"
+    ],
+    [
+      "board_safety.kicad_sch",
+      "Sheetname",
+      "MONITORING ADC / LOG",
+      "ADC MONITORING / LOGGING"
+    ],
+    [
+      "board_safety.kicad_sch",
+      "Sheetname",
+      "ANALOGIQUE / J1 A+B / J2",
+      "ANALOG / J1 A+B / J2"
+    ],
+    [
+      "board_safety.kicad_sch",
+      "Sheetname",
+      "INTERFACE TOMCO",
+      "TOMCO INTERFACE"
+    ],
+    [
+      "detection_rapide.kicad_sch",
+      "text",
+      "DETECTION RAPIDE RF - UN DAC / SEUILS BORNES / PRESENCE COMMUNE",
+      "FAST RF DETECTION - ONE DAC / BOUNDED THRESHOLDS / SHARED RF PRESENCE"
+    ],
+    [
+      "detection_rapide.kicad_sch",
+      "text",
+      "J2 - DEPASSEMENT",
+      "J2 - OVERLIMIT DETECTION"
+    ],
+    [
+      "detection_rapide.kicad_sch",
+      "text",
+      "DEFAUT COMMUN",
+      "COMBINED FAULT"
+    ],
+    [
+      "detection_rapide.kicad_sch",
+      "text",
+      "DAC80504 - QUATRE SEUILS J1/J2",
+      "DAC80504 - FOUR J1/J2 THRESHOLDS"
+    ],
+    [
+      "detection_rapide.kicad_sch",
+      "text",
+      "REFERENCE FIXE ET BIAIS RF",
+      "FIXED REFERENCE AND RF BIAS"
+    ],
+    [
+      "detection_rapide.kicad_sch",
+      "text",
+      "J2 REFLECHI",
+      "J2 REFLECTED"
+    ],
+    [
+      "detection_rapide.kicad_sch",
+      "text",
+      "J1 INCIDENT",
+      "J1 FORWARD"
+    ],
+    [
+      "detection_rapide.kicad_sch",
+      "text",
+      "J1 - DEPASSEMENT",
+      "J1 - OVERLIMIT DETECTION"
+    ],
+    [
+      "detection_rapide.kicad_sch",
+      "Role",
+      "Filtre seuil V_DET_LO",
+      "Threshold filter V_DET_LO"
+    ],
+    [
+      "detection_rapide.kicad_sch",
+      "Role",
+      "Filtre seuil V_OV_LO",
+      "Threshold filter V_OV_LO"
+    ],
+    [
+      "detection_rapide.kicad_sch",
+      "Role",
+      "Point de test V_OV2_HI",
+      "Test point V_OV2_HI"
+    ],
+    [
+      "detection_rapide.kicad_sch",
+      "Role",
+      "Point de test VREF_2V5",
+      "Test point VREF_2V5"
+    ],
+    [
+      "detection_rapide.kicad_sch",
+      "Role",
+      "Etat par defaut SPI2_MOSI",
+      "Default state SPI2_MOSI"
+    ],
+    [
+      "detection_rapide.kicad_sch",
+      "Role",
+      "Etat par defaut DAC_CS_N",
+      "Default state DAC_CS_N"
+    ],
+    [
+      "detection_rapide.kicad_sch",
+      "Role",
+      "Point de test VBIAS_RF",
+      "Test point VBIAS_RF"
+    ],
+    [
+      "detection_rapide.kicad_sch",
+      "Role",
+      "Point de test OV_TRIP",
+      "Test point OV_TRIP"
+    ],
+    [
+      "detection_rapide.kicad_sch",
+      "Role",
+      "Etat par defaut SPI2_SCK",
+      "Default state SPI2_SCK"
+    ],
+    [
+      "detection_rapide.kicad_sch",
+      "Role",
+      "Point de test RF2_CMP",
+      "Test point RF2_CMP"
+    ],
+    [
+      "detection_rapide.kicad_sch",
+      "Role",
+      "Isolation sortie DAC V_DET_HI",
+      "DAC output isolation V_DET_HI"
+    ],
+    [
+      "detection_rapide.kicad_sch",
+      "Role",
+      "Point de test VBIAS_RF",
+      "Test point VBIAS_RF"
+    ],
+    [
+      "detection_rapide.kicad_sch",
+      "Role",
+      "Point de test V_OV_LO",
+      "Test point V_OV_LO"
+    ],
+    [
+      "detection_rapide.kicad_sch",
+      "Role",
+      "Decouplage U34",
+      "Decoupling U34"
+    ],
+    [
+      "detection_rapide.kicad_sch",
+      "Role",
+      "Point de test V_DET_HI",
+      "Test point V_DET_HI"
+    ],
+    [
+      "detection_rapide.kicad_sch",
+      "Role",
+      "Reglage symetrique largeur presence RF F07; curseur lie a la borne 3",
+      "F07 symmetric RF presence window adjustment; wiper tied to terminal 3"
+    ],
+    [
+      "detection_rapide.kicad_sch",
+      "Adjustment",
+      "25 tours; regler RF coupee; controler TP3/TP4",
+      "25 turns; adjust with RF off; check TP3/TP4"
+    ],
+    [
+      "detection_rapide.kicad_sch",
+      "Role",
+      "Point de test V_OV2_LO",
+      "Test point V_OV2_LO"
+    ],
+    [
+      "detection_rapide.kicad_sch",
+      "Role",
+      "Point de test RF_SENSE_BIASED",
+      "Test point RF_SENSE_BIASED"
+    ],
+    [
+      "detection_rapide.kicad_sch",
+      "Role",
+      "Isolation sortie DAC V_DET_LO",
+      "DAC output isolation V_DET_LO"
+    ],
+    [
+      "detection_rapide.kicad_sch",
+      "Role",
+      "Point de test OV2_TRIP",
+      "Test point OV2_TRIP"
+    ],
+    [
+      "detection_rapide.kicad_sch",
+      "Role",
+      "Decouplage local U38",
+      "Local decoupling U38"
+    ],
+    [
+      "detection_rapide.kicad_sch",
+      "Role",
+      "Point de test V_DET_LO",
+      "Test point V_DET_LO"
+    ],
+    [
+      "detection_rapide.kicad_sch",
+      "Role",
+      "Point de test V_OV_HI",
+      "Test point V_OV_HI"
+    ],
+    [
+      "detection_rapide.kicad_sch",
+      "Role",
+      "Etat par defaut DAC_LDAC_N",
+      "Default state DAC_LDAC_N"
+    ],
+    [
+      "detection_rapide.kicad_sch",
+      "Role",
+      "Filtre seuil V_OV_HI",
+      "Threshold filter V_OV_HI"
+    ],
+    [
+      "detection_rapide.kicad_sch",
+      "Role",
+      "Decouplage U33",
+      "Decoupling U33"
+    ],
+    [
+      "detection_rapide.kicad_sch",
+      "Role",
+      "Decouplage U17 VIO",
+      "Decoupling U17 VIO"
+    ],
+    [
+      "detection_rapide.kicad_sch",
+      "Role",
+      "Decouplage U35",
+      "Decoupling U35"
+    ],
+    [
+      "detection_rapide.kicad_sch",
+      "Role",
+      "Decouplage U32",
+      "Decoupling U32"
+    ],
+    [
+      "detection_rapide.kicad_sch",
+      "Role",
+      "Reserve U17",
+      "U17 local reservoir"
+    ],
+    [
+      "detection_rapide.kicad_sch",
+      "Role",
+      "Filtre seuil V_DET_HI",
+      "Threshold filter V_DET_HI"
+    ],
+    [
+      "detection_rapide.kicad_sch",
+      "Role",
+      "Decouplage U17 VDD",
+      "Decoupling U17 VDD"
+    ],
+    [
+      "detection_rapide.kicad_sch",
+      "Role",
+      "Isolation sortie DAC V_OV_HI",
+      "DAC output isolation V_OV_HI"
+    ],
+    [
+      "detection_rapide.kicad_sch",
+      "Role",
+      "Isolation sortie DAC V_OV_LO",
+      "DAC output isolation V_OV_LO"
+    ],
+    [
+      "detection_rapide.kicad_sch",
+      "Role",
+      "Reference U17 REF",
+      "U17 REF decoupling"
+    ],
+    [
+      "detection_rapide.kicad_sch",
+      "Role",
+      "Quatre seuils programmables STM32",
+      "Four STM32-programmable thresholds"
+    ],
+    [
+      "interface_tomco.kicad_sch",
+      "text",
+      "AUTORISATION DES CONTACTS ET INTERFACE ISOLEE",
+      "RELAY ENABLE AND ISOLATED INTERFACE"
+    ],
+    [
+      "interface_tomco.kicad_sch",
+      "text",
+      "ARRET D'URGENCE - CANAL 2 : contact NC en serie avec l'interlock Tomco",
+      "EMERGENCY STOP - CHANNEL 2: NC contact in series with the Tomco interlock"
+    ],
+    [
+      "interface_tomco.kicad_sch",
+      "text",
+      "INTERFACE AMPLI - GATE / SHUTDOWN / STATUS",
+      "AMPLIFIER INTERFACE - GATE / SHUTDOWN / STATUS"
+    ],
+    [
+      "interface_tomco.kicad_sch",
+      "Value",
+      "ARRET URGENCE CH2",
+      "EMERGENCY STOP CH2"
+    ],
+    [
+      "interface_tomco.kicad_sch",
+      "Role",
+      "SHUTDOWN actif si SSR ouvert",
+      "SHUTDOWN asserted when SSR is open"
+    ],
+    [
+      "interface_tomco.kicad_sch",
+      "Role",
+      "SSR eteints hors tension",
+      "SSRs off when unpowered"
+    ],
+    [
+      "interface_tomco.kicad_sch",
+      "Role",
+      "Coupure rapide GATE Tomco",
+      "Fast Tomco GATE cutoff"
+    ],
+    [
+      "interface_tomco.kicad_sch",
+      "Role",
+      "Faisceau interverrouillage Tomco",
+      "Tomco interlock harness"
+    ],
+    [
+      "interface_tomco.kicad_sch",
+      "Role",
+      "Decouplage U27",
+      "Decoupling U27"
+    ],
+    [
+      "interface_tomco.kicad_sch",
+      "Role",
+      "Gate externe absent = arret",
+      "No external GATE signal = stop"
+    ],
+    [
+      "interface_tomco.kicad_sch",
+      "Role",
+      "Entree TTL de securite au repos",
+      "Safety TTL input default low"
+    ],
+    [
+      "interface_tomco.kicad_sch",
+      "Role",
+      "Sortie GATE au repos",
+      "GATE output default low"
+    ],
+    [
+      "interface_tomco.kicad_sch",
+      "Role",
+      "Commande basse des SSR 5 V",
+      "5 V SSR low-side driver"
+    ],
+    [
+      "interface_tomco.kicad_sch",
+      "Role",
+      "Amortissement sortie GATE",
+      "GATE output damping"
+    ],
+    [
+      "interface_tomco.kicad_sch",
+      "Role",
+      "Isolation grille SSR",
+      "SSR gate isolation"
+    ],
+    [
+      "interverrouillage.kicad_sch",
+      "text",
+      "DIAGNOSTIC SECURITE - LOGIQUE 3,3 V",
+      "SAFETY DIAGNOSTICS - 3.3 V LOGIC"
+    ],
+    [
+      "interverrouillage.kicad_sch",
+      "text",
+      "CONFIGURATION ET INTERLOCK",
+      "CONFIGURATION AND INTERLOCK"
+    ],
+    [
+      "interverrouillage.kicad_sch",
+      "text",
+      "5V / ARRET",
+      "5V / STOP"
+    ],
+    [
+      "interverrouillage.kicad_sch",
+      "text",
+      "PORTES NON UTILISEES",
+      "UNUSED GATES"
+    ],
+    [
+      "interverrouillage.kicad_sch",
+      "text",
+      "ALIMENTATIONS DES BOITIERS LOGIQUES",
+      "LOGIC IC POWER SUPPLIES"
+    ],
+    [
+      "interverrouillage.kicad_sch",
+      "text",
+      "VALIDATION / EFFACEMENT",
+      "VALIDATION / CLEAR"
+    ],
+    [
+      "interverrouillage.kicad_sch",
+      "text",
+      "MEMOIRE ET AUTORISATION GATE",
+      "ARMING LATCH AND GATE ENABLE"
+    ],
+    [
+      "interverrouillage.kicad_sch",
+      "text",
+      "ACQUITTEMENT PHYSIQUE",
+      "MANUAL ARMING"
+    ],
+    [
+      "interverrouillage.kicad_sch",
+      "text",
+      "FENETRE 12V",
+      "12V SUPPLY WINDOW"
+    ],
+    [
+      "interverrouillage.kicad_sch",
+      "text",
+      "PRESENCE RF ET REPOS AVANT ARMEMENT",
+      "RF PRESENCE AND IDLE CHECK BEFORE ARMING"
+    ],
+    [
+      "interverrouillage.kicad_sch",
+      "text",
+      "LOGIQUE / REFERENCE",
+      "LOGIC SUPPLY / REFERENCE"
+    ],
+    [
+      "interverrouillage.kicad_sch",
+      "text",
+      "FENETRE 5V",
+      "5V SUPPLY WINDOW"
+    ],
+    [
+      "interverrouillage.kicad_sch",
+      "text",
+      "ARRET D'URGENCE EXTERNE - CANAL 1 (boucle NC : fil coupe = arret)",
+      "EXTERNAL EMERGENCY STOP - CHANNEL 1 (NC loop: broken wire = stop)"
+    ],
+    [
+      "interverrouillage.kicad_sch",
+      "text",
+      "ETIREMENT OV_TRIP : impulsions de quelques ns -> ~1 us avant la logique HC",
+      "OV_TRIP PULSE STRETCHING: few-ns pulses -> ~1 us before HC logic"
+    ],
+    [
+      "interverrouillage.kicad_sch",
+      "Role",
+      "Point de test CLEAR_N",
+      "Test point CLEAR_N"
+    ],
+    [
+      "interverrouillage.kicad_sch",
+      "Value",
+      "STOP / DESARMEMENT",
+      "STOP / DISARM"
+    ],
+    [
+      "interverrouillage.kicad_sch",
+      "Role",
+      "Arret local normalement ouvert",
+      "Normally open local stop"
+    ],
+    [
+      "interverrouillage.kicad_sch",
+      "Value",
+      "ARRET URGENCE CH1",
+      "EMERGENCY STOP CH1"
+    ],
+    [
+      "interverrouillage.kicad_sch",
+      "Role",
+      "Point de test RF_PRESENT",
+      "Test point RF_PRESENT"
+    ],
+    [
+      "interverrouillage.kicad_sch",
+      "Role",
+      "Decouplage local U47",
+      "Local decoupling U47"
+    ],
+    [
+      "interverrouillage.kicad_sch",
+      "Role",
+      "Rappel arret local",
+      "Local stop pull-up"
+    ],
+    [
+      "interverrouillage.kicad_sch",
+      "Role",
+      "Pont surveillance +5V",
+      "+5V monitoring divider"
+    ],
+    [
+      "interverrouillage.kicad_sch",
+      "Role",
+      "Point de test ARMED",
+      "Test point ARMED"
+    ],
+    [
+      "interverrouillage.kicad_sch",
+      "Value",
+      "ACK PHYSIQUE",
+      "MANUAL ARM"
+    ],
+    [
+      "interverrouillage.kicad_sch",
+      "Role",
+      "Diagnostic des autorisations et CLEAR_N",
+      "Enable conditions and CLEAR_N diagnostics"
+    ],
+    [
+      "interverrouillage.kicad_sch",
+      "Role",
+      "Etat par defaut ARMED",
+      "Default state ARMED"
+    ],
+    [
+      "interverrouillage.kicad_sch",
+      "Role",
+      "Decouplage U18",
+      "Decoupling U18"
+    ],
+    [
+      "interverrouillage.kicad_sch",
+      "Role",
+      "Surveillance +5V",
+      "+5V monitoring"
+    ],
+    [
+      "interverrouillage.kicad_sch",
+      "Role",
+      "Decouplage local U45",
+      "Local decoupling U45"
+    ],
+    [
+      "interverrouillage.kicad_sch",
+      "Role",
+      "Decouplage local U46",
+      "Local decoupling U46"
+    ],
+    [
+      "interverrouillage.kicad_sch",
+      "Role",
+      "Decouplage local U44",
+      "Local decoupling U44"
+    ],
+    [
+      "interverrouillage.kicad_sch",
+      "Role",
+      "Pont surveillance +5V",
+      "+5V monitoring divider"
+    ],
+    [
+      "interverrouillage.kicad_sch",
+      "Role",
+      "Pullup reset superviseur",
+      "Supervisor reset pull-up"
+    ],
+    [
+      "interverrouillage.kicad_sch",
+      "Role",
+      "Point de test GND",
+      "Test point GND"
+    ],
+    [
+      "interverrouillage.kicad_sch",
+      "Role",
+      "Etat par defaut CONFIG_VALID",
+      "Default state CONFIG_VALID"
+    ],
+    [
+      "interverrouillage.kicad_sch",
+      "Role",
+      "Filtre sense",
+      "Sense input filter"
+    ],
+    [
+      "interverrouillage.kicad_sch",
+      "Role",
+      "Decouplage local U43",
+      "Local decoupling U43"
+    ],
+    [
+      "interverrouillage.kicad_sch",
+      "Role",
+      "Delai de stabilisation",
+      "Settling delay"
+    ],
+    [
+      "interverrouillage.kicad_sch",
+      "Role",
+      "Decouplage local U53",
+      "Local decoupling U53"
+    ],
+    [
+      "interverrouillage.kicad_sch",
+      "Role",
+      "Decouplage local U58",
+      "Local decoupling U58"
+    ],
+    [
+      "mesures_rms.kicad_sch",
+      "text",
+      "DEUX MESURES RMS - J1 INCIDENT / J2 REFLECHI",
+      "TWO RMS MEASUREMENTS - J1 FORWARD / J2 REFLECTED"
+    ],
+    [
+      "mesures_rms.kicad_sch",
+      "Role",
+      "Point de test Analog2",
+      "Test point Analog2"
+    ],
+    [
+      "mesures_rms.kicad_sch",
+      "Role",
+      "Point de test Analog1",
+      "Test point Analog1"
+    ],
+    [
+      "monitoring_adc.kicad_sch",
+      "text",
+      "ACQUISITION - HUIT VOIES VERS LE STM32",
+      "DATA ACQUISITION - EIGHT CHANNELS TO STM32"
+    ],
+    [
+      "monitoring_adc.kicad_sch",
+      "Role",
+      "Reservoir / lissage ADC CH1",
+      "ADC reservoir / smoothing CH1"
+    ],
+    [
+      "monitoring_adc.kicad_sch",
+      "Role",
+      "Isolation acquisition CH1",
+      "Acquisition isolation CH1"
+    ],
+    [
+      "monitoring_adc.kicad_sch",
+      "Role",
+      "Reference ADC 3.000 V",
+      "3.000 V ADC reference"
+    ],
+    [
+      "monitoring_adc.kicad_sch",
+      "Role",
+      "Reservoir / lissage ADC CH2",
+      "ADC reservoir / smoothing CH2"
+    ],
+    [
+      "monitoring_adc.kicad_sch",
+      "Role",
+      "Isolation acquisition CH3",
+      "Acquisition isolation CH3"
+    ],
+    [
+      "monitoring_adc.kicad_sch",
+      "Role",
+      "Decouplage U29",
+      "Decoupling U29"
+    ],
+    [
+      "monitoring_adc.kicad_sch",
+      "Role",
+      "Decouplage U28 VDD",
+      "Decoupling U28 VDD"
+    ],
+    [
+      "monitoring_adc.kicad_sch",
+      "Role",
+      "Reservoir / lissage ADC CH5",
+      "ADC reservoir / smoothing CH5"
+    ],
+    [
+      "monitoring_adc.kicad_sch",
+      "Role",
+      "Retour bas si buffer hors tension",
+      "Feedback pulled low when buffer is unpowered"
+    ],
+    [
+      "monitoring_adc.kicad_sch",
+      "Role",
+      "Reservoir / lissage ADC CH4",
+      "ADC reservoir / smoothing CH4"
+    ],
+    [
+      "monitoring_adc.kicad_sch",
+      "Role",
+      "Isolation acquisition CH7",
+      "Acquisition isolation CH7"
+    ],
+    [
+      "monitoring_adc.kicad_sch",
+      "Role",
+      "Isolation prise de mesure GATE",
+      "GATE sense input isolation"
+    ],
+    [
+      "monitoring_adc.kicad_sch",
+      "Role",
+      "Decouplage U29",
+      "Decoupling U29"
+    ],
+    [
+      "monitoring_adc.kicad_sch",
+      "Role",
+      "ADC monitoring 8 voies 12 bits SPI 3.3 V",
+      "8-channel 12-bit SPI monitoring ADC, 3.3 V"
+    ],
+    [
+      "monitoring_adc.kicad_sch",
+      "Role",
+      "Buffers acquisition RMS et alimentations",
+      "RMS and supply measurement buffers"
+    ],
+    [
+      "monitoring_adc.kicad_sch",
+      "Role",
+      "Decouplage U28 VDD",
+      "Decoupling U28 VDD"
+    ],
+    [
+      "monitoring_adc.kicad_sch",
+      "Role",
+      "Diviseur rail /2",
+      "Supply divider /2"
+    ],
+    [
+      "monitoring_adc.kicad_sch",
+      "Role",
+      "Retour GATE 5 V vers STM32 3.3 V",
+      "5 V GATE feedback to 3.3 V STM32"
+    ],
+    [
+      "monitoring_adc.kicad_sch",
+      "Role",
+      "Buffers acquisition RMS et alimentations",
+      "RMS and supply measurement buffers"
+    ],
+    [
+      "monitoring_adc.kicad_sch",
+      "Role",
+      "Isolation acquisition CH2",
+      "Acquisition isolation CH2"
+    ],
+    [
+      "monitoring_adc.kicad_sch",
+      "Role",
+      "Decouplage reference U30",
+      "Reference decoupling U30"
+    ],
+    [
+      "monitoring_adc.kicad_sch",
+      "Role",
+      "Retour GATE 5 V vers STM32 3.3 V",
+      "5 V GATE feedback to 3.3 V STM32"
+    ],
+    [
+      "monitoring_adc.kicad_sch",
+      "Role",
+      "Buffers acquisition RMS et alimentations",
+      "RMS and supply measurement buffers"
+    ],
+    [
+      "monitoring_adc.kicad_sch",
+      "Role",
+      "Isolation acquisition CH5",
+      "Acquisition isolation CH5"
+    ],
+    [
+      "monitoring_adc.kicad_sch",
+      "Role",
+      "Diviseur rail /2",
+      "Supply divider /2"
+    ],
+    [
+      "monitoring_adc.kicad_sch",
+      "Role",
+      "Diviseur rail /2",
+      "Supply divider /2"
+    ],
+    [
+      "monitoring_adc.kicad_sch",
+      "Role",
+      "Isolation acquisition CH6",
+      "Acquisition isolation CH6"
+    ],
+    [
+      "monitoring_adc.kicad_sch",
+      "Role",
+      "Buffers acquisition RMS et alimentations",
+      "RMS and supply measurement buffers"
+    ],
+    [
+      "monitoring_adc.kicad_sch",
+      "Role",
+      "Retour bas si buffer hors tension",
+      "Feedback pulled low when buffer is unpowered"
+    ],
+    [
+      "monitoring_adc.kicad_sch",
+      "Role",
+      "Isolation prise de mesure GATE",
+      "GATE sense input isolation"
+    ],
+    [
+      "monitoring_adc.kicad_sch",
+      "Role",
+      "Isolation retour logique",
+      "Logic feedback isolation"
+    ],
+    [
+      "monitoring_adc.kicad_sch",
+      "Role",
+      "Reservoir / lissage ADC CH0",
+      "ADC reservoir / smoothing CH0"
+    ],
+    [
+      "monitoring_adc.kicad_sch",
+      "Role",
+      "Isolation acquisition CH0",
+      "Acquisition isolation CH0"
+    ],
+    [
+      "monitoring_adc.kicad_sch",
+      "Role",
+      "Isolation retour logique",
+      "Logic feedback isolation"
+    ],
+    [
+      "monitoring_adc.kicad_sch",
+      "Role",
+      "Reference ADC reservoir",
+      "ADC reference reservoir"
+    ],
+    [
+      "monitoring_adc.kicad_sch",
+      "Role",
+      "Reservoir / lissage ADC CH3",
+      "ADC reservoir / smoothing CH3"
+    ],
+    [
+      "monitoring_adc.kicad_sch",
+      "Role",
+      "Reservoir / lissage ADC CH6",
+      "ADC reservoir / smoothing CH6"
+    ],
+    [
+      "monitoring_adc.kicad_sch",
+      "Role",
+      "Decouplage U31",
+      "Decoupling U31"
+    ],
+    [
+      "monitoring_adc.kicad_sch",
+      "Role",
+      "Diviseur rail /2",
+      "Supply divider /2"
+    ],
+    [
+      "monitoring_adc.kicad_sch",
+      "Role",
+      "Isolation MISO ADC",
+      "ADC MISO isolation"
+    ],
+    [
+      "monitoring_adc.kicad_sch",
+      "Role",
+      "ADC deselection au demarrage",
+      "ADC deselected at startup"
+    ],
+    [
+      "monitoring_adc.kicad_sch",
+      "Role",
+      "Isolation acquisition CH4",
+      "Acquisition isolation CH4"
+    ],
+    [
+      "monitoring_adc.kicad_sch",
+      "Role",
+      "Reservoir / lissage ADC CH7",
+      "ADC reservoir / smoothing CH7"
+    ],
+    [
+      "support_nucleo.kicad_sch",
+      "text",
+      "CN7/5 VDD et CN7/16 3V3 ne sont PAS relies au 3.3V SAR. CN7/6 E5V recoit le +5V SAR.",
+      "CN7/5 VDD and CN7/16 3V3 are NOT tied to SAR 3.3V. CN7/6 E5V receives SAR +5V."
+    ],
+    [
+      "support_nucleo.kicad_sch",
+      "text",
+      "PCB : entraxe entre centres des supports = 60.96 mm ; lignes exterieures = 63.50 mm. USB oriente vers le haut.",
+      "PCB: socket centre spacing = 60.96 mm; outer rows = 63.50 mm. USB faces upwards."
+    ],
+    [
+      "support_nucleo.kicad_sch",
+      "text",
+      "Configurer JP5 sur E5V (2-3), JP1 retire. Verifier le bilan de courant et la dissipation du 5V avant alimentation.",
+      "Set JP5 to E5V (2-3); remove JP1. Check the 5V current budget and power dissipation before power-up."
+    ],
+    [
+      "support_nucleo.kicad_sch",
+      "text",
+      "Source : ST UM1724, plan mecanique fig.5 et brochage F401RE table 29. Implantation mecanique avant placement/routage.",
+      "Source: ST UM1724, mechanical drawing Fig. 5 and F401RE pinout Table 29. Check mechanical fit before layout."
+    ],
+    [
+      "support_nucleo.kicad_sch",
+      "text",
+      "NUMEROTATION : empreinte femelle KiCad vue PCB. Pad 1 = CNx/2 ; pad 2 = CNx/1, puis paires successives.",
+      "NUMBERING: KiCad female footprint, PCB view. Pad 1 = CNx/2; pad 2 = CNx/1, then successive pairs."
+    ],
+    [
+      "support_nucleo.kicad_sch",
+      "text",
+      "H1 / H2 / H3 : trois fixations M2 isolantes. Hauteur illustree 12 mm, a ajuster aux connecteurs et aux queues de broches.",
+      "H1 / H2 / H3: three insulated M2 mounts. Shown height: 12 mm; adjust for connectors and pin tails."
+    ],
+    [
+      "support_nucleo.kicad_sch",
+      "text",
+      "J14 / J15 : supports femelles traversants 2 x 19, pas 2.54 mm. Carte Nucleo conservee complete avec ST-LINK.",
+      "J14 / J15: through-hole 2 x 19 female sockets, 2.54 mm pitch. Keep the complete Nucleo board with ST-LINK."
+    ],
+    [
+      "support_nucleo.kicad_sch",
+      "text",
+      "NUCLEO-F401RE AU-DESSUS DU PCB - CONNECTEURS ST MORPHO",
+      "NUCLEO-F401RE ABOVE THE PCB - ST MORPHO CONNECTORS"
+    ],
+    [
+      "support_nucleo.kicad_sch",
+      "text",
+      "J5 conserve uniquement comme acces de service DNP. Aucune bibliotheque supplementaire a installer.",
+      "J5 retained as a DNP service header only. No additional library installation required."
+    ],
+    [
+      "support_nucleo.kicad_sch",
+      "Value",
+      "SUPPORT_M2_NYLON",
+      "M2_NYLON_STANDOFF"
+    ],
+    [
+      "support_nucleo.kicad_sch",
+      "Role",
+      "Fixation Nucleo, entretoise isolante diametre externe <=4 mm",
+      "Nucleo mount, insulating standoff outside diameter <=4 mm"
+    ],
+    [
+      "support_nucleo.kicad_sch",
+      "Role",
+      "Support femelle 2x19 pour CN7",
+      "2x19 female socket for CN7"
+    ],
+    [
+      "support_nucleo.kicad_sch",
+      "Value",
+      "SUPPORT_M2_NYLON",
+      "M2_NYLON_STANDOFF"
+    ],
+    [
+      "support_nucleo.kicad_sch",
+      "Role",
+      "Fixation Nucleo, entretoise isolante diametre externe <=4 mm",
+      "Nucleo mount, insulating standoff outside diameter <=4 mm"
+    ],
+    [
+      "support_nucleo.kicad_sch",
+      "Role",
+      "Support femelle 2x19 pour CN10",
+      "2x19 female socket for CN10"
+    ],
+    [
+      "support_nucleo.kicad_sch",
+      "Value",
+      "SUPPORT_M2_NYLON",
+      "M2_NYLON_STANDOFF"
+    ],
+    [
+      "support_nucleo.kicad_sch",
+      "Role",
+      "Fixation Nucleo, entretoise isolante diametre externe <=4 mm",
+      "Nucleo mount, insulating standoff outside diameter <=4 mm"
+    ]
+  ],
+  "unmapped_notes": []
+}

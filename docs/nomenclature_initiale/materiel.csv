@@ -1,0 +1,533 @@
+﻿Functional block,Component,Suggested reference,Hardware constraint
+System design envelope,RF electrical ratings,Provisional design inputs,Frequency range: 200 kHz–2 MHz.
+,,,Nominal impedance: 50 Ω.
+,,,Maximum CW power: 120 W provisional; actual bound TBD.
+,,,Incident voltage at 120 W: 77.46 V RMS / 109.54 V peak.
+,,,Incident current at 120 W: 1.55 A RMS / 2.19 A peak.
+,,,Full-reflection local voltage: up to 219.09 V peak.
+,,,Full-reflection local current: up to 4.38 A peak.
+,,,Transient voltage/current margin: TBD.
+,,,LC/piezo voltage/current envelope: TBD.
+External RF equipment,Waveform generator,To purchase,Output frequency: 200 kHz–2 MHz.
+,,,Adjustable output amplitude.
+,,,Programmable burst duration / cycle count.
+,,,Programmable pulse repetition frequency.
+,,,Programmable duty cycle.
+,,,Maximum output voltage and power: TBD.
+,,,Output impedance compatible with the 50 Ω input chain.
+External RF equipment,RF power amplifier,"Tomco BT00100-AlphaS-CW
+Present",Nominal RF impedance: 50 Ω.
+,,,"Design maximum: 120 W CW, provisional."
+,,,Actual maximum and tolerances: TBD.
+,,,External GATE/INHIBIT electrical levels: confirm from unit.
+,,,Transient mismatch withstand: TBD.
+Safety1 RF,Absorptive RF switch,To select,RF paths: 1.
+,,,Bandwidth: 200 kHz–2 MHz.
+,,,Nominal RF impedance: 50 Ω.
+,,,Input power rating: maximum AWG power + margin.
+,,,Absorptive input termination: 50 Ω in blocked state.
+,,,Unpowered transmission state: OFF.
+,,,ON insertion-loss limit: TBD.
+,,,OFF isolation requirement: TBD.
+,,,Switching-time limit: TBD.
+,,,Distortion limit: TBD.
+,,,Logic voltage / current: compatible with selected driver.
+Safety1 RF,50 Ω termination,Internal to switch or external network,Resistance: 50 Ω.
+,,,RF range: 200 kHz–2 MHz.
+,,,CW dissipation: maximum AWG output + margin.
+,,,Pulse energy rating: AWG transient envelope.
+,,,Resistance tolerance and temperature derating: TBD.
+Safety1 logic,AND gate,To select,"Logic inputs: remote enable, no interlock stop, supply valid, knob valid and arming position valid."
+,,,Logic output: 1.
+,,,Logic levels: compatible with enable buffer.
+,,,Maximum propagation delay: TBD.
+,,,Supply-voltage range: TBD.
+Safety1 logic,Logic buffer / driver,To select,Command channels: 1.
+,,,Output voltage: compatible with switch enable pin.
+,,,Output current: selected switch control load.
+,,,Maximum propagation delay: TBD.
+,,,Unpowered / startup output behavior: inhibit-compatible.
+Safety1 power,Supply supervisor,To select,Undervoltage trip threshold: TBD.
+,,,Threshold tolerance: TBD.
+,,,Hysteresis: TBD.
+,,,Maximum detection delay: TBD.
+,,,Output type / polarity: compatible with enable logic.
+Safety2 trip detection,Burst-power comparator,To select,Analog inputs: 2.
+,,,Input range: detector output and burst-power threshold.
+,,,Offset / hysteresis: trip error budget.
+,,,Maximum propagation delay: shutdown budget.
+Safety1 fault logic,Local fault OR + latch,To select,"Fault inputs: knob validity, arming-position validity and local supply status."
+,,,Asynchronous SET; SET dominates RESET.
+,,,Startup state: inhibited.
+,,,Outputs: local stop and remote fault interface.
+,,,Maximum delay / output drive: shutdown budget.
+Safety1 interlocks,Physical reset + qualification logic,To select,Momentary reset input: 1.
+,,,Input capacity: local faults and required interlocks.
+,,,Fault SET priority over RESET.
+,,,Startup / stuck-reset response: inhibit-compatible.
+Inter-stage diagnostics,Fail-safe fault-link driver / receiver,To select,Diagnostic link channels: 1 minimum.
+,,,Voltage / current / cable-load rating: selected interface.
+,,,Link-loss detection delay: shutdown budget.
+,,,Unpowered output: inhibit-compatible.
+Shared operator controls,BURST POWER LIMIT dual-gang potentiometer,To select,Physical shafts: 1 per knob.
+,,,Electrically separate tracks: 2 per knob.
+,,,Total knobs: 2; total tracks: 4.
+,,,Resistance / taper: threshold-circuit range.
+,,,Track A: Safety1 integrity/arming interlock only; no power threshold.
+,,,Track B: Safety2 power ceiling. Arming position and tolerance: TBD.
+,,,Track voltage / wiper current / dissipation: reference ratings.
+,,,Mechanical life / shaft retention: operating environment.
+Shared operator controls,AVERAGE POWER LIMIT dual-gang potentiometer,To select,Physical shafts: 1 per knob.
+,,,Electrically separate tracks: 2 per knob.
+,,,Total knobs: 2; total tracks: 4.
+,,,Resistance / taper: threshold-circuit range.
+,,,Track A: Safety1 integrity/arming interlock only; no power threshold.
+,,,Track B: Safety2 power ceiling. Arming position and tolerance: TBD.
+,,,Track voltage / wiper current / dissipation: reference ratings.
+,,,Mechanical life / shaft retention: operating environment.
+Safety2 manual thresholds,Local stable voltage reference,To select,Reference domains: 1 local to this stage.
+,,,Voltage / current: two potentiometer tracks and guards.
+,,,Accuracy / noise / drift: power-limit error budget.
+Safety2 manual thresholds,Burst threshold circuit + track guard,To select,Potentiometer measurement channels: 1.
+,,,Fixed absolute ceiling independent of knob position.
+,,,Input / output range: local power calibration.
+,,,Offset / gain / drift: power-limit error budget.
+,,,Open-wiper / wire detection capability required.
+,,,Fault response time / output drive: shutdown budget.
+Safety2 manual thresholds,Average threshold circuit + track guard,To select,Potentiometer measurement channels: 1.
+,,,Fixed absolute ceiling independent of knob position.
+,,,Input / output range: local power calibration.
+,,,Offset / gain / drift: power-limit error budget.
+,,,Open-wiper / wire detection capability required.
+,,,Fault response time / output drive: shutdown budget.
+Safety2 RF sensing,Integrated V/I directional sensing,Voltage sampler + current transformer + RF sum/difference network; to design,Main RF line: 1; reconstructed RF outputs: forward and reverse.
+,,,RF bandwidth: 200 kHz–2 MHz.
+,,,Nominal reference impedance: 50 Ω.
+,,,"CW power target: ≥ 150 W, subject to thermal qualification."
+,,,Coupling target: −30 to −40 dB.
+,,,Directivity target: ≥ 25 dB.
+,,,Insertion-loss target: < 0.2 dB.
+,,,Mismatch voltage/current rating: design envelope + margin.
+,,,"V/I gain and phase matching, core saturation and thermal drift: to qualify."
+Safety2 measurement CH1,Forward RF attenuator,To select,Attenuator channels: 1.
+,,,RF impedance: 50 Ω.
+,,,RF bandwidth: 200 kHz–2 MHz.
+,,,Attenuation: TBD from detector input range.
+,,,Attenuation tolerance target: ±0.2 dB.
+,,,CW/pulse rating: coupled-port envelope + margin.
+Safety2 measurement CH1,Forward RF power detector,To select,Detector channels: 1.
+,,,Input bandwidth: 200 kHz–2 MHz.
+,,,Input power range: TBD.
+,,,Output transfer function: calibrated power scale.
+,,,Response time: TBD for minimum burst duration.
+,,,Saturation-recovery limit: TBD.
+,,,Noise / offset / temperature-drift budget: TBD.
+Safety2 measurement CH2,Reverse RF attenuator,To select,Attenuator channels: 1.
+,,,RF impedance: 50 Ω.
+,,,RF bandwidth: 200 kHz–2 MHz.
+,,,Attenuation: TBD from detector input range.
+,,,Attenuation tolerance target: ±0.2 dB.
+,,,CW/pulse rating: coupled-port envelope + margin.
+Safety2 measurement CH2,Reverse RF power detector,To select,Detector channels: 1.
+,,,Input bandwidth: 200 kHz–2 MHz.
+,,,Input power range: TBD.
+,,,Output transfer function: calibrated power scale.
+,,,Response time: TBD for minimum burst duration.
+,,,Saturation-recovery limit: TBD.
+,,,Noise / offset / temperature-drift budget: TBD.
+Safety2 measurement CH3,Amplifier-side RF voltage divider,Compensated resistive/capacitive divider,RF bandwidth: 200 kHz–2 MHz.
+,,,Input-impedance target: > 5 kΩ over band.
+,,,Peak-voltage rating: ≥ design envelope + margin.
+,,,Division ratio: TBD from detector range.
+,,,Ratio tolerance / phase-error limits: TBD.
+,,,Resistor/capacitor voltage and dissipation ratings: TBD.
+Safety2 measurement CH3,Amplifier-side input protection / buffer,To select,Analog channels: 1.
+,,,Bandwidth: compatible with RF sample / detector.
+,,,Input-voltage limits: divider output envelope.
+,,,Clamp level: below detector maximum rating.
+,,,Input capacitance: within divider loading budget.
+,,,Recovery time after overload: TBD.
+Safety2 measurement CH4,Output-side RF voltage divider,Compensated resistive/capacitive divider,RF bandwidth: 200 kHz–2 MHz.
+,,,Input-impedance target: > 5 kΩ over band.
+,,,Peak-voltage rating: ≥ design envelope + margin.
+,,,Division ratio: TBD from detector range.
+,,,Ratio tolerance / phase-error limits: TBD.
+,,,Resistor/capacitor voltage and dissipation ratings: TBD.
+Safety2 measurement CH4,Output-side input protection / buffer,To select,Analog channels: 1.
+,,,Bandwidth: compatible with RF sample / detector.
+,,,Input-voltage limits: divider output envelope.
+,,,Clamp level: below detector maximum rating.
+,,,Input capacitance: within divider loading budget.
+,,,Recovery time after overload: TBD.
+Safety2 measurement CH3,Peak detector,To select,Detector channels: 1.
+,,,Input-frequency range: 200 kHz–2 MHz.
+,,,Peak polarity coverage: as defined by voltage metric.
+,,,Acquisition time: TBD.
+,,,Droop / peak-error limits: TBD.
+,,,Input/output voltage ranges: TBD.
+Safety2 measurement CH4,Envelope detector,To select,Detector channels: 1.
+,,,Input-frequency range: 200 kHz–2 MHz.
+,,,Sensitivity: required residual-RF threshold.
+,,,Noise floor: below residual-RF threshold.
+,,,Attack / decay time limits: TBD.
+,,,Input/output voltage ranges: TBD.
+Safety2 RF switching,Bidirectional power switch PS1,"Renesas TP65B110HRU
+Candidate; RF qualification pending",RF conduction and blocking: both polarities.
+,,,Gate-control channels: 2 for proposed dual-gate device.
+,,,Unpowered state: normally OFF.
+,,,Application frequency: 200 kHz–2 MHz; RF qualification pending.
+,,,Required voltage withstand: local worst case + transients + margin.
+,,,Required current/energy rating: branch worst case + margin.
+,,,Continuous power application: 120 W provisional; verify losses.
+,,,ON loss / OFF leakage / distortion limits: TBD.
+,,,Switching-time requirement: allocated system timing budget.
+,,,Candidate blocking rating: 650 V in both directions.
+,,,Candidate total ON resistance: 110 mΩ typical at specified 25 °C conditions.
+,,,Candidate gate ON voltage: 9 V recommended.
+Safety2 RF switching,Bidirectional power switch PS2,"Renesas TP65B110HRU
+Candidate; RF qualification pending",RF conduction and blocking: both polarities.
+,,,Gate-control channels: 2 for proposed dual-gate device.
+,,,Unpowered state: normally OFF.
+,,,Application frequency: 200 kHz–2 MHz; RF qualification pending.
+,,,Required voltage withstand: local worst case + transients + margin.
+,,,Required current/energy rating: branch worst case + margin.
+,,,Continuous power application: 120 W provisional; verify losses.
+,,,ON loss / OFF leakage / distortion limits: TBD.
+,,,Switching-time requirement: allocated system timing budget.
+,,,Candidate blocking rating: 650 V in both directions.
+,,,Candidate total ON resistance: 110 mΩ typical at specified 25 °C conditions.
+,,,Candidate gate ON voltage: 9 V recommended.
+Safety2 RF switching,Bidirectional power switch DA,"Renesas TP65B110HRU
+Candidate; RF qualification pending",RF conduction and blocking: both polarities.
+,,,Gate-control channels: 2 for proposed dual-gate device.
+,,,Unpowered state: normally OFF.
+,,,Application frequency: 200 kHz–2 MHz; RF qualification pending.
+,,,Required voltage withstand: local worst case + transients + margin.
+,,,Required current/energy rating: branch worst case + margin.
+,,,Continuous power application: 120 W provisional; verify losses.
+,,,ON loss / OFF leakage / distortion limits: TBD.
+,,,Switching-time requirement: allocated system timing budget.
+,,,Candidate blocking rating: 650 V in both directions.
+,,,Candidate total ON resistance: 110 mΩ typical at specified 25 °C conditions.
+,,,Candidate gate ON voltage: 9 V recommended.
+Safety2 RF switching,Bidirectional power switch DB,"Renesas TP65B110HRU
+Candidate; RF qualification pending",RF conduction and blocking: both polarities.
+,,,Gate-control channels: 2 for proposed dual-gate device.
+,,,Unpowered state: normally OFF.
+,,,Application frequency: 200 kHz–2 MHz; RF qualification pending.
+,,,Required voltage withstand: local worst case + transients + margin.
+,,,Required current/energy rating: branch worst case + margin.
+,,,Continuous power application: 120 W provisional; verify losses.
+,,,ON loss / OFF leakage / distortion limits: TBD.
+,,,Switching-time requirement: allocated system timing budget.
+,,,Candidate blocking rating: 650 V in both directions.
+,,,Candidate total ON resistance: 110 mΩ typical at specified 25 °C conditions.
+,,,Candidate gate ON voltage: 9 V recommended.
+Safety2 loads,Resistor load A,50 Ω RF load to select,RF impedance: 50 Ω over 200 kHz–2 MHz.
+,,,"CW rating: above confirmed amplifier maximum, after derating."
+,,,Provisional source power: 120 W CW.
+,,,Peak voltage/current rating: switching envelope + margin.
+,,,Impedance / VSWR limit: TBD.
+,,,Maximum operating temperature: TBD.
+Safety2 loads,Load A heatsink / cooling,To select,Heat removal: full load dissipation at worst ambient.
+,,,Thermal resistance: TBD from allowed load temperature.
+,,,Ambient-temperature range: TBD.
+,,,Airflow / fan ratings: TBD if forced cooling is needed.
+Safety2 loads,Damping resistor load B,To select,Resistance: TBD from LC/cable/piezo model; not assumed 50 Ω.
+,,,Peak voltage/current rating: stored-energy discharge envelope.
+,,,Pulse energy rating: worst-case stored energy + margin.
+,,,Repetition / average dissipation rating: worst fault rate.
+,,,Parasitic inductance/capacitance limits: TBD.
+,,,Temperature rating: TBD.
+Safety2 transients,Voltage clamps,To select,Clamp voltage: below protected-device maximum.
+,,,Pulse energy/current rating: interrupted-energy envelope.
+,,,Repetitive pulse capability: worst fault rate.
+,,,Parasitic capacitance: within RF loading / isolation budget.
+Safety2 transients,RC snubber components,To select,Resistance and capacitance: TBD from transient model.
+,,,Capacitor voltage rating: clamped transient + margin.
+,,,Resistor pulse-energy / average-power ratings: TBD.
+,,,RF parasitic / temperature limits: TBD.
+Safety2 gate drive,PS1 isolated gate driver — CH1 / CH2,"TI UCC21520 or compatible driver
+Candidate",Driver channels: 2.
+,,,Floating supply domains: 2 for proposed architecture.
+,,,Gate-voltage range: selected transistor requirements.
+,,,UVLO thresholds: compatible with allowed gate rail.
+,,,Peak source/sink current: required gate-charge slew rate.
+,,,Maximum delay and channel skew: system timing allocation.
+,,,Isolation voltage / inter-channel isolation: local switching envelope.
+,,,CMTI: above expected source-node dv/dt.
+,,,Isolation capacitance: within RF leakage budget.
+,,,Patient-switch driver: hardware disable input required.
+,,,Candidate propagation delay: 33 ns typical; not a system guarantee.
+Safety2 gate drive,PS2 isolated gate driver — CH1 / CH2,"TI UCC21520 or compatible driver
+Candidate",Driver channels: 2.
+,,,Floating supply domains: 2 for proposed architecture.
+,,,Gate-voltage range: selected transistor requirements.
+,,,UVLO thresholds: compatible with allowed gate rail.
+,,,Peak source/sink current: required gate-charge slew rate.
+,,,Maximum delay and channel skew: system timing allocation.
+,,,Isolation voltage / inter-channel isolation: local switching envelope.
+,,,CMTI: above expected source-node dv/dt.
+,,,Isolation capacitance: within RF leakage budget.
+,,,Patient-switch driver: hardware disable input required.
+,,,Candidate propagation delay: 33 ns typical; not a system guarantee.
+Safety2 gate drive,DA isolated gate driver — CH1 / CH2,"TI UCC21520 or compatible driver
+Candidate",Driver channels: 2.
+,,,Floating supply domains: 2 for proposed architecture.
+,,,Gate-voltage range: selected transistor requirements.
+,,,UVLO thresholds: compatible with allowed gate rail.
+,,,Peak source/sink current: required gate-charge slew rate.
+,,,Maximum delay and channel skew: system timing allocation.
+,,,Isolation voltage / inter-channel isolation: local switching envelope.
+,,,CMTI: above expected source-node dv/dt.
+,,,Isolation capacitance: within RF leakage budget.
+,,,Patient-switch driver: hardware disable input required.
+,,,Candidate propagation delay: 33 ns typical; not a system guarantee.
+Safety2 gate drive,DB isolated gate driver — CH1 / CH2,"TI UCC21520 or compatible driver
+Candidate",Driver channels: 2.
+,,,Floating supply domains: 2 for proposed architecture.
+,,,Gate-voltage range: selected transistor requirements.
+,,,UVLO thresholds: compatible with allowed gate rail.
+,,,Peak source/sink current: required gate-charge slew rate.
+,,,Maximum delay and channel skew: system timing allocation.
+,,,Isolation voltage / inter-channel isolation: local switching envelope.
+,,,CMTI: above expected source-node dv/dt.
+,,,Isolation capacitance: within RF leakage budget.
+,,,Patient-switch driver: hardware disable input required.
+,,,Candidate propagation delay: 33 ns typical; not a system guarantee.
+Safety2 gate drive,Gate resistors / pull-downs,To select,Gate networks: 8 for the proposed four dual-gate switches.
+,,,Gate resistance / pull-down resistance: TBD.
+,,,Pulse power / voltage ratings: gate-drive envelope.
+,,,Default gate bias: OFF-compatible.
+Safety2 gate drive,Gate-voltage clamps,To select,Protected gate/source pairs: 8.
+,,,Clamp level: below gate absolute maximum.
+,,,Pulse rating / parasitic capacitance: gate-drive envelope.
+Safety2 trip detection,Reflection scaling circuit,To select,Analog measurement inputs: 2.
+,,,Transfer scale: calibrated forward/reverse power.
+,,,Ratio setting α: TBD.
+,,,Gain/offset/drift budget: TBD.
+,,,Bandwidth / settling time: trip timing budget.
+Safety2 trip detection,Reflection comparators,To select,Required functions: ratio and absolute reverse-power limit.
+,,,Input common-mode range: detector/scaling output range.
+,,,Input offset / hysteresis: allocated threshold-error budget.
+,,,Maximum propagation delay: trip timing allocation.
+,,,Output logic type / voltage: compatible with fault logic.
+Safety2 trip detection,Peak-voltage comparator,To select,Analog inputs: 2.
+,,,"Propagation target: < 20 ns, to qualify."
+,,,Input common-mode range: peak and threshold voltages.
+,,,Offset / hysteresis: threshold-error budget.
+,,,Output logic levels: fault-logic compatible.
+Safety2 trip detection,Average-power filter / integrator,To select,Analog measurement channels: 1.
+,,,"Averaging window: protocol-defined, TBD."
+,,,Dynamic range: forward detector output.
+,,,Offset / gain / saturation-recovery limits: TBD.
+Safety2 trip detection,Average-power comparator,To select,Analog inputs: 2.
+,,,Input range: averaged level and power threshold.
+,,,Offset / hysteresis: threshold-error budget.
+,,,Output type: fault-logic compatible.
+,,,Maximum propagation delay: TBD.
+Safety2 trip detection,RF-presence comparator,To select,Analog inputs: 2.
+,,,Input range: forward level and RF-on threshold.
+,,,Threshold accuracy / hysteresis: noise and minimum-RF budget.
+,,,Response time: minimum-burst timing budget.
+,,,Output logic levels: timing-controller compatible.
+Safety2 timing,Hardware burst timer,To select,Timing channels: 1.
+,,,"Maximum RF-on interval: protocol-defined, TBD."
+,,,Timing resolution / accuracy: TBD.
+,,,Trigger input: compatible with RF_PRESENT logic.
+,,,Fault output: fault-logic compatible.
+Safety2 timing,Sliding-window duty controller,To select,RF-on measurement channels: 1.
+,,,Sliding-window capacity: required window length.
+,,,"Window duration: protocol-defined, TBD."
+,,,"Duty limit: protocol-defined, TBD."
+,,,Counter resolution / memory depth: window accuracy budget.
+,,,Clock frequency / stability: timing accuracy budget.
+Safety2 timing,Clock source,To select,Clock frequency: timing resolution requirement.
+,,,Frequency tolerance / drift: timing-error budget.
+,,,Startup time / supply range: TBD.
+Safety2 timing,Independent watchdog,To select,Timeout range / accuracy: controller fault-detection budget.
+,,,Independent time base required.
+,,,Startup / unpowered output: inhibit-compatible.
+,,,Output logic levels: fault-logic compatible.
+Safety2 fault logic,Multi-input OR gate / logic network,To select,Logical fault inputs: at least 11 groups currently shown.
+,,,Output fan-out: both latch SET inputs.
+,,,Logic supply / input levels: detector-output compatible.
+,,,Maximum propagation delay: trip timing budget.
+,,,Defined startup / unpowered behavior required.
+Safety2 fault logic,Fault latch 1,To select,Asynchronous fault SET required.
+,,,SET priority over RESET required.
+,,,Power-up output: stopped / inhibited.
+,,,Output drive / fan-out: driver-disable and controller inputs.
+,,,Maximum propagation delay: trip timing budget.
+Safety2 fault logic,Fault latch 2,To select,Asynchronous fault SET required.
+,,,SET priority over RESET required.
+,,,Power-up output: stopped / inhibited.
+,,,Output drive / fan-out: driver-disable and controller inputs.
+,,,Maximum propagation delay: trip timing budget.
+Safety2 control,Hardware transfer controller,To select,Switch-command outputs: 4 separate channels.
+,,,Timing resolution / maximum jitter: transition budget.
+,,,Hardware stop inputs: at least 2.
+,,,I/O voltage levels: latch and driver compatible.
+,,,Defined reset / unpowered output states required.
+Safety2 control,RF-enable logic / output buffer,To select,Logical input count: 3.
+,,,Command output channels: 1.
+,,,Voltage / current rating: Safety1 enable interface.
+,,,Maximum propagation delay: allocated shutdown budget.
+Safety2 control,Amplifier-inhibit line driver,To select,Output channels: 1.
+,,,Voltage / polarity / current: exact amplifier interface.
+,,,Cable-load drive rating: actual connection.
+,,,Maximum propagation delay: TBD.
+Safety2 interlocks,E-stop button,Normally closed physical contact,Contact type: NC.
+,,,Contact voltage/current rating: monitored-loop supply.
+,,,Mechanical durability / actuation requirements: TBD.
+,,,Cable / connector contact ratings: loop envelope.
+Safety2 interlocks,E-stop loop monitor,To select,Loop channels: 1 minimum; diagnostic coverage TBD.
+,,,Loop voltage / current: contact ratings.
+,,,Open-circuit detection delay: E-stop timing budget.
+,,,Short-circuit diagnostic capability: required risk coverage.
+Safety2 interlocks,Manual reset button,Local normally open pushbutton,Contact type: momentary NO.
+,,,Contact voltage/current rating: reset-input circuit.
+,,,Debounce / mechanical-life ratings: TBD.
+Safety2 interlocks,Reset qualification logic,To select,Input capacity: reset request plus required interlocks.
+,,,Output channels: both latch resets.
+,,,Logic levels / power-up behavior: fault-logic compatible.
+Safety2 interlocks,Residual-RF comparator / timeout,To select,RF-level measurement inputs: 1.
+,,,Threshold accuracy: residual-RF detection budget.
+,,,Timeout range / resolution: RF-off acceptance budget.
+,,,Output logic levels: fault-logic compatible.
+Safety2 thermal,Temperature sensors,To select,Sensor channels required: at least 2; final count TBD.
+,,,Additional sensor count: thermal-model dependent.
+,,,Temperature range / accuracy: component thermal limits.
+,,,Sensor fault-detection compatibility required.
+Safety2 thermal,Temperature comparators,To select,One comparator channel per hardware thermal trip.
+,,,Threshold accuracy / hysteresis: thermal-error budget.
+,,,Input range: selected sensors.
+,,,Fault output type: fault-logic compatible.
+Safety2 supervision,Microcontroller,STM32G4 family or equivalent candidate,"Interfaces: DAC bus, ADC readings, status I/O, isolated PC link."
+,,,Analog input count: complete measurement / readback plan.
+,,,Processing / memory capacity: required supervision workload.
+,,,Independent watchdog interface required.
+,,,Logic voltage / operating-temperature range: TBD.
+Safety2 supervision,Digital isolator — RX,ISO77xx / ADuM family or equivalent candidate,Data channels: 1 minimum for this direction.
+,,,Data rate / propagation delay: serial-link requirements.
+,,,Isolation rating: actual protection boundary.
+,,,Input/output supply ranges: PC-side and control-side logic.
+,,,Default output state: defined for supply loss.
+Safety2 supervision,Digital isolator — TX,ISO77xx / ADuM family or equivalent candidate,Data channels: 1 minimum for this direction.
+,,,Data rate / propagation delay: serial-link requirements.
+,,,Isolation rating: actual protection boundary.
+,,,Input/output supply ranges: PC-side and control-side logic.
+,,,Default output state: defined for supply loss.
+Safety2 thresholds,DAC channel 1,To select,DAC outputs required in total: 3.
+,,,Resolution target: ≥ 12 bits.
+,,,16 bits if required by threshold-error budget.
+,,,Output range / drive: comparator and readback load.
+,,,Offset / gain / INL / noise / drift limits: TBD.
+,,,Reference input: stable selected voltage.
+,,,Startup output state: inhibit-compatible.
+Safety2 thresholds,Hardware threshold limiter CH1,To select,Threshold inputs: manual ceiling + PC setting + fixed ceiling.
+,,,Independent absolute threshold ceiling: TBD.
+,,,Input/output voltage range: DAC and comparator.
+,,,Tolerance / drift: threshold-error budget.
+,,,Open/short failure behavior: required fault coverage.
+Safety2 readback,ADC readback channel 1,MCU ADC or external ADC,Readback channels required in total: 3.
+,,,Resolution target: ≥ 12 bits.
+,,,Input range: bounded DAC threshold.
+,,,Input accuracy / acquisition time: readback-error budget.
+,,,Input impedance / protection ratings: selected source.
+Safety2 thresholds,DAC channel 2,To select,DAC outputs required in total: 3.
+,,,Resolution target: ≥ 12 bits.
+,,,16 bits if required by threshold-error budget.
+,,,Output range / drive: comparator and readback load.
+,,,Offset / gain / INL / noise / drift limits: TBD.
+,,,Reference input: stable selected voltage.
+,,,Startup output state: inhibit-compatible.
+Safety2 thresholds,Hardware threshold limiter CH2,To select,Threshold inputs: manual ceiling + PC setting + fixed ceiling.
+,,,Independent absolute threshold ceiling: TBD.
+,,,Input/output voltage range: DAC and comparator.
+,,,Tolerance / drift: threshold-error budget.
+,,,Open/short failure behavior: required fault coverage.
+Safety2 readback,ADC readback channel 2,MCU ADC or external ADC,Readback channels required in total: 3.
+,,,Resolution target: ≥ 12 bits.
+,,,Input range: bounded DAC threshold.
+,,,Input accuracy / acquisition time: readback-error budget.
+,,,Input impedance / protection ratings: selected source.
+Safety2 thresholds,DAC channel 3,To select,DAC outputs required in total: 3.
+,,,Resolution target: ≥ 12 bits.
+,,,16 bits if required by threshold-error budget.
+,,,Output range / drive: comparator and readback load.
+,,,Offset / gain / INL / noise / drift limits: TBD.
+,,,Reference input: stable selected voltage.
+,,,Startup output state: inhibit-compatible.
+Safety2 thresholds,Hardware threshold limiter CH3,To select,Threshold inputs: 1 PC setting + fixed ceiling.
+,,,Independent absolute threshold ceiling: TBD.
+,,,Input/output voltage range: DAC and comparator.
+,,,Tolerance / drift: threshold-error budget.
+,,,Open/short failure behavior: required fault coverage.
+Safety2 readback,ADC readback channel 3,MCU ADC or external ADC,Readback channels required in total: 3.
+,,,Resolution target: ≥ 12 bits.
+,,,Input range: bounded DAC threshold.
+,,,Input accuracy / acquisition time: readback-error budget.
+,,,Input impedance / protection ratings: selected source.
+Safety2 thresholds,Stable voltage reference,To select,Reference voltage: selected DAC requirements.
+,,,Initial drift target: < 5 ppm/°C.
+,,,Initial accuracy / noise: threshold-error budget.
+,,,Output current / capacitive-load stability: all three DAC channels.
+Safety2 telemetry,Additional ADC channels,MCU ADC or external ADC,At least 4 analog levels plus temperatures / rails.
+,,,Input count: complete pinout and monitoring plan.
+,,,Input ranges / protection: each sensor output.
+,,,Sampling rate / resolution: telemetry requirements.
+Power,Isolated AC/DC supply,Traco TPP / Recom Medical family or equivalent candidate,Output rails and total power: actual power budget.
+,,,Historical rails +5 V / −5 V / +12 V: confirm need.
+,,,Isolation / leakage rating: actual application protection plan.
+,,,2 MOPP module rating: if required by protection plan.
+,,,Ripple / regulation / transient limits: analog and driver budgets.
+,,,Ambient-temperature derating / EMC ratings: actual enclosure.
+Power,Floating gate-driver DC/DC supplies,To select,Floating domains: 8 for proposed dual-gate topology.
+,,,Output voltage: transistor and driver UVLO compatibility.
+,,,Output power: gate charge plus driver consumption.
+,,,Domain isolation: repeated source-node voltage envelope.
+,,,Isolation capacitance / ripple: RF leakage and gate budgets.
+,,,Startup / shutdown / load regulation ratings: TBD.
+Power,Rail supervisors / UVLO monitors,To select,Channel count: all critical monitored rails.
+,,,Thresholds / hysteresis / accuracy: rail operating windows.
+,,,Detection delay: loss-of-power response budget.
+,,,Fault output levels: stop logic compatible.
+Power,Hold-up energy storage / fallback,To select,Stored energy: required controller/driver hold-up duration.
+,,,Voltage / current ratings: supported power rails.
+,,,ESR / capacitance / discharge limits: hold-up budget.
+,,,Lifetime / ambient-temperature ratings: availability target.
+External RF equipment,LC matching components,To select,Nominal input impedance: 50 Ω.
+,,,L and C values: measured cable/piezo impedance.
+,,,Component voltage/current ratings: resonant worst case.
+,,,Inductor saturation / loss / temperature limits: TBD.
+,,,Capacitor ESR / loss / ripple ratings: TBD.
+,,,Component parasitics / self-resonance: selected operating band.
+External RF equipment,RF cables / connectors,To select,Nominal line impedance: 50 Ω where applicable.
+,,,Voltage/current rating: RF design envelope + margin.
+,,,Frequency range: 200 kHz–2 MHz.
+,,,Cable attenuation / shielding / connector ratings: TBD.
+,,,Length / bend / mechanical-life limits: actual setup.
+Mechanical,Enclosure,To select,"Size: PCB, cooling, connectors and isolation spacing."
+,,,Thermal dissipation: complete equipment power budget.
+,,,Shielding / grounding provisions: EMC requirements.
+,,,Material / ingress / mechanical ratings: use environment.
+External RF equipment,Ultrasound transducer,"BrainSonix single-element
+Present; exact model to confirm",Reported focal distance: 35 mm; confirm model.
+,,,Operating frequency / impedance: measured or manufacturer specified.
+,,,Permitted voltage / power / temperature: manufacturer limits.
+,,,Resonant Q / stored energy / ring-down: measured setup.
+Optional backup,Mechanical RF relay,Deferred option; not the fast-trip element,CW rating: above confirmed amplifier maximum.
+,,,Voltage/current rating: installed RF envelope.
+,,,Bandwidth / insertion loss / OFF isolation: application targets.
+,,,Contact topology / default state: selected backup architecture.
+,,,Switching time / hot-switch capability: qualified conditions.
+Safety1 interlocks,Knob integrity and arming-position monitor,To select,"Inputs: potentiometer track(s), local reference and return."
+,,,Outputs: KNOB_VALID and ARM_POSITION_OK.
+,,,Required position / acceptance window / hysteresis / applicable knob(s): TBD.
+,,,"Open wiring, invalid signal or invalid position must prevent RF enable."
+,,,No RF measurement or output-power calibration in this block.
+,,,Loss of permit requires qualified rearming; no automatic RF restart.
+Safety1 interlocks,Interlock voltage reference,To select,Reference for track-integrity and position checks only.
+,,,Accuracy and drift: selected arming-position acceptance window.
+,,,Reference failure response: inhibit-compatible.

@@ -1,0 +1,152 @@
+[
+  {
+    "name": "nominal",
+    "completed": true,
+    "simulated_until_s": 0.7,
+    "armed_before_V": 3.2920844554901123,
+    "armed_end_V": 3.2920844554901123,
+    "TXgateOut_end_V": 4.966127872467041,
+    "first_disarm_s": null,
+    "behavior": "CONFORME_AU_SCENARIO"
+  },
+  {
+    "name": "watchdog_stuck",
+    "completed": true,
+    "simulated_until_s": 0.7,
+    "armed_before_V": 3.2920844554901123,
+    "armed_end_V": 0.0,
+    "TXgateOut_end_V": 0.0,
+    "first_disarm_s": 0.5290001811707037,
+    "behavior": "CONFORME_AU_SCENARIO"
+  },
+  {
+    "name": "watchdog_fast",
+    "completed": true,
+    "simulated_until_s": 0.7,
+    "armed_before_V": 3.2920844554901123,
+    "armed_end_V": 0.0,
+    "TXgateOut_end_V": 0.0,
+    "first_disarm_s": 0.5207500222086087,
+    "behavior": "CONFORME_AU_SCENARIO"
+  },
+  {
+    "name": "negative_loss",
+    "completed": true,
+    "simulated_until_s": 0.7,
+    "armed_before_V": 3.2920844554901123,
+    "armed_end_V": 0.0,
+    "TXgateOut_end_V": 0.0,
+    "first_disarm_s": 0.5200212327867246,
+    "behavior": "CONFORME_AU_SCENARIO"
+  },
+  {
+    "name": "estop",
+    "completed": true,
+    "simulated_until_s": 0.7,
+    "armed_before_V": 3.2920844554901123,
+    "armed_end_V": 0.0,
+    "TXgateOut_end_V": 0.0,
+    "first_disarm_s": 0.520000070598433,
+    "behavior": "CONFORME_AU_SCENARIO"
+  },
+  {
+    "name": "cal_open",
+    "completed": true,
+    "simulated_until_s": 0.7,
+    "armed_before_V": 3.2920844554901123,
+    "armed_end_V": 0.0,
+    "TXgateOut_end_V": 0.0,
+    "first_disarm_s": 0.5200005895393726,
+    "behavior": "CONFORME_AU_SCENARIO"
+  },
+  {
+    "name": "supply_uv",
+    "completed": true,
+    "simulated_until_s": 0.7,
+    "armed_before_V": 3.2920844554901123,
+    "armed_end_V": 0.0,
+    "TXgateOut_end_V": 0.0,
+    "first_disarm_s": 0.5200185854622629,
+    "behavior": "CONFORME_AU_SCENARIO"
+  },
+  {
+    "name": "mean_cw",
+    "completed": true,
+    "simulated_until_s": 25.0,
+    "armed_before_V": 3.2920844554901123,
+    "armed_end_V": 0.0,
+    "TXgateOut_end_V": 0.0,
+    "first_disarm_s": 7.955014385043913,
+    "behavior": "CONFORME_AU_SCENARIO"
+  },
+  {
+    "name": "duty_1pct",
+    "completed": true,
+    "simulated_until_s": 10.0,
+    "armed_before_V": 3.2920844554901123,
+    "armed_end_V": 3.2920844554901123,
+    "TXgateOut_end_V": 4.966127872467041,
+    "first_disarm_s": null,
+    "behavior": "CONFORME_AU_SCENARIO"
+  },
+  {
+    "name": "mean_cap_short",
+    "completed": true,
+    "simulated_until_s": 25.0,
+    "armed_before_V": 3.2920844554901123,
+    "armed_end_V": 3.2920844554901123,
+    "TXgateOut_end_V": 4.966127872467041,
+    "first_disarm_s": null,
+    "behavior": "DEFAUT_NON_COUVERT"
+  },
+  {
+    "name": "detector_stuck",
+    "completed": true,
+    "simulated_until_s": 12.0,
+    "armed_before_V": 3.2920844554901123,
+    "armed_end_V": 3.2920844554901123,
+    "TXgateOut_end_V": 4.966127872467041,
+    "first_disarm_s": null,
+    "behavior": "DEFAUT_NON_COUVERT"
+  },
+  {
+    "name": "rf_j1",
+    "completed": true,
+    "simulated_until_s": 0.50006,
+    "armed_before_V": 3.2920844554901123,
+    "armed_end_V": -0.0,
+    "TXgateOut_end_V": -0.0,
+    "first_disarm_s": 0.5000000480711739,
+    "behavior": "CONFORME_AU_SCENARIO"
+  },
+  {
+    "name": "rf_j2",
+    "completed": true,
+    "simulated_until_s": 0.50006,
+    "armed_before_V": 3.2920844554901123,
+    "armed_end_V": 0.0,
+    "TXgateOut_end_V": -0.0,
+    "first_disarm_s": 0.5000000480422058,
+    "behavior": "CONFORME_AU_SCENARIO"
+  },
+  {
+    "name": "rf_below",
+    "completed": true,
+    "simulated_until_s": 0.50006,
+    "armed_before_V": 3.2920844554901123,
+    "armed_end_V": 3.2920844554901123,
+    "TXgateOut_end_V": 4.966127872467041,
+    "first_disarm_s": null,
+    "behavior": "CONFORME_AU_SCENARIO"
+  },
+  {
+    "name": "rf_j1_200k",
+    "completed": true,
+    "simulated_until_s": 0.50006,
+    "armed_before_V": 3.2920844554901123,
+    "armed_end_V": -0.0,
+    "TXgateOut_end_V": -0.0,
+    "first_disarm_s": 0.5000000480711739,
+    "behavior": "CONFORME_AU_SCENARIO"
+  }
+]

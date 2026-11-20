@@ -1,0 +1,58 @@
+{
+ "power": [
+  {
+   "rampe_ms": 0.2,
+   "dac_v": 0.0,
+   "sortie_haute_max": 2.549566361396896,
+   "sortie_basse_max": 4.995316069988366,
+   "etat_final_a": 9.191381132973721e-10,
+   "etat_final_b": 9.191281986898447e-10,
+   "declenche_apres_rampe": true
+  },
+  {
+   "rampe_ms": 0.2,
+   "dac_v": 1.25,
+   "sortie_haute_max": 2.708539797732058e-05,
+   "sortie_basse_max": 4.995316200053304,
+   "etat_final_a": 9.19138070889899e-10,
+   "etat_final_b": 8.689514599234648e-10,
+   "declenche_apres_rampe": true
+  },
+  {
+   "rampe_ms": 1.0,
+   "dac_v": 0.0,
+   "sortie_haute_max": 2.5221357089541936,
+   "sortie_basse_max": 4.995315954652169,
+   "etat_final_a": 9.191381345616008e-10,
+   "etat_final_b": 9.191382884339831e-10,
+   "declenche_apres_rampe": false
+  },
+  {
+   "rampe_ms": 1.0,
+   "dac_v": 1.25,
+   "sortie_haute_max": 3.441182262958345e-06,
+   "sortie_basse_max": 4.995316693374488,
+   "etat_final_a": 9.191382060475277e-10,
+   "etat_final_b": 9.924153326340554e-10,
+   "declenche_apres_rampe": true
+  },
+  {
+   "rampe_ms": 5.0,
+   "dac_v": 0.0,
+   "sortie_haute_max": 2.5158190524488777,
+   "sortie_basse_max": 4.339020531380924,
+   "etat_final_a": 9.191381360850128e-10,
+   "etat_final_b": 9.191381361143753e-10,
+   "declenche_apres_rampe": false
+  },
+  {
+   "rampe_ms": 5.0,
+   "dac_v": 1.25,
+   "sortie_haute_max": 9.471875733700189e-07,
+   "sortie_basse_max": 4.995315948279249,
+   "etat_final_a": 9.191381739312718e-10,
+   "etat_final_b": 9.271553534524047e-10,
+   "declenche_apres_rampe": false
+  }
+ ]
+}

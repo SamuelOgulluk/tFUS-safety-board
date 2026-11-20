@@ -1,0 +1,16 @@
+LTspice 26.1.1 for Windows
+Circuit: .\simulation\ltspice\coupure_transducteur_20261104\A_nominal_120W.cir
+Start Time: Wed Nov  4 16:32:16 2026
+Options:plotwinsize=0
+solver = Normal
+Maximum thread count: 8
+tnom = 27
+temp = 27
+method = trap
+Direct Newton iteration succeeded in finding operating point.
+Total elapsed time: 4.495 seconds.
+Total iterations: 163383
+
+Files loaded:
+.\simulation\ltspice\coupure_transducteur_20261104\A_nominal_120W.cir
+

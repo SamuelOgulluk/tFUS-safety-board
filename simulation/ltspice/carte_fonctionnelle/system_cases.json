@@ -1,0 +1,11 @@
+[
+  "cold_no_manual_arm",
+  "nominal_manual_arm",
+  "stop_then_release",
+  "watchdog_stops",
+  "J1_overlimit",
+  "J2_overlimit",
+  "input_power_lost",
+  "config_revoked",
+  "range_changed"
+]

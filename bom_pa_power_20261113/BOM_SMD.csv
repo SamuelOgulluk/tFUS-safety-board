@@ -1,0 +1,106 @@
+﻿Item #,Designator,Qty,Manufacturer,Mfg Part #,Description,Package,Type
+1,"C1, C14, C16, C161, C162",5,Murata,GRM31CR71E106KA12L,Capacitor 10 uF 25 V X7R 1206,1206,SMD
+2,"C2, C6, C15, C17, C18, C20, C28, C29, C32, C33, C34, C38, C39, C40, C41, C43, C44, C53, C65, C68, C69, C70, C71, C72, C73, C74, C77, C78, C80, C81, C82, C84, C86, C87, C96, C102, C104, C107, C109, C110, C118, C123, C130, C134, C135, C136, C156, C157, C158, C159, C160, C163, C164, C166, C173, C175, C177, C179, C181, C183, C185, C186, C187, C188, C190, C191, C192, C193, C195, C197, C199, C200, C201",73,YAGEO,CC0603KRX7R9BB104,Capacitor 100 nF 50 V X7R 10 % 0603,0603,SMD
+3,"C3, C4",2,Murata,GRM1885C1H101JA01D,Capacitor 100 pF 50 V C0G 5 % 0603,0603,SMD
+4,C5,1,KEMET,C0805C334K5RACTU,Capacitor 330 nF 50 V X7R 10 % 0805,0805,SMD
+5,C12,1,TDK,C2012X7R1H225K125AC,Capacitor 2.2 uF 50 V X7R 0805,0805,SMD
+6,C13,1,KEMET,C2012X7R1C475K125AB,Capacitor 4.7 uF 16 V X7R 0805,0805,SMD
+7,"C19, C21, C47, C48, C49, C50, C51, C66, C67, C91, C92, C103, C106",13,Murata,GRM1885C1H102JA01D,Capacitor 1 nF 50 V C0G 5 % 0603,0603,SMD
+8,"C22, C23",2,KEMET,C0603C223J5RACTU,Capacitor 22 nF 50 V X7R 5 % 0603,0603,SMD
+9,"C24, C27",2,KEMET,C0603C822J5RACTU,Capacitor 8.2 nF 50 V X7R 5 % 0603,0603,SMD
+10,"C25, C26, C189",3,KEMET,C0603C472J5RACTU,Capacitor 4.7 nF 50 V X7R 5 % 0603,0603,SMD
+11,"C30, C31, C35, C36, C37, C42, C45, C46, C75, C76, C79, C83, C85, C97, C126",15,KEMET,C0603C105K4RACTU,Capacitor 1 uF 16 V X7R 10 % 0603,0603,SMD
+12,"C52, C167, C169, C171",4,KEMET,C0603C333K5RACTU,Capacitor 33 nF 50 V X7R 10 % 0603,0603,SMD
+13,"C105, C108",2,KEMET,C0603C103K5RACTU,Capacitor 10 nF 50 V X7R 10 % 0603,0603,SMD
+14,C165,1,Murata,GRM1885C1H220JA01D,Capacitor 22 pF 50 V C0G 5 % 0603,0603,SMD
+15,"C174, C178, C194",3,Murata,GRM188R61E225KA12D,Capacitor 2.2 uF 25 V X5R 10 % 0603,0603,SMD
+16,"C176, C180, C196",3,Murata,GRM188R61A475KAAJD,Capacitor 4.7 uF 10 V X5R 10 % 0603,0603,SMD
+17,C182,1,KEMET,C0603C152J5GACTU,Capacitor 1.5 nF 50 V C0G 5 % 0603,0603,SMD
+18,"C184, C198",2,KEMET,C0603C222J5GACTU,Capacitor 2.2 nF 50 V C0G 5 % 0603,0603,SMD
+19,"D1, D13",2,Diodes Inc,1N4148WS-7-F,Switching diode,SOD-323,SMD
+20,"D3, D6, D12",3,Vishay,BAT54WS-G3-18,Schottky diode 30 V,SOD-323,SMD
+21,"D7, D8, D11",3,Vishay,BZT52C18-G3-08,Zener diode 18 V 410 mW,SOD-123,SMD
+22,D9,1,Littelfuse,SMBJ15A,TVS diode 15 V unidirectional 600 W,SMB,SMD
+23,D10,1,Vishay,BZT52C15-G3-08,Zener diode 15 V 410 mW,SOD-123,SMD
+24,F1,1,Littelfuse,1206L110/16WR,"Resettable PTC fuse 1.1 A hold, 2.2 A trip, 16 V",1206,SMD
+25,Q1,1,Diodes Inc,DMN3404L-7,N-channel MOSFET 30 V,SOT-23,SMD
+26,Q6,1,Diodes Inc,DMP3099L-7,P-channel MOSFET 30 V,SOT-23,SMD
+27,"R1, R2, R76, R79",4,Yageo,RT0603BRD074K99L,"Resistor 4.99 kohm 0.1 %, 25 ppm/C, thin film 0603",0603,SMD
+28,"R3, R4, R5, R52, R56, R57, R163, R166, R169, R172, R178, R182",12,Yageo,AC0603FR-0710KL,"Resistor 10 kohm 1 %, thick film 0603",0603,SMD
+29,"R6, R7",2,Yageo,RC1206FR-0775RL,"Resistor 75 ohm 1 %, thick film 1206",1206,SMD
+30,"R8, R9",2,Yageo,RT0603BRD0720KL,"Resistor 20 kohm 0.1 %, 25 ppm/C, thin film 0603",0603,SMD
+31,"R10, R62",2,Yageo,RC0603FR-07560RL,"Resistor 560 ohm 1 %, thick film 0603",0603,SMD
+32,"R11, R60",2,Yageo,RT0603BRD072K49L,"Resistor 2.49 kohm 0.1 %, 25 ppm/C, thin film 0603",0603,SMD
+33,"R12, R13, R14, R20, R21, R25, R27, R28, R29, R30, R31, R32, R34, R36, R37, R38, R48, R49, R50, R51, R61, R80, R81, R82, R84, R86, R87, R105, R113, R151, R153, R160, R161",33,Bourns,CRT0603-BY-1002ELF,"Resistor 10 kohm 0.1 %, 25 ppm/C, thin film 0603",0603,SMD
+34,"R15, R16, R17, R18",4,Yageo,RT0603BRD072KL,"Resistor 2 kohm 0.1 %, 25 ppm/C, thin film 0603",0603,SMD
+35,"R19, R158, R159",3,Yageo,RT0603BRD07100KL,"Resistor 100 kohm 0.1 %, 25 ppm/C, thin film 0603",0603,SMD
+36,R33,1,Yageo,RT0603BRD07100RL,"Resistor 100 ohm 0.1 %, 25 ppm/C, thin film 0603",0603,SMD
+37,R35,1,Yageo,RT0603BRD0733RL,"Resistor 33 ohm 0.1 %, 25 ppm/C, thin film 0603",0603,SMD
+38,"R39, R136, R137, R147, R149, R155, R157",7,Yageo,RT0603BRD071KL,"Resistor 1 kohm 0.1 %, 25 ppm/C, thin film 0603",0603,SMD
+39,"R40, R41, R53",3,Yageo,RC0603FR-07100RL,"Resistor 100 ohm 1 %, thick film 0603",0603,SMD
+40,"R42, R43, R44, R45, R46, R47, R54, R55, R78, R162, R183, R184, R189",13,Yageo,RC0603FR-071KL,"Resistor 1 kohm 1 %, thick film 0603",0603,SMD
+41,"R58, R59, R176, R180, R186, R188, R192",7,Yageo,RC0603FR-07100KL,"Resistor 100 kohm 1 %, thick film 0603",0603,SMD
+42,R77,1,Yageo,RC0603FR-07237RL,"Resistor 237 ohm 1 %, thick film 0603",0603,SMD
+43,R83,1,Yageo,RC0603FR-0763K4L,"Resistor 63.4 kohm 1 %, thick film 0603",0603,SMD
+44,R85,1,Yageo,RC0603FR-0748K7L,"Resistor 48.7 kohm 1 %, thick film 0603",0603,SMD
+45,R88,1,Yageo,RT0603BRD07499KL,"Resistor 499 kohm 0.1 %, 25 ppm/C, thin film 0603",0603,SMD
+46,"R109, R112, R114, R117",4,Yageo,RT0603BRD071K78L,"Resistor 1.78 kohm 0.1 %, 25 ppm/C, thin film 0603",0603,SMD
+47,"R110, R111, R115, R116",4,Yageo,RT0603BRD0730K1L,"Resistor 30.1 kohm 0.1 %, 25 ppm/C, thin film 0603",0603,SMD
+48,"R118, R119, R122, R123, R125, R127",6,Yageo,RT0603BRD0747KL,"Resistor 47 kohm 0.1 %, 25 ppm/C, thin film 0603",0603,SMD
+49,R124,1,Yageo,RT0603BRD0722KL,"Resistor 22 kohm 0.1 %, 25 ppm/C, thin film 0603",0603,SMD
+50,R138,1,Yageo,RT0603BRD0730K9L,"Resistor 30.9 kohm 0.1 %, 25 ppm/C, thin film 0603",0603,SMD
+51,R139,1,Yageo,RT0603BRD0710K2L,"Resistor 10.2 kohm 0.1 %, 25 ppm/C, thin film 0603",0603,SMD
+52,R146,1,Yageo,RC0603FR-07487RL,"Resistor 487 ohm 1 %, thick film 0603",0603,SMD
+53,R148,1,Vishay,CRCW0603536RFKEA,"Resistor 536 ohm 1 %, thick film 0603",0603,SMD
+54,R150,1,Yageo,RC0603FR-07237KL,"Resistor 237 kohm 1 %, thick film 0603",0603,SMD
+55,R152,1,Yageo,RC0603FR-07348KL,"Resistor 348 kohm 1 %, thick film 0603",0603,SMD
+56,"R154, R156",2,Yageo,RT0603BRD079K09L,"Resistor 9.09 kohm 0.1 %, 25 ppm/C, thin film 0603",0603,SMD
+57,"R164, R185",2,Yageo,RC0603FR-0747KL,"Resistor 47 kohm 1 %, thick film 0603",0603,SMD
+58,R165,1,Yageo,RC0603FR-0749K9L,"Resistor 49.9 kohm 1 %, thick film 0603",0603,SMD
+59,R167,1,Yageo,RC0603FR-072K05L,"Resistor 2.05 kohm 1 %, thick film 0603",0603,SMD
+60,R168,1,Yageo,RC0603FR-0734KL,"Resistor 34 kohm 1 %, thick film 0603",0603,SMD
+61,R170,1,Yageo,RC0603FR-072K32L,"Resistor 2.32 kohm 1 %, thick film 0603",0603,SMD
+62,R171,1,Yageo,RC0603FR-0720K5L,"Resistor 20.5 kohm 1 %, thick film 0603",0603,SMD
+63,R173,1,Yageo,RC0603FR-077K87L,"Resistor 7.87 kohm 1 %, thick film 0603",0603,SMD
+64,"R175, R179, R187",3,Yageo,RC0603FR-074R7L,"Resistor 4.7 ohm 1 %, thick film 0603",0603,SMD
+65,"R177, R181, R191",3,Yageo,RC0603FR-072K2L,"Resistor 2.2 kohm 1 %, thick film 0603",0603,SMD
+66,R190,1,Yageo,RC0603FR-07470RL,"Resistor 470 ohm 1 %, thick film 0603",0603,SMD
+67,U1,1,Texas Instruments,UA78M33CDCYR,3.3 V linear regulator 500 mA,SOT-223-3 TabPin2,SMD
+68,U7,1,Texas Instruments,TPS7A2601DRVT,5 V LDO regulator,WSON-6-1EP 2x2mm P0.65mm EP1x1.6mm,SMD
+69,"U8, U9",2,Analog Devices,ADL5511ACPZ-R7,RMS/envelope detector,LFCSP-16-1EP 3x3mm P0.5mm EP1.6x1.6mm,SMD
+70,"U12, U32",2,Texas Instruments,OPA810IDR,Op-amp,SOIC-8 3.9x4.9mm P1.27mm,SMD
+71,"U13, U14, U33",3,Texas Instruments,TLV3502AIDR,Dual comparator,SOIC-8 3.9x4.9mm P1.27mm,SMD
+72,U17,1,Texas Instruments,DAC80504RTET,4-channel DAC,WQFN-16-1EP 3x3mm P0.5mm EP0.8x0.8mm ThermalVias,SMD
+73,"U18, U44, U45",3,Texas Instruments,TPS3808G01QDRVRQ1,Voltage supervisor,WSON-6-1EP 2x2mm P0.65mm EP1x1.6mm,SMD
+74,U27,1,Texas Instruments,SN74AHCT1G08DBVR,Single 2-input AND gate,SOT-23-5,SMD
+75,U28,1,Microchip,MCP3208-CI/SL,12-bit 8-channel ADC,SOIC-16 3.9x9.9mm P1.27mm,SMD
+76,U29,1,Microchip,MCP6004-I/SL,Quad op-amp,SOIC-14 3.9x8.7mm P1.27mm,SMD
+77,U30,1,Texas Instruments,REF3030AIDBZR,3.0 V voltage reference,SOT-23,SMD
+78,U31,1,Texas Instruments,SN74LVC2G17DBVR,Dual Schmitt-trigger buffer,SOT-23-6,SMD
+79,U38,1,Texas Instruments,REF3025AIDBZR,2.5 V voltage reference,SOT-23,SMD
+80,U43,1,Texas Instruments,TPS3430WDRCR,Window watchdog timer,VSON-10-1EP 3x3mm P0.5mm EP1.65x2.4mm,SMD
+81,U46,1,Analog Devices,LTC6993MPS6-2#TRMPBF,Monostable pulse generator (timer),TSOT-23-6,SMD
+82,U47,1,Texas Instruments,SN74HC32DR,Quad 2-input OR gate,SOIC-14 3.9x8.7mm P1.27mm,SMD
+83,U53,1,Texas Instruments,SN74HC14DRG3,Hex Schmitt-trigger inverter,SOIC-14 3.9x8.7mm P1.27mm,SMD
+84,U58,1,Texas Instruments,SN74LVC1G175DCKT,Single D flip-flop with clear,SOT-363 SC-70-6,SMD
+85,"U63, U64",2,Texas Instruments,TPS3702AX33DDCR,Window voltage supervisor,SOT-23-6,SMD
+86,U65,1,Texas Instruments,TPS3700DDCR,Dual window voltage supervisor,SOT-23-6,SMD
+87,U66,1,Texas Instruments,SN74AHCT1G14DBVR,Single Schmitt-trigger inverter,SOT-23-5,SMD
+88,U74,1,Texas Instruments,CD74HC30M96,8-input NAND gate,SOIC-14 3.9x8.7mm P1.27mm,SMD
+89,U75,1,Texas Instruments,SN74HC21DR,Dual 4-input AND gate,SOIC-14 3.9x8.7mm P1.27mm,SMD
+90,U76,1,Texas Instruments,SN74LVC32ADR,Quad 2-input OR gate,SOIC-14 3.9x8.7mm P1.27mm,SMD
+91,U77,1,Texas Instruments,TMUX1136DGSR,Analog switch,MSOP-10 3x3mm P0.5mm,SMD
+92,U78,1,Texas Instruments,SN74HC74DRG4,Dual D flip-flop,SOIC-14 3.9x8.7mm P1.27mm,SMD
+93,U79,1,Texas Instruments,SN74LVC2G86DCUT,Dual 2-input XOR gate,VSSOP-8 2.3x2mm P0.5mm,SMD
+94,U81,1,Texas Instruments,SN74LVC1G07DBVR,"Single buffer, open drain",SOT-23-5,SMD
+95,U82,1,Texas Instruments,SN74LVC2G04DBVT,Dual inverter,SOT-23-6,SMD
+96,"U83, U84, U85",3,Texas Instruments,TPS259630DDAR,eFuse (current limit and over-voltage protection),"SO-PowerPAD-8, thermal vias",SMD
+97,"U86, U89, U99",3,STMicroelectronics,STGAP2SCMTR,Isolated single gate driver 4 A,SOIC-8 3.9x4.9mm P1.27mm,SMD
+98,"U88, U91, U102",3,Toshiba,"TLP291(GB-TP,SE",Optocoupler (transistor output),SOIC-4 4.55x2.6mm P1.27mm,SMD
+99,"U92, U101, U103",3,Texas Instruments,SN74LVC1G14DBVR,Single Schmitt-trigger inverter,SOT-23-5,SMD
+100,"U93, U94, U98",3,Texas Instruments,SN74LVC1G17DBVR,Single Schmitt-trigger buffer,SOT-23-5,SMD
+101,"U95, U96",2,Texas Instruments,SN74LVC1G32DBVR,Single 2-input OR gate,SOT-23-5,SMD
+102,U97,1,Texas Instruments,SN74LVC1G08DBVR,Single 2-input AND gate,SOT-23-5,SMD
+103,R194,1,Yageo,RC0603FR-07270RL,"Resistor 270 ohm 1 %, thick film 0603 (LED series resistor of U106)",0603,SMD
+104,U104,1,Texas Instruments,SN74LVC1G11DBVR,Single 3-input AND gate (PA_PWR_REQ and PWR5_OK and WD_OK),SOT-23-6,SMD
+105,U106,1,Panasonic,AQY212GSZ,"PhotoMOS relay 1 Form A, 60 V (isolated dry contact to the mains contactor coil)","SOP-4 (4.4 x 4.3 mm body, 2.54 mm pitch)",SMD

@@ -1,0 +1,70 @@
+* Actual J1 RF analog passives + TI OPA810 and TLV3501 proxy for TLV3502 halves
+.include ../models/OPA810_LT.lib
+.include ../models/TLV3501_LT.lib
+* C40: 100nF | schematic passive
+C40 RF_J1 Net__C40_Pad2__88476e95 100n
+* C41: 100nF | schematic passive
+C41 VBIAS_RF 0 100n
+* C42: 1uF | schematic passive
+C42 VBIAS_RF 0 1u
+* C47: 1nF | schematic passive
+C47 V_OV_HI 0 1n
+* C48: 1nF | schematic passive
+C48 V_OV_LO 0 1n
+* C49: 1nF | schematic passive
+C49 V_DET_HI 0 1n
+* C50: 1nF | schematic passive
+C50 V_DET_LO 0 1n
+* R10: 47 | schematic passive
+R10 RF_BUF RF_CMP 47
+* R11: 2.2k | schematic passive
+R11 Net__C40_Pad2__88476e95 RF_SENSE_BIASED 2.2k
+* R12: 2.2k | schematic passive
+R12 RF_SENSE_BIASED VBIAS_RF 2.2k
+* R13: 10k | schematic passive
+R13 HW_REF2V5 VBIAS_RF 10k
+* R14: 10k | schematic passive
+R14 VBIAS_RF 0 10k
+* R15: 10k | schematic passive
+R15 DAC_J1_HI V_OV_HI 10k
+* R16: 10k | schematic passive
+R16 DAC_J1_LO V_OV_LO 10k
+* R76: 4.99k | schematic passive
+R76 HW_REF2V5 V_DET_HI 4.99k
+* R77: 5.23k | schematic passive
+R77 V_DET_HI 0 5.23k
+* R78: 5.23k | schematic passive
+R78 HW_REF2V5 V_DET_LO 5.23k
+* R79: 4.99k | schematic passive
+R79 V_DET_LO 0 4.99k
+* R109: 1.91k | schematic passive
+R109 HW_REF2V5 V_OV_HI 1.91k
+* R110: 2k | schematic passive
+R110 V_OV_HI 0 2k
+* R111: 2.37k | schematic passive
+R111 HW_REF2V5 V_OV_LO 2.37k
+* R112: 1.33k | schematic passive
+R112 V_OV_LO 0 1.33k
+* U12: OPA810xD | TI OPA810
+XU12 RF_SENSE_BIASED RF_BUF RF_BUF V5 0 OPA810_OPA810
+* U13: TLV3502AIDR | TI vendor comparator macros
+XU13_7 RF_CMP V_OV_HI 0 V3V3 0 Net__U13_OUT_A__94dac3ab TLV3501_TLV3501
+XU13_6 V_OV_LO RF_CMP 0 V3V3 0 Net__U13_OUT_B__b262857e TLV3501_TLV3501
+* U14: TLV3502AIDR | TI vendor comparator macros
+XU14_7 RF_CMP V_DET_HI 0 V3V3 0 Net__U14_OUT_A__c3daf716 TLV3501_TLV3501
+XU14_6 V_DET_LO RF_CMP 0 V3V3 0 Net__U14_OUT_B__88b5372b TLV3501_TLV3501
+V5 V5 0 5
+V3 V3V3 0 3.3
+VREF HW_REF2V5 0 2.5
+VDHI DAC_J1_HI 0 2.49996
+VDLO DAC_J1_LO 0 2.49996
+VENV env 0 PWL(0 0 1e-05 0 1.0001e-05 0.7 3.5e-05 0.7 3.5001e-05 0)
+BRF RF_J1 0 V=V(env)*sin(2*pi*200000*time)
+.ic V(Net__C40_Pad2__88476e95)=1.25 V(VBIAS_RF)=1.25 V(RF_SENSE_BIASED)=1.25 V(RF_BUF)=1.25 V(RF_CMP)=1.25 V(V_OV_HI)=1.387 V(V_OV_LO)=1.021 V(V_DET_HI)=1.279 V(V_DET_LO)=1.221
+.tran 0 40u 0 2n uic
+.options threads=1 method=gear plotwinsize=0
+.save V(RF_J1) V(RF_CMP) V(V_OV_HI) V(V_OV_LO) V(Net__U13_OUT_A__94dac3ab) V(Net__U13_OUT_B__b262857e)
+.meas tran high_peak MAX V(Net__U13_OUT_A__94dac3ab) FROM=12u TO=30u
+.meas tran low_peak MAX V(Net__U13_OUT_B__b262857e) FROM=12u TO=30u
+.meas tran sense_peak MAX V(RF_CMP) FROM=12u TO=30u
+.end
