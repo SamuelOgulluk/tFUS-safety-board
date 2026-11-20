@@ -14,3 +14,4 @@ docs/archives/
 fp-info-cache
 _autosave-*
 *.kicad_prl
+.history/
