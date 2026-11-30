@@ -168,16 +168,16 @@ c('C2', r"Timing of the commands derived from Blanking: the dummy load closes at
 
 c('C3', r"Isolated driver of the series switch: STGAP2SCM (U86) powered by an isolated 5 V to 12 V DC-DC converter (U87).",
   [r"U86: IN+ driven by U93, output through R175 (\Om{4.7}) to \net{SER\_G}; R176 (\kO{10}) pulls the gate to the source; R195 (\kO{3.3}, optional, not fitted) can load \net{SER\_VH} if the converter voltage is too high without load; D7 (18 V zener) protects the gate.",
-   r"U87 (RECOM R05P212S/P): 5 V $\rightarrow$ 12 V, 2 W, 167 mA; C174 (\uF{2.2}) + C175 (\nF{100}) on \net{SER\_VH}; C176 (\uF{4.7}) + C173 (\nF{100}) on the 5 V side.",
+   r"U87 (RECOM R05P12S/P): 5 V $\rightarrow$ 12 V, 1 W, 84 mA; C174 (\uF{2.2}) + C175 (\nF{100}) on \net{SER\_VH}; C176 (\uF{4.7}) + C173 (\nF{100}) on the 5 V side.",
    r"U88 (TLP291): gate-state feedback; R177 (\kO{2.2}) on the LED, R178 (\kO{10}) pull-up of \net{SER\_ON\_FB\_N}."],
   eq=(r"I_{G,\,peak}\approx\frac{12\ \mathrm{V}}{R_{175}+R_{int}} \approx\frac{12}{4.7+2}\approx1.8\ \mathrm{A}",),
   adj=(r"R175: gate switching speed. R177: LED current of the feedback.",),
   timing=(r"Driver delay: about 75 ns (assumption to verify). Gate charge of the IPD60R360P7: about 20 nC.",),
-  notes=(r"RECOM RxxP2xx datasheet: unregulated output, accuracy $\pm$5\,\% at full load, load regulation 10\,\% (typical) between 100\,\% and 10\,\% load, no minimum load. This board loads the converter with only about 1.5 mA (driver quiescent current), about 1\,\% of the 167 mA rating. With the 12 V model (R05P212S/P) the unloaded output stays between about 11.4 and 14 V: inside the driver range (9.6--26 V), above its UVLO (9.6 V maximum turn-on) and far from the 18 V zener D7. The optional R195 does not change this (converter output resistance about 12 $\Omega$). Check voltage and $V_{GS}$ at start-up, no load and operation.",
+  notes=(r"RECOM RxxPxx datasheet: unregulated output, accuracy $\pm$5\,\% at full load, load regulation 10\,\% (typical) between 100\,\% and 10\,\% load, no minimum load. This board loads the converter with only about 1.5 mA (driver quiescent current), about 2\,\% of the 84 mA rating. With the 12 V model (R05P12S/P) the unloaded output stays between about 11.4 and 14 V: inside the driver range (9.6--26 V), above its UVLO (9.6 V maximum turn-on) and far from the 18 V zener D7. The optional R195 does not change this (converter output resistance about 12 $\Omega$). Check voltage and $V_{GS}$ at start-up, no load and operation.",
          r"The isolated return is the common source of the MOSFETs: any connection of this node to ground outside the intended path creates a dangerous current path."))
 
 c('C4', r"Isolated driver of the damped shunt: same structure as C3 (U89, U90, U91).",
-  [r"U89 STGAP2SCM; U90 RECOM R05P212S/P; U91 TLP291; R179 (\Om{4.7}), R180 (\kO{10}), R181 (\kO{2.2}), R182 (\kO{10}), R196 (\kO{3.3}, optional, not fitted); D8 (18 V zener); C177--C180."],
+  [r"U89 STGAP2SCM; U90 RECOM R05P12S/P; U91 TLP291; R179 (\Om{4.7}), R180 (\kO{10}), R181 (\kO{2.2}), R182 (\kO{10}), R196 (\kO{3.3}, optional, not fitted); D8 (18 V zener); C177--C180."],
   adj=(r"As C3.",), timing=(r"As C3.",), notes=(r"As C3.",))
 
 c('C5', r"Dummy load: closes immediately on Blanking so that the amplifier sees a load during the switching; switch (Q7/Q8) toward BNC J23, command U101 + R189/D12/C198, driver U99.",

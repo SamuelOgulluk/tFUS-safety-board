@@ -27,7 +27,7 @@ The step-down module U80 is rated 0.5~A and feeds both linear regulators. The su
 \end{warning}
 
 \section*{Power-up and inrush}
-The capacitance behind the eFuses is limited in rise time by the dV/dT capacitors (33~nF each). The input capacitance C1 + C2 + C161 is about 20~$\mu$F. The three isolated DC-DC converters (RECOM R05P212S/P, 2~W each) draw an inrush at power-up that adds to the capacitor charge: it is measured during bring-up (chapter~\ref{ch:bringup}).
+The capacitance behind the eFuses is limited in rise time by the dV/dT capacitors (33~nF each). The input capacitance C1 + C2 + C161 is about 20~$\mu$F. The three isolated DC-DC converters (RECOM R05P12S/P, 1~W each) draw an inrush at power-up that adds to the capacitor charge: it is measured during bring-up (chapter~\ref{ch:bringup}).
 
 \section*{Dissipation and efficiency}
 \begin{tabular}{|L{3.9cm}|L{4.1cm}|L{3.6cm}|L{2.4cm}|}
@@ -58,17 +58,15 @@ The loads of each rail are summed from the supply currents of the components and
 
 \begin{tabular}{|L{3.0cm}|L{3.7cm}|L{3.7cm}|L{3.6cm}|}
 \hline \textbf{Rail} & \textbf{Idle} & \textbf{Emission} & \textbf{Limit}\\ \hline
-+12~V input & 0.237 (0.186--0.279) & 0.267 (0.215--0.315) & PTC: hold 1.1\\ \hline
-+6.5~V (U83, U80) & 0.397 (0.313--0.464) & 0.448 (0.362--0.524) & 0.41--0.50; module 0.5\\ \hline
-+5~V (U84) & 0.389 (0.304--0.455) & 0.432 (0.343--0.505) & 0.46--0.56\\ \hline
++12~V input & 0.148 (0.127--0.183) & 0.178 (0.155--0.220) & PTC: hold 1.1\\ \hline
++6.5~V (U83, U80) & 0.247 (0.214--0.304) & 0.299 (0.261--0.366) & 0.41--0.50; module 0.5\\ \hline
++5~V (U84) & 0.240 (0.205--0.296) & 0.282 (0.242--0.347) & 0.46--0.56\\ \hline
 +3.3~V (U85) & 0.005 (0.004--0.007) & 0.014 (0.013--0.019) & 0.22--0.27\\ \hline
 \end{tabular}
 
 \medskip
-The three isolated converters take about 0.30~A of the 5~V rail (0.21 to 0.36~A), although their outputs are almost unloaded. Their input power is read on the efficiency curve of the family datasheet and extrapolated to light load (0.45~W each without load, 0.30 to 0.55~W); no no-load current is specified. This value decides the result: the 6.5~V rail draws about 0.36~A with 0.30~W per converter and 0.51~A with 0.55~W. Some small supply currents are engineering assumptions. Inrush and start-up currents are not simulated.
+The three isolated converters (R05P12S/P, 1~W) take about 0.15~A of the 5~V rail (0.11 to 0.20~A), although their outputs are almost unloaded. Their input power is read on the efficiency curve of the family datasheet and extrapolated to light load (0.2~W each without load, 0.14 to 0.28~W); no no-load current is specified for them. Some small supply currents are engineering assumptions. Inrush and start-up currents are not simulated.
 
-\begin{warning}
-In emission the simulated load of the 6.5~V rail (0.45~A nominal, 0.36 to 0.52~A) reaches the limit of the eFuse U83 (0.45~A nominal) and may exceed the 0.5~A rating of the module U80. The input current of one isolated converter and the current of the 6.5~V rail are measured at the first power-up, before the cut-off stage is operated (chapter~\ref{ch:bringup}).
-\end{warning}
+In emission the 6.5~V rail draws 0.30~A nominal (0.26 to 0.37~A), below the limit of the eFuse U83 (0.41~A at the lowest) and the 0.5~A rating of the module U80. The input current of one isolated converter and the current of the 6.5~V rail are measured at the first power-up (chapter~\ref{ch:bringup}).
 
 

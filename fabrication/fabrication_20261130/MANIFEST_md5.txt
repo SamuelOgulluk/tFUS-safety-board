@@ -16,7 +16,7 @@ b60cc10fb376d591cd3b4991a66dd213 *./01_Gerbers_and_drill/board_safety-job.gbrjob
 09747ddf73ed2a7fad2cdba12ddea46a *./01_Gerbers_and_drill/board_safety_netlist.ipc
 f4ae6d29f699b9ea83ebb62103a35fe1 *./02_BOM/BOM_SMD.csv
 0174655c9ea609a76a9f41c06877ff24 *./02_BOM/BOM_SMD.xlsx
-18183933ac645f500f0898501683fe42 *./02_BOM/BOM_THT.csv
+81717115f9b99fd5ff2a29e7a9d28a20 *./02_BOM/BOM_THT.csv
 0b90540807740a041c03218897e818ac *./02_BOM/DNP_optional_parts.csv
 079aa7cc615dc096c08aef630409e1ae *./03_Assembly/Assembly_drawing_top.pdf
 4fb7b9fe2fb88d3b2cccb5a69fe53cca *./03_Assembly/pick_and_place_SMD.csv
