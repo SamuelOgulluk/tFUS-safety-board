@@ -6,8 +6,8 @@ from matplotlib.patches import FancyBboxPatch
 
 NL = chr(10)
 PWR, FLT, MON = '#1f4e79', '#a61e1e', '#2e7d32'
-fig, ax = plt.subplots(figsize=(6.4, 3.9))
-ax.set_xlim(0, 160)
+fig, ax = plt.subplots(figsize=(5.4, 2.2))
+ax.set_xlim(0, 161)
 ax.set_ylim(0, 97)
 ax.axis('off')
 
@@ -32,7 +32,7 @@ def net(x, y, s, color=PWR, ha='center', va='bottom'):
 
 # ---- input chain (top row)
 box(1, 76, 26, 15, 'J4  or  J29', 'J29 through J32')
-box(43, 76, 26, 15, 'Input protection', 'F1, D9, Q6  (P1)')
+box(43, 76, 26, 15, 'Protection', 'F1, D9, Q6  (P1)')
 box(85, 76, 26, 15, 'U80 buck', '12 V to 6.5 V  (P2)')
 box(133, 76, 26, 15, 'U83 eFuse', '6.5 V  (P3)')
 arrow([(27, 83.5), (43, 83.5)])
@@ -76,7 +76,7 @@ ax.text(97, BUS - 2.2, 'fault outputs of U83, U84, U85 (active low)', ha='center
 # ---- monitoring
 ax.text(77, 74.8, '12 V window: U65 (L4)', ha='center', va='top', fontsize=5.6, color=MON, fontweight='bold')
 ax.plot([77, 77], [75.4, 83.5], color=MON, lw=0.9, ls=':')
-ax.text(147.5, 18.5, 'rails also read by' + NL + 'the MCU monitor (S2)', ha='center', va='top', fontsize=5.6, color=MON, fontweight='bold')
+ax.text(144, 18.5, 'rails also read by' + NL + 'the MCU monitor (S2)', ha='center', va='top', fontsize=5.6, color=MON, fontweight='bold')
 
 fig.subplots_adjust(0, 0, 1, 1)
 fig.savefig('docs/board_documentation/figures/power_tree.pdf')
