@@ -21,7 +21,7 @@ cd docs/board_documentation && pdflatex -interaction=nonstopmode main.tex       
 `gen_netjson.py` builds `src/net.json` from `board_safety.net`. `gen_crops.py` leaves decoupling capacitors, supply-only units and distant units of multi-unit parts out of the extracts. The two functional diagrams are drawio files (`docs/schemas/*.drawio`), exported with `draw.io.exe -x -f pdf --crop`.
 
 ## Still open
-- **Footprint `Safety:RECOM_R05P2_SIP7` (U87, U90, U100) is too narrow**: body drawn 4.1 mm wide, datasheet 19.5 x 9.8 mm, pin row 2.4 mm from one edge. The real body covers neighbouring SMD parts (C173-C180, C194-C196, R175-R179, R188, R197, U89). DRC does not see it. Decide before ordering.
+- **PCB to rearrange before ordering**: the footprint of U87, U90, U100 now draws the real body (19.5 x 9.8 mm); the DRC reports 16 courtyard overlaps (C174-C176, R175-R177, C178-C180, R179, U89, C194-C196, R188, R197). Placement and routing by the author. Afterwards: DRC 0/0/0, regenerate the fabrication package (fabrication_20261130 is obsolete), the layer figures and the documentation. Schematic: `docs/empreinte_convertisseurs_20261130.png`.
 - Converters: R05P12S/P (1 W) applied to the BOM, purchase CSV and documentation. The schematic Value/MPN fields of U87, U90, U100 still read R05P212S/P. Purchase price to be read. Measure the no-load input current.
 - Supply budget: with the 1 W converters the simulation gives 0.30 A in emission on the 6.5 V rail (eFuse 0.45 A). To be confirmed on the bench.
 - Schematic MPN fields stale (report only, not changed): R138, R139, R146, R148, R152, D7, D8, Q2-Q5 (BOM CSV is the truth); R217 copies the fields of R167.
