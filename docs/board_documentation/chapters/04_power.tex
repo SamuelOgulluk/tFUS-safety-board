@@ -1,17 +1,10 @@
 The board is powered from a single 12~V source. A chain of one switching pre-regulator, two linear regulators and three eFuses derives the +6.5~V, +5~V and +3.3~V rails. Every rail is protected by an eFuse (overvoltage and current limit) whose fault output pulls the common stop bus \net{STOP\_N} low.
 
 \section*{Power tree}
-\begin{tabular}{|r|L{4.2cm}|L{4.2cm}|L{4.4cm}|}
-\toprule \textbf{Stage} & \textbf{Input} & \textbf{Circuit} & \textbf{Output}\\\midrule
-1 & J4, or J29 via J32 (\net{+12V\_IN}) & F1, D9, Q6 (block P1) & \net{+12V}\\ \hline
-2 & \net{+12V} & U80 buck module (P2) & \net{+6V5\_RAW}\\ \hline
-3 & \net{+6V5\_RAW} & eFuse U83 (P3) & \net{+6V5}\\ \hline
-4 & \net{+6V5} & U7 LDO 5 V (P4) & \net{+5V\_RAW}\\ \hline
-5 & \net{+5V\_RAW} & eFuse U84 (P5) & \net{+5V}\\ \hline
-6 & \net{+6V5} & U1 LDO 3.3 V (P6) & \net{+3V3\_RAW}\\ \hline
-7 & \net{+3V3\_RAW} & eFuse U85 (P6) & \net{+3.3V}\\
-\bottomrule
-\end{tabular}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{figures/power_tree.pdf}
+\caption{Power tree: supply chain, eFuse fault outputs and monitoring.}
+\end{figure}
 
 The 12~V window (block L4) and the rail monitor (block S2) read the rails; the fault outputs of U83, U84, U85 pull \net{STOP\_N} low.
 

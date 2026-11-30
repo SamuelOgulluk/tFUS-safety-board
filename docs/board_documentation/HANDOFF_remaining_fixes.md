@@ -13,6 +13,7 @@ Most of the list of the previous handoff is applied (text, tables, figures, appe
 S=docs/board_documentation/src
 for s in gen_netjson gen_sim_tex gen_plots gen_crops gen_nucleo gen_tex fix_net grid; do python $S/$s.py; done
 "C:/Program Files/KiCad/10.0/bin/python.exe" $S/dump_in2.py ; python $S/gen_layers.py    # silkscreen, copper layers, schematic sheets
+python $S/gen_power_tree.py
 python $S/gen_block_paths.py                                                              # Fig. 2.1
 cd docs/board_documentation && pdflatex -interaction=nonstopmode main.tex                 # twice
 ```
