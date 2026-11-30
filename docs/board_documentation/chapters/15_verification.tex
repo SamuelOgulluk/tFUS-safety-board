@@ -45,6 +45,7 @@ Each line states a property of the design that bounds its use, and the validatio
 \section{Design limits}
 \begin{itemize}
 \item Never exceed 15~V on the 12~V input (fuse rating 16~V).
+\item Use one power input at a time: J29 (jack, through the POWER button) or J4 (screw terminal). Both feed the same net without isolating diodes: with two sources they are in parallel, and a source on J4 appears on the J29 jack when the button is closed. The button does not switch off J4.
 \item Never operate the cut-off stage without its timing network and its isolated drivers present.
 \item Use the dummy load, not the real transducer, for first tests.
 \item The cut-off delays are interlocked by design (series open before shunt closed); any change to C182, C184, C198 requires a new tolerance study and a new stress simulation.

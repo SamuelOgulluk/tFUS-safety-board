@@ -32,6 +32,7 @@ def net(x, y, s, color=PWR, ha='center', va='bottom'):
 
 # ---- input chain (top row)
 box(1, 76, 26, 15, 'J4  or  J29', 'J29 through J32')
+ax.text(14, 74.8, 'one input at a time', ha='center', va='top', fontsize=5.6, color=FLT, fontweight='bold')
 box(43, 76, 26, 15, 'Protection', 'F1, D9, Q6  (P1)')
 box(85, 76, 26, 15, 'U80 buck', '12 V to 6.5 V  (P2)')
 box(133, 76, 26, 15, 'U83 eFuse', '6.5 V  (P3)')

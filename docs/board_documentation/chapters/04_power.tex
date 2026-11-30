@@ -3,7 +3,7 @@ The board is powered from a single 12~V source. A chain of one switching pre-reg
 \section*{Power tree}
 \begin{figure}[H]\centering
 \includegraphics[width=.86\linewidth]{figures/power_tree.pdf}
-\caption{Power tree: supply chain, eFuse fault outputs and monitoring.}
+\caption{Power tree: supply chain, eFuse fault outputs and monitoring. J4 and J29 are alternative inputs: only one is used at a time.}
 \end{figure}
 
 The 12~V window (block L4) and the rail monitor (block S2) read the rails; the fault outputs of U83, U84, U85 pull \net{STOP\_N} low.
