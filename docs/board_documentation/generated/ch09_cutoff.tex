@@ -55,7 +55,7 @@ I_{G,\,peak}\approx\frac{12\ \mathrm{V}}{R_{175}+R_{G}+R_{ON}} \approx\frac{12}{
 \end{gather*}
 \par\noindent R175 sets the gate switching speed and R177 the LED current of the feedback. The peak gate current is about $12~\mathrm{V}/(R_{175}+R_G+R_{ON})\approx 1.0$~A with the internal gate resistance of the IPA60R360P7 (6.2~$\Omega$) and the driver output resistance (1.1~$\Omega$); the gate charge is 13~nC. The driver delay is taken as 75~ns.
 
-The RECOM converter output is unregulated (accuracy $\pm$5~\% at full load, load regulation 10~\% typical between 100~\% and 10~\% load, no minimum load). This board loads it with only a few milliamperes (about 1.5~mA of driver current, plus about 5~mA in the feedback LED of U87 and U90 while their gate is on), i.e. 2 to 9~\% of its 84~mA rating, so the unloaded output of the 12~V version (R05P12S/P) lies between about 11.4 and 14~V. That is inside the driver supply range (9.6--26~V), above its start-up threshold (9.6~V maximum) and far from the 18~V zener D7; the optional R195 does not change this. The isolated return is the common source of the MOSFETs: it must not be connected to ground outside the intended path.
+The Murata converter output is unregulated (load regulation 4.5~\% typical, 7~\% maximum, between 10~\% and 100~\% load; no minimum load). This board loads it with only a few milliamperes (about 1.5~mA of driver current, plus about 5~mA in the feedback LED of U87 and U90 while their gate is on), i.e. 2 to 9~\% of its 83~mA rating, so the unloaded output of the 12~V version (MEJ1S0512SC) lies between about 11.4 and 14~V. That is inside the driver supply range (9.6--26~V), above its start-up threshold (9.6~V maximum) and far from the 18~V zener D7; the optional R195 does not change this. The isolated return is the common source of the MOSFETs: it must not be connected to ground outside the intended path.
 \Needspace{7\baselineskip}
 \par\smallskip\noindent\textbf{Components.}\nopagebreak
 \input{tables/parts_C3.tex}
@@ -90,13 +90,13 @@ The RECOM converter output is unregulated (accuracy $\pm$5~\% at full load, load
 \bigskip
 \Needspace{14\baselineskip}
 \section{Dummy load: isolated gate-drive supply}\label{sec:C6}
-\noindent\textbf{Function.} Isolated 12 V supply of the dummy-load driver: DC-DC U100 (RECOM) and its capacitors.\hfill{\footnotesize Block C6, sheet: Transducer cut-off}\par\smallskip
+\noindent\textbf{Function.} Isolated 12 V supply of the dummy-load driver: DC-DC U100 (Murata) and its capacitors.\hfill{\footnotesize Block C6, sheet: Transducer cut-off}\par\smallskip
 \begin{figure}[H]\centering
 \includegraphics[page=8,trim=355.2 40.3 596.7 710.4,clip,width=0.702\linewidth,height=.32\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
 \caption{Block C6: schematic extract.}
 \end{figure}
-\noindent U100 is the isolated converter (5~V to 12~V) that powers the dummy-load driver; C194 and C195 filter its output and C196 its input. The isolation is rated 6.4~kVDC, so the clearance rule of 1.25~mm on the high-voltage nets must be kept.
-\par\noindent The converter is unregulated ($\pm$5~\% at full load, +10~\% at 10~\% load), so about 11.4 to 14~V is expected at this very light load. Its isolation rating is 6.4~kVDC, and the 1.25~mm clearance rule on the high-voltage nets of the PCB preserves it.
+\noindent U100 is the isolated converter (5~V to 12~V) that powers the dummy-load driver; C194 and C195 filter its output and C196 its input. The isolation is rated 5.2~kVDC, so the clearance rule of 1.25~mm on the high-voltage nets must be kept.
+\par\noindent The converter is unregulated ($\pm$5~\% at full load, +10~\% at 10~\% load), so about 11.4 to 14~V is expected at this very light load. Its isolation rating is 5.2~kVDC, and the 1.25~mm clearance rule on the high-voltage nets of the PCB preserves it.
 \Needspace{7\baselineskip}
 \par\smallskip\noindent\textbf{Components.}\nopagebreak
 \input{tables/parts_C6.tex}

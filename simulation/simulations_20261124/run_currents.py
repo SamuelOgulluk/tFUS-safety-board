@@ -57,10 +57,10 @@ load('Pull-ups held low (gate feedback, TR)', '3V3', T(0.3, 0.33, 0.35), T(0.3, 
 load('PhotoMOS U106 LED (contactor requested)', '3V3', T(0, 0, 0), T(7.2, 7.8, 8.4), 'NET')
 
 # ---------------- isolated converters (load on +5V)
-# R05P12S/P (1 W): input power read on the efficiency-against-load curve of the family datasheet (curve of the
-#   12 V input variant, the 5 V one is not plotted): about 32 % at 10 % load and 77 % at full load, i.e. Pin = P0 + 1.1 x Pout with P0 = 0.2 W.
+# MEJ1S0512SC (1 W): input power read on the efficiency-against-load curve of the MEJ1 datasheet (5 V input):
+#   about 28 % at 10 % load and 74 % at full load, i.e. Pin = P0 + 1.10 x Pout with P0 = 0.25 W.
 # No no-load input current is given: P0 is the dominant uncertainty.
-P0 = T(0.14, 0.20, 0.28)          # W per converter, EST from the curve
+P0 = T(0.18, 0.25, 0.33)          # W per converter, EST from the curve
 KP = T(1.05, 1.10, 1.18)
 VISO = T(11.4, 12.7, 14.0)
 IVH = T(1.0, 1.3, 1.8)            # STGAP2S isolated side, mA (DS 1.3 typ / 1.8 max)

@@ -22,8 +22,8 @@ cd docs/board_documentation && pdflatex -interaction=nonstopmode main.tex       
 
 ## Still open
 - PCB rearranged around U87, U90, U100 (DRC: 0 error, 4 warnings: three silkscreen overlaps and a 0.4 mm DUM_SRC stub on In2). The enclosure heights have not been re-checked with the 9.8 mm converter bodies.
-- Converters: R05P12S/P (1 W) applied to the BOM, purchase CSV and documentation. Schematic and PCB fields updated. Price is indicative and distributors showed no stock for the /P version: check availability. Measure the no-load input current.
-- Supply budget: with the 1 W converters the simulation gives 0.30 A in emission on the 6.5 V rail (eFuse 0.45 A). To be confirmed on the bench.
+- Converters: Murata MEJ1S0512SC applied (design files, BOM, purchases, documentation). Measure the no-load input current of one converter: about 50 mA expected, above 70 mA the margin to U83 is too small (R217, already on the board and not fitted, then raises the limit but exceeds the 0.5 A of U80).
+- Supply budget: simulation 0.33 A (0.29 to 0.40) in emission on the 6.5 V rail, eFuse 0.45 A.
 - Schematic MPN fields stale (report only, not changed): R138, R139, R146, R148, R152, D7, D8, Q2-Q5 (BOM CSV is the truth); R217 copies the fields of R167.
 - Ch. 9: the "208.2 V with a resume delay of 3.4 us" sentence is kept (it is in the LTspice results); re-check if the campaign is re-run.
 - Ch. 16 / limitation 17: the cut-off campaign used 1.5/2.2/2.2 nF and ideal 15 V gate sources; re-run with the fitted values, 12 V drivers and an open transducer port.

@@ -170,7 +170,7 @@ rows_ds = [['TPS3808G01 (U18, U44, U45)', 'Threshold 0.405 V, accuracy $\\pm$2\\
            ['LTC6993-2 (U46)', 'Rising-edge, retriggerable; $t_{OUT}=N_{DIV}\\,R_{SET}/50\\,\\mathrm{k\\Omega}\\times1\\,\\mu$s; $N_{DIV}=1$ with DIV on GND: 9.98 $\\mu$s $\\pm$6\\,\\%; TSOT-23 pinout matches the schematic'],
            ['ADL5511 (U8, U9)', 'Supply 4.75--5.25 V; ENBL $\\geq$ 3.6 V; range $-29$ to +17 dBm; FLT1/2/3/4 equations confirm the capacitors chosen for a 517 kHz carrier (corners 16, 85, 78 and 18 kHz)'],
            ['STGAP2S (U86, U89, U99)', 'Variant with single output and Miller clamp; VDD 3.1--5.5 V; VH 9.6--26 V, UVLO on 9.1 V typ.; propagation 50/75/90 ns at VDD = 5 V; standby only if IN+ and IN$-$ are both high (IN$-$ is grounded here)'],
-           ['RECOM R05P12S/P (U87, U90, U100)', '5 V to 12 V, 84 mA (1 W), unregulated: accuracy $\\pm$5\\,\\% at full load, load regulation 10\\,\\% typ. from 100 to 10\\,\\% load; no minimum load; 6.4 kVDC isolation; /P = continuous short-circuit protection'],
+           ['Murata MEJ1S0512SC (U87, U90, U100)', '5 V to 12 V, 83 mA (1 W), unregulated: load regulation 4.5\\,\\% typ., 7\\,\\% max from 10 to 100\\,\\% load; no minimum load; 5.2 kVDC isolation; short-circuit protection 48 h'],
            ['Panasonic AQZ197 (U4)', 'LED current 10--30 mA recommended, VF 1.17 V (10 mA), 1.5 V max; turn-on 0.7 ms typ., 3 ms max; turn-off 0.05 ms typ., 1 ms max; maximum 0.5 operations per second; load 200 V, 5 A'],
            ['Tomco BT-AlphaS-CW', 'GATE: logic low = blank; delay rising 1 ms typ., falling 500 ns typ.; GATE rise 300 ns, fall 150 ns; output limited to about 120 W; tolerates VSWR 2:1 at full power']]
 tb = table('ll', ['Device', 'Values used'], rows_ds)

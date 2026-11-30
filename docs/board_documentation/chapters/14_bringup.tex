@@ -18,14 +18,14 @@ Useful test points: TP7 \net{ARMED}, TP9 \net{CLEAR\_N}, TP15 \net{OV\_TRIP}, TP
 \item Laboratory supply 12~V limited to 300~mA, raise progressively.
 \item Measure +6.5~V (U80), +5~V (U7), +3.3~V (U1), 2.5~V reference; values and ripple on an oscilloscope.
 \item +5~V ramp with the scope on +5~V, \net{OV\_OK}, \net{ARMED}, \net{CLEAR\_N}, \net{PWR5\_OK}; repeat with different ramp speeds. Expected: \net{ARMED} stays 0 and no false trip is latched. If \net{OV\_OK} stays low after stabilisation, record the duration.
-\item Quiescent current without and with the Nucleo; compare with the capacity of U80 (500~mA), the eFuse limits and the simulated values (about 0.25~A idle and 0.30~A in emission on the 6.5~V rail). Measure the input current of one isolated converter.
+\item Quiescent current without and with the Nucleo; compare with the capacity of U80 (500~mA), the eFuse limits and the simulated values (about 0.28~A idle and 0.33~A in emission on the 6.5~V rail). Measure the input current of one isolated converter.
 \item Power by USB only, by 12~V only, then both in both orders: no stuck intermediate state.
 \end{itemize}
 
 \section{Step 2: isolated gate supplies (U87, U90, U100)}
 \begin{itemize}
 \item Use a differential probe or an isolated oscilloscope: the MOSFET sources float.
-\item Measure each converter output at rest, gates open: expected 11.4--14~V (R05P12S/P, unregulated, almost unloaded), \textbf{never above 16~V}; a value above 16~V means the converter is not the 12~V model.
+\item Measure each converter output at rest, gates open: expected 11.4--14~V (MEJ1S0512SC, unregulated, almost unloaded), \textbf{never above 16~V}; a value above 16~V means the converter is not the 12~V model.
 \item Repeat while switching (Blanking toggling): gate-source spikes below 19~V.
 \end{itemize}
 

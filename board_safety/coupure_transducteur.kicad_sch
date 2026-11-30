@@ -2864,7 +2864,7 @@
 					)
 				)
 			)
-			(property "Value" "R05P12S/P"
+			(property "Value" "MEJ1S0512SC"
 				(at 0 -6.35 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -2896,7 +2896,7 @@
 					)
 				)
 			)
-			(property "Description" "RECOM R05P12S/P : DC-DC isole 1 W, 5 V vers 12 V (non regule), SIP7, 6,4 kVDC, protection court-circuit continue"
+			(property "Description" "Murata MEJ1S0512SC : DC-DC isole 1 W, 5 V vers 12 V (non regule), SIP7, 5,2 kVDC, protection court-circuit 48 h"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -8676,7 +8676,7 @@
 				)
 			)
 		)
-		(property "Value" "R05P12S/P"
+		(property "Value" "MEJ1S0512SC"
 			(at 224.79 111.76 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8730,7 +8730,7 @@
 				)
 			)
 		)
-		(property "MPN" "R05P12S/P"
+		(property "MPN" "MEJ1S0512SC"
 			(at 224.79 105.41 0)
 			(hide yes)
 			(show_name no)
@@ -8741,7 +8741,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "RECOM"
+		(property "Manufacturer" "Murata"
 			(at 224.79 105.41 0)
 			(hide yes)
 			(show_name no)
@@ -10451,7 +10451,7 @@
 				)
 			)
 		)
-		(property "Value" "R05P12S/P"
+		(property "Value" "MEJ1S0512SC"
 			(at 157.48 276.098 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12104,7 +12104,7 @@
 				)
 			)
 		)
-		(property "Value" "R05P12S/P"
+		(property "Value" "MEJ1S0512SC"
 			(at 224.79 39.37 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12158,7 +12158,7 @@
 				)
 			)
 		)
-		(property "MPN" "R05P12S/P"
+		(property "MPN" "MEJ1S0512SC"
 			(at 224.79 33.02 0)
 			(hide yes)
 			(show_name no)
@@ -12169,7 +12169,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "RECOM"
+		(property "Manufacturer" "Murata"
 			(at 224.79 33.02 0)
 			(hide yes)
 			(show_name no)

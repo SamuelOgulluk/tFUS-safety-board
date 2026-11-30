@@ -168,16 +168,16 @@ c('C2', r"Timing of the commands derived from Blanking: the dummy load closes at
 
 c('C3', r"Isolated driver of the series switch: STGAP2SCM (U86) powered by an isolated 5 V to 12 V DC-DC converter (U87).",
   [r"U86: IN+ driven by U93, output through R175 (\Om{4.7}) to \net{SER\_G}; R176 (\kO{10}) pulls the gate to the source; R195 (\kO{3.3}, optional, not fitted) can load \net{SER\_VH} if the converter voltage is too high without load; D7 (18 V zener) protects the gate.",
-   r"U87 (RECOM R05P12S/P): 5 V $\rightarrow$ 12 V, 1 W, 84 mA; C174 (\uF{2.2}) + C175 (\nF{100}) on \net{SER\_VH}; C176 (\uF{4.7}) + C173 (\nF{100}) on the 5 V side.",
+   r"U87 (Murata MEJ1S0512SC): 5 V $\rightarrow$ 12 V, 1 W, 83 mA; C174 (\uF{2.2}) + C175 (\nF{100}) on \net{SER\_VH}; C176 (\uF{4.7}) + C173 (\nF{100}) on the 5 V side.",
    r"U88 (TLP291): gate-state feedback; R177 (\kO{2.2}) on the LED, R178 (\kO{10}) pull-up of \net{SER\_ON\_FB\_N}."],
   eq=(r"I_{G,\,peak}\approx\frac{12\ \mathrm{V}}{R_{175}+R_{int}} \approx\frac{12}{4.7+2}\approx1.8\ \mathrm{A}",),
   adj=(r"R175: gate switching speed. R177: LED current of the feedback.",),
   timing=(r"Driver delay: about 75 ns (assumption to verify). Gate charge of the IPD60R360P7: about 20 nC.",),
-  notes=(r"RECOM RxxPxx datasheet: unregulated output, accuracy $\pm$5\,\% at full load, load regulation 10\,\% (typical) between 100\,\% and 10\,\% load, no minimum load. This board loads the converter with only about 1.5 mA (driver quiescent current), about 2\,\% of the 84 mA rating. With the 12 V model (R05P12S/P) the unloaded output stays between about 11.4 and 14 V: inside the driver range (9.6--26 V), above its UVLO (9.6 V maximum turn-on) and far from the 18 V zener D7. The optional R195 does not change this (converter output resistance about 12 $\Omega$). Check voltage and $V_{GS}$ at start-up, no load and operation.",
+  notes=(r"Murata MEJ1 datasheet: unregulated output, load regulation 4.5\,\% typical (7\,\% maximum) between 10\,\% and 100\,\% load; no minimum load. This board loads the converter with only about 1.5 mA (driver quiescent current), about 2\,\% of the 83 mA rating. With the 12 V model (MEJ1S0512SC) the unloaded output stays between about 11.4 and 14 V: inside the driver range (9.6--26 V), above its UVLO (9.6 V maximum turn-on) and far from the 18 V zener D7. The optional R195 does not change this (converter output resistance about 12 $\Omega$). Check voltage and $V_{GS}$ at start-up, no load and operation.",
          r"The isolated return is the common source of the MOSFETs: any connection of this node to ground outside the intended path creates a dangerous current path."))
 
 c('C4', r"Isolated driver of the damped shunt: same structure as C3 (U89, U90, U91).",
-  [r"U89 STGAP2SCM; U90 RECOM R05P12S/P; U91 TLP291; R179 (\Om{4.7}), R180 (\kO{10}), R181 (\kO{2.2}), R182 (\kO{10}), R196 (\kO{3.3}, optional, not fitted); D8 (18 V zener); C177--C180."],
+  [r"U89 STGAP2SCM; U90 Murata MEJ1S0512SC; U91 TLP291; R179 (\Om{4.7}), R180 (\kO{10}), R181 (\kO{2.2}), R182 (\kO{10}), R196 (\kO{3.3}, optional, not fitted); D8 (18 V zener); C177--C180."],
   adj=(r"As C3.",), timing=(r"As C3.",), notes=(r"As C3.",))
 
 c('C5', r"Dummy load: closes immediately on Blanking so that the amplifier sees a load during the switching; switch (Q7/Q8) toward BNC J23, command U101 + R189/D12/C198, driver U99.",
@@ -189,10 +189,10 @@ c('C5', r"Dummy load: closes immediately on Blanking so that the amplifier sees 
   notes=(r"The dummy load is rated 100 W while the Tomco can deliver about 120 W: check dissipation and duty.",
          r"The reservoirs of the isolated supply (C194/C195) are about 13.6 mm from driver U99, versus 5--8 mm for the two other drivers: larger loop inductance."))
 
-c('C6', r"Isolated 12 V supply of the dummy-load driver: DC-DC U100 (RECOM) and its capacitors.",
+c('C6', r"Isolated 12 V supply of the dummy-load driver: DC-DC U100 (Murata) and its capacitors.",
   [r"U100: 5 V to \net{DUM\_VH}; C194 (\uF{2.2}) + C195 (\nF{100}) on VH; C196 (\uF{4.7}) on +5 V."],
   timing=(r"Unregulated converter (datasheet: $\pm$5\,\% at full load, +10\,\% at 10\,\% load): expected 11.4 to 14 V at the very light load of this board; to be measured.",),
-  notes=(r"Isolation voltage 6.4 kVDC: keep the PCB clearance (1.25 mm rule on high-voltage nets).",))
+  notes=(r"Isolation voltage 5.2 kVDC: keep the PCB clearance (1.25 mm rule on high-voltage nets).",))
 
 c('C7', r"State check of the switches: \net{TRX\_CUT\_OK} = 1 when the series and shunt switches are in the state commanded by Blanking (eighth condition of CLEAR\_N).",
   [r"U95 and U96 (74LVC1G86 XOR) compare each active-low feedback with the expected command; U97 (AND) combines them; R185 (\kO{47}) + C189 (\nF{4.7}) filter; U98 (Schmitt) produces \net{TRX\_CUT\_OK}.",
