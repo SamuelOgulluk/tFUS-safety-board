@@ -27,5 +27,5 @@ The amplifier is enabled (running) only while the auxiliary 5~V reaches the SHUT
 
 \section*{Amplifier procedure}
 \texttt{PA\_POWER} is the serial command of the firmware that sets the contactor request \net{PA\_PWR\_REQ}: \texttt{PA\_POWER 1} closes the amplifier mains, \texttt{PA\_POWER 0} opens it.
-Stop: RF off (STOP), then enable/disable/shutdown at the amplifier, then \texttt{PA\_POWER 0} (contactor open), then mains. Start-up is the reverse. After \texttt{PA\_POWER 1} the firmware refuses \texttt{START} for 2~s, the time for the amplifier inrush (taken as 25~A at 115~V and 40~A at 230~V, a figure to confirm with the amplifier manufacturer) to pass.
+Stop: RF off (STOP), then enable/disable/shutdown at the amplifier, then \texttt{PA\_POWER 0} (contactor open), then mains. Start-up is the reverse. This is the order recommended by the manufacturer. After \texttt{PA\_POWER 1} the firmware refuses \texttt{START} for 2~s, the time for the amplifier inrush (specified by the manufacturer as 25~A at 115~V and 40~A at 230~V; the actual value varies with the time since the last power-up, the load and the source impedance) to pass.
 

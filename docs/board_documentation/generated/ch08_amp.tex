@@ -27,7 +27,7 @@
 \begin{gather*}
 I_{LED} \approx \frac{5\ \mathrm{V}-V_F}{R_{216}} \approx \frac{5-1.17}{301} \approx 12.7\ \mathrm{mA}
 \end{gather*}
-\par\noindent The LED current is $(5~\mathrm{V}-V_F)/R_{216}\approx 12.7$~mA (10.7~mA with $V_F=1.53$~V at 4.75~V and 14.2~mA with $V_F=0.98$~V at 5.25~V, within the 10--30~mA datasheet range). The AQZ197 turns on in 0.7~ms typical (3~ms maximum) and off in 0.05~ms typical (1~ms maximum), and is rated at most 0.5 operations per second. The SHUTDOWN response time of the amplifier itself is not given in its datasheet. If \net{ARMED} falls, U4 opens, SHUTDOWN falls and the amplifier stops; without a plug in J28 the path is also open. D1 has its cathode on +5~V.
+\par\noindent The LED current is $(5~\mathrm{V}-V_F)/R_{216}\approx 12.7$~mA (10.7~mA with $V_F=1.53$~V at 4.75~V and 14.2~mA with $V_F=0.98$~V at 5.25~V, within the 10--30~mA datasheet range). The AQZ197 turns on in 0.7~ms typical (3~ms maximum) and off in 0.05~ms typical (1~ms maximum), and is rated at most 0.5 operations per second. The manufacturer states about 2~$\mu$s for the amplifier to switch off its RF after SHUTDOWN (a figure that is not in the datasheet). If \net{ARMED} falls, U4 opens, SHUTDOWN falls and the amplifier stops; without a plug in J28 the path is also open. D1 has its cathode on +5~V.
 \Needspace{7\baselineskip}
 \par\smallskip\noindent\textbf{Components.}\nopagebreak
 \input{tables/parts_T2.tex}
@@ -44,7 +44,7 @@ I_{LED} \approx \frac{5\ \mathrm{V}-V_F}{R_{216}} \approx \frac{5-1.17}{301} \ap
 \mathrm{PA\_PWR\_CMD} = \mathrm{PA\_PWR\_REQ}\wedge\mathrm{PWR5\_OK}\wedge\mathrm{WD\_OK} \\
 I_{LED}\approx\frac{3.3-1.2}{270}\approx7.8\ \mathrm{mA}
 \end{gather*}
-\par\noindent The contactor is not driven by \net{ARMED}: a plain disarm leaves it closed. It opens when the board is unpowered, when \net{PWR5\_OK} or \net{WD\_OK} falls, or when the microcontroller withdraws \net{PA\_PWR\_REQ} (fault, PC link lost, emergency-stop command). The amplifier inrush is taken as 25~A at 115~V and 40~A at 230~V, a figure to confirm with the manufacturer (1~kVA maximum, 110--240~V), which the contactor must be rated to close. The stop sequence follows the amplifier procedure: RF off (STOP), then enable, disable and shutdown, then \texttt{PA\_POWER 0}, then mains; start-up is the reverse, and the firmware refuses \texttt{START} until the request has been active for 2~s.
+\par\noindent The contactor is not driven by \net{ARMED}: a plain disarm leaves it closed. It opens when the board is unpowered, when \net{PWR5\_OK} or \net{WD\_OK} falls, or when the microcontroller withdraws \net{PA\_PWR\_REQ} (fault, PC link lost, emergency-stop command). The amplifier inrush is specified by the manufacturer as 25~A at 115~V and 40~A at 230~V (the actual value varies with the time since the last power-up, the load and the source impedance; 1~kVA maximum, 110--240~V), which the contactor must be rated to close. The stop sequence follows the amplifier procedure: RF off (STOP), then enable, disable and shutdown, then \texttt{PA\_POWER 0}, then mains; start-up is the reverse, and the firmware refuses \texttt{START} until the request has been active for 2~s.
 \Needspace{7\baselineskip}
 \par\smallskip\noindent\textbf{Components.}\nopagebreak
 \input{tables/parts_S1.tex}
