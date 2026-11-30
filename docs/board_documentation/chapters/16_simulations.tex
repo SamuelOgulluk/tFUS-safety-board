@@ -152,7 +152,7 @@ ARM pressed during a fault & 0 & 0 & 0 \\ \hline
 1 & Series-open to shunt-close margin: \GAPmc{}~ns (random draws), \GAPcorner{}~ns (extreme corner) & Order of the cut-off holds under the stated assumptions & Bench: $V_{GS}$ order and RF extinction\\ \hline
 2 & 5~V window margins: 53~mV (overvoltage U64), 61~mV (eFuse U84 lockout) & No nuisance trip expected & Measure U7\\ \hline
 3 & Fast trip error about $\pm$3\,\% (high power) to $\pm$9\,\% (low power) & Profile margins must cover it & Calibration\\ \hline
-4 & 6.5~V eFuse limit 0.41--0.50~A, module rated 0.5~A & The eFuse keeps the module within its rating; margin to the load is small & Measure the load; R217 raises the limit if needed\\ \hline
+4 & 6.5~V eFuse limit 0.41--0.50~A, module rated 0.5~A & The simulated load in emission reaches this limit (chapter 4) & Measure the load; R217 raises the limit if needed\\ \hline
 5 & Decision chain: no single missing condition lets Blanking go high (4096 cases) & Model of the logic consistent with the stated equations & Fault injection on the bench\\ \hline
 6 & Rail monitor, watchdog, filters, LED and relay currents: positive margins & No issue found & None\\ \hline
 \end{tabular}

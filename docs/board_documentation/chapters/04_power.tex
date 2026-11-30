@@ -23,7 +23,7 @@ All three eFuses share the same fault bus \net{STOP\_N}. \net{STOP\_N} is read b
 \end{remember}
 
 \begin{warning}
-The step-down module U80 is rated 0.5~A and feeds both linear regulators. The sum of all board currents plus the inrush of the three isolated converters is measured with a current-limited supply (chapter~\ref{ch:bringup}). The eFuse limit of the 6.5~V rail is 0.45~A nominal (0.41 to 0.49~A with the tolerance of the programming resistor), slightly below the module rating.
+The step-down module U80 is rated 0.5~A and feeds both linear regulators. The sum of all board currents plus the inrush of the three isolated converters is measured with a current-limited supply (chapter~\ref{ch:bringup}). The eFuse limit of the 6.5~V rail is 0.45~A nominal (0.41 to 0.50~A with the tolerances), at or below the module rating.
 \end{warning}
 
 \section*{Power-up and inrush}
@@ -49,6 +49,26 @@ A linear regulator has an efficiency of Vout/Vin, so U7 and U1 lose more than U8
 \section*{Current limits at a glance}
 \begin{figure}[H]\centering
 \includegraphics[width=.84\linewidth]{figures/plot_currents.pdf}
-\caption{Current limits of each rail: eFuse nominal values (dashed), their spread with resistor and device tolerances (dark red bar) and upstream ratings. The load of the 6.5~V rail (hatched, 0.3 to 0.4~A) is an estimate; the loads are measured during bring-up (chapter~\ref{ch:bringup}).}
+\caption{Current limits and simulated load of each rail: limits (dashed), spread of the eFuse limits with resistor and device tolerances (pink), load during emission (dark bar, nominal in green) and when idle (light bar).}
 \end{figure}
+
+\clearpage
+\section*{Simulated supply currents}
+The loads of each rail are summed from the supply currents of the components and the resistors of the netlist, with a Monte-Carlo over their spread (200\,000 draws). \emph{Idle}: powered, ready, not armed. \emph{Emission}: armed, authorised, RF present, contactor requested. Values in amperes, nominal (0.1 to 99.9\,\%).
+
+\begin{tabular}{|L{3.0cm}|L{3.7cm}|L{3.7cm}|L{3.6cm}|}
+\hline \textbf{Rail} & \textbf{Idle} & \textbf{Emission} & \textbf{Limit}\\ \hline
++12~V input & 0.237 (0.186--0.279) & 0.267 (0.215--0.315) & PTC: hold 1.1\\ \hline
++6.5~V (U83, U80) & 0.397 (0.313--0.464) & 0.448 (0.362--0.524) & 0.41--0.50; module 0.5\\ \hline
++5~V (U84) & 0.389 (0.304--0.455) & 0.432 (0.343--0.505) & 0.46--0.56\\ \hline
++3.3~V (U85) & 0.005 (0.004--0.007) & 0.014 (0.013--0.019) & 0.22--0.27\\ \hline
+\end{tabular}
+
+\medskip
+The three isolated converters take about 0.30~A of the 5~V rail (0.21 to 0.36~A), although their outputs are almost unloaded. Their input power is read on the efficiency curve of the family datasheet and extrapolated to light load (0.45~W each without load, 0.30 to 0.55~W); no no-load current is specified. This value decides the result: the 6.5~V rail draws about 0.36~A with 0.30~W per converter and 0.51~A with 0.55~W. Some small supply currents are engineering assumptions. Inrush and start-up currents are not simulated.
+
+\begin{warning}
+In emission the simulated load of the 6.5~V rail (0.45~A nominal, 0.36 to 0.52~A) reaches the limit of the eFuse U83 (0.45~A nominal) and may exceed the 0.5~A rating of the module U80. The input current of one isolated converter and the current of the 6.5~V rail are measured at the first power-up, before the cut-off stage is operated (chapter~\ref{ch:bringup}).
+\end{warning}
+
 

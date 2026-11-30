@@ -168,21 +168,23 @@ rows = [
     ('+3.3 V rail', 0, 0.8, [(0.25, 'eFuse U85 0.25', R), (0.5, 'U1 rating 0.5', K)], 'U85 +3.3 V'),
 ]
 _LIM = json.load(open('simulation/simulations_20261124/results.json'))['efuse_limits_A']
-fig, axs = plt.subplots(4, 1, figsize=(6.4, 3.3))
+_CUR = json.load(open('simulation/simulations_20261124/currents.json'))['rails']
+fig, axs = plt.subplots(4, 1, figsize=(6.4, 3.5))
 for ax, (n, a, b, th, key) in zip(axs, rows):
     ax.set_xlim(a, b); ax.set_ylim(0, 1); ax.set_yticks([]); ax.grid(False)
     low = _LIM[key]['min'] if key else min(x for x, _, c in th if c == R)
     ax.axvspan(a, low, color=G_, alpha=.12)
     if key:   # spread of the eFuse limit with resistor and device tolerances
-        ax.axvspan(_LIM[key]['min'], _LIM[key]['max'], ymin=.62, ymax=.95, color=R, alpha=.55)
-    if n.startswith('+6.5'):   # estimated load, not measured
-        ax.axvspan(0.3, 0.4, ymin=.62, ymax=.95, fc='none', ec=K, hatch='////', lw=.8)
-        ax.text(0.29, .78, 'estimated load', fontsize=7, color=K, ha='right', va='center')
+        ax.axvspan(_LIM[key]['min'], _LIM[key]['max'], color=R, alpha=.13)
+    em, idle = _CUR[n]['emission'], _CUR[n]['idle']
+    ax.axvspan(em['p001'], em['p999'], ymin=.62, ymax=.95, color=G_, alpha=.75)
+    ax.axvspan(idle['p001'], idle['p999'], ymin=.44, ymax=.58, color=G_, alpha=.35)
+    ax.plot([em['nom'], em['nom']], [0, 1], color=G_, lw=1.6)
     for i, (x, t_, c) in enumerate(th):
         ax.axvline(x, color=c, lw=1.2, ls='--')
         ax.text(x, .08 + .34 * (i % 2), t_, fontsize=7, color=c, ha='center', bbox=dict(fc='white', ec='none', pad=.5))
     ax.set_ylabel(n, rotation=0, ha='right', va='center', fontsize=8)
     ax.spines['left'].set_visible(False)
-axs[0].set_title('Nominal current limits (dashed) and their spread with tolerances (dark red bar)', fontsize=8)
-axs[-1].set_xlabel('Current (A); the 6.5 V rail feeds both branches, so U80 (0.5 A) limits the total')
+axs[0].set_title('Limits (dashed, pink: eFuse spread) and simulated load (dark: emission, light: idle)', fontsize=8)
+axs[-1].set_xlabel('Current (A); the horizontal axis of the 12 V input differs')
 fig.tight_layout(); fig.savefig(OUT + 'plot_currents.pdf'); plt.close(fig)

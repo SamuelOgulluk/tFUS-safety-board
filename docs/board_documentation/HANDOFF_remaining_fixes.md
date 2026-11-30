@@ -11,6 +11,7 @@ Most of the list of the previous handoff is applied (text, tables, figures, appe
 ## Build pipeline (from `circuit_safety/`)
 ```
 S=docs/board_documentation/src
+python simulation/simulations_20261124/run_currents.py   # rail currents (figure 4.3)
 for s in gen_netjson gen_sim_tex gen_plots gen_crops gen_nucleo gen_tex fix_net grid; do python $S/$s.py; done
 "C:/Program Files/KiCad/10.0/bin/python.exe" $S/dump_in2.py ; python $S/gen_layers.py    # silkscreen, copper layers, schematic sheets
 python $S/gen_power_tree.py
@@ -20,6 +21,7 @@ cd docs/board_documentation && pdflatex -interaction=nonstopmode main.tex       
 `gen_netjson.py` builds `src/net.json` from `board_safety.net`. `gen_crops.py` leaves decoupling capacitors, supply-only units and distant units of multi-unit parts out of the extracts. The two functional diagrams are drawio files (`docs/schemas/*.drawio`), exported with `draw.io.exe -x -f pdf --crop`.
 
 ## Still open
+- Supply budget: `simulation/simulations_20261124/run_currents.py` gives 0.45 A in emission on the 6.5 V rail against a 0.45 A eFuse limit. Dominant assumption: no-load input power of the R05P212S converters (read on the efficiency curve). To be measured; component or R217 decision to the author.
 - Schematic MPN fields stale (report only, not changed): R138, R139, R146, R148, R152, D7, D8, Q2-Q5 (BOM CSV is the truth); R217 copies the fields of R167.
 - Ch. 9: the "208.2 V with a resume delay of 3.4 us" sentence is kept (it is in the LTspice results); re-check if the campaign is re-run.
 - Ch. 16 / limitation 17: the cut-off campaign used 1.5/2.2/2.2 nF and ideal 15 V gate sources; re-run with the fitted values, 12 V drivers and an open transducer port.

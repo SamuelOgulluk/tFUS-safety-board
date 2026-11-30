@@ -1,0 +1,371 @@
+{
+ "rails": {
+  "+12 V input": {
+   "idle": {
+    "nom": 0.23674343908346845,
+    "p001": 0.18560077228729865,
+    "p999": 0.27934108331556723
+   },
+   "emission": {
+    "nom": 0.2674030581310875,
+    "p001": 0.21461345486012542,
+    "p999": 0.31502513202306115
+   }
+  },
+  "+6.5 V rail": {
+   "idle": {
+    "nom": 0.39692397766022697,
+    "p001": 0.3129467754639222,
+    "p999": 0.4636360539135233,
+    "P_over_limit": 0.060465
+   },
+   "emission": {
+    "nom": 0.448432137660227,
+    "p001": 0.36182094737262166,
+    "p999": 0.5241614011944583,
+    "P_over_limit": 0.461485
+   }
+  },
+  "U80 output": {
+   "idle": {
+    "nom": 0.39722497766022696,
+    "p001": 0.31324069594522636,
+    "p999": 0.4639521276591108,
+    "P_over_rating": 0.0
+   },
+   "emission": {
+    "nom": 0.448733137660227,
+    "p001": 0.3621063656273794,
+    "p999": 0.524449758887762,
+    "P_over_rating": 0.04087
+   }
+  },
+  "+5 V rail": {
+   "idle": {
+    "nom": 0.389386977660227,
+    "p001": 0.30447703212894073,
+    "p999": 0.45493836708707086,
+    "P_over_limit": 1e-05
+   },
+   "emission": {
+    "nom": 0.43179513766022704,
+    "p001": 0.3432506055888847,
+    "p999": 0.5052293885988541,
+    "P_over_limit": 0.021815
+   }
+  },
+  "+3.3 V rail": {
+   "idle": {
+    "nom": 0.005104999999999999,
+    "p001": 0.004494833156186949,
+    "p999": 0.006641995360586397,
+    "P_over_limit": 0.0
+   },
+   "emission": {
+    "nom": 0.014205,
+    "p001": 0.012847823468823238,
+    "p999": 0.019057991415862077,
+    "P_over_limit": 0.0
+   }
+  },
+  "converters": {
+   "idle": {
+    "nom": 0.30072384,
+    "p001": 0.2147444785518393,
+    "p999": 0.3591355175083118
+   },
+   "emission": {
+    "nom": 0.29743200000000003,
+    "p001": 0.21159337237252476,
+    "p999": 0.35567914385208976
+   }
+  }
+ },
+ "loads": [
+  {
+   "name": "ADL5511 x2 (U8, U9)",
+   "rail": "5V",
+   "idle_mA": [
+    37,
+    43,
+    49
+   ],
+   "emission_mA": [
+    50,
+    66,
+    87.6
+   ],
+   "source": "DS typ 21.5 mA, 43.8 mA at +15 dBm; spread EST"
+  },
+  {
+   "name": "OPA810 x2 (U12, U32)",
+   "rail": "5V",
+   "idle_mA": [
+    6.3,
+    7.4,
+    9.0
+   ],
+   "emission_mA": [
+    6.3,
+    7.4,
+    9.0
+   ],
+   "source": "DS"
+  },
+  {
+   "name": "TLV3502 x3, two comparators each (U13, U14, U33)",
+   "rail": "5V",
+   "idle_mA": [
+    15,
+    19.2,
+    30
+   ],
+   "emission_mA": [
+    15,
+    19.2,
+    30
+   ],
+   "source": "DS 3.2 typ / 5 max per comparator; min EST"
+  },
+  {
+   "name": "DAC80504 analog supply (U17)",
+   "rail": "5V",
+   "idle_mA": [
+    2.3,
+    2.8,
+    3.6
+   ],
+   "emission_mA": [
+    2.3,
+    2.8,
+    3.6
+   ],
+   "source": "DS"
+  },
+  {
+   "name": "AHCT gates, inputs driven at 3.3 V (U27, U66, U107)",
+   "rail": "5V",
+   "idle_mA": [
+    0.1,
+    3,
+    10
+   ],
+   "emission_mA": [
+    0.1,
+    3,
+    10
+   ],
+   "source": "EST"
+  },
+  {
+   "name": "References, analog switch (U30, U38, U77)",
+   "rail": "5V",
+   "idle_mA": [
+    0.05,
+    0.1,
+    0.2
+   ],
+   "emission_mA": [
+    0.05,
+    0.1,
+    0.2
+   ],
+   "source": "EST"
+  },
+  {
+   "name": "Dividers R19/R20, R48/R49, R146-R149, R202/R203",
+   "rail": "5V",
+   "idle_mA": [
+    7.091506283624748,
+    7.163137660227019,
+    7.234769036829289
+   ],
+   "emission_mA": [
+    7.091506283624748,
+    7.163137660227019,
+    7.234769036829289
+   ],
+   "source": "NET"
+  },
+  {
+   "name": "Status LEDs (idle: green; emission: green, yellow, blue)",
+   "rail": "5V",
+   "idle_mA": [
+    5,
+    6,
+    7
+   ],
+   "emission_mA": [
+    13,
+    16,
+    19
+   ],
+   "source": "NET"
+  },
+  {
+   "name": "PhotoMOS U4 LED (while armed)",
+   "rail": "5V",
+   "idle_mA": [
+    0,
+    0,
+    0
+   ],
+   "emission_mA": [
+    10.7,
+    12.7,
+    14.2
+   ],
+   "source": "NET"
+  },
+  {
+   "name": "Nucleo E5V (powered by USB, jumper on U5V)",
+   "rail": "5V",
+   "idle_mA": [
+    0,
+    0,
+    0
+   ],
+   "emission_mA": [
+    0,
+    0,
+    0
+   ],
+   "source": "NET"
+  },
+  {
+   "name": "Gate drivers, logic side, x3 (U86, U89, U99)",
+   "rail": "3V3",
+   "idle_mA": [
+    2.4,
+    3.0,
+    3.9
+   ],
+   "emission_mA": [
+    2.4,
+    3.0,
+    3.9
+   ],
+   "source": "DS 1.0 typ / 1.3 max; min EST"
+  },
+  {
+   "name": "MCP3208 (U28)",
+   "rail": "3V3",
+   "idle_mA": [
+    0.2,
+    0.32,
+    0.4
+   ],
+   "emission_mA": [
+    0.2,
+    0.32,
+    0.4
+   ],
+   "source": "DS"
+  },
+  {
+   "name": "MCP6004 (U29)",
+   "rail": "3V3",
+   "idle_mA": [
+    0.24,
+    0.4,
+    0.68
+   ],
+   "emission_mA": [
+    0.24,
+    0.4,
+    0.68
+   ],
+   "source": "EST"
+  },
+  {
+   "name": "Supervisors and watchdog (7 parts)",
+   "rail": "3V3",
+   "idle_mA": [
+    0.03,
+    0.08,
+    0.2
+   ],
+   "emission_mA": [
+    0.03,
+    0.08,
+    0.2
+   ],
+   "source": "EST"
+  },
+  {
+   "name": "Timer LTC6993, DAC interface",
+   "rail": "3V3",
+   "idle_mA": [
+    0.05,
+    0.1,
+    0.2
+   ],
+   "emission_mA": [
+    0.05,
+    0.1,
+    0.2
+   ],
+   "source": "EST"
+  },
+  {
+   "name": "CMOS logic, static and switching",
+   "rail": "3V3",
+   "idle_mA": [
+    0.05,
+    0.2,
+    1.0
+   ],
+   "emission_mA": [
+    0.2,
+    1.5,
+    5.0
+   ],
+   "source": "EST"
+  },
+  {
+   "name": "Dividers R50/R51, R83/R84, R204/R205 and e-stop loop R162/R163",
+   "rail": "3V3",
+   "idle_mA": [
+    0.66,
+    0.675,
+    0.69
+   ],
+   "emission_mA": [
+    0.66,
+    0.675,
+    0.69
+   ],
+   "source": "NET"
+  },
+  {
+   "name": "Pull-ups held low (gate feedback, TR)",
+   "rail": "3V3",
+   "idle_mA": [
+    0.3,
+    0.33,
+    0.35
+   ],
+   "emission_mA": [
+    0.3,
+    0.33,
+    1.9
+   ],
+   "source": "NET"
+  },
+  {
+   "name": "PhotoMOS U106 LED (contactor requested)",
+   "rail": "3V3",
+   "idle_mA": [
+    0,
+    0,
+    0
+   ],
+   "emission_mA": [
+    7.2,
+    7.8,
+    8.4
+   ],
+   "source": "NET"
+  }
+ ]
+}
