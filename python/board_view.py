@@ -60,7 +60,8 @@ def lamp():
 
 
 class BoardPanel(QWidget):
-    """Read-only monitor: never configures nor starts the board; STOP and CLEAR are the only commands."""
+    """Monitor: never configures nor starts the board. STOP and CLEAR are the operator commands; the amplifier mains
+    (PA_POWER) are closed automatically after connecting and opened on disconnecting."""
 
     def __init__(self, scene, log):
         super().__init__()
@@ -78,6 +79,9 @@ class BoardPanel(QWidget):
         self.extremes = [[math.inf, -math.inf] for _ in range(8)]
         self.window = 60
         self.pending = {}
+        self.mains_wanted = False
+        self.mains_tries = 0
+        self.mains_last = 0.0
         self.stop_check = None
         self.paused = False
         self.record = None
@@ -170,6 +174,7 @@ class BoardPanel(QWidget):
             ("lost", "Lost", "Frames missing in the board sequence numbers."),
             ("session", "Session", "Session id of the telemetry; ours is required for CLEAR."),
             ("tr", "MRI TR", "TR trigger edges received on the BNC input: count and last interval."),
+            ("mains", "Amp. mains", "Mains contactor of the amplifier (PA_POWER): closed automatically after connecting, opened on disconnecting or on a fault. START is accepted 2 s after it closes."),
         ])
         return frame
 
@@ -387,6 +392,8 @@ class BoardPanel(QWidget):
 
     def open_link(self, port):
         self.reset_stats()
+        self.mains_wanted = True
+        self.mains_tries = 0
         self.link = board.BoardLink(port)
         self.link.status.connect(self.on_status)
         self.link.reply.connect(self.on_reply)
@@ -403,6 +410,13 @@ class BoardPanel(QWidget):
     def close_link(self, why):
         link, self.link = self.link, None
         if link is not None:
+            if self.last is not None and self.last["inputs"] & board.I_PA_REQ:
+                try:   # best effort: the firmware also opens the mains when the link is lost while a shot is configured
+                    link.send(board.PA_POWER, b"\x00")
+                    self.log("Safety board: amplifier mains opened (PA_POWER 0).")
+                except Exception:
+                    pass
+            self.mains_wanted = False
             link.requestInterruption()
             link.wait(1000)
             self.log(f"Safety board: {why}")
@@ -519,6 +533,9 @@ class BoardPanel(QWidget):
         name = board.COMMANDS.get(reply["command"], str(reply["command"]))
         if reply["command"] == board.HEARTBEAT:
             return
+        if reply["command"] == board.CLEAR and reply["ok"]:   # the operator cleared a fault: the mains close again
+            self.mains_wanted = True
+            self.mains_tries = 0
         if reply["command"] in (board.STOP, board.ESTOP):
             if reply["command"] in self.pending:
                 self.on_stop_reply(reply)
@@ -545,6 +562,7 @@ class BoardPanel(QWidget):
         else:
             self.watch_changes(previous, status)
         self.check_stop(status)
+        self.manage_mains(status)
         valid = status["profile_usable"] != 0
         nan = math.nan
         values = [*(status["rms_w"] if valid else (nan, nan)), *(status["mean_w"] if valid else (nan, nan)),
@@ -565,7 +583,33 @@ class BoardPanel(QWidget):
                                   status["profile_usable"], int(status["configured"]), status["history_ms"],
                                   *status["codes"], *(f"{v:.6g}" for v in values)])
 
+    def manage_mains(self, status):
+        """Closes the amplifier mains (PA_POWER 1) once per connection and after each CLEAR, only on a healthy board."""
+        link = self.link
+        if link is None or status["sid"] != link.session:
+            return
+        if status["inputs"] & board.I_PA_REQ:
+            self.mains_wanted = False
+            self.mains_tries = 0
+            return
+        if not self.mains_wanted or status["faults"] or board.state_name(status["state"]) not in ("BOOT", "SAFE"):
+            return
+        now = time.monotonic()
+        if now - self.mains_last < 1.0:
+            return
+        if self.mains_tries >= 5:
+            self.mains_wanted = False
+            self.log("Safety board: PA_POWER refused 5 times, the amplifier mains stay open.")
+            return
+        self.mains_last = now
+        self.mains_tries += 1
+        if self.mains_tries == 1:
+            self.log("Safety board: closing the amplifier mains (PA_POWER 1); START is accepted 2 s later.")
+        link.send(board.PA_POWER, b"\x01")
+
     def watch_changes(self, old, new):
+        if old["inputs"] & board.I_PA_REQ and not new["inputs"] & board.I_PA_REQ and self.link is not None:
+            self.log("Safety board: amplifier mains opened by the board (fault, stop or link loss); Clear faults closes them again.")
         if old["state"] != new["state"]:
             self.log(f"Safety board: {board.state_name(old['state'])} -> {board.state_name(new['state'])}.")
         raised = new["faults"] & ~old["faults"]
@@ -680,6 +724,9 @@ class BoardPanel(QWidget):
         last = self.tr_events[-1] if self.tr_events else None
         self.link_values["tr"].setText("-" if not link else "none" if last is None else
                                        f"{last['index']} ({last['interval_us'] / 1000:.1f} ms)" if last["interval_us"] else f"{last['index']}")
+        inputs = status["inputs"] if status else 0
+        self.link_values["mains"].setText("-" if not link or status is None else "closed" if inputs & board.I_PA_READY else
+                                          "closing..." if inputs & board.I_PA_REQ else "open")
         for key in ("rate", "age"):
             self.link_values[key].setStyleSheet(f"color: {RED}; font-weight: bold" if link and not live else "")
         self.paint_board(status, tones)

@@ -15,11 +15,14 @@ SYNC = b"\xa5\x5a"
 VERSION = 1
 MAX_PAYLOAD = 128
 BAUD = 115200
-STATUS, SESSION, CONFIG, START, STOP, HEARTBEAT, CLEAR, ESTOP = range(1, 9)
+STATUS, SESSION, CONFIG, START, STOP, HEARTBEAT, CLEAR, ESTOP, PA_POWER = range(1, 10)
 MSG_STATUS, ACK, ERROR, MSG_TR = 0x80, 0x81, 0x82, 0x83
 COMMANDS = {STATUS: "STATUS", SESSION: "SESSION", CONFIG: "CONFIG", START: "START", STOP: "STOP",
-            HEARTBEAT: "HEARTBEAT", CLEAR: "CLEAR", ESTOP: "ESTOP"}
+            HEARTBEAT: "HEARTBEAT", CLEAR: "CLEAR", ESTOP: "ESTOP", PA_POWER: "PA_POWER"}
 F_STOP = 1 << 17
+I_PA_REQ = 128     # input flags added by the firmware: mains contactor requested, and requested for at least 2 s
+I_PA_READY = 256
+PA_SETTLE_S = 2.0
 SIMULATOR = "Simulator"
 
 STATES = ["BOOT", "SAFE", "PREPARING", "WAIT_ACK", "READY", "FIRING", "FAULT"]
@@ -274,6 +277,8 @@ class SimBoard:
         self.state = 0
         self.faults = 0
         self.configured = False
+        self.pa_req = False
+        self.pa_on = 0.0
         self.last_phase = "STANDBY"
         self.bins = collections.deque([100.0] * 100, maxlen=100)
         self.forward = self.reflected = 0.0
@@ -322,6 +327,7 @@ class SimBoard:
             self.answer(kind, True)
         elif kind == ESTOP:
             self.faults |= F_STOP
+            self.pa_req = False
             self.configured, self.state = False, 6
             self.answer(kind, True)
         elif kind == STATUS:
@@ -333,6 +339,14 @@ class SimBoard:
             self.answer(kind, ok)
         elif sid != self.session:
             self.answer(kind, False)
+        elif kind == PA_POWER:
+            on = payload == b"\x01"
+            ok = payload in (b"\x00", b"\x01") and (not on or (self.state not in (5, 6) and not self.faults))
+            if ok:
+                if on and not self.pa_req:
+                    self.pa_on = time.monotonic()
+                self.pa_req = on
+            self.answer(kind, ok)
         elif kind == CLEAR:
             ok = self.state == 6 and not self.inputs & 0b11110
             if ok:
@@ -402,6 +416,11 @@ class SimBoard:
         v = max(mv - self.RMS_B_MV + self.RMS_ERROR_MV, 0.0) / self.RMS_A_MV
         return max(v * v * self.POWER_GUARD, self.FLOOR_W)
 
+    def pa_flags(self, now):
+        if not self.pa_req:
+            return 0
+        return I_PA_REQ | (I_PA_READY if now - self.pa_on >= PA_SETTLE_S else 0)
+
     def snapshot(self):
         now = time.monotonic()
         elapsed = now - self.t0
@@ -412,7 +431,7 @@ class SimBoard:
         pins = [mv[0], mv[1], span * 1000, low * 1000, span * 1000, low * 1000, rails[0] * 500, rails[1] * 500]
         return {
             "state": self.state, "faults": self.faults, "profile_id": self.PROFILE_ID, "profile_flags": 2,
-            "profile_usable": 1, "time_us": self.clock_offset + int(elapsed * 1e6), "inputs": self.inputs,
+            "profile_usable": 1, "time_us": self.clock_offset + int(elapsed * 1e6), "inputs": self.inputs | self.pa_flags(now),
             "ranges": 3 if self.inputs & 96 else 0, "config_digest": self.digest(),
             "rms_w": [self.rms_upper(m) for m in mv], "mean_w": [self.bins[-1], sum(self.bins) / len(self.bins)],
             "peak_w": [self.ceiling, 0.3 * self.ceiling],
