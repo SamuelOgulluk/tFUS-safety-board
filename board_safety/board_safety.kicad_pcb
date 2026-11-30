@@ -14184,7 +14184,7 @@
 				)
 			)
 		)
-		(property "Value" "R05P212S/P"
+		(property "Value" "R05P12S/P"
 			(at 7.62 3.5 0)
 			(layer "F.Fab")
 			(uuid "e7aa76dd-af70-48b6-a90a-ef32c3ae3fcb")
@@ -14230,7 +14230,7 @@
 				)
 			)
 		)
-		(property "MPN" "R05P212S/P"
+		(property "MPN" "R05P12S/P"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -23455,7 +23455,7 @@
 				)
 			)
 		)
-		(property "Value" "R05P212S/P"
+		(property "Value" "R05P12S/P"
 			(at 7.62 3.5 0)
 			(layer "F.Fab")
 			(uuid "5a51938d-d03e-46ab-a02a-7c7ddac221bf")
@@ -23501,7 +23501,7 @@
 				)
 			)
 		)
-		(property "MPN" "R05P212S/P"
+		(property "MPN" "R05P12S/P"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -40789,7 +40789,7 @@
 				)
 			)
 		)
-		(property "Value" "R05P212S/P"
+		(property "Value" "R05P12S/P"
 			(at 7.62 3.5 90)
 			(layer "F.Fab")
 			(uuid "848e1df9-2880-4834-8551-93abbe8cd386")

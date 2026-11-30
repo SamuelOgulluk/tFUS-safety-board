@@ -22,7 +22,7 @@ cd docs/board_documentation && pdflatex -interaction=nonstopmode main.tex       
 
 ## Still open
 - PCB rearranged around U87, U90, U100 (DRC: 0 error, 4 warnings: three silkscreen overlaps and a 0.4 mm DUM_SRC stub on In2). The enclosure heights have not been re-checked with the 9.8 mm converter bodies.
-- Converters: R05P12S/P (1 W) applied to the BOM, purchase CSV and documentation. The schematic Value/MPN fields of U87, U90, U100 still read R05P212S/P. Purchase price to be read. Measure the no-load input current.
+- Converters: R05P12S/P (1 W) applied to the BOM, purchase CSV and documentation. Schematic and PCB fields updated. Price is indicative and distributors showed no stock for the /P version: check availability. Measure the no-load input current.
 - Supply budget: with the 1 W converters the simulation gives 0.30 A in emission on the 6.5 V rail (eFuse 0.45 A). To be confirmed on the bench.
 - Schematic MPN fields stale (report only, not changed): R138, R139, R146, R148, R152, D7, D8, Q2-Q5 (BOM CSV is the truth); R217 copies the fields of R167.
 - Ch. 9: the "208.2 V with a resume delay of 3.4 us" sentence is kept (it is in the LTspice results); re-check if the campaign is re-run.
