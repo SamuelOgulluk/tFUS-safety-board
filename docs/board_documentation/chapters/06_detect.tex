@@ -39,6 +39,44 @@ where $\epsilon$ is the error margin subtracted by the firmware (15~mV in the ex
 Two ranges exist for each channel (normal, gain 1; sensitive, gain 10.1), selected by the MCU and latched in U78. U79 compares the requested and actual ranges; a mismatch removes \net{GAIN\_Jx\_OK} and therefore arming.
 \end{keyfact}
 
+\section*{Threshold range and accuracy}
+The DAC output spans 0 to 2.5~V, so each threshold has a fixed range around the 1.25~V bias.
+
+\begin{tabular}{|L{4.2cm}|L{3.6cm}|L{6.4cm}|}
+\toprule \textbf{Quantity} & \textbf{Range} & \textbf{Expression}\\\midrule
+Upper threshold $V_{OV\_HI}$ & 1.28 to 2.42~V & $1.2826+0.4566\,V_{DAC}$\\ \hline
+Lower threshold $V_{OV\_LO}$ & 0.08 to 1.22~V & $0.0758+0.4566\,V_{DAC}$\\ \hline
+Amplitude above the bias & 0.03 to 1.17~V & $V_{OV\_HI}-1.25$\\
+\bottomrule
+\end{tabular}
+
+\medskip
+With the amplitude law $a\sqrt{P}$ of the profile, the range of trip powers of each gain range is:
+
+\begin{tabular}{|L{4.2cm}|L{3.4cm}|L{3.3cm}|L{3.3cm}|}
+\toprule \textbf{Range} & \textbf{Coefficient $a$} & \textbf{Smallest trip power} & \textbf{Largest trip power}\\\midrule
+Normal (gain 1) & 0.080~V/$\sqrt{\mathrm{W}}$ & about 0.17~W & about 214~W\\ \hline
+Sensitive (gain 10.1) & 0.805~V/$\sqrt{\mathrm{W}}$ & about 1.6~mW & about 2.1~W\\
+\bottomrule
+\end{tabular}
+
+\medskip
+\textbf{Example: trip at 15~W.} The sensitive range stops at about 2.1~W, so the normal range is used. The peak amplitude is $0.080\sqrt{15}\approx0.31$~V, the upper threshold is $1.25+0.31=1.56$~V and the DAC must output $(1.56-1.2826)/0.4566\approx0.61$~V, well inside its range.
+
+\textbf{Accuracy.} The trip error is dominated by fixed voltage offsets (comparator offset up to 6.5~mV, hysteresis 6~mV, DAC error 2.5~mV, resistor and reference tolerances), so it is almost independent of the level. It therefore weighs more at low amplitude. The tolerance study of chapter~\ref{ch:sim} gives, over 0.1 to 99.9\,\% of 200\,000 random boards:
+
+\begin{tabular}{|L{4.6cm}|L{3.6cm}|L{3.6cm}|L{2.4cm}|}
+\toprule \textbf{Operating point} & \textbf{Amplitude} & \textbf{Trip error} & \textbf{Power error}\\\midrule
+100~W, normal range & 0.80~V & $\pm$11.4~mV & $\pm$2.8\,\%\\ \hline
+10~W, normal range & 0.25~V & $\pm$11.5~mV & $\pm$9\,\%\\ \hline
+1~W, sensitive range & 0.81~V & $\pm$11.7~mV & $\pm$2.9\,\%\\ \hline
+0.1~W, sensitive range & 0.25~V & $\pm$11.6~mV & $\pm$9\,\%\\
+\bottomrule
+\end{tabular}
+
+\medskip
+The power error follows $\Delta P/P\approx2\,\Delta V/V$. At 15~W ($V=0.31$~V) it is about $\pm$7\,\% (up to about $\pm$8\,\% at the extremes). The DAC step ($2.5\,\mathrm{V}/2^{16}\approx38$~$\mu$V, 17~$\mu$V at the threshold) is negligible. These figures use the coefficients of the example profile; they hold for the real board only after the calibration below, and they exclude the lower threshold, the coupler directivity, the carrier phase and dynamic errors.
+
 \section*{Calibration (bench)}
 \begin{enumerate}
 \item Inject a known CW signal on J1 only and read \net{V\_OV\_HI}/\net{V\_OV\_LO} (TP1, TP2) and the RMS outputs (J10, J11) to confirm that J1/J2 are not swapped.

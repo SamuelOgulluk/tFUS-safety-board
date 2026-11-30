@@ -13,7 +13,7 @@ The board therefore enforces, \emph{in hardware and independently of the PC and 
 \item \textbf{Cut-off of the amplifier supply.} The board drives an external mains contactor that removes the amplifier power (chapter~\ref{ch:ch08_amp}, block S1).
 \end{enumerate}
 
-In addition the board measures the RF power (RMS detectors and ADC) and the supply rails, reports everything to a Nucleo F401RE microcontroller that talks to the PC, and provides the operator interface: STOP, ARM and POWER buttons, two external emergency-stop loops, four status LEDs.
+In addition the board measures the RF power (RMS detectors and ADC) and the supply rails, reports all measurements and states to a Nucleo F401RE microcontroller, which exchanges them with the host computer over a serial link, and provides the operator interface: STOP, ARM and POWER buttons, two external emergency-stop loops, four status LEDs.
 
 \section{Safety philosophy}
 \begin{keyfact}

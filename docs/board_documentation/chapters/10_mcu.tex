@@ -1,4 +1,4 @@
-The microcontroller (STM32F401RE on a Nucleo board plugged into J14 and J15) is the \emph{supervisor} of the safety logic, not part of its decision chain. It programs the thresholds, requests ranges, gives the permissions \net{Out} and \net{CONFIG\_VALID}, kicks the watchdog, measures the board and talks to the PC.
+The microcontroller (STM32F401RE on a Nucleo board plugged into J14 and J15) is the \emph{supervisor} of the safety logic, not part of its decision chain. It programs the thresholds, requests ranges, gives the permissions \net{Out} and \net{CONFIG\_VALID}, kicks the watchdog, measures the board and communicates with the host computer.
 
 \section*{Signals exchanged with the board}
 \begin{tabular}{|l|L{3.6cm}|L{8.3cm}|}
