@@ -4,7 +4,7 @@
 \begin{longtable}{|L{3.6cm}|L{11cm}|}
 \hline \textbf{Item} & \textbf{Result}\\ \hline\endhead
 Schematic and bill of materials & The electrical rule check reports no error; its only warnings concern the ground pins (GNDISO) of the three isolated gate drivers, which are floating grounds by design. Every symbol has a footprint and a part number (418 bill-of-material references); optional footprints (R195--R197, R217, C202, C203) and the unfitted diode D5 are not in the bill of materials.\\ \hline
-PCB & The design-rule check reports no violation, no unconnected item, and the schematic and the PCB agree (parity check). Copper zones are refilled before every check.\\ \hline
+PCB & The design-rule check reports no error and no unconnected item, and the schematic and the PCB agree (parity check). The remaining warnings concern silkscreen overlaps and one stub track. Copper zones are refilled before every check.\\ \hline
 Cut-off sequence & Nominal LTspice simulation: no window with the transducer open-circuited while RF is present. Tolerance study with datasheet thresholds (chapter~\ref{ch:sim}): series open \SOrange{}~$\mu$s, shunt closed \SCrange{}~$\mu$s, smallest margin \GAPmc{}~ns (random draws) and \GAPcorner{}~ns (extreme corner); delays in section~\ref{sec:C2}.\\ \hline
 Worst-case cut-off & LTspice campaign at 120~W with a dummy transducer: up to 276.4~V on VDS and about 270~V at the transducer node; 299~V on VDS in the fault cases.\\ \hline
 Detection robustness & Noise at the comparator input 82~$\mu$V RMS (normal range) and 268~$\mu$V (sensitive range); margin of at least 3~mV at 98\,\% of the threshold; a 100~mV, 20~ns pulse trips at 90\,\%.\\ \hline

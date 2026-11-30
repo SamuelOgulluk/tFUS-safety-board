@@ -1,2 +1,0 @@
-NE PAS COMMANDER ce dossier : les convertisseurs U87, U90 et U100 recouvrent des composants voisins.
-PCB a reamenager puis dossier a regenerer.
