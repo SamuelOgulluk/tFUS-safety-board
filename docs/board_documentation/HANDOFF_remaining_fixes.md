@@ -29,3 +29,5 @@ cd docs/board_documentation && pdflatex -interaction=nonstopmode main.tex       
 - Ch. 16 / limitation 17: the cut-off campaign used 1.5/2.2/2.2 nF and ideal 15 V gate sources; re-run with the fitted values, 12 V drivers and an open transducer port.
 - R217 part number in Appendix C (RC0603FR-076K19L) comes from the DNP list; confirm against the order.
 - Hardware, routing and bench measurements remain with the author.
+
+- J1 sensitive gain is 3 (R154 = 2k), J2 stays 10.1; firmware tries the sensitive range first (J1 coefficient 0.240 V/sqrt(W) to be confirmed at calibration). The native C test at tests/test_firmware.c:49 (CW fault 1024) failed before this change; the later core tests only run once it is fixed.

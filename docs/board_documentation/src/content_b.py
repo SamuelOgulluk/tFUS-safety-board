@@ -5,22 +5,22 @@ from content_a import C, c
 # ====================================================================== FAST RF DETECTION
 c('D1', r"Amplified buffer of channel J1 (incident wave). It brings the detected RF to the comparators with a switchable gain (range).",
   [r"U12 (OPA810): input AC-coupled by C40 (\nF{100}) and R11 (\kO{2.49}), biased to \net{VBIAS\_RF} by R12 (\kO{10}); output \net{RF\_BUF} through R10 (\Om{560}) to \net{RF\_CMP}.",
-   r"Gain set by R154 (\kO{9.09}) and R155 (\kO{1}); U77A (TMUX1136) connects the bottom of R155 either to \net{VBIAS\_RF} (gain 10.1, sensitive range) or to \net{RF\_BUF} (gain 1, normal range), selected by \net{GAIN\_J1\_ACT}.",
+   r"Gain set by R154 (\kO{2.00}) and R155 (\kO{1}); U77A (TMUX1136) connects the bottom of R155 either to \net{VBIAS\_RF} (gain 3, sensitive range) or to \net{RF\_BUF} (gain 1, normal range), selected by \net{GAIN\_J1\_ACT}.",
    r"R158 (\kO{100}) pulls \net{GAIN\_J1\_ACT} to GND; C32, C35, C158 decouple the supplies. TP13 = \net{RF\_SENSE\_BIASED}."],
-  eq=(r"G_{sens} = 1+\frac{R_{154}}{R_{155}} = 1+\frac{9.09}{1} = 10.1\qquad G_{norm}=1",
+  eq=(r"G_{sens} = 1+\frac{R_{154}}{R_{155}} = 1+\frac{2.00}{1} = 3\qquad G_{norm}=1",
       r"f_{c,\,HP} = \frac{1}{2\pi\,(R_{11}+R_{12})\,C_{40}} = \frac{1}{2\pi\times12.49\,\mathrm{k\Omega}\times100\,\mathrm{nF}} = 127\ \mathrm{Hz}"),
   adj=(r"Gain: R154/R155. Bias: R12/R13/R14. Range: U77, driven by the range latch (D7).",),
   timing=(r"The input high-pass corner (127 Hz) is far below the useful band (hundreds of kHz to a few MHz).",),
   notes=(r"AC-coupled input: the response to short pulses depends on $C_{40}(R_{11}+R_{12})$ (see the robustness simulation).",
          r"Gain and threshold compensate between ranges: check each range at calibration."))
 
-c('D2', r"Amplified buffer of channel J2 (reflected wave): same structure as D1, with the shared range switch U77.",
+c('D2', r"Amplified buffer of channel J2 (reflected wave): same structure as D1 with a higher sensitive gain, and the shared range switch U77.",
   [r"U32 (OPA810): C81 (\nF{100}) + R60 (\kO{2.49}); bias R61 (\kO{10}) to \net{VBIAS\_RF}; gain $1+R_{156}/R_{157} = 10.1$; output \net{RF2\_BUF} through R62 (\Om{560}) to \net{RF2\_CMP}.",
    r"U77 (TMUX1136, two switches): section A for J1, section B for J2, each selected by its range latch; C158 decouples U77.",
    r"R159 (\kO{100}) pulls \net{GAIN\_J2\_ACT} to GND. TP29 = \net{RF2\_CMP}."],
   adj=(r"R156/R157: gain. R61: bias.",),
   timing=(r"Same input filter as D1.",),
-  notes=(r"The two channels must be symmetric: check equal gains at the bench.",))
+  notes=(r"The sensitive gain of J2 (10.1) is higher than that of J1 (3): each channel is calibrated with its own coefficient.",))
 
 c('D3', r"2.5 V reference (REF3025), RF bias (\net{VBIAS\_RF}) and the comparator U14 that detects RF activity.",
   [r"U38 (REF3025): 2.5 V from +5 V; C97 (\uF{1}) on the output; \net{HW\_REF2V5} feeds the threshold dividers and the bias.",

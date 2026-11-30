@@ -21405,7 +21405,7 @@
 				)
 			)
 		)
-		(property "Value" "9.09k"
+		(property "Value" "2k"
 			(at 90.17 72.39 90)
 			(show_name no)
 			(do_not_autoplace no)

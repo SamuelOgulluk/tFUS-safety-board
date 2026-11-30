@@ -46,43 +46,44 @@ For each operating point the DAC code is computed for the nominal amplitude, the
 
 \begin{tabular}{|>{\raggedright\arraybackslash}p{4.60cm}|>{\raggedright\arraybackslash}p{3.07cm}|>{\raggedright\arraybackslash}p{3.07cm}|>{\raggedright\arraybackslash}p{3.07cm}|}
 \hline \textbf{Operating point} & \textbf{Amplitude (V)} & \textbf{Trip error (mV)} & \textbf{Power error (\%)} \\ \hline
-100 W (normal range) & 0.800 & -11.29--11.44 & -2.8 to +2.9 \\ \hline
-10 W (normal range) & 0.253 & -11.43--11.48 & -9.0 to +9.1 \\ \hline
-1 W (sensitive range) & 0.805 & -11.62--11.71 & -2.9 to +2.9 \\ \hline
-0.1 W (sensitive range) & 0.255 & -11.45--11.57 & -9.0 to +9.1 \\ \hline
+100 W (J1, normal range) & 0.800 & -11.29--11.44 & -2.8 to +2.9 \\ \hline
+15 W (J1, sensitive range) & 0.930 & -11.52--11.66 & -2.5 to +2.5 \\ \hline
+10 W (J1, sensitive range) & 0.759 & -11.44--11.56 & -3.0 to +3.0 \\ \hline
+1 W (J1, sensitive range) & 0.240 & -11.46--11.53 & -9.6 to +9.6 \\ \hline
+0.1 W (J2, sensitive range) & 0.255 & -11.46--11.55 & -9.0 to +9.1 \\ \hline
 \end{tabular}
 
 
 The RF-activity half-window set by RV1 (nominal 29 to 86~mV) ranges from 28 to 89~mV over the 0.1--99.9\,\% of boards (extremes 26 and 92~mV). Against the comparator offset and five times the simulated noise (268~$\mu$V RMS) the window never collapses (probability 0).
 
-\begin{keyfact}The trip point error is dominated by the fixed offsets (about $\pm$13~mV at the extremes): about $\pm$3\,\% in power at 100~W and 1~W, but about $\pm$9\,\% at 10~W and 0.1~W because the amplitude is smaller. Margins in the firmware profile must include these values.\end{keyfact}
+\begin{keyfact}The trip point error is dominated by the fixed offsets (about $\pm$13~mV at the extremes): about $\pm$3\,\% in power at 100~W, 15~W and 10~W (J1), but about $\pm$10\,\% at 1~W (J1) and 0.1~W (J2) because the amplitude is smaller. Margins in the firmware profile must include these values.\end{keyfact}
 \section{Supervisors, eFuses and rails}
 Rail voltage distribution against each protection threshold. The \emph{worst margin} is the smallest distance between a threshold and the rail over all boards; a negative value would mean a false trip.
 
 \begin{tabular}{|>{\raggedright\arraybackslash}p{4.60cm}|>{\raggedright\arraybackslash}p{1.72cm}|>{\raggedright\arraybackslash}p{1.72cm}|>{\raggedright\arraybackslash}p{1.72cm}|>{\raggedright\arraybackslash}p{1.72cm}|>{\raggedright\arraybackslash}p{1.72cm}|}
 \hline \textbf{Rail} & \textbf{Threshold} & \textbf{Range (V)} & \textbf{Rail range (V)} & \textbf{Worst margin} & \textbf{False trip} \\ \hline
-+5 V & UV (U63) & 4.730--4.878 & 4.941--5.052 & 72 mV & 0.00\,\% \\ \hline
-+5 V & OV (U64) & 5.096--5.258 & 4.941--5.052 & 53 mV & 0.00\,\% \\ \hline
-+5 V & U18 trip & 4.358--4.553 & 4.941--5.052 & 395 mV & 0.00\,\% \\ \hline
-+5 V & eFuse OVLO & 5.104--5.414 & 4.941--5.052 & 61 mV & 0.00\,\% \\ \hline
++5 V & UV (U63) & 4.730--4.877 & 4.941--5.052 & 73 mV & 0.00\,\% \\ \hline
++5 V & OV (U64) & 5.097--5.258 & 4.941--5.052 & 56 mV & 0.00\,\% \\ \hline
++5 V & U18 trip & 4.358--4.552 & 4.941--5.052 & 397 mV & 0.00\,\% \\ \hline
++5 V & eFuse OVLO & 5.105--5.415 & 4.941--5.052 & 61 mV & 0.00\,\% \\ \hline
 +3.3 V & U44 trip & 2.886--3.061 & 3.234--3.366 & 177 mV & 0.00\,\% \\ \hline
-+3.3 V & eFuse OVLO & 3.542--3.749 & 3.234--3.366 & 182 mV & 0.00\,\% \\ \hline
++3.3 V & eFuse OVLO & 3.542--3.749 & 3.234--3.366 & 180 mV & 0.00\,\% \\ \hline
 2.5 V ref & U45 trip & 2.309--2.447 & 2.495--2.505 & 50 mV & 0.00\,\% \\ \hline
-+6.5 V & eFuse OVLO & 6.945--7.375 & 6.305--6.695 & 259 mV & 0.00\,\% \\ \hline
-+12 V & UV (U65) & 9.680--10.082 & 11.640--12.360 & 1567 mV & 0.00\,\% \\ \hline
-+12 V & OV (U65) & 14.027--14.612 & 11.640--12.360 & 1675 mV & 0.00\,\% \\ \hline
++6.5 V & eFuse OVLO & 6.944--7.375 & 6.305--6.695 & 255 mV & 0.00\,\% \\ \hline
++12 V & UV (U65) & 9.679--10.081 & 11.640--12.360 & 1571 mV & 0.00\,\% \\ \hline
++12 V & OV (U65) & 14.029--14.614 & 11.640--12.360 & 1689 mV & 0.00\,\% \\ \hline
 \end{tabular}
 
 
-With the datasheet accuracies (U7 feedback 1.228--1.252 V, TPS3702 $\pm$0.9\,\%, TPS25963x OVLO 1.17--1.22 V) the 5~V overvoltage protections keep a worst-case margin of 61~mV (eFuse U84 lockout) and 53~mV (window supervisor U64) above the regulator output on all boards.
+With the datasheet accuracies (U7 feedback 1.228--1.252 V, TPS3702 $\pm$0.9\,\%, TPS25963x OVLO 1.17--1.22 V) the 5~V overvoltage protections keep a worst-case margin of 61~mV (eFuse U84 lockout) and 56~mV (window supervisor U64) above the regulator output on all boards.
 
 \section{MCU rail monitor}
 \begin{tabular}{|>{\raggedright\arraybackslash}p{4.60cm}|>{\raggedright\arraybackslash}p{2.23cm}|>{\raggedright\arraybackslash}p{2.23cm}|>{\raggedright\arraybackslash}p{2.23cm}|>{\raggedright\arraybackslash}p{2.23cm}|}
 \hline \textbf{Rail} & \textbf{Reading error} & \textbf{Min margin to lower limit} & \textbf{Min margin to upper limit} & \textbf{False alarm} \\ \hline
-+12 V & -2.1 to +2.1\,\% & 2.39 V & 1.87 V & 0.00\,\% \\ \hline
-+6.5 V & -2.0 to +2.1\,\% & 0.18 V & 0.16 V & 0.00\,\% \\ \hline
++12 V & -2.1 to +2.1\,\% & 2.39 V & 1.86 V & 0.00\,\% \\ \hline
++6.5 V & -2.0 to +2.1\,\% & 0.17 V & 0.15 V & 0.00\,\% \\ \hline
 +5 V & -2.0 to +2.1\,\% & 0.08 V & 0.08 V & 0.00\,\% \\ \hline
-+3.3 V & -2.0 to +2.0\,\% & 0.16 V & 0.11 V & 0.00\,\% \\ \hline
++3.3 V & -2.0 to +2.1\,\% & 0.17 V & 0.11 V & 0.00\,\% \\ \hline
 \end{tabular}
 
 
@@ -102,12 +103,12 @@ J18 loop filter R163 C163 (ms) & 0.743 & 1.11 \\ \hline
 
 \begin{tabular}{|>{\raggedright\arraybackslash}p{6.00cm}|>{\raggedright\arraybackslash}p{4.05cm}|>{\raggedright\arraybackslash}p{4.05cm}|}
 \hline \textbf{Current} & \textbf{Minimum} & \textbf{Maximum} \\ \hline
-U106 LED via R194 (mA) & 6.37 & 9.20 \\ \hline
-U4 LED via R216 = 301~$\Omega$, +5 V from 4.75 to 5.25 V, VF up to 1.5 V (mA) & 10.70 & 14.22 \\ \hline
-TR input LED via R190 at 5 V (mA) & 7.07 & 9.13 \\ \hline
+U106 LED via R194 (mA) & 6.38 & 9.21 \\ \hline
+U4 LED via R216 = 301~$\Omega$, +5 V from 4.75 to 5.25 V, VF up to 1.5 V (mA) & 10.70 & 14.23 \\ \hline
+TR input LED via R190 at 5 V (mA) & 7.08 & 9.12 \\ \hline
 TR input LED via R190 at TTL minimum 2.4 V (mA) & 2.11 & 3.01 \\ \hline
 LED green/red/yellow (mA) & 4.96 & 7.18 \\ \hline
-LED blue (mA) & 2.64 & 5.03 \\ \hline
+LED blue (mA) & 2.64 & 5.04 \\ \hline
 \end{tabular}
 
 
@@ -151,7 +152,7 @@ ARM pressed during a fault & 0 & 0 & 0 \\ \hline
 \hline \textbf{No.} & \textbf{Result} & \textbf{Consequence} & \textbf{Verification}\\ \hline
 1 & Series-open to shunt-close margin: \GAPmc{}~ns (random draws), \GAPcorner{}~ns (extreme corner) & Order of the cut-off holds under the stated assumptions & Bench: $V_{GS}$ order and RF extinction\\ \hline
 2 & 5~V window margins: 53~mV (overvoltage U64), 61~mV (eFuse U84 lockout) & No nuisance trip expected & Measure U7\\ \hline
-3 & Fast trip error about $\pm$3\,\% (high power) to $\pm$9\,\% (low power) & Profile margins must cover it & Calibration\\ \hline
+3 & Fast trip error about $\pm$3\,\% (high power) to $\pm$10\,\% (low power) & Profile margins must cover it & Calibration\\ \hline
 4 & 6.5~V eFuse limit 0.41--0.50~A, module rated 1~A & The simulated load in emission stays below this limit (chapter 4) & Measure the load; R217 raises the limit if needed\\ \hline
 5 & Decision chain: no single missing condition lets Blanking go high (4096 cases) & Model of the logic consistent with the stated equations & Fault injection on the bench\\ \hline
 6 & Rail monitor, watchdog, filters, LED and relay currents: positive margins & No issue found & None\\ \hline

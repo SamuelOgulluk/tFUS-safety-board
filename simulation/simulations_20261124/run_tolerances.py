@@ -155,13 +155,15 @@ def thr_lo(vdac):
 bias = ref * (res(1e4, .001)) / (res(1e4, .001) + res(1e4, .001))
 dac_err = U(-.0025, .0025); off = U(-.0095, .0095)
 fast = {}
-for name, a, G in (('100 W (normal range)', .080 * math.sqrt(100), 1), ('10 W (normal range)', .080 * math.sqrt(10), 1),
-                   ('1 W (sensitive range)', .805 * 1.0, 10.09), ('0.1 W (sensitive range)', .805 * math.sqrt(.1), 10.09)):
+# J1: sensitive gain 1 + 2.00k/1k = 3 (law 0.240 V/sqrt(W)); J2: 1 + 9.09k/1k = 10.1 (law 0.805 V/sqrt(W))
+for name, a, rf in (('100 W (J1, normal range)', .080 * math.sqrt(100), None), ('15 W (J1, sensitive range)', .240 * math.sqrt(15), 2000),
+                    ('10 W (J1, sensitive range)', .240 * math.sqrt(10), 2000), ('1 W (J1, sensitive range)', .240 * 1.0, 2000),
+                    ('0.1 W (J2, sensitive range)', .805 * math.sqrt(.1), 9090)):
     vpk = a   # amplitude seen by the comparator for that power (profile law)
     vdac_nom = (1.25 + vpk - 1.2826) / 0.4566
     vdac = vdac_nom + dac_err
     t = thr_hi(vdac) + off
-    gain_err = (1 + res(9090, .001) / res(1000, .001)) / (1 + 9090 / 1000) if G > 1 else 1.0
+    gain_err = (1 + res(rf, .001) / res(1000, .001)) / (1 + rf / 1000) if rf else 1.0
     trip_amp = (t - bias) / gain_err                 # amplitude at which the comparator trips
     dv = trip_amp - vpk
     rel_p = 2 * dv / vpk                              # P ~ V^2

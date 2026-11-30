@@ -94,7 +94,7 @@ for k, v in R['fast'].items():
 a(table('lrrr', ['Operating point', 'Amplitude (V)', 'Trip error (mV)', 'Power error (\\%)'], rows))
 w = R['detect_window_mV']
 a('The RF-activity half-window set by RV1 (nominal 29 to 86~mV) ranges from %.0f to %.0f~mV over the 0.1--99.9\\,\\%% of boards (extremes %.0f and %.0f~mV). Against the comparator offset and five times the simulated noise (268~$\\mu$V RMS) the window never collapses (probability %.0f).\n' % (w['p001'], w['p999'], w['min'], w['max'], R['detect_false_P']))
-a('\\begin{keyfact}The trip point error is dominated by the fixed offsets (about $\\pm$13~mV at the extremes): about $\\pm$3\\,\\% in power at 100~W and 1~W, but about $\\pm$9\\,\\% at 10~W and 0.1~W because the amplitude is smaller. Margins in the firmware profile must include these values.\\end{keyfact}')
+a('\\begin{keyfact}The trip point error is dominated by the fixed offsets (about $\\pm$13~mV at the extremes): about $\\pm$3\\,\\% in power at 100~W, 15~W and 10~W (J1), but about $\\pm$10\\,\\% at 1~W (J1) and 0.1~W (J2) because the amplitude is smaller. Margins in the firmware profile must include these values.\\end{keyfact}')
 
 # ---- supervisors
 a(BS + 'section{Supervisors, eFuses and rails}')
@@ -146,7 +146,7 @@ a('''\\begin{tabular}{|c|L{5.2cm}|L{5cm}|L{3.2cm}|}
 \\hline \\textbf{No.} & \\textbf{Result} & \\textbf{Consequence} & \\textbf{Verification}\\\\ \\hline
 1 & Series-open to shunt-close margin: \\GAPmc{}~ns (random draws), \\GAPcorner{}~ns (extreme corner) & Order of the cut-off holds under the stated assumptions & Bench: $V_{GS}$ order and RF extinction\\\\ \\hline
 2 & 5~V window margins: 53~mV (overvoltage U64), 61~mV (eFuse U84 lockout) & No nuisance trip expected & Measure U7\\\\ \\hline
-3 & Fast trip error about $\\pm$3\\,\\% (high power) to $\\pm$9\\,\\% (low power) & Profile margins must cover it & Calibration\\\\ \\hline
+3 & Fast trip error about $\\pm$3\\,\\% (high power) to $\\pm$10\\,\\% (low power) & Profile margins must cover it & Calibration\\\\ \\hline
 4 & 6.5~V eFuse limit 0.41--0.50~A, module rated 1~A & The simulated load in emission stays below this limit (chapter 4) & Measure the load; R217 raises the limit if needed\\\\ \\hline
 5 & Decision chain: no single missing condition lets Blanking go high (4096 cases) & Model of the logic consistent with the stated equations & Fault injection on the bench\\\\ \\hline
 6 & Rail monitor, watchdog, filters, LED and relay currents: positive margins & No issue found & None\\\\ \\hline

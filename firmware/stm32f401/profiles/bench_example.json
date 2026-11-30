@@ -10,7 +10,7 @@
   "rms_floor_w": 0.001,
   "mcu_vdda_upper_mv": 3465.0,
   "adc_ref_mv": 3000.0,
-  "fast_min_v_sqrtw": [[0.0800, 0.805], [0.0800, 0.805]],
+  "fast_min_v_sqrtw": [[0.0800, 0.240], [0.0800, 0.805]],
   "fast_error_v": [0.015, 0.015],
   "bias_v": 1.25,
   "hi_offset_v": 1.282619441,

@@ -74,7 +74,7 @@ static bool window_ok(const fw_core *s,float short_w,float long_w,float peak) {
 }
 static bool thresholds(const fw_calibration *c,unsigned j,float limit,fw_outputs *o) {
  for(unsigned try_g=0;try_g<2;try_g++) {
-  unsigned g=(limit<=1.0f)?1u-try_g:try_g;
+  unsigned g=1u-try_g; /* sensitive range first (best accuracy), normal range if the threshold does not fit the DAC */
   float a=c->fast_min_v_sqrtw[j][g]*sqrtf(limit)-c->fast_error_v[j];
   if(!pos(a))continue;
   float hi=c->bias_v+a,lo=c->bias_v-a;
