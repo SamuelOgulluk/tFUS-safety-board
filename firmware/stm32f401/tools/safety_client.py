@@ -5,7 +5,8 @@ from __future__ import annotations
 import collections,json,secrets,struct,threading,time,zlib
 SYNC=b'\xa5\x5a';VERSION=1;MAX_PAYLOAD=128
 STATUS,SESSION,CONFIG,START,STOP,HEARTBEAT,CLEAR,ESTOP,PA_POWER=range(1,10)
-MSG_STATUS,ACK,ERROR,MSG_TR,MSG_RAILS=0x80,0x81,0x82,0x83,0x84
+MSG_STATUS,ACK,ERROR,MSG_TR,MSG_RAILS,MSG_DETECT,MSG_CONDITIONS=0x80,0x81,0x82,0x83,0x84,0x85,0x86
+CONDITION_NAMES=('pwr5_ok','hw_supply_ok','wd_ok','gain_j1_ok','gain_j2_ok','trx_cut_ok','ov_ok','config_ok','clear_n','armed')
 TR_FIELDS=('index','mcu_time_us','interval_us','rejected','dropped')
 CONFIG_FIELDS=('profile_id','frequency_hz','duration_us','short_window_ms','forward_peak_w','reflected_peak_w','short_average_w','long_average_w','mi_max','isppa_max','ispta_max','host_timeout_ms')
 CONFIG_FORMAT='<IIII7fI'
@@ -37,7 +38,7 @@ def decode_status(p:bytes):
  if len(p)!=96:raise ValueError('Unexpected status size')
  words=struct.unpack_from('<10I',p);floats=struct.unpack_from('<6f',p,40);raw=struct.unpack_from('<8H',p,64);tail=struct.unpack_from('<4I',p,80)
  return dict(zip(('version','state','faults','profile_id','profile_flags','profile_usable','time_us','inputs','ranges','config_digest'),words),
-             measurement_valid=bool(words[5]),pa_power_requested=bool(words[7]&128),rms_upper_w=floats[:2] if words[5] else (None,None),mean_upper_w=floats[2:4] if words[5] else (None,None),peak_limits_w=floats[4:6],adc_monitor=raw,adc_monitor_counts=dict(zip(ADC_MONITOR_CHANNELS,raw)),
+             measurement_valid=bool(words[5]),pa_power_requested=bool(words[7]&128),pa_power_ready=bool(words[7]&256),rms_upper_w=floats[:2] if words[5] else (None,None),mean_upper_w=floats[2:4] if words[5] else (None,None),peak_limits_w=floats[4:6],adc_monitor=raw,adc_monitor_counts=dict(zip(ADC_MONITOR_CHANNELS,raw)),
              adc_age_us=tail[0],monitor_age_us=tail[1],history_ms=tail[2],configured=bool(tail[3]))
 def config_from_gui(protocol:dict,limits:dict,*,profile_id:int,forward_peak_w:float,reflected_peak_w:float,
                     short_average_w:float,long_average_w:float,short_window_ms:int=100):
@@ -62,7 +63,7 @@ class SafetyClient:
    serial_instance=serial.Serial(port,115200,timeout=.02,write_timeout=.1)
   self.serial=serial_instance;self.allow_bench=allow_bench;self.session=secrets.randbits(32) or 1;self.sequence=0
   self._send_lock=threading.Lock();self._request_lock=threading.Lock();self._cv=threading.Condition();self._replies=collections.deque(maxlen=64)
-  self._tr=collections.deque(maxlen=256);self.latest=None;self.rails=None;self.status_at=0.;self.error=None;self._last_renew=0.;self._closing=False
+  self._tr=collections.deque(maxlen=256);self.latest=None;self.rails=None;self.detect=None;self.conditions=None;self.status_at=0.;self.error=None;self._last_renew=0.;self._closing=False
   self._reader=threading.Thread(target=self._receive,name='safety-serial-reader',daemon=True);self._reader.start()
   self.request(SESSION)
  def _send(self,kind,payload=b''):
@@ -83,6 +84,10 @@ class SafetyClient:
        self._tr.append(dict(zip(TR_FIELDS,struct.unpack('<5I',p)),pc_time=time.monotonic()))
       elif kind==MSG_RAILS and len(p)==28:
        v=struct.unpack('<7I',p[:28]);self.rails=dict(bad_mask=v[0],nucleo_vdda_mv=v[1],v12_mv=v[2],v6v5_mv=v[3],v5_mv=v[4],v3v3_mv=v[5],age_us=v[6],pc_time=time.monotonic())
+      elif kind==MSG_DETECT and len(p)==12:
+       v=struct.unpack('<IiI',p);self.detect=dict(v_det_hi_mv=v[0],half_window_mv=v[1],age_us=v[2],pc_time=time.monotonic())
+      elif kind==MSG_CONDITIONS and len(p)==12:
+       m,ch,age=struct.unpack('<3I',p);self.conditions=dict(ok_mask=m,changes=ch,age_us=age,ok={n:bool(m>>i&1) for i,n in enumerate(CONDITION_NAMES)},failed=[n for i,n in enumerate(CONDITION_NAMES[:8]) if not m>>i&1],pc_time=time.monotonic())
       elif kind in (ACK,ERROR) and len(p)==20:
        command,result,digest,state,faults=struct.unpack('<5I',p)
        if command!=HEARTBEAT:self._replies.append((command,result,digest,state,faults))
@@ -136,7 +141,8 @@ class SafetyClient:
  def pa_power(self,on:bool):
   """Close (True) or open (False) the mains contactor of the RF amplifier through PA_PWR_REQ (PC10).
   Procedure: power down = RF off (stop), then unblank/disable/shutdown, then power off (pa_power(False)), then AC off;
-  power up is the reverse. Opening is always accepted; closing is refused in fault, while firing, or without the output."""
+  power up is the reverse. Opening is always accepted; closing is refused in fault, while firing, or without the output.
+  START (unblank) is refused until the contactor has been closed for 2 s (FW_PA_SETTLE_US): see status 'pa_power_ready'."""
   return self.request(PA_POWER,b'\x01' if on else b'\x00')
  def close(self):
   if self._closing:return

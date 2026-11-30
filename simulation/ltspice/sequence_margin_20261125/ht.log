@@ -1,0 +1,54 @@
+LTspice 26.1.1 for Windows
+Circuit: .\simulation\ltspice\sequence_margin_20261125\ht.net
+Start Time: Wed Nov 25 11:48:48 2026
+Options:plotwinsize=0
+
+.step k=0
+solver = Normal
+Maximum thread count: 8
+tnom = 27
+temp = 27
+method = trap
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=1
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=2
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=3
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=4
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=5
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=6
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=7
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=8
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=9
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=10
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=11
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=12
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=13
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=14
+Direct Newton iteration succeeded in finding operating point.

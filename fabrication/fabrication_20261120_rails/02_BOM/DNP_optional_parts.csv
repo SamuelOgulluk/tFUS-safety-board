@@ -1,4 +1,0 @@
-Designator,Value,Package,Suggested part (not ordered),Reason
-D5,BAT54,SOD-323,Nexperia BAT54W / Diodes BAT54WS,Fast turn-off of the series switch: not fitted
-"C202, C203",10 pF C0G 50 V,0603,Murata GRM1885C1H100JA01D,Optional shunt filter on RF_CMP / RF2_CMP: fit only after bench noise measurement
-"R195, R196, R197",3.3 kohm 1 %,1206,Yageo RC1206FR-073K3L,Optional minimum load of the isolated supplies (series / shunt / dummy-load drivers): fit only if the unloaded voltage is too high

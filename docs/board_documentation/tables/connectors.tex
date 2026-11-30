@@ -1,0 +1,297 @@
+\needspace{9\baselineskip}
+\subsection*{J1 \quad RF sample, incident (from the directional coupler)}
+\noindent Part: \texttt{132289}, footprint SMA\_Amphenol\_132289\_EdgeMount.\par\smallskip
+{\footnotesize
+\begin{tabular}{|r|l|}\toprule \textbf{Pin} & \textbf{Net} \\ \midrule
+1 & \texttt{RF\_J1} \\ \hline
+2 & \texttt{GND} \\
+\bottomrule\end{tabular}
+}
+
+\needspace{9\baselineskip}
+\subsection*{J2 \quad RF sample, reflected}
+\noindent Part: \texttt{132289}, footprint SMA\_Amphenol\_132289\_EdgeMount.\par\smallskip
+{\footnotesize
+\begin{tabular}{|r|l|}\toprule \textbf{Pin} & \textbf{Net} \\ \midrule
+1 & \texttt{RF\_J2} \\ \hline
+2 & \texttt{GND} \\
+\bottomrule\end{tabular}
+}
+
+\needspace{9\baselineskip}
+\subsection*{J4 \quad 12 V power input (screw terminal)}
+\noindent Part: \texttt{1715721}, footprint TerminalBlock\_MetzConnect\_Type101\_RT01602HBWC\_1x02\_P5.08mm\_Horizontal.\par\smallskip
+{\footnotesize
+\begin{tabular}{|r|l|}\toprule \textbf{Pin} & \textbf{Net} \\ \midrule
+1 & \texttt{GND} \\ \hline
+2 & \texttt{+12V\_IN} \\
+\bottomrule\end{tabular}
+}
+
+\needspace{9\baselineskip}
+\subsection*{J5 \quad Interface to the STM32 (signals, 2 x 16)}
+\noindent Part: \texttt{61303221121}, footprint PinHeader\_2x16\_P2.54mm\_Vertical.\par\smallskip
+{\footnotesize
+\begin{tabular}{|r|l|r|l|}\toprule \textbf{Pin} & \textbf{Net} & \textbf{Pin} & \textbf{Net} \\ \midrule
+1 & \texttt{GND} & 17 & \texttt{GAIN\_J1\_ACT} \\ \hline
+2 & \texttt{Analog1\_MCU} & 18 & \texttt{GAIN\_J2\_ACT} \\ \hline
+3 & \texttt{GND} & 19 & \texttt{GATE\_OUT\_MON} \\ \hline
+4 & \texttt{Analog2\_MCU} & 20 & \texttt{GATE\_IN\_MON} \\ \hline
+5 & \texttt{WD} & 21 & \texttt{SPI2\_SCK} \\ \hline
+6 & \texttt{Out} & 22 & \texttt{SPI2\_MISO} \\ \hline
+7 & \texttt{RESERVED\_RESET} & 23 & \texttt{SPI2\_MOSI} \\ \hline
+8 & \texttt{CONFIG\_VALID} & 24 & \texttt{DAC\_CS\_N} \\ \hline
+9 & \texttt{TX} & 25 & \texttt{RF\_EVENTS\_MON} \\ \hline
+10 & \texttt{RX} & 26 & \texttt{RF\_PRESENT\_MON} \\ \hline
+11 & \texttt{+5V} & 27 & \texttt{ADC\_CS\_N} \\ \hline
+12 & \texttt{GND} & 28 & \texttt{DAC\_LDAC\_N} \\ \hline
+13 & \texttt{GAIN\_J1\_REQ} & 29 & \texttt{OV\_TRIP\_MON} \\ \hline
+14 & \texttt{GND} & 30 & \texttt{ARMED\_MON} \\ \hline
+15 & \texttt{GAIN\_J2\_REQ} & 31 & \texttt{NC} \\ \hline
+16 & \texttt{GND} & 32 & \texttt{GND} \\
+\bottomrule\end{tabular}
+}
+
+\needspace{9\baselineskip}
+\subsection*{J6 \quad GATE input from the generator (BNC)}
+\noindent Part: \texttt{B6252HB-NPP3G-50}, footprint BNC\_Amphenol\_B6252HB-NPP3G-50\_Horizontal.\par\smallskip
+{\footnotesize
+\begin{tabular}{|r|l|}\toprule \textbf{Pin} & \textbf{Net} \\ \midrule
+1 & \texttt{TXgateIn} \\ \hline
+2 & \texttt{GND} \\
+\bottomrule\end{tabular}
+}
+
+\needspace{9\baselineskip}
+\subsection*{J7 \quad GATE output to the amplifier (BNC)}
+\noindent Part: \texttt{B6252HB-NPP3G-50}, footprint BNC\_Amphenol\_B6252HB-NPP3G-50\_Horizontal.\par\smallskip
+{\footnotesize
+\begin{tabular}{|r|l|}\toprule \textbf{Pin} & \textbf{Net} \\ \midrule
+1 & \texttt{TXgateOut} \\ \hline
+2 & \texttt{GND} \\
+\bottomrule\end{tabular}
+}
+
+\needspace{9\baselineskip}
+\subsection*{J9 \quad Observation header (WD, Out, RESERVED\_RESET, CONFIG\_VALID, WD\_OK\_MON, Blanking\_MON)}
+\noindent Part: \texttt{61302021121}, footprint PinHeader\_2x10\_P2.54mm\_Vertical.\par\smallskip
+{\footnotesize
+\begin{tabular}{|r|l|r|l|}\toprule \textbf{Pin} & \textbf{Net} & \textbf{Pin} & \textbf{Net} \\ \midrule
+1 & \texttt{WD} & 11 & \texttt{NC} \\ \hline
+2 & \texttt{GND} & 12 & \texttt{GND} \\ \hline
+3 & \texttt{Out} & 13 & \texttt{WD\_OK\_MON} \\ \hline
+4 & \texttt{GND} & 14 & \texttt{GND} \\ \hline
+5 & \texttt{RESERVED\_RESET} & 15 & \texttt{NC} \\ \hline
+6 & \texttt{GND} & 16 & \texttt{GND} \\ \hline
+7 & \texttt{NC} & 17 & \texttt{NC} \\ \hline
+8 & \texttt{GND} & 18 & \texttt{GND} \\ \hline
+9 & \texttt{CONFIG\_VALID} & 19 & \texttt{Blanking\_MON} \\ \hline
+10 & \texttt{GND} & 20 & \texttt{GND} \\
+\bottomrule\end{tabular}
+}
+
+\needspace{9\baselineskip}
+\subsection*{J10 \quad Analog test header: RMS J1}
+\noindent Part: \texttt{61300211121}, footprint PinHeader\_1x02\_P2.54mm\_Vertical.\par\smallskip
+{\footnotesize
+\begin{tabular}{|r|l|}\toprule \textbf{Pin} & \textbf{Net} \\ \midrule
+1 & \texttt{VRMS\_J1\_RAW} \\ \hline
+2 & \texttt{GND} \\
+\bottomrule\end{tabular}
+}
+
+\needspace{9\baselineskip}
+\subsection*{J11 \quad Analog test header: RMS J2}
+\noindent Part: \texttt{61300211121}, footprint PinHeader\_1x02\_P2.54mm\_Vertical.\par\smallskip
+{\footnotesize
+\begin{tabular}{|r|l|}\toprule \textbf{Pin} & \textbf{Net} \\ \midrule
+1 & \texttt{J11-Pin\_1} \\ \hline
+2 & \texttt{GND} \\
+\bottomrule\end{tabular}
+}
+
+\needspace{9\baselineskip}
+\subsection*{J13 \quad Tomco DB25 pins 18, 19, 21 (AUX 5 V, SHUTDOWN, GND)}
+\noindent Part: \texttt{61300311121}, footprint PinHeader\_1x03\_P2.54mm\_Vertical.\par\smallskip
+{\footnotesize
+\begin{tabular}{|r|l|}\toprule \textbf{Pin} & \textbf{Net} \\ \midrule
+1 & \texttt{J13-Pin\_1} \\ \hline
+2 & \texttt{TOMCO\_SHUTDOWN\_N} \\ \hline
+3 & \texttt{TOMCO\_GND} \\
+\bottomrule\end{tabular}
+}
+
+\needspace{9\baselineskip}
+\subsection*{J14 \quad Nucleo socket CN7}
+\noindent Part: \texttt{SSW-119-02-G-D}, footprint PinSocket\_2x19\_P2.54mm\_Vertical.\par\smallskip
+\noindent Pin to net and microcontroller pin: Table~\ref{tab:nucleopins}.\par
+
+\needspace{9\baselineskip}
+\subsection*{J15 \quad Nucleo socket CN10}
+\noindent Part: \texttt{SSW-119-02-G-D}, footprint PinSocket\_2x19\_P2.54mm\_Vertical.\par\smallskip
+\noindent Pin to net and microcontroller pin: Table~\ref{tab:nucleopins}.\par
+
+\needspace{9\baselineskip}
+\subsection*{J16 \quad Range readback and OV2\_TRIP\_MON}
+\noindent Part: \texttt{61300611121}, footprint PinHeader\_1x06\_P2.54mm\_Vertical.\par\smallskip
+{\footnotesize
+\begin{tabular}{|r|l|}\toprule \textbf{Pin} & \textbf{Net} \\ \midrule
+1 & \texttt{NC} \\ \hline
+2 & \texttt{GND} \\ \hline
+3 & \texttt{GAIN\_J1\_ACT} \\ \hline
+4 & \texttt{GAIN\_J2\_ACT} \\ \hline
+5 & \texttt{OV2\_TRIP\_MON} \\ \hline
+6 & \texttt{GND} \\
+\bottomrule\end{tabular}
+}
+
+\needspace{9\baselineskip}
+\subsection*{J18 \quad External emergency stop, channel 1 (screw terminal)}
+\noindent Part: \texttt{1727010}, footprint TerminalBlock\_Phoenix\_MKDS-1-2-3.81\_Horizontal\_EntreePlusY.\par\smallskip
+{\footnotesize
+\begin{tabular}{|r|l|}\toprule \textbf{Pin} & \textbf{Net} \\ \midrule
+1 & \texttt{J18-Pin\_1} \\ \hline
+2 & \texttt{ESTOP1\_A} \\
+\bottomrule\end{tabular}
+}
+
+\needspace{9\baselineskip}
+\subsection*{J19 \quad External emergency stop, channel 2 (screw terminal)}
+\noindent Part: \texttt{1727010}, footprint TerminalBlock\_Phoenix\_MKDS-1-2-3.81\_Horizontal\_EntreePlusY.\par\smallskip
+{\footnotesize
+\begin{tabular}{|r|l|}\toprule \textbf{Pin} & \textbf{Net} \\ \midrule
+1 & \texttt{ESTOP2\_A} \\ \hline
+2 & \texttt{J13-Pin\_1} \\
+\bottomrule\end{tabular}
+}
+
+\needspace{9\baselineskip}
+\subsection*{J20 \quad Safety status header}
+\noindent Part: \texttt{61301011121}, footprint PinHeader\_1x10\_P2.54mm\_Vertical.\par\smallskip
+{\footnotesize
+\begin{tabular}{|r|l|}\toprule \textbf{Pin} & \textbf{Net} \\ \midrule
+1 & \texttt{PWR5\_OK} \\ \hline
+2 & \texttt{HW\_SUPPLY\_OK} \\ \hline
+3 & \texttt{WD\_OK} \\ \hline
+4 & \texttt{GAIN\_J1\_OK} \\ \hline
+5 & \texttt{GAIN\_J2\_OK} \\ \hline
+6 & \texttt{OV\_OK} \\ \hline
+7 & \texttt{CONFIG\_OK} \\ \hline
+8 & \texttt{CLEAR\_N} \\ \hline
+9 & \texttt{GND} \\ \hline
+10 & \texttt{GND} \\
+\bottomrule\end{tabular}
+}
+
+\needspace{9\baselineskip}
+\subsection*{J21 \quad RF input from the amplifier (BNC)}
+\noindent Part: \texttt{B6252HB-NPP3G-50}, footprint BNC\_Amphenol\_B6252HB-NPP3G-50\_Horizontal.\par\smallskip
+{\footnotesize
+\begin{tabular}{|r|l|}\toprule \textbf{Pin} & \textbf{Net} \\ \midrule
+1 & \texttt{RF\_AMP\_IN} \\ \hline
+2 & \texttt{GND} \\
+\bottomrule\end{tabular}
+}
+
+\needspace{9\baselineskip}
+\subsection*{J22 \quad RF output to the transducer (BNC)}
+\noindent Part: \texttt{B6252HB-NPP3G-50}, footprint BNC\_Amphenol\_B6252HB-NPP3G-50\_Horizontal.\par\smallskip
+{\footnotesize
+\begin{tabular}{|r|l|}\toprule \textbf{Pin} & \textbf{Net} \\ \midrule
+1 & \texttt{D4-A1} \\ \hline
+2 & \texttt{GND} \\
+\bottomrule\end{tabular}
+}
+
+\needspace{9\baselineskip}
+\subsection*{J23 \quad Dummy load (BNC)}
+\noindent Part: \texttt{B6252HB-NPP3G-50}, footprint BNC\_Amphenol\_B6252HB-NPP3G-50\_Horizontal.\par\smallskip
+{\footnotesize
+\begin{tabular}{|r|l|}\toprule \textbf{Pin} & \textbf{Net} \\ \midrule
+1 & \texttt{DUM\_LOAD} \\ \hline
+2 & \texttt{GND} \\
+\bottomrule\end{tabular}
+}
+
+\needspace{9\baselineskip}
+\subsection*{J24 \quad MRI TR input (BNC)}
+\noindent Part: \texttt{B6252HB-NPP3G-50}, footprint BNC\_Amphenol\_B6252HB-NPP3G-50\_Horizontal.\par\smallskip
+{\footnotesize
+\begin{tabular}{|r|l|}\toprule \textbf{Pin} & \textbf{Net} \\ \midrule
+1 & \texttt{MRI\_SIG} \\ \hline
+2 & \texttt{MRI\_GND} \\
+\bottomrule\end{tabular}
+}
+
+\needspace{9\baselineskip}
+\subsection*{J25 \quad Dry contact to the mains contactor coil (SMA used as a two-wire contact)}
+\noindent Part: \texttt{132289}, footprint SMA\_Amphenol\_132289\_EdgeMount.\par\smallskip
+{\footnotesize
+\begin{tabular}{|r|l|}\toprule \textbf{Pin} & \textbf{Net} \\ \midrule
+1 & \texttt{J25-In} \\ \hline
+2 & \texttt{J25-Ext} \\
+\bottomrule\end{tabular}
+}
+
+\needspace{9\baselineskip}
+\subsection*{J27 \quad M8 socket, external emergency stop 1}
+\noindent Part: \texttt{M8S-03PMMR-SF8001}, footprint Amphenol\_M8S-03PMMR-SF8001.\par\smallskip
+{\footnotesize
+\begin{tabular}{|r|l|}\toprule \textbf{Pin} & \textbf{Net} \\ \midrule
+1 & \texttt{ESTOP1\_A} \\ \hline
+2 & \texttt{NC} \\ \hline
+3 & \texttt{ESTOP1\_B} \\
+\bottomrule\end{tabular}
+}
+
+\needspace{9\baselineskip}
+\subsection*{J28 \quad M8 socket, external emergency stop 2}
+\noindent Part: \texttt{M8S-03PMMR-SF8001}, footprint Amphenol\_M8S-03PMMR-SF8001.\par\smallskip
+{\footnotesize
+\begin{tabular}{|r|l|}\toprule \textbf{Pin} & \textbf{Net} \\ \midrule
+1 & \texttt{ESTOP2\_A} \\ \hline
+2 & \texttt{NC} \\ \hline
+3 & \texttt{TOMCO\_AUX5\_AU} \\
+\bottomrule\end{tabular}
+}
+
+\needspace{9\baselineskip}
+\subsection*{J29 \quad 12 V DC jack (centre positive)}
+\noindent Part: \texttt{PJ-102AH}, footprint BarrelJack\_CUI\_PJ-102AH\_Horizontal.\par\smallskip
+{\footnotesize
+\begin{tabular}{|r|l|}\toprule \textbf{Pin} & \textbf{Net} \\ \midrule
+1 & \texttt{+12V\_JACK} \\ \hline
+2 & \texttt{GND} \\ \hline
+3 & \texttt{NC} \\
+\bottomrule\end{tabular}
+}
+
+\needspace{9\baselineskip}
+\subsection*{J30 \quad STOP pushbutton (JST XH)}
+\noindent Part: \texttt{B2B-XH-A(LF)(SN)}, footprint JST\_XH\_B2B-XH-A\_1x02\_P2.50mm\_Vertical.\par\smallskip
+{\footnotesize
+\begin{tabular}{|r|l|}\toprule \textbf{Pin} & \textbf{Net} \\ \midrule
+1 & \texttt{STOP\_N} \\ \hline
+2 & \texttt{GND} \\
+\bottomrule\end{tabular}
+}
+
+\needspace{9\baselineskip}
+\subsection*{J31 \quad ARM pushbutton (JST XH)}
+\noindent Part: \texttt{B2B-XH-A(LF)(SN)}, footprint JST\_XH\_B2B-XH-A\_1x02\_P2.50mm\_Vertical.\par\smallskip
+{\footnotesize
+\begin{tabular}{|r|l|}\toprule \textbf{Pin} & \textbf{Net} \\ \midrule
+1 & \texttt{+3.3V} \\ \hline
+2 & \texttt{ARM\_SW} \\
+\bottomrule\end{tabular}
+}
+
+\needspace{9\baselineskip}
+\subsection*{J32 \quad Power pushbutton (JST XH)}
+\noindent Part: \texttt{B2B-XH-A(LF)(SN)}, footprint JST\_XH\_B2B-XH-A\_1x02\_P2.50mm\_Vertical.\par\smallskip
+{\footnotesize
+\begin{tabular}{|r|l|}\toprule \textbf{Pin} & \textbf{Net} \\ \midrule
+1 & \texttt{+12V\_JACK} \\ \hline
+2 & \texttt{+12V\_IN} \\
+\bottomrule\end{tabular}
+}

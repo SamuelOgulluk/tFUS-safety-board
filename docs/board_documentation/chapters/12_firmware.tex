@@ -1,0 +1,89 @@
+\chapter{Firmware interface}\label{ch:fw}
+This chapter summarises what a user of the board must know about the STM32 firmware (protocol v1).
+
+\section{Behaviour at start-up}
+At power-up \net{Out}, \net{CONFIG\_VALID} and the range requests are low (pull-downs R4, R27, R160, R161 and the MCU reset state). The firmware samples PA0/PA1 continuously (ADC1, timer-triggered, DMA, target 200\,000 pairs/s), reads the MCP3208 one channel per millisecond, kicks the hardware watchdog every 4~ms and sends telemetry at 10~Hz. The Nucleo is powered from USB (JP5 on U5V).
+
+\section{Serial link}
+\begin{tabular}{|L{2.4cm}|L{12cm}|}
+\toprule \textbf{Item} & \textbf{Value}\\\midrule
+Port & USART2, PA2/PA3, through the ST-LINK virtual COM port (default); optional USART1 build on PA9/PA10 (J5 pins 9, 10)\\ \hline
+Format & 115\,200 baud, 8N1; little-endian integers, IEEE-754 floats\\ \hline
+Frame & \texttt{A5 5A}, version (1), type, payload length (u16), sequence (u32), session (u32), payload (0--128 bytes), CRC32 (u32)\\ \hline
+CRC & CRC32 ISO-HDLC (polynomial 0xEDB88320, init and final XOR 0xFFFFFFFF), over version\ldots payload; check value of ``123456789'' = 0xCBF43926\\ \hline
+Frame size & payload + 18 bytes; partial frames expire after 50~ms\\
+\bottomrule
+\end{tabular}
+
+\section{Commands (PC to board)}
+\begin{tabular}{|r|l|L{9.3cm}|}
+\toprule \textbf{No.} & \textbf{Command} & \textbf{Effect}\\\midrule
+1 & STATUS & Returns a telemetry frame; does not renew the heartbeat\\ \hline
+2 & SESSION & Chooses a non-zero session; accepted only with no active configuration and no firing\\ \hline
+3 & CONFIG & 48-byte configuration; removes permissions, validates, programs the thresholds; returns a digest to quote in START\\ \hline
+4 & START & Needs state READY, physical arming and fresh checks; never arms the hardware remotely\\ \hline
+5 & STOP & Removes permissions; honoured for any valid-CRC frame\\ \hline
+6 & HEARTBEAT & The only command that renews the PC timeout\\ \hline
+7 & CLEAR & Requests clearing of the fault if inputs and measurements allow it; does not re-arm\\ \hline
+8 & ESTOP & Latches the STOP fault: Out and CONFIG\_VALID removed, ARMED cleared, watchdog no longer served\\ \hline
+9 & PA\_POWER & 1 byte (0/1) drives \net{PA\_PWR\_REQ}; closing refused in fault, during firing or without the output; opening always accepted and, if a shot is running or \net{Out} is high, preceded by STOP (RF permissions removed)\\
+\bottomrule
+\end{tabular}
+
+The configuration (48 bytes) contains four u32 (profile\_id, frequency\_hz, duration\_us, short\_window\_ms), seven floats (forward\_peak\_w, reflected\_peak\_w, short\_average\_w, long\_average\_w, mi\_max, isppa\_max, ispta\_max) and one u32 (host\_timeout\_ms). Powers are electrical watts; Isppa and Ispta in W/cm$^2$ (the GUI uses mW/cm$^2$ for Ispta: convert 720 to 0.72). Duration 50~$\mu$s to 30~min, short window 1 to 1000~ms, PC timeout 50 to 250~ms.
+
+\section{Responses (board to PC)}
+\begin{tabular}{|l|l|L{9.4cm}|}
+\toprule \textbf{Type} & \textbf{Name} & \textbf{Content}\\\midrule
+0x80 & STATUS & 96 bytes: state, faults, profile, inputs, requested ranges, digest; 6 floats (RMS powers, short/long averages, instantaneous ceilings); 8 ADC codes CH0--CH7; ages\\ \hline
+0x81 / 0x82 & ACK / ERROR & command, result, digest, state, faults\\ \hline
+0x83 & TR & 20 bytes, at each rising edge of the MRI TR signal: edge number, MCU clock ($\mu$s), interval, rejected and lost edges\\ \hline
+0x84 & RAILS & 28 bytes, about once per second (not during firing): out-of-range mask, Nucleo supply, 12~V, 6.5~V, 5~V, 3.3~V in mV\\ \hline
+0x85 & DETECT & 12 bytes with RAILS: \net{V\_DET\_HI} in mV, half-window in mV (adjusts RV1), age\\ \hline
+0x86 & CONDITIONS & 12 bytes at 10~Hz and on change: bit mask of the eight conditions of U74A (bit 0 \net{PWR5\_OK}, 1 \net{HW\_SUPPLY\_OK}, 2 \net{WD\_OK}, 3 \net{GAIN\_J1\_OK}, 4 \net{GAIN\_J2\_OK}, 5 \net{TRX\_CUT\_OK}, 6 \net{OV\_OK}, 7 \net{CONFIG\_OK}, 8 \net{CLEAR\_N}, 9 \net{ARMED})\\
+\bottomrule
+\end{tabular}
+
+\section{States, input flags and faults}
+\textbf{States:} BOOT 0, SAFE 1, PREPARING 2, WAIT\_ACK 3, READY 4, FIRING 5, FAULT 6.
+
+\textbf{Input flags in STATUS:} ARMED 1, OV 2, RF\_PRESENT 4, GATE\_IN 8, GATE\_OUT 16, RANGE1\_ACT 32, RANGE2\_ACT 64, PA\_REQ 128 (firmware flag, not a board input), PA\_READY 256 (request active for 2~s or more).
+
+\begin{table}[H]\centering\small
+\caption{Fault bits.}
+\begin{tabular}{|r|l|r|l|r|l|}
+\toprule 0 & F\_HW\_TRIP & 8 & F\_RANGE & 16 & F\_TIMING\\ \hline
+1 & F\_ARM\_LOST & 9 & F\_MEAN\_SHORT & 17 & F\_STOP\\ \hline
+2 & F\_ADC\_OVERRUN & 10 & F\_MEAN\_LONG & 18 & F\_DETECTOR\\ \hline
+3 & F\_ADC\_STALE & 11 & F\_RMS\_PEAK & 19 & F\_STACK\\ \hline
+4 & F\_HOST\_LOST & 12 & F\_GATE & 20 & F\_INTEGRITY\\ \hline
+5 & F\_PROTOCOL & 13 & F\_CAPTURE & 21 & F\_FLOW\\ \hline
+6 & F\_RAIL & 14 & F\_UART & 22 & F\_RESET\\ \hline
+7 & F\_DAC & 15 & F\_INTERNAL & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Limits checked by the firmware}
+Mechanical index, Isppa and Ispta limits of the profile are applied together (stricter than the FDA rule), together with electrical peak, short- and long-window average powers.
+
+\begin{tabular}{|L{2.8cm}|L{4.2cm}|L{7.5cm}|}
+\toprule \textbf{Quantity} & \textbf{Limit (FDA 2023, non-ophthalmic)} & \textbf{Relation}\\\midrule
+Mechanical index & 1.9 & $\mathrm{MI}=p\,[\mathrm{MPa}]/\sqrt{f\,[\mathrm{MHz}]}$\\ \hline
+$I_{SPPA}$ & 190 W/cm$^2$ & $I_{SPPA}=p^2/(2\rho c)$ (water: $\rho=998$ kg/m$^3$, $c=1482$ m/s)\\ \hline
+$I_{SPTA}$ & 720 mW/cm$^2$ (0.72 W/cm$^2$) & $I_{SPTA}=I_{SPPA}\times\text{duty cycle}$\\
+\bottomrule
+\end{tabular}
+
+\medskip
+The conversion transducer voltage $\to$ pressure uses a coefficient $k$ in kPa/V (literature values: 100 for the BrainSonix 30~mm, 65 for the H-104MR-08), and the electrical peak power is $P=V_{pk}^2/(2\cdot50\,\Omega)$. The profile of the firmware carries watts, not volts; the voltage--power conversion is not recorded in the board and must come from the calibration of the amplifier and the coupler.
+
+\section{Rail monitor windows}
+\begin{tabular}{|l|c|c|c|c|}
+\toprule \textbf{Rail} & 12~V & 6.5~V & 5~V & 3.3~V\\\midrule
+Window (V) & 9.0--14.5 & 6.0--7.0 & 4.75--5.25 & 3.0--3.55\\ \hline
+Pin & PC5 & PA6 & PA7 & PB1\\
+\bottomrule
+\end{tabular}
+
+Two consecutive out-of-window readings after configuration raise F\_RAIL; before configuration they are only reported. The Nucleo supply must stay within 3.0--3.6~V.

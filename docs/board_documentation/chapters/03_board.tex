@@ -1,0 +1,100 @@
+\chapter{Board description}\label{ch:board}
+
+\section{Physical characteristics}
+\begin{tabular}{|L{5cm}|L{9.6cm}|}
+\toprule \textbf{Characteristic} & \textbf{Value}\\\midrule
+Board outline & 248.0 $\times$ 115.8~mm\\ \hline
+Copper layers & 4 (F.Cu, In1.Cu, In2.Cu, B.Cu), thickness 1.6~mm\\ \hline
+Vias & Through vias only (no blind or buried vias); default via 0.6~mm pad / 0.3~mm drill\\ \hline
+Minimum track / clearance & 0.2~mm / 0.2~mm (default); 1.25~mm clearance rule on high-voltage nets of the cut-off stage\\ \hline
+Components & 418 bill-of-material references (368 SMD, 50 through-hole); 3 M2 and 8 M3 mounting holes\\ \hline
+Netlist & 311 nets (Appendix~\ref{app:nets})\\ \hline
+Design & KiCad 10 project: root schematic sheet and seven sub-sheets, 4-layer PCB\\ \hline
+Signature (silkscreen) & ``tFUS safety Board / REV 1.0 -- 2026 / Designed by S.\ Ogulluk / Martinos Center''\\
+\bottomrule
+\end{tabular}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{figures/pcb3d_top_crop.png}
+\caption{3D rendering of the board, top side.}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{figures/pcb3d_bottom_crop.png}
+\caption{3D rendering of the board, bottom side (ground plane; only the through-hole leads and a few parts are visible).}
+\end{figure}
+
+\section{Layer stack-up}
+\begin{tabular}{|l|l|L{9.6cm}|}
+\toprule \textbf{No.} & \textbf{Layer} & \textbf{Role}\\\midrule
+1 & F.Cu & Components and signals; short RF tracks (1.5~mm wide at the BNC inputs).\\ \hline
+2 & In1.Cu & Signals; a few +3.3~V / +5~V links that cross the boundary of the power planes.\\ \hline
+3 & In2.Cu & Power planes: +5~V in the western part and along the southern edge, +3.3~V over the rest; a few signal tracks.\\ \hline
+4 & B.Cu & GND plane over the whole board; one short track of the contactor contact (J25).\\
+\bottomrule
+\end{tabular}
+
+\begin{remember}
+GND is a single continuous plane on the bottom layer. The \emph{isolated} sources of the cut-off stage (\net{SER\_SRC}, \net{SHT\_SRC}, \net{DUM\_SRC}) are floating nodes and must not touch this plane except through the intended parts.
+\end{remember}
+
+Figures~\ref{fig:l1}--\ref{fig:l4} give the copper layers (vector graphics: zoom in the PDF to follow a track).
+
+\begin{figure}[H]\centering\includegraphics[width=\linewidth]{figures/pcb_layer_FCu_crop.pdf}\caption{Layer 1, F.Cu.}\label{fig:l1}\end{figure}
+\begin{figure}[H]\centering\includegraphics[width=\linewidth]{figures/pcb_layer_In1Cu_crop.pdf}\caption{Layer 2, In1.Cu (signals).}\label{fig:l2}\end{figure}
+\begin{figure}[H]\centering\includegraphics[width=\linewidth]{figures/pcb_layer_In2Cu_crop.pdf}\caption{Layer 3, In2.Cu (+5~V and +3.3~V planes).}\label{fig:l3}\end{figure}
+\begin{figure}[H]\centering\includegraphics[width=\linewidth]{figures/pcb_layer_BCu_crop.pdf}\caption{Layer 4, B.Cu (ground plane).}\label{fig:l4}\end{figure}
+\begin{figure}[H]\centering\includegraphics[width=\linewidth]{figures/pcb_layer_FSilkscreen_crop.pdf}\caption{Silkscreen, top side.}\label{fig:silk}\end{figure}
+
+\section{Layout rules applied}
+\begin{itemize}
+\item \textbf{RF paths.} The RF tracks are not impedance-controlled: \net{RF\_AMP\_IN} runs about 52~mm in 0.9--1.0~mm tracks on In1.Cu and \net{DUM\_LOAD} about 32~mm in 1.0~mm tracks on F.Cu, with a short narrow neck at pin~1 of the BNC connectors to keep 1.25~mm to the ground pin; the BNC pin spacing exception is a design rule (\texttt{BNC\_pin\_spacing}). The edge-launch SMA connectors J1, J2, J25 are allowed copper at the board edge (rule \texttt{SMA\_edge\_launch\_J1\_J2\_J25}).
+\item \textbf{Comparator inputs.} The buffer outputs \net{RF\_CMP} and \net{RF2\_CMP} are the most sensitive nodes (a 100~mV, 20~ns pulse trips at 90\,\% of the threshold). They are sensitive to adjacent switching signals; each has an optional (not fitted) 10~pF footprint, C202 and C203, for filtering if the measured noise requires it.
+\item \textbf{High-voltage nets} of the cut-off stage keep $\geq$1.25~mm clearance. The isolated converters U87, U90, U100 have 6.4~kVDC isolation; the layout recommendation is to keep the area under them free of tracks.
+\item \textbf{MRI isolation.} The TR input J24 (\net{MRI\_SIG}, \net{MRI\_GND}) has no copper connection to the board GND: it crosses to the logic through the optocoupler U102, with a copper-free zone under the MRI side. The isolation is functional only.
+\item \textbf{Decoupling.} Every logic circuit has its 100~nF as close as possible to the supply pin.
+\item \textbf{Nucleo.} The volume under the Nucleo outline contains no tall component.
+\end{itemize}
+
+\section{Connector overview}
+Connector locations can be read on the silkscreen (figure~\ref{fig:silk}); the table gives the function of each.
+{\small
+\begin{longtable}{|l|L{3.9cm}|L{9.2cm}|}
+\toprule \textbf{Ref} & \textbf{Type} & \textbf{Function}\\\midrule\endhead
+J1 & SMA edge launch & RF sample, \emph{incident} wave (from the directional coupler)\\ \hline
+J2 & SMA edge launch & RF sample, \emph{reflected} wave\\ \hline
+J4 & Screw terminal 5.08~mm & 12~V input (pin 2 = +12~V, pin 1 = GND), bypasses the power button\\ \hline
+J5 & Header 2$\times$16 & STM32 interface (signals, +5~V, GND)\\ \hline
+J6 & BNC & GATE input from the generator (\net{TXgateIn})\\ \hline
+J7 & BNC & GATE output to the amplifier (\net{TXgateOut})\\ \hline
+J9 & Header 2$\times$10 & Observation of WD, Out, RESERVED\_RESET, CONFIG\_VALID, WD\_OK\_MON, Blanking\_MON\\ \hline
+J10, J11 & Header 1$\times$2 & Analog test headers: RMS J1 (\net{VRMS\_J1\_RAW}) and RMS J2\\ \hline
+J13 & Header 1$\times$3 & Tomco DB25 pins 18 (aux 5~V), 19 (SHUTDOWN), 21 (ground)\\ \hline
+J14, J15 & Socket 2$\times$19 & Nucleo F401RE (CN7, CN10)\\ \hline
+J16 & Header 1$\times$6 & Range readback (GAIN\_J1\_ACT, GAIN\_J2\_ACT) and OV2\_TRIP\_MON\\ \hline
+J18, J19 & Screw terminal 3.81~mm & External emergency stop, channel 1 and channel 2\\ \hline
+J20 & Header 1$\times$10 & Safety status (7 conditions, \net{CLEAR\_N} and 2 GND; \net{TRX\_CUT\_OK} is on TP33 only)\\ \hline
+J21 & BNC & RF input from the amplifier (\net{RF\_AMP\_IN})\\ \hline
+J22 & BNC & RF output to the transducer\\ \hline
+J23 & BNC & Dummy load\\ \hline
+J24 & BNC & MRI TR input\\ \hline
+J25 & SMA edge launch & Dry contact to the contactor coil (two wires: centre and shield)\\ \hline
+J27, J28 & M8 socket, 3 pins & External emergency-stop sockets, channels 1 and 2\\ \hline
+J29 & DC jack 5.5/2.0~mm & 12~V jack (centre positive)\\ \hline
+J30, J31, J32 & JST XH 2-pin & Lid buttons: STOP, ARM, power\\
+\bottomrule
+\end{longtable}}
+
+\section{Test points}
+Test points are 1.5~mm pads (1.0~mm for TP16--TP26). They are listed with their signals in Appendix~\ref{app:tp}. The most useful ones for the first bring-up are:
+
+\begin{tabular}{|l|l|l|}
+\toprule \textbf{TP} & \textbf{Signal} & \textbf{Use}\\\midrule
+TP7 / TP9 / TP15 & \net{ARMED} / \net{CLEAR\_N} / \net{OV\_TRIP} & Authorisation chain\\ \hline
+TP1, TP2 / TP27, TP28 & \net{V\_OV\_HI}, \net{V\_OV\_LO} / \net{V\_OV2\_*} & Fast thresholds J1 / J2\\ \hline
+TP13 / TP29 & \net{RF\_SENSE\_BIASED} / \net{RF2\_CMP} & RF input and comparator input\\ \hline
+TP3, TP4 & \net{V\_DET\_HI}, \net{V\_DET\_LO} & RF-activity window (RV1)\\ \hline
+TP31, TP32, TP33 & \net{SER\_CMD}, \net{SHT\_CMD}, \net{TRX\_CUT\_OK} & Cut-off sequence\\ \hline
+TP11, TP12 & \net{Analog1}, \net{Analog2} & RMS detector outputs\\ \hline
+TP35 & \net{PA\_PWR\_CMD} & Contactor command\\
+\bottomrule
+\end{tabular}

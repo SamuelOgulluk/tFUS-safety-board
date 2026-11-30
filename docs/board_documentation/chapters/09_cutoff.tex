@@ -1,0 +1,45 @@
+The cut-off stage isolates the transducer within a few microseconds of the end of an authorised emission, and gives the amplifier a load to work into during the switching. It consists of three MOSFET switches, each with its own isolated driver, and a timing network that orders their commands from \net{Blanking}.
+
+\section*{Topology}
+The amplifier output enters at J21. The series switch (Q2/Q3) is in the path from J21 to the transducer connector J22. The damped shunt (Q4/Q5 with R174) connects the transducer side of the series switch to ground. The dummy load switch (Q7/Q8) connects the amplifier side (before the series switch) to the load on J23. The TVS D4 sits across the transducer terminals.
+
+\begin{tabular}{|L{1.9cm}|L{4.6cm}|L{3.2cm}|L{4.0cm}|}
+\toprule \textbf{Switch} & \textbf{Devices} & \textbf{State during emission} & \textbf{State after Blanking falls}\\\midrule
+Series & Q2, Q3 IPA60R360P7 (600~V), back to back & Closed & Opens after \SOrange{}~$\mu$s\\ \hline
+Shunt & Q4, Q5 + R174 (4.7~$\Omega$, 2~W) & Open & Closes after \SCrange{}~$\mu$s (RF already decayed)\\ \hline
+Dummy load & Q7, Q8 + load on J23 & Open & Closes after about 0.10--0.27~$\mu$s\\
+\bottomrule
+\end{tabular}
+
+\section*{Timing}
+Delays are given for 0.1 to 99.9\,\% of 200\,000 random boards (tolerance study).
+\begin{figure}[H]\centering
+\includegraphics[width=.98\linewidth]{figures/plot_sequence.pdf}
+\caption{Switching sequence on a single time axis: cut-off when Blanking falls (left), resume when it rises (right, same scale). Blue: mean timing; red band: 0.1 to 99.9\,\% of 200\,000 random boards; black bar: extreme corner (all parameters at their unfavourable limits).}\label{fig:sequence}
+\end{figure}
+
+\begin{tabular}{|L{4.4cm}|L{3.6cm}|L{6.2cm}|}
+\toprule \textbf{Event} & \textbf{Delay after the Blanking edge} & \textbf{Set by}\\\midrule
+Dummy load closed & about 0.10--0.27~$\mu$s & D12 (fast), driver delay\\ \hline
+Series switch open & \SOrange{}~$\mu$s & R183 $\cdot$ C182 = 1.2~$\mu$s, Schmitt VT$-$\\ \hline
+Shunt closed & \SCrange{}~$\mu$s & R184 $\cdot$ C184 = 3.3~$\mu$s, Schmitt VT$+$\\ \hline
+Shunt open (resume) & about 0.10--0.27~$\mu$s & D6 (fast)\\ \hline
+Series switch closed (resume) & \SCLrange{}~$\mu$s & R183 $\cdot$ C182, Schmitt VT$+$\\ \hline
+Dummy load open (resume) & \DOrange{}~$\mu$s & R189 $\cdot$ C198 = 3.3~$\mu$s\\
+\bottomrule
+\end{tabular}
+
+\begin{keyfact}
+Order rules, always enforced by the timing network: (1) the series switch \emph{opens before} the shunt closes (no overlap, so the amplifier never sees a short with RF applied); (2) the shunt \emph{opens before} the series switch closes on resume; (3) the dummy load closes first and opens last.
+\end{keyfact}
+
+\section*{Voltage stress}
+The LTspice campaign with a dummy transducer at 120~W gives up to 276.4~V on the drain-source voltage of the switches and about 270~V at the transducer node behind its matching network (299~V on VDS in the fault cases); the switches are rated 600~V. The TVS D4 (1.5KE200CA) has a stand-off voltage of 171~V, a breakdown of 190--210~V and a clamping voltage of 274~V at 5.5~A. These are not guaranteed limits of the real transducer. A resume delay of 3.4~$\mu$s would lower the simulated maximum VDS to 208.2~V without removing the dummy-transducer overvoltage; the circuit does not include it.
+
+\begin{warning}
+R174 (2~W) withstands no RF. The sequence ``blanking first, shunt only after the RF has decayed'' is what protects it. Never shorten the delays C182, C184, C198 without re-running the simulation.
+\end{warning}
+
+\section*{Isolated drivers}
+Each MOSFET pair is driven by an STGAP2SCM isolated gate driver supplied by a RECOM R05P212S/P converter (5~V to 12~V, 2~W, 6.4~kVDC isolation). The common source of each pair is the floating return of its driver. A TLP291 optocoupler returns the gate state (active-low) to the check circuit C7 for the series and shunt switches. The dummy-load switch has no state feedback.
+

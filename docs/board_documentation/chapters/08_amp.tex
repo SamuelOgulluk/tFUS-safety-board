@@ -1,0 +1,31 @@
+Four elements link the board to the Tomco amplifier: the GATE line, the SHUTDOWN interlock, the two emergency-stop channels and the mains contactor. They are layered so that the RF stops first, then the amplifier's internal stages, then, for the faults that concern the board itself, its mains supply.
+
+\section*{Stop order}
+\begin{tabular}{|c|L{6.2cm}|L{7.2cm}|}
+\toprule \textbf{Step} & \textbf{Action} & \textbf{Mechanism}\\\midrule
+1 & RF gated off (RF at 10\,\% after 0.5~$\mu$s typical, GATE fall 0.15~$\mu$s) & GATE AND gate: \net{TXgateOut} = \net{TXgateIn} $\wedge$ \net{Blanking} (block T1)\\ \hline
+2 & Transducer isolated (series open after \SOrange{}~$\mu$s) & Series switch opens, shunt closes (chapter~\ref{ch:ch09_cutoff})\\ \hline
+3 & Amplifier shutdown (PhotoMOS turn-off 0.05~ms typical, 1~ms maximum) & PhotoMOS U4 opens: SHUTDOWN no longer fed by the auxiliary 5~V (block T2)\\ \hline
+4 & Amplifier supply removed (only if 5~V, the watchdog or the MCU contactor request is lost; a plain disarm leaves the mains on) & PhotoMOS U106 opens the contactor coil circuit (block S1)\\
+\bottomrule
+\end{tabular}
+
+\section*{Tomco connector J13}
+\begin{tabular}{|L{1.8cm}|L{1.8cm}|L{10.2cm}|}
+\toprule \textbf{J13 pin} & \textbf{DB25 pin} & \textbf{Net / use}\\\midrule
+1 & 18 & Auxiliary +5~V of the amplifier $\rightarrow$ emergency loop of channel 2 (J19, J28)\\ \hline
+2 & 19 & \net{TOMCO\_SHUTDOWN\_N}: SHUTDOWN input; fed through U4, pulled down by R39 (1~k$\Omega$)\\ \hline
+3 & 21 & \net{TOMCO\_GND}: amplifier ground\\
+\bottomrule
+\end{tabular}
+
+On the enclosure, J13 is wired to an M8 3-pin panel socket on the south wall (Amphenol LTW 8P-03PMMS-SF7001, 8.3~mm hole in a 1.8~mm local wall, labelled \emph{AMP SHUTDOWN}): its three contacts, pins 1, 4 and 3, carry the auxiliary +5~V, SHUTDOWN and GND respectively to the amplifier DB25 (pins 18, 19, 21) through a cable.\medskip
+
+\begin{remember}
+The amplifier is enabled (running) only while the auxiliary 5~V reaches the SHUTDOWN pin: through the emergency loop J19/J28 \emph{and} the relay U4, which is closed only while \net{ARMED} = 1. Any open element stops the amplifier.
+\end{remember}
+
+\section*{Amplifier procedure}
+\texttt{PA\_POWER} is the serial command of the firmware that sets the contactor request \net{PA\_PWR\_REQ}: \texttt{PA\_POWER 1} closes the amplifier mains, \texttt{PA\_POWER 0} opens it.
+Stop: RF off (STOP), then enable/disable/shutdown at the amplifier, then \texttt{PA\_POWER 0} (contactor open), then mains. Start-up is the reverse. After \texttt{PA\_POWER 1} the firmware refuses \texttt{START} for 2~s, the time for the amplifier inrush (taken as 25~A at 115~V and 40~A at 230~V, a figure to confirm with the amplifier manufacturer) to pass.
+

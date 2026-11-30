@@ -1,0 +1,58 @@
+\chapter{Operation and diagnostics}\label{ch:operation}
+
+\section{Operating sequence}
+\begin{enumerate}
+\item \textbf{Check the wiring.} Emergency-stop loop-back plugs (or buttons) in J27 and J28; STOP, ARM and POWER plugs in J30, J31, J32; GATE cables on J6/J7; RF cables on J21/J22; dummy load on J23; J1 = incident, J2 = reflected; contactor wired to J25; USB cable to the Nucleo.
+\item \textbf{Power the board.} Press POWER (or apply 12~V to J4). The green LED lights after the supervisors release. The red LED is off.
+\item \textbf{Connect the PC.} Start the GUI, open a session, send heartbeats at 10~Hz. The telemetry shows the rails (RAILS message) and the conditions (CONDITIONS message).
+\item \textbf{Close the amplifier mains.} \texttt{PA\_POWER 1}. Wait 2~s (\texttt{PA\_READY} flag).
+\item \textbf{Configure.} Send \texttt{CONFIG} with a qualified profile; wait for state WAIT\_ACK.
+\item \textbf{Arm.} Press ARM (physical). The yellow LED does not light yet; \net{ARMED} = 1 (TP7). State READY.
+\item \textbf{Fire.} Send \texttt{START} with the digest. The firmware raises \net{Out}: \net{Blanking} goes high (yellow LED) and the GATE from the generator now passes. RF flows when the generator sends its burst (blue LED).
+\item \textbf{Stop.} \texttt{STOP}, end of burst, or any fault: Blanking falls and the cut-off sequence runs; ARM must be pressed again.
+\item \textbf{Shut down.} \texttt{PA\_POWER 0}, then POWER off.
+\end{enumerate}
+
+\begin{warning}
+Always stop the RF before opening the contactor; never open the contactor first. Never connect the transducer to the board for first tests: use the dummy load.
+\end{warning}
+
+\section{Stop sources and their effect}
+\begin{tabular}{|L{3.6cm}|L{3.5cm}|L{7.5cm}|}
+\toprule \textbf{Action} & \textbf{Signal} & \textbf{Effect}\\\midrule
+STOP button (SW1 / J30) & \net{STOP\_N} low & \net{PWR5\_OK} low, \net{CLEAR\_N} low, Blanking low, ARMED cleared, red LED; eFuses stay on\\ \hline
+Emergency stop head & Loops J18 and J19 open & Channel 1: \net{STOP\_N} low (as above). Channel 2: relay U4 path opens, amplifier SHUTDOWN falls\\ \hline
+Missing M8 plug & Loop open & Same as the emergency stop of the corresponding channel\\ \hline
+Rail fault & \net{STOP\_N} (eFuse FLT) or \net{HW\_SUPPLY\_OK} & Arming impossible, Blanking low\\ \hline
+PC link lost & Firmware fault & \net{Out} and the contactor request removed; the board falls back to safe\\ \hline
+Comparator trip & \net{OV\_TRIP} latched & \net{OV\_OK} low, \net{CLEAR\_N} low; reset needs removal of the cause and a new arming\\ \hline
+Power loss & -- & All safety outputs open: GATE low, relay U4 and contactor contact open\\
+\bottomrule
+\end{tabular}
+
+\section{Fault diagnosis}
+The CONDITIONS message tells which input of U74A is low. For each condition, where to look:
+
+\begin{longtable}{|L{2.9cm}|L{4.6cm}|L{7.2cm}|}
+\toprule \textbf{Condition low} & \textbf{Probable causes} & \textbf{Checks}\\\midrule\endhead
+\net{PWR5\_OK} & STOP bus low (button, M8 plug missing, e-stop open, supply window, eFuse fault); 5~V under 4.46~V & Measure \net{STOP\_N} (J30 pin 1); find the puller by removing sources; check +5~V (TP23, \net{ADC\_CH6}, half of the rail) and the loop at J18 / J27\\ \hline
+\net{HW\_SUPPLY\_OK} & +3.3~V under 2.97~V or 2.5~V reference under 2.38~V & Measure +3.3~V and \net{HW\_REF2V5}; check U38 and U44/U45\\ \hline
+\net{WD\_OK} & MCU not kicking (reset, stuck loop, USB not powered) & Probe \net{WD} (J9 pin 1); expect a falling edge every 4~ms\\ \hline
+\net{GAIN\_J1\_OK} / \net{GAIN\_J2\_OK} & Range request not followed (latch U78 or switch U77) & Compare \net{GAIN\_Jx\_REQ} (J5 pins 13 and 15) with \net{GAIN\_Jx\_ACT} (J16)\\ \hline
+\net{TRX\_CUT\_OK} & Series or shunt gate not in the commanded state (driver supply, optocoupler feedback) & TP31, TP32 (commands); isolated driver supplies; TLP291 feedback\\ \hline
+\net{OV\_OK} & A comparator tripped since the last clear & TP15 (\net{OV\_TRIP}); read the thresholds; look at the RF noise on \net{RF\_CMP}\\ \hline
+\net{CONFIG\_OK} & \net{CONFIG\_VALID} low, or DAC chip-select / LDAC not idle & Check that the profile was accepted; probe \net{DAC\_CS\_N}, \net{DAC\_LDAC\_N}\\
+\bottomrule
+\end{longtable}
+
+\section{LED combinations}
+\begin{tabular}{|c|c|c|c|L{6.8cm}|}
+\toprule \textbf{Green} & \textbf{Red} & \textbf{Yellow} & \textbf{Blue} & \textbf{State}\\\midrule
+off & off & off & off & Board unpowered or +5~V missing\\ \hline
+off & on & off & off & Powered, a condition is missing (fault or start-up)\\ \hline
+on & off & off & off & All conditions good, \net{Blanking} low (not armed, or armed and waiting for \texttt{START})\\ \hline
+on & off & on & off & Armed and authorised (\net{Blanking} high), no RF yet\\ \hline
+on & off & on & on & Emission in progress\\ \hline
+off & on & off & on & RF present while a fault exists: check the cut-off\\
+\bottomrule
+\end{tabular}

@@ -94,3 +94,35 @@ Les trois variantes ont été recompilées après ces corrections. Le cœur C n�
 ## Entrée TR de l’IRM (PB6)
 
 Le signal TR de l’IRM (TTL 0–5 V) arrive sur le BNC J24, traverse l’optocoupleur U102 (isolation galvanique) puis l’inverseur U103, et atteint PB6 (J15, broche 18) configurée en capture TIM4_CH1, front montant, filtre d’entrée de 3,2 µs. Chaque front accepté (intervalle ≥ 200 µs) est horodaté sur la même base de temps que GATE et envoyé au PC par un message 0x83 (voir PROTOCOL.md). Cette voie est purement informative : elle n’intervient jamais dans une décision de sécurité. L’optocoupleur ajoute au front un retard et une gigue de quelques microsecondes à quelques dizaines de microsecondes (non mesurés).
+
+## Délai de stabilisation du contacteur de l'ampli (24 novembre 2026)
+
+`START` (déblocage de la gate) est refusé tant que `PA_PWR_REQ` n'est pas actif depuis 2 s (`FW_PA_SETTLE_US`, dans `include/app.h`) : séquence conseillée par Tomco (secteur, puis alimentation interne, puis déblocage) et appel de courant à la mise sous tension (25 A à 115 V, 40 A à 230 V). Le refus est une réponse d'erreur, pas un défaut. Le bit 256 du statut (`I_PA_READY`, client Python : `pa_power_ready`) indique que le délai est écoulé. Sans sortie `PA_PWR_REQ` enregistrée, aucune attente. Vérifié : compilation des trois variantes, 12 tests Python. Le nouveau cas C du fichier `tests/test_firmware.c` compile mais n'a pas tourné (Windows bloque l'exécutable, erreur 4551, comme les cas précédents). Sauvegarde avant : `docs/archives/avant_delai_pa_20261124/`.
+
+## Protections logicielles et correctifs de charge (24 novembre 2026)
+
+Issus de la simulation du binaire (`simulation/README_simulation.md`). Le code ajouté est volontairement découpé en petites fonctions commentées.
+
+**Charge et démarrage**
+- Les flottants utilisent désormais l'unité matérielle (`-mcpu=cortex_m4+vfp4d16sp` dans `build.py`). Avant, le compilateur les émulait par logiciel et une boucle de traitement ADC prenait 2,75 ms pour 0,5 ms de budget.
+- `fw_sample_block()` traite un bloc de 100 paires sans division par échantillon.
+- L'ADC ne démarre qu'après `fw_init()` (`board_sampling_start()`) : plus de défaut au démarrage.
+- Les rapports TR ne sont émis que s'il reste 256 octets dans le tampon d'émission (1 Ko) : une rafale de TR ne prive plus le statut de sa place.
+- La programmation du DAC se fait par étapes (`dac80504_job_step()`, une étape de moins de 30 µs par tour de boucle) au lieu d'un bloc de 550 µs. `fw_configure()` rend la main aussitôt, `fw_dac_service()` termine la programmation ; un échec ou un dépassement de 20 ms lève `F_DAC`.
+
+**Protections ajoutées (nouveaux bits de défaut dans `safety_core.h`)**
+
+| Bit | Défaut | Détecte |
+|---|---|---|
+| 19 | `F_STACK` | débordement de pile (16 mots sentinelles au-dessus de `_ebss`) |
+| 20 | `F_INTEGRITY` | invariant d'état violé (`fw_check_invariants`), limites ou seuils altérés depuis la configuration (CRC scellé), calibration altérée en flash |
+| 21 | `F_FLOW` | une étape obligatoire de la boucle n'a pas été exécutée pendant une période de 4 ms du watchdog |
+| 22 | `F_RESET` | démarrage après un reset du watchdog, logiciel ou basse consommation : la carte démarre en défaut, CLEAR obligatoire |
+
+- Les invariants (par exemple « Out actif implique état FIRING ») sont vérifiés à chaque tour dans `fw_poll()`. Les contrôles de CRC se font toutes les 10 ms et juste avant chaque tir (`fw_start`).
+- Le watchdog externe n'est servi que si le déroulement est complet (module `flow_monitor`), en plus des conditions précédentes.
+- Le CRC32 utilise une table de 16 entrées (`crc32.c`) : quatre fois plus rapide, résultat identique (`123456789` donne `0xCBF43926`).
+
+**Vérifications** : 100 423 assertions natives (dont celles de `tests/test_monitors.c`), fuzz structuré de 20 millions de pas avec les invariants du produit contrôlés après chaque pas, et simulation du binaire (voir `simulation/`).
+
+**Hors périmètre** : CRC de l'image flash complète (demande une étape de build qui l'écrit dans l'image), MPU, redondance des sorties.

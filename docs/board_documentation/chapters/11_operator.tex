@@ -1,0 +1,54 @@
+The operator interface is made of panel buttons connected to the board by detachable plugs, two external emergency-stop loops, four status LEDs soldered on the board and a 3D-printed PLA enclosure. Nothing is soldered to the lid, so the enclosure opens without cutting any wire.
+
+\section*{Panel controls}
+\begin{tabular}{|L{2.5cm}|L{3.6cm}|L{4.2cm}|L{4.2cm}|}
+\toprule \textbf{Control} & \textbf{Part} & \textbf{Connection on the board} & \textbf{Effect}\\\midrule
+Emergency stop & IDEC HW1B-V4F02-R (22~mm, 2 NC contacts) & Contact 1 in loop J18 (channel 1), contact 2 in loop J19 (channel 2) & Opens both loops: \net{STOP\_N} low, SHUTDOWN opened\\ \hline
+STOP & IDEC HW1B-M1F10-R (red) & J30, in parallel with SW1 & \net{STOP\_N} low\\ \hline
+ARM & IDEC HW1B-M1F10-G (green) & J31, in parallel with SW2 & Arms the latch (if all conditions good)\\ \hline
+POWER & E-Switch R1966ABLKBLKFF (rocker, SPST, I/O marking, 19.2 $\times$ 13~mm cut-out) & J32, in series on the jack path & Powers the board from J29 (not from J4)\\ \hline
+External stop 1, 2 & M8 sockets & J27, J28 & Loop-back plug or external button\\ \hline
+Amplifier interlock & Amphenol LTW 8P-03PMMS-SF7001 (M8, 3 pins, male, panel mount; south wall) & Wired to J13 (+5~V AUX, SHUTDOWN, GND) & Cable to the Tomco DB25, pins 18, 19, 21\\ \hline
+12~V input & DC jack 5.5/2.0~mm & J29 & Centre positive\\
+\bottomrule
+\end{tabular}
+
+\section*{Status LEDs}
+\begin{tabular}{|l|l|L{6.2cm}|}
+\toprule \textbf{LED} & \textbf{Lit when} & \textbf{Meaning}\\\midrule
+D14 green (OK) & \net{CLEAR\_N} = 1 & All conditions are good\\ \hline
+D15 red (ERR) & \net{CLEAR\_N} = 0 & A condition is missing (fault or board not ready)\\ \hline
+D16 yellow (ARM) & \net{Blanking} = 1 & Emission is authorised\\ \hline
+D17 blue (RF) & \net{RF\_PRESENT} = 1 & RF is detected on the sensed lines\\
+\bottomrule
+\end{tabular}
+\medskip
+
+The LEDs are driven by hardware (U107) and need no firmware. With the board unpowered no LED is lit. The red LED is lit whenever the green one is not; it may stay lit after power-up until the supervisors release.
+
+\section*{Emergency-stop wiring}
+The emergency stop opens two independent normally-closed loops: the first stops the board itself (\net{STOP\_N}), the second cuts the amplifier SHUTDOWN line. Each loop also passes through an M8 socket that takes an external e-stop button or a loop-back plug.
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{figures/estop_loops.pdf}
+\caption{Emergency-stop wiring: the two independent normally-closed loops, with the M8 sockets and the loop-back plugs.}
+\end{figure}
+
+\section*{Power wiring}
+The POWER rocker is in series with the 12~V jack; the J4 screw terminal enters after it, so powering through J4 bypasses the rocker.
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{figures/power_input.pdf}
+\caption{Power wiring: the POWER rocker in series with the 12~V jack; J4 enters after it.}
+\end{figure}
+
+\section*{Enclosure}
+\begin{figure}[H]\centering
+\includegraphics[width=.48\linewidth]{figures/vue_complet_iso.png}
+\caption{Enclosure (generated 3D model, closed).}
+\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{figures/enclosure_top_plan.png}
+\caption{Top view of the enclosure (lid removed, north at the top): board (green), tall components (orange; red above 17~mm), horizontal BNC connectors (blue), lid screw posts (dark discs), board screws (black circles), lid ventilation slots (thin red) and floor slots (thin blue), USB window (purple), button holes (red circles), and the label of every connector.}
+\end{figure}
+
+

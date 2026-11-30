@@ -1,0 +1,30 @@
+The microcontroller (STM32F401RE on a Nucleo board plugged into J14 and J15) is the \emph{supervisor} of the safety logic, not part of its decision chain. It programs the thresholds, requests ranges, gives the permissions \net{Out} and \net{CONFIG\_VALID}, kicks the watchdog, measures the board and talks to the PC.
+
+\section*{Signals exchanged with the board}
+\begin{tabular}{|l|L{3.6cm}|L{8.3cm}|}
+\toprule \textbf{Direction} & \textbf{Signals} & \textbf{Purpose}\\\midrule
+MCU $\to$ board & \net{WD} & Watchdog kick, falling edge every 4~ms\\ \hline
+ & \net{Out}, \net{CONFIG\_VALID} & Permissions (high = permitted); pulled low by R4 and R27\\ \hline
+ & \net{GAIN\_J1\_REQ}, \net{GAIN\_J2\_REQ} & Range requests\\ \hline
+ & \net{DAC\_CS\_N}, \net{DAC\_LDAC\_N}, \net{ADC\_CS\_N}, SPI2 & Threshold DAC and ADC\\ \hline
+ & \net{PA\_PWR\_REQ} & Request to close the amplifier contactor (PC10)\\ \hline
+Board $\to$ MCU & \net{GAIN\_Jx\_ACT}, \net{OV\_TRIP\_MON}, \net{ARMED\_MON}, \net{RF\_PRESENT\_MON}, \net{RF\_EVENTS\_MON} & State of the hardware\\ \hline
+ & \net{GATE\_IN\_MON}, \net{GATE\_OUT\_MON} & GATE timing (TIM4 capture)\\ \hline
+ & \net{Analog1\_MCU}, \net{Analog2\_MCU} & RMS channels (ADC1, 200\,k samples/s)\\ \hline
+ & \net{RAIL\_*\_MON}, \net{V\_DET\_HI\_MON}, condition copies & Rails and diagnostics (blocks S2, S3)\\ \hline
+ & \net{TR\_IN} & MRI TR rising edges (PB6, TIM4\_CH1)\\
+\bottomrule
+\end{tabular}
+
+\begin{remember}
+The copies of the safety signals go to the MCU through series resistors (47~k$\Omega$ or the divider resistors; 1~k$\Omega$ to 10~k$\Omega$ for others). The range feedback \net{GAIN\_J1\_ACT}, \net{GAIN\_J2\_ACT} and the TR input are wired directly to MCU pins; they are inputs only. A fault or a wrong configuration of an MCU pin cannot pull a safety signal.
+\end{remember}
+
+\section*{Nucleo pin map}
+\begin{table}[H]\centering\caption{Used pins of the Nucleo sockets. ``Pad'' is the pad number of the board socket; ``Pin'' the official Nucleo connector pin (pads are swapped pairwise). USART2 on PA2/PA3 through the ST-LINK is the default serial port; the nets \net{TX}/\net{RX} on J5 serve the optional USART1 build.}\label{tab:nucleopins}
+\input{tables/nucleo_pins.tex}
+\end{table}
+
+\section*{Nucleo power}
+The Nucleo is powered through its ST-LINK USB with jumper JP5 on the U5V position, so it keeps running if a board rail fails and can report the failure. The board +5~V is wired to the E5V pin of the Nucleo (CN7 pin 6), which is not used while JP5 is on U5V; with JP5 on E5V the board would power the Nucleo instead, and a board rail failure would then also silence the microcontroller. The Nucleo supply is measured from its internal reference (VREFINT) by the rail monitor.
+

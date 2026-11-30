@@ -1,8 +1,9 @@
 #include "wire.h"
 #include "fw_memory.h"
+#include "crc32.h"
 uint32_t wire_u32(const uint8_t *p){return(uint32_t)p[0]|((uint32_t)p[1]<<8)|((uint32_t)p[2]<<16)|((uint32_t)p[3]<<24);}
 void wire_put32(uint8_t *p,uint32_t x){for(unsigned i=0;i<4;i++)p[i]=(uint8_t)(x>>(8*i));}
-uint32_t wire_crc32(const uint8_t *p,size_t n){uint32_t c=0xffffffffu;for(size_t i=0;i<n;i++){c^=p[i];for(unsigned j=0;j<8;j++)c=(c>>1)^((0u-(c&1u))&0xedb88320u);}return~c;}
+uint32_t wire_crc32(const uint8_t *p,size_t n){return fw_crc32(p,n);}
 bool wire_new_sequence(uint32_t old,uint32_t next){uint32_t d=next-old;return d!=0u&&d<0x80000000u;}
 void wire_init(wire_parser *p,wire_callback cb,void *u){memset(p,0,sizeof(*p));p->callback=cb;p->user=u;}
 size_t wire_encode(uint8_t *p,size_t cap,uint8_t type,uint32_t seq,uint32_t session,const uint8_t *data,uint16_t n){

@@ -2,6 +2,7 @@
 #include "wire.h"
 #include "devices.h"
 #include "app.h"
+#include "integrity.h"
 #include <assert.h>
 #include <math.h>
 #include <stdio.h>
@@ -15,11 +16,14 @@ static uint8_t ranges;
 #define CHECK(x) do {checks++;if(!(x)){fprintf(stderr,"FAILED %s:%d: %s\n",__FILE__,__LINE__,#x);return 1;}}while(0)
 static void output(void *u,bool o,bool c){(void)u;out=o;cfg=c;}
 static void range(void *u,uint8_t r){(void)u;ranges=r;}
-static bool dac(void *u,const uint16_t c[4]){(void)u;(void)c;writes++;return dac_ok;}
+/* Programmation du DAC simulee : trois etapes « en cours », puis succes ou echec selon dac_ok. */
+static unsigned dac_steps_left;
+static void dac_start(void *u,const uint16_t c[4]){(void)u;(void)c;writes++;dac_steps_left=3;}
+static fw_dac_status dac_step(void *u){(void)u;if(dac_steps_left){dac_steps_left--;return FW_DAC_BUSY;}return dac_ok?FW_DAC_DONE:FW_DAC_FAILED;}
 static uint32_t bits(void){return(ranges&1?I_RANGE1:0)|(ranges&2?I_RANGE2:0);}
 static void monitor(void){uint16_t v[8]={0,0,0,0,0,0,3413,2253};for(unsigned j=0;j<4;j++)v[j+2]=(uint16_t)(s.output.threshold_v[j]*4096.0f/3.0f+0.5f);fw_monitor(&s,v,tick);}
-static void init(bool bench,uint32_t base){cal=fw_profile;dac_ok=true;out=cfg=false;writes=0;ranges=0;tick=base;fw_io io={output,range,dac,0};fw_init(&s,&cal,&io,bench,tick);monitor();}
-static void quiet(unsigned ms){for(unsigned i=0;i<ms;i++){tick+=1000;s.last_adc_us=tick;fw_inputs(&s,bits());fw_tick_ms(&s,tick,0,0);if(i%8==0)monitor();fw_poll(&s,tick);}}
+static void init(bool bench,uint32_t base){cal=fw_profile;dac_ok=true;out=cfg=false;writes=0;ranges=0;tick=base;fw_io io={output,range,dac_start,dac_step,0};fw_init(&s,&cal,&io,bench,tick);monitor();}
+static void quiet(unsigned ms){for(unsigned i=0;i<ms;i++){tick+=1000;s.last_adc_us=tick;fw_inputs(&s,bits());fw_tick_ms(&s,tick,0,0);if(i%8==0)monitor();fw_dac_service(&s,tick);fw_poll(&s,tick);}}
 static void warm(void){quiet(10010);}
 static fw_config configuration(void){fw_config c={cal.id,cal.frequency_hz,1000000,100,10,10,10,1,1.9f,190,.72f,250};return c;}
 static bool prepare(fw_config *c){fw_heartbeat(&s,tick);if(!fw_configure(&s,c,0x12345678,tick))return false;quiet(40);fw_inputs(&s,bits()|I_ARMED);s.last_adc_us=tick;fw_poll(&s,tick);return s.state==FW_READY;}
@@ -30,7 +34,7 @@ static int core_tests(void){
  init(true,0);warm();c=configuration();fw_heartbeat(&s,tick);c.frequency_hz++;CHECK(!fw_configure(&s,&c,1,tick));CHECK(writes==0);c=configuration();c.forward_peak_w=NAN;CHECK(!fw_configure(&s,&c,1,tick));c=configuration();c.mi_max=INFINITY;CHECK(!fw_configure(&s,&c,1,tick));c=configuration();c.profile_id++;CHECK(!fw_configure(&s,&c,1,tick));c=configuration();c.mi_max=2;CHECK(!fw_configure(&s,&c,1,tick));
  init(true,0);warm();c=configuration();c.forward_peak_w=.1f;c.reflected_peak_w=10;CHECK(prepare(&c));CHECK(s.output.ranges==1);CHECK(s.output.threshold_v[0]>1.25f&&s.output.threshold_v[1]<1.25f);CHECK(!fw_start(&s,0,tick));CHECK(!out);fw_inputs(&s,bits());fw_poll(&s,tick);CHECK(!fw_start(&s,0x12345678,tick));
  init(true,0);warm();c=configuration();CHECK(prepare(&c));fw_inputs(&s,bits()^I_RANGE1);CHECK(s.faults&F_RANGE);CHECK(!out&&!cfg);
- init(true,0);warm();c=configuration();dac_ok=false;fw_heartbeat(&s,tick);CHECK(!fw_configure(&s,&c,1,tick));CHECK(s.faults&F_DAC);CHECK(!out&&!cfg);
+ init(true,0);warm();c=configuration();dac_ok=false;fw_heartbeat(&s,tick);CHECK(fw_configure(&s,&c,1,tick));CHECK(s.dac_busy);quiet(10);CHECK(s.faults&F_DAC);CHECK(!s.dac_busy);CHECK(!out&&!cfg);
  init(true,0);warm();c=configuration();CHECK(prepare(&c));uint16_t bad[8]={0,0,0,0,0,0,3413,2253};tick+=1000;fw_monitor(&s,bad,tick);CHECK(s.faults&F_DAC);CHECK(!cfg);
  init(true,0);warm();c=configuration();CHECK(prepare(&c));uint16_t rail[8]={0,0,0,0,0,0,2000,2253};fw_monitor(&s,rail,tick);CHECK(s.faults&F_RAIL);
  init(true,0);warm();c=configuration();CHECK(prepare(&c));CHECK(fw_start(&s,0x12345678,tick));fw_inputs(&s,bits()|I_ARMED|I_OV);CHECK(s.faults&F_HW_TRIP);CHECK(!out&&!cfg);
@@ -41,8 +45,8 @@ static int core_tests(void){
  init(true,0);warm();c=configuration();CHECK(prepare(&c));CHECK(fw_start(&s,0x12345678,tick));fw_sample(&s,2500,2500);CHECK(s.faults&F_RMS_PEAK);
  init(true,0);warm();c=configuration();c.duration_us=50;CHECK(prepare(&c));CHECK(fw_start(&s,0x12345678,tick));tick+=50;s.last_adc_us=tick;fw_poll(&s,tick);CHECK(s.state==FW_SAFE&&!out&&!cfg);
  init(true,0);warm();c=configuration();CHECK(prepare(&c));CHECK(fw_start(&s,0x12345678,tick));run_ms(200,1000,0);CHECK(s.faults&F_MEAN_LONG);CHECK(!out);uint64_t history=s.long_uj;fw_inputs(&s,0);CHECK(fw_clear(&s,tick));CHECK(s.long_uj==history);fw_heartbeat(&s,tick);CHECK(!fw_configure(&s,&c,1,tick));
- init(true,0);cal.ispta_limit=100;warm();c=configuration();c.ispta_max=100;c.long_average_w=100;c.short_window_ms=1000;c.short_average_w=1;CHECK(prepare(&c));CHECK(fw_start(&s,0x12345678,tick));run_ms(200,1000,0);CHECK(s.faults&F_MEAN_SHORT);
- init(true,0);cal.ispta_limit=100;warm();c=configuration();c.ispta_max=100;c.long_average_w=100;c.short_average_w=100;c.duration_us=20000000;CHECK(prepare(&c));CHECK(fw_start(&s,0x12345678,tick));run_ms(11000,1000,0);if(s.state!=FW_FIRING)fprintf(stderr,"CW fault=%u means=%g,%g t=%u\n",s.faults,s.last_mean_w[0],s.last_mean_w[1],tick);CHECK(s.state==FW_FIRING);CHECK(s.last_mean_w[1]>=10.0f);CHECK(s.last_mean_w[1]<=10.01f);
+ init(true,0);cal.ispta_limit=100;fw_integrity_seal_calibration(&s);warm();c=configuration();c.ispta_max=100;c.long_average_w=100;c.short_window_ms=1000;c.short_average_w=1;CHECK(prepare(&c));CHECK(fw_start(&s,0x12345678,tick));run_ms(200,1000,0);CHECK(s.faults&F_MEAN_SHORT);
+ init(true,0);cal.ispta_limit=100;fw_integrity_seal_calibration(&s);warm();c=configuration();c.ispta_max=100;c.long_average_w=100;c.short_average_w=100;c.duration_us=20000000;CHECK(prepare(&c));CHECK(fw_start(&s,0x12345678,tick));run_ms(11000,1000,0);if(s.state!=FW_FIRING)fprintf(stderr,"CW fault=%u means=%g,%g t=%u\n",s.faults,s.last_mean_w[0],s.last_mean_w[1],tick);CHECK(s.state==FW_FIRING);CHECK(s.last_mean_w[1]>=10.0f);CHECK(s.last_mean_w[1]<=10.01f);
  init(true,0);warm();fw_sample(&s,500,20);fw_tick_ms(&s,tick+1000,0,0);CHECK(s.long_uj>0);fw_stop(&s);history=s.long_uj;fw_sample(&s,500,20);fw_tick_ms(&s,tick+2000,0,0);CHECK(s.long_uj>history); /* include decay after stopping */
  init(true,0);warm();fw_inputs(&s,I_GATE_OUT);CHECK(s.faults&F_GATE);
  init(true,0);warm();c=configuration();s.long_uj=100000000u;c.forward_peak_w=1;c.long_average_w=2;fw_heartbeat(&s,tick);CHECK(!fw_configure(&s,&c,1,tick)); /* prior exposure remains binding after reducing the peak */
@@ -101,6 +105,18 @@ static int app_tests(void){
  app_command(&a,CMD_PA_POWER,17,10,(const uint8_t *)"\x01",1);CHECK(!pa_on); /* refuse en defaut */
  fw_inputs(&s,bits());app_command(&a,CMD_CLEAR,18,10,0,0);CHECK(s.state==FW_SAFE);
  app_command(&a,CMD_PA_POWER,19,10,(const uint8_t *)"\x01",1);CHECK(pa_on);
+ /* Delai de stabilisation (sequence Tomco : secteur, puis deblocage) : START refuse tant que PA_PWR_REQ n'est pas actif depuis FW_PA_SETTLE_US */
+ uint32_t sq=20;
+ app_command(&a,CMD_HEARTBEAT,sq++,10,0,0);quiet(40);app_command(&a,CMD_CONFIG,sq++,10,(uint8_t *)&c,sizeof(c));CHECK(s.configured);quiet(40);fw_inputs(&s,bits()|I_ARMED);fw_poll(&s,tick);CHECK(s.state==FW_READY);
+ wire_put32(digest,s.config_digest);app_command(&a,CMD_START,sq++,10,digest,4);CHECK(!out&&s.state==FW_READY&&!s.faults); /* ferme depuis moins de 2 s : refuse, sans defaut */
+ app_command(&a,CMD_STOP,sq++,10,0,0);CHECK(!out&&!s.configured);
+ for(unsigned i=0;i<22;i++){app_command(&a,CMD_HEARTBEAT,sq++,10,0,0);quiet(100);} /* 2,2 s de contacteur ferme */
+ CHECK(a.pa_req&&(uint32_t)(tick-a.pa_on_us)>=FW_PA_SETTLE_US);
+ app_command(&a,CMD_HEARTBEAT,sq++,10,0,0);quiet(40);app_command(&a,CMD_CONFIG,sq++,10,(uint8_t *)&c,sizeof(c));CHECK(s.configured);quiet(40);fw_inputs(&s,bits()|I_ARMED);fw_poll(&s,tick);CHECK(s.state==FW_READY);
+ wire_put32(digest,s.config_digest);app_command(&a,CMD_START,sq++,10,digest,4);CHECK(out); /* ferme depuis plus de 2 s : accepte */
+ app_command(&a,CMD_STOP,sq++,10,0,0);CHECK(!out);
+ app_command(&a,CMD_PA_POWER,sq++,10,(const uint8_t *)"\x00",1);CHECK(!pa_on);
+ app_command(&a,CMD_PA_POWER,sq++,10,(const uint8_t *)"\x01",1);CHECK(pa_on&&(uint32_t)(tick-a.pa_on_us)<FW_PA_SETTLE_US); /* rouvert puis referme : l'attente repart de zero */
  app_pa_poll(&a);CHECK(pa_on);fw_fault(&s,F_HOST_LOST);app_pa_poll(&a);CHECK(!pa_on&&!a.pa_req); /* perte du PC : demande retiree */
  app_command(&a,CMD_ESTOP,0,0,(const uint8_t *)"x",1);CHECK(s.state==FW_FAULT&&(s.faults&F_STOP));return 0;
 }
@@ -109,6 +125,9 @@ static int rails_tests(void){
  init(true,0);warm();
  fw_rails(&s,ok,1500,1500,tick);CHECK(s.rails_seen&&s.rails_bad==0&&s.rails_strikes==0);
  CHECK(fabsf(s.rails_v[0]-12.0f)<0.1f&&fabsf(s.rails_v[1]-6.5f)<0.05f&&fabsf(s.rails_v[2]-5.0f)<0.05f&&fabsf(s.rails_v[3]-3.3f)<0.05f&&fabsf(s.rails_vdda-3.3f)<0.01f);
+ /* seuil de detection RF (PC4) : 1658 coups a VDDA = 3,3 V -> V_DET_HI = 1,336 V, demi-fenetre 86 mV */
+ fw_vdet(&s,1658,tick);CHECK(s.vdet_seen&&fabsf(s.vdet_hi_v-1.336f)<0.002f&&fabsf(s.vdet_half_v-0.086f)<0.002f&&s.last_vdet_us==tick);
+ fw_vdet(&s,5000,tick+1);CHECK(s.last_vdet_us==tick); /* code invalide ignore */
  /* rail 5 V effondre : hors configuration, seulement signale */
  uint16_t low5[4]={2613,2521,2000,2048};
  fw_rails(&s,low5,1500,1500,tick);CHECK((s.rails_bad&FW_RAIL_5V)&&!(s.faults&F_RAIL));
@@ -125,6 +144,25 @@ static int rails_tests(void){
  uint16_t high12[4]={3300,2521,3103,2048};fw_rails(&s,high12,1500,1500,tick);CHECK(s.rails_bad&FW_RAIL_12V);
  /* codes invalides */
  init(true,0);fw_rails(&s,ok,0,1500,tick);CHECK(s.faults&F_INTERNAL);
+ init(true,0);fw_vdet(&s,1658,tick);CHECK(!s.vdet_seen); /* sans VDDA mesure : pas de valeur */
  return 0;
 }
-int main(void){if(core_tests()||wire_tests()||device_tests()||app_tests()||rails_tests())return 1;printf("PASS %u assertions; core, protocol fuzz, SPI failure injection, session integration\n",checks);return 0;}
+static int cond_tests(void){
+ /* tout OK : 6 recopies a 1, gammes demandees = constatees, pas de surtension, arme */
+ init(true,0);warm();
+ fw_inputs(&s,I_ARMED);fw_conditions(&s,FW_COND_PHYSICAL,tick);
+ CHECK(s.cond_seen&&s.cond_ok==(FW_COND_PHYSICAL|FW_COND_GAIN_J1|FW_COND_GAIN_J2|FW_COND_OV|FW_COND_ARMED)&&(s.cond_ok&FW_COND_U74_MASK)==FW_COND_U74_MASK);
+ uint32_t n=s.cond_changes;fw_conditions(&s,FW_COND_PHYSICAL,tick+1);CHECK(s.cond_changes==n);
+ /* PWR5_OK et TRX_CUT_OK tombent : exactement ces deux bits manquent parmi les huit de U74A */
+ fw_conditions(&s,FW_COND_PHYSICAL&~(FW_COND_PWR5|FW_COND_TRX),tick+2);
+ CHECK(s.cond_changes==n+1&&(s.cond_ok&FW_COND_U74_MASK)==(FW_COND_U74_MASK&~(FW_COND_PWR5|FW_COND_TRX)));
+ /* surtension (OV_TRIP_MON haut) et gamme J2 non suivie */
+ s.output.ranges=2u;fw_inputs(&s,I_ARMED|I_OV);fw_conditions(&s,FW_COND_PHYSICAL,tick+3);
+ CHECK(!(s.cond_ok&FW_COND_OV)&&!(s.cond_ok&FW_COND_GAIN_J2)&&(s.cond_ok&FW_COND_GAIN_J1));
+ fw_inputs(&s,I_ARMED|I_RANGE2);fw_conditions(&s,FW_COND_PHYSICAL,tick+4);CHECK((s.cond_ok&FW_COND_GAIN_J2)&&(s.cond_ok&FW_COND_OV));
+ /* CLEAR_N bas : visible, et ARMED perdu */
+ fw_inputs(&s,0);fw_conditions(&s,FW_COND_PHYSICAL&~FW_COND_CLEAR_N,tick+5);CHECK(!(s.cond_ok&(FW_COND_CLEAR_N|FW_COND_ARMED)));
+ return 0;
+}
+int monitor_tests(unsigned *);
+int main(void){if(core_tests()||wire_tests()||device_tests()||app_tests()||rails_tests()||cond_tests()||monitor_tests(&checks))return 1;printf("PASS %u assertions; core, protocol fuzz, SPI failure injection, session integration\n",checks);return 0;}

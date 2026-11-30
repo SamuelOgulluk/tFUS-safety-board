@@ -1,0 +1,16 @@
+\chapter{PCB layers}\label{app:layers}
+The four copper layers, one per page. Each page also shows the top silkscreen (F.Silkscreen) and the board outline (Edge.Cuts) so that every layer can be read against the component references. Vector graphics: zoom in the PDF.
+
+\clearpage
+\newgeometry{left=1cm,right=1cm,top=1cm,bottom=1.2cm}
+\begin{landscape}
+\thispagestyle{empty}
+\begin{center}\includegraphics[width=\linewidth,height=.93\textheight,keepaspectratio]{figures/layer4_FCu.pdf}\\[2pt]{\small\textbf{Figure B.1.} Layer 1, F.Cu (components and signals) + F.Silkscreen + Edge.Cuts.}\end{center}\clearpage
+\thispagestyle{empty}
+\begin{center}\includegraphics[width=\linewidth,height=.93\textheight,keepaspectratio]{figures/layer4_In1Cu.pdf}\\[2pt]{\small\textbf{Figure B.2.} Layer 2, In1.Cu (signals) + F.Silkscreen + Edge.Cuts.}\end{center}\clearpage
+\thispagestyle{empty}
+\begin{center}\includegraphics[width=\linewidth,height=.93\textheight,keepaspectratio]{figures/layer4_In2Cu.pdf}\\[2pt]{\small\textbf{Figure B.3.} Layer 3, In2.Cu (+5~V and +3.3~V planes) + F.Silkscreen + Edge.Cuts.}\end{center}\clearpage
+\thispagestyle{empty}
+\begin{center}\includegraphics[width=\linewidth,height=.93\textheight,keepaspectratio]{figures/layer4_BCu.pdf}\\[2pt]{\small\textbf{Figure B.4.} Layer 4, B.Cu (ground plane) + F.Silkscreen + Edge.Cuts.}\end{center}\clearpage
+\end{landscape}
+\restoregeometry

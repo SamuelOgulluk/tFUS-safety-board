@@ -7,7 +7,7 @@ R=Path(__file__).resolve().parents[1];sys.path.insert(0,str(R/'tools'));sys.path
 from safety_client import SafetyClient,Decoder,encode
 B=R/'build/tests';build.generate(R/'profiles/bench_example.json',B/'profile.c')
 EXE=B/'native_server.exe'
-build.run([build.ZIG,'cc','-std=c11','-O2','-Wall','-Wextra','-Werror','-Wno-misleading-indentation','-Iinclude','tests/native_server.c','src/safety_core.c','src/wire.c','src/app.c',B/'profile.c','-o',EXE])
+build.run([build.ZIG,'cc','-std=c11','-O2','-Wall','-Wextra','-Werror','-Wno-misleading-indentation','-Iinclude','tests/native_server.c','src/safety_core.c','src/integrity.c','src/crc32.c','src/wire.c','src/app.c',B/'profile.c','-o',EXE])
 class NativeSerial:
  def __init__(self):
   self.proc=subprocess.Popen([str(EXE)],stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True,bufsize=1);self.lock=threading.Lock();self.rx=queue.Queue();self.closed=False

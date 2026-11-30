@@ -1,0 +1,80 @@
+\chapter{Signal dictionary}\label{app:signals}
+Meaning, source and destination of the main signals. Logic levels are 3.3~V unless stated. ``MCU'' = STM32 on the Nucleo.
+
+{\small
+\begin{longtable}{|L{3.6cm}|L{6.2cm}|L{4.9cm}|}
+\toprule \textbf{Signal} & \textbf{Meaning} & \textbf{Source $\to$ destination}\\\midrule\endhead
+\multicolumn{3}{@{}l}{\textbf{Supplies and references}}\\ \hline
+\net{+12V\_IN}, \net{+12V\_F}, \net{+12V} & 12~V input, after the fuse, after the reverse protection & J4/J32 $\to$ F1 $\to$ Q6\\ \hline
+\net{+12V\_JACK} & 12~V from the jack, before the power button & J29 $\to$ J32\\ \hline
+\net{+6V5\_RAW}, \net{+6V5} & 6.5~V before / after the eFuse & U80 $\to$ U83\\ \hline
+\net{+5V\_RAW}, \net{+5V} & 5~V before / after the eFuse & U7 $\to$ U84\\ \hline
+\net{+3V3\_RAW}, \net{+3.3V} & 3.3~V before / after the eFuse & U1 $\to$ U85\\ \hline
+\net{HW\_REF2V5} & 2.5~V reference (REF3025) & U38 $\to$ dividers, bias\\ \hline
+\net{VREF\_2V5} & 2.5~V internal reference of the DAC & U17\\ \hline
+\net{ADC\_REF\_3V} & 3.0~V reference of the ADC & U30 $\to$ U28\\ \hline
+\net{VBIAS\_RF} & 1.25~V bias of the RF inputs and comparators & R13/R14 $\to$ R12, R61, U77\\ \hline
+\multicolumn{3}{@{}l}{\textbf{Authorisation chain}}\\ \hline
+\net{STOP\_N} & Common stop bus (open drain, low = stop) & Buttons, supervisors, U81, eFuses $\to$ U18\\ \hline
+\net{PWR5\_OK} & 5~V good and no stop request & U18 $\to$ U74, U104, U78, U53, J20\\ \hline
+\net{HW\_SUPPLY\_OK} & 3.3~V and 2.5~V reference good & U44, U45 $\to$ U74\\ \hline
+\net{WD\_OK} & Watchdog satisfied & U43 $\to$ U74, U75, U104\\ \hline
+\net{GAIN\_J1\_OK}, \net{GAIN\_J2\_OK} & Actual range equals requested range & U79 $\to$ U74\\ \hline
+\net{TRX\_CUT\_OK} & Series and shunt switches in the commanded state & U98 $\to$ U74\\ \hline
+\net{OV\_OK} & No comparator trip memorised & U53 $\to$ U74\\ \hline
+\net{CONFIG\_OK} & Configuration valid and DAC lines idle & U75 $\to$ U74\\ \hline
+\net{FAULT\_ANY} & NAND of the eight conditions (low = all good) & U74 $\to$ U53\\ \hline
+\net{CLEAR\_N} & All conditions good & U53 $\to$ U58, U75, U107, J20\\ \hline
+\net{HW\_ACK}, \net{HW\_ACK\_N} & Debounced ARM edge & U53 $\to$ U58\\ \hline
+\net{ARM\_SW} & ARM contact (SW2 / J31) & SW2 $\to$ R124\\ \hline
+\net{HW\_BUSY} & RF activity or \net{Out} (not idle) & U47 $\to$ U53\\ \hline
+\net{HW\_MASTER\_D} & Idle (inverse of \net{HW\_BUSY}), data input of the latch & U53 $\to$ U58\\ \hline
+\net{ARMED} & Armed latch & U58 $\to$ U75, Q1, TP7\\ \hline
+\net{Blanking} & Emission authorised & U75 $\to$ GATE gate, cut-off, LEDs\\ \hline
+\net{Out}, \net{CONFIG\_VALID} & MCU permissions & MCU $\to$ U75, U47 (\net{Out}); U75, U78 (\net{CONFIG\_VALID})\\ \hline
+\net{WD} & Watchdog kick & MCU $\to$ U43\\ \hline
+\multicolumn{3}{@{}l}{\textbf{Fast detection}}\\ \hline
+\net{RF\_J1}, \net{RF\_J2} & RF samples & J1, J2 $\to$ ADL5511 and buffers\\ \hline
+\net{RF\_SENSE\_BIASED}, \net{RF2\_SENSE\_BIASED} & AC-coupled and biased RF & R11/R12, R60/R61\\ \hline
+\net{RF\_BUF}, \net{RF2\_BUF} & Buffer outputs & U12, U32\\ \hline
+\net{RF\_CMP}, \net{RF2\_CMP} & Comparator inputs & R10, R62 $\to$ U13/U14, U33\\ \hline
+\net{V\_OV\_HI}, \net{V\_OV\_LO} & J1 over-limit thresholds & Thevenin of DAC and reference\\ \hline
+\net{V\_OV2\_HI}, \net{V\_OV2\_LO} & J2 over-limit thresholds & same\\ \hline
+\net{V\_DET\_HI}, \net{V\_DET\_LO} & RF-activity thresholds & R76--R79, RV1\\ \hline
+\net{DAC\_J1\_HI}, \ldots & DAC outputs & U17\\ \hline
+\net{OV1\_TRIP}, \net{OV2\_TRIP}, \net{OV\_TRIP} & Over-limit flags & U76\\ \hline
+\net{OV\_TRIP\_STR} & Memorised trip & D3, R164, C165\\ \hline
+\net{RF\_EVENTS} & Any RF activity edge & U76 $\to$ U46\\ \hline
+\net{RF\_PRESENT} & RF recently present (retriggered one-shot) & U46 $\to$ U47, U107\\ \hline
+\net{HW\_GATE\_ACTUAL} & Image of the GATE actually sent to the amplifier & U31 $\to$ U47\\ \hline
+\net{GAIN\_J1\_REQ}, \net{GAIN\_J2\_REQ} & Range requests (high = sensitive) & MCU $\to$ U78, U79\\ \hline
+\net{GAIN\_J1\_ACT}, \net{GAIN\_J2\_ACT} & Range latches & U78 $\to$ U77, U79, MCU\\ \hline
+\multicolumn{3}{@{}l}{\textbf{Measurement}}\\ \hline
+\net{VRMS\_J1\_RAW}, \net{VRMS\_J2\_RAW} & ADL5511 outputs & U8, U9 $\to$ dividers\\ \hline
+\net{Analog1}, \net{Analog2} & Divided RMS & U29A/B inputs\\ \hline
+\net{RMS\_J1\_BUFFER}, \net{RMS\_J2\_BUFFER} & Buffered RMS & U29A/B $\to$ ADC, MCU\\ \hline
+\net{Analog1\_MCU}, \net{Analog2\_MCU} & RMS to the MCU ADC (PA0, PA1) & R136, R137\\ \hline
+\net{ADC\_CH0}\ldots\net{ADC\_CH7} & MCP3208 inputs & Table in chapter~\ref{ch:ch07_meas}\\ \hline
+\net{ADC\_CS\_N}, \net{DAC\_CS\_N}, \net{DAC\_LDAC\_N}, SPI2 & Bus control & MCU $\to$ U28, U17\\ \hline
+\net{RF\_RMS\_EN5V} & Enable of the ADL5511 & U66\\ \hline
+\multicolumn{3}{@{}l}{\textbf{Amplifier, cut-off, contactor}}\\ \hline
+\net{TXgateIn}, \net{TXgateOut}, \net{TOMCO\_GATE\_DRV} & GATE in, GATE out, gated drive & J6, J7, U27\\ \hline
+\net{TOMCO\_AUX5\_AU}, \net{TOMCO\_SHUTDOWN\_N}, \net{TOMCO\_GND} & Interlock signals to the DB25 & J13, U4\\ \hline
+\net{SSR\_RETURN} & Return of the LED of U4 (Q1 drain) & Q1\\ \hline
+\net{ESTOP1\_A}, \net{ESTOP1\_B}, \net{ESTOP2\_A} & Emergency loops (through M8 sockets) & J18, J19, J27, J28\\ \hline
+\net{RF\_AMP\_IN} & Amplifier output entering the board (J21) & J21 $\to$ Q2, Q7\\ \hline
+\net{SER\_G}, \net{SER\_SRC}, \net{SER\_VH} & Series switch gate, source, isolated supply & U86, U87\\ \hline
+\net{SHT\_G}, \net{SHT\_SRC}, \net{SHT\_VH} & Shunt switch & U89, U90\\ \hline
+\net{DUM\_G}, \net{DUM\_SRC}, \net{DUM\_VH}, \net{DUM\_LOAD} & Dummy-load switch and load & U99, U100, J23\\ \hline
+\net{TRX\_BLK\_N} & Inverted Blanking for the shunt & U92\\ \hline
+\net{SER\_ON\_FB\_N}, \net{SHT\_ON\_FB\_N} & Gate-state feedback (active low) & U88, U91\\ \hline
+\net{PA\_PWR\_REQ}, \net{PA\_PWR\_CMD} & Contactor request (MCU) and command (U104 output) & MCU / U104 $\to$ U106\\ \hline
+\multicolumn{3}{@{}l}{\textbf{Monitoring copies (series resistor or divider)}}\\ \hline
+\net{OV\_TRIP\_MON}, \net{OV2\_TRIP\_MON}, \net{WD\_OK\_MON}, \net{ARMED\_MON}, \net{Blanking\_MON}, \net{RF\_PRESENT\_MON} & State copies & $\to$ MCU / J9, J16\\ \hline
+\net{PWR5\_OK\_MON}, \net{HW\_SUPPLY\_OK\_MON}, \net{TRX\_CUT\_OK\_MON}, \net{CLEAR\_N\_MON}, \net{CONFIG\_OK\_MON} & Condition copies & $\to$ MCU\\ \hline
+\net{RAIL\_12V\_MON}, \net{RAIL\_6V5\_MON}, \net{RAIL\_5V\_MON}, \net{RAIL\_3V3\_MON} & Divided rails & $\to$ MCU ADC\\ \hline
+\net{V\_DET\_HI\_MON} & RF-detection threshold & $\to$ MCU ADC\\ \hline
+\net{RF\_EVENTS\_MON}, \net{GATE\_IN\_MON}, \net{GATE\_OUT\_MON} & RF event and GATE copies & $\to$ MCU\\ \hline
+\net{TR\_IN} & MRI TR (cleaned) & U103 $\to$ MCU PB6\\
+\bottomrule
+\end{longtable}}

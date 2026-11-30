@@ -1,0 +1,61 @@
+The board is powered from a single 12~V source. A chain of one switching pre-regulator, two linear regulators and three eFuses derives the +6.5~V, +5~V and +3.3~V rails. Every rail is protected by an eFuse (overvoltage and current limit) whose fault output pulls the common stop bus \net{STOP\_N} low.
+
+\section*{Power tree}
+\begin{tabular}{|r|L{4.2cm}|L{4.2cm}|L{4.4cm}|}
+\toprule \textbf{Stage} & \textbf{Input} & \textbf{Circuit} & \textbf{Output}\\\midrule
+1 & J4, or J29 via J32 (\net{+12V\_IN}) & F1, D9, Q6 (block P1) & \net{+12V}\\ \hline
+2 & \net{+12V} & U80 buck module (P2) & \net{+6V5\_RAW}\\ \hline
+3 & \net{+6V5\_RAW} & eFuse U83 (P3) & \net{+6V5}\\ \hline
+4 & \net{+6V5} & U7 LDO 5 V (P4) & \net{+5V\_RAW}\\ \hline
+5 & \net{+5V\_RAW} & eFuse U84 (P5) & \net{+5V}\\ \hline
+6 & \net{+6V5} & U1 LDO 3.3 V (P6) & \net{+3V3\_RAW}\\ \hline
+7 & \net{+3V3\_RAW} & eFuse U85 (P6) & \net{+3.3V}\\
+\bottomrule
+\end{tabular}
+
+The 12~V window (block L4) and the rail monitor (block S2) read the rails; the fault outputs of U83, U84, U85 pull \net{STOP\_N} low.
+
+\section*{Rails summary}
+\begin{tabular}{|L{1.5cm}|L{2.7cm}|L{2.5cm}|L{4.0cm}|L{4.6cm}|}
+\toprule \textbf{Rail} & \textbf{Source} & \textbf{Nominal / limit} & \textbf{Protection} & \textbf{Main consumers}\\\midrule
++12 V & J4 or J29 via J32; F1, Q6 & 12 V; 15 V max & PTC, 15 V TVS, reverse protection; window UV 9.9 V, OV 14.3 V & U80 only (all other rails derive from it); contactor coil (external)\\ \hline
++6.5 V & U80 & 6.5 V; 0.5 A module & eFuse U83, OVLO 7.19 V, $I_{LIM}\approx0.45$ A & U7 (5 V LDO), U1 (3.3 V LDO)\\ \hline
++5 V & U7 + U84 & 5.00 V; $I_{LIM}\approx0.51$ A & eFuse U84, OVLO 5.28 V; window 4.80--5.18 V; U18 at 4.46 V & ADL5511 (2), OPA810 (2), TLV3502 (3), REF3025/3030, isolated converters (3), LEDs, AHCT gates, DAC80504 analog supply, TMUX1136, PhotoMOS LEDs\\ \hline
++3.3 V & U1 + U85 & 3.30 V; $I_{LIM}\approx0.25$ A & eFuse U85, OVLO 3.66 V; U44 at 2.97 V & Logic, supervisors, DAC (logic side), ADC, driver logic sides, pull-ups\\
+\bottomrule
+\end{tabular}
+
+\begin{remember}
+All three eFuses share the same fault bus \net{STOP\_N}. \net{STOP\_N} is read by U18 (MR input), which turns it into \net{PWR5\_OK}; the latter is also an input of the eight-input NAND of the authorisation chain, so any rail fault removes the arming permission.
+\end{remember}
+
+\begin{warning}
+The step-down module U80 is rated 0.5~A and feeds both linear regulators. The sum of all board currents plus the inrush of the three isolated converters is measured with a current-limited supply (chapter~\ref{ch:bringup}). The eFuse limit of the 6.5~V rail is 0.45~A nominal (0.41 to 0.49~A with the tolerance of the programming resistor), slightly below the module rating.
+\end{warning}
+
+\section*{Power-up and inrush}
+The capacitance behind the eFuses is limited in rise time by the dV/dT capacitors (33~nF each). The input capacitance C1 + C2 + C161 is about 20~$\mu$F. The three isolated DC-DC converters (RECOM R05P212S/P, 2~W each) draw an inrush at power-up that adds to the capacitor charge: it is measured during bring-up (chapter~\ref{ch:bringup}).
+
+\section*{Dissipation and efficiency}
+\begin{tabular}{|L{3.9cm}|L{4.1cm}|L{3.6cm}|L{2.4cm}|}
+\toprule \textbf{Part} & \textbf{Dissipation formula} & \textbf{Value} & \textbf{Efficiency}\\\midrule
+U80 (12 V $\to$ 6.5 V, switching module) & $P_{out}\,(1/\eta-1)$ & 0.17~W at 0.5~A (3.25~W delivered) & 95\,\% (datasheet, at minimum input voltage)\\ \hline
+U7 (6.5 V $\to$ 5.0 V) & $(6.5-5.0)\,I$ & 0.45~W at 0.3~A & 77\,\% ($5.0/6.5$)\\ \hline
+U1 (6.5 V $\to$ 3.3 V) & $(6.5-3.3)\,I$ & 0.32~W at 0.1~A & 51\,\% ($3.3/6.5$)\\
+\bottomrule
+\end{tabular}
+
+A linear regulator has an efficiency of Vout/Vin, so U7 and U1 lose more than U80.
+
+\section*{Rail thresholds at a glance}
+\begin{figure}[H]\centering
+\includegraphics[width=.84\linewidth]{figures/plot_windows.pdf}
+\caption{Hardware thresholds (dashed), firmware windows (light band) and spread of each rail with component tolerances (dark bar, nominal value in green). The 6.5~V rail has no hardware undervoltage supervisor: only the eFuse overvoltage lockout acts in hardware, and its window is checked by the microcontroller rail monitor (block S2, pin PA6).}
+\end{figure}
+
+\section*{Current limits at a glance}
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/plot_currents.pdf}
+\caption{Current limits of each rail (eFuse nominal formula values and upstream ratings).}
+\end{figure}
+

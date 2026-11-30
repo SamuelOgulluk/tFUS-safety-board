@@ -1,0 +1,81 @@
+\chapter{System architecture}\label{ch:arch}
+
+\section{Block diagram}
+The diagram shows the board in its system: the equipment around it and the connector (J1, J2, J6, J7, J13, J21, J22, J23, J25) used for each connection.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{figures/block_paths.pdf}
+\caption{System connections.}
+\end{figure}
+
+
+\section{Functional diagrams}
+Two functional diagrams follow, on full landscape pages (vector graphics: zoom in the PDF). The first gives the overview in three bands: RF line, sensing and supervision, hardware safety logic with the cut-off order. The second is the detailed version, with the drivers, the sensing chain and the blocks of the board by name.
+
+\clearpage
+\newgeometry{left=1cm,right=1cm,top=1cm,bottom=1.2cm}
+\begin{landscape}
+\thispagestyle{empty}
+\begin{center}\includegraphics[width=\linewidth,height=.9\textheight,keepaspectratio]{figures/functional_overview.pdf}\\[4pt]{\small\textbf{Figure 2.2.} Functional overview.}\end{center}\clearpage
+\thispagestyle{empty}
+\begin{center}\includegraphics[width=\linewidth,height=.9\textheight,keepaspectratio]{figures/functional_diagram.pdf}\\[4pt]{\small\textbf{Figure 2.3.} Detailed functional diagram.}\end{center}\clearpage
+\end{landscape}
+\restoregeometry
+
+\section{The decision chain}
+Emission is authorised by a chain of three signals, built with discrete logic (chapter~\ref{ch:ch05_logic}). \net{CLEAR\_N} says that everything is in order, \net{ARMED} says that the operator has armed the board, and \net{Blanking} is the final permission.
+
+\begin{tabular}{|L{3.1cm}|L{9.2cm}|L{2.2cm}|}
+\toprule \textbf{Condition} & \textbf{True when} & \textbf{Block}\\\midrule
+\net{PWR5\_OK} & the 5~V rail is good and nobody requests a stop & L1\\ \hline
+\net{HW\_SUPPLY\_OK} & the 3.3~V rail and the 2.5~V reference are good & L3\\ \hline
+\net{WD\_OK} & the microcontroller watchdog is satisfied & L6\\ \hline
+\net{GAIN\_J1\_OK}, \net{GAIN\_J2\_OK} & the active range of each RF channel is the requested one & D7\\ \hline
+\net{TRX\_CUT\_OK} & the series and shunt switches are in the commanded state & C7\\ \hline
+\net{OV\_OK} & no over-limit comparator has tripped & L9\\ \hline
+\net{CONFIG\_OK} & the configuration is valid and the DAC lines are idle & L10\\
+\bottomrule
+\end{tabular}
+
+\medskip
+\begin{tabular}{|L{3.1cm}|L{9.2cm}|L{2.2cm}|}
+\toprule \textbf{Signal} & \textbf{High when} & \textbf{Block}\\\midrule
+\net{CLEAR\_N} & all eight conditions above are true & L9\\ \hline
+\net{ARMED} & set at the edge of the ARM button if the RF line is idle (no RF present, GATE low, \net{Out} low); cleared as soon as \net{CLEAR\_N} goes low & L10\\ \hline
+\net{Blanking} & \net{ARMED}, \net{Out} (permission from the microcontroller), \net{WD\_OK} and \net{CLEAR\_N} are all true & L10\\
+\bottomrule
+\end{tabular}
+
+\begin{remember}
+\net{Blanking} high means ``emission authorised''. Everything that stops the RF follows from \net{Blanking} (or \net{ARMED}) falling: the GATE AND gate, the amplifier SHUTDOWN relay U4, the cut-off sequence and the yellow LED.
+\end{remember}
+
+\section{Safety functions and where they are implemented}
+\begin{tabular}{|L{3.4cm}|L{3.9cm}|L{4.4cm}|L{2.4cm}|}
+\toprule \textbf{Hazard} & \textbf{Detection} & \textbf{Reaction} & \textbf{Blocks}\\\midrule
+RF above the threshold (J1 or J2) & Comparators with DAC thresholds & \net{OV\_TRIP} latched, Blanking low & D1--D7, L9, L10\\ \hline
+Supply out of range (12, 6.5, 5, 3.3~V, 2.5~V reference) & Supervisors, eFuses, MCU rail monitor & \net{STOP\_N} or \net{HW\_SUPPLY\_OK} low & P3--P6, L1--L4, S2\\ \hline
+Firmware stuck & Hardware watchdog & \net{WD\_OK} low, Blanking low & L6\\ \hline
+PC link lost & Firmware heartbeat & Fault; \net{Out} and contactor request removed & Firmware\\ \hline
+Operator emergency & STOP button, e-stop loops 1 and 2 & \net{STOP\_N} low; SHUTDOWN opened & L1, L5, T2, S5\\ \hline
+Cut-off stage failure & Gate-state feedback & \net{TRX\_CUT\_OK} low, arming impossible & C7\\ \hline
+Transducer overvoltage at cut-off & TVS, timed sequence & TVS D4 clamps at 274~V (5.5~A) & C1, C2\\ \hline
+Amplifier left energised & Mains contactor & Contact opens when the board is unpowered, when 5~V or the watchdog fails, or when the MCU request is removed (not by disarming) & S1\\
+\bottomrule
+\end{tabular}
+
+\section{Firmware states}
+The firmware has seven states. The \texttt{STOP} command returns any state other than FAULT to SAFE and erases the configuration; \texttt{ESTOP} goes to FAULT. Chapter~\ref{ch:fw} details the protocol.
+
+\begin{tabular}{|L{2.6cm}|r|L{5.4cm}|L{5.0cm}|}
+\toprule \textbf{State} & \textbf{Code} & \textbf{What the board does} & \textbf{Leaves the state when}\\\midrule
+BOOT & 0 & Start-up; permissions are low & the history window is full and the RF has been quiet for 10~s (SAFE)\\ \hline
+SAFE & 1 & No configuration; no permission given & a configuration is received (PREPARING)\\ \hline
+PREPARING & 2 & Programs the DAC thresholds and reads them back (at least 30~ms) & the readback is good (WAIT\_ACK)\\ \hline
+WAIT\_ACK & 3 & Waits for the operator to arm the board & the operator presses the ARM button (READY)\\ \hline
+READY & 4 & Armed; waits for the start command & \texttt{START} is accepted (FIRING); ARM released (WAIT\_ACK)\\ \hline
+FIRING & 5 & Emission authorised & the emission duration elapses or \texttt{STOP} (SAFE); any fault (FAULT)\\ \hline
+FAULT & 6 & Permissions removed & \texttt{CLEAR} when the inputs allow it (SAFE, configuration erased); the board must then be configured and armed again\\
+\bottomrule
+\end{tabular}
+

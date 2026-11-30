@@ -1,0 +1,184 @@
+\chapter{Simulation and tolerance analysis}\label{ch:sim}
+This chapter gives the tolerance analysis of the circuit as described in this document. The LTspice transient runs (cut-off sequence, worst-case campaign, noise robustness, RMS chain, TR input) are \emph{nominal}. The worst-case LTspice campaign uses ideal gate drivers at 15~V and timing capacitors C182, C184, C198 of 1.5, 2.2 and 2.2~nF, not the fitted values. The study below is a Monte-Carlo analysis of 200\,000 random boards per case, with the tolerances of the actual part numbers of the bill of materials, completed by a deterministic corner calculation in which all extremes are taken together.
+
+\section{Method and assumptions}
+Each resistor, capacitor, reference, threshold and delay is drawn uniformly inside its tolerance band (a conservative choice compared with a Gaussian). The circuit equations are those of the blocks of chapters~\ref{ch:ch04_power} to~\ref{ch:ch10_mcu}. The timing model reproduces the nominal LTspice cut-off run within 2\,\% when it uses the same symmetric 1.65~V gate threshold and 75~ns driver delay (series open 1115~ns against 1136~ns; shunt close 1600~ns against 1606~ns).
+
+\begin{warning}
+The tolerance study is analytical (Python), not a transient LTspice run, and it rests on the assumptions below. Its results are only as good as these assumptions; they do not replace the bench measurements of chapter~\ref{ch:bringup}.
+\end{warning}
+
+\begin{itemize}
+\item Resistors: Yageo RT0603BRD / Bourns CRT0603-BY = 0.1 \%, Yageo RC0603FR, AC0603FR / Vishay CRCW = 1 \% (uniform distribution inside the tolerance band).
+\item Capacitors: KEMET C0603...J...G (C0G) $\pm$5 \%; X7R parts -25 \% / +10 \% (tolerance, temperature and DC bias); 1~$\mu$F 16 V X7R -35 \% / +10 \%.
+\item REF3025 and REF3030: $\pm$0.2 \% initial accuracy (A grade), drift ignored.
+\item Supervisor threshold accuracy (datasheets): TPS3808G01 $\pm$2 \%, TPS3702 $\pm$0.9 \% (window set $\pm$2 \% with SET high), TPS3700 $\pm$1 \%; eFuse TPS25963x OVLO 1.17 to 1.22 V; eFuse current limit $\pm$9 \% (datasheet table at 0.25 A, 0.125 A and 1 A).
+\item 74LVC1G17 / 74LVC1G14 Schmitt thresholds: min/max of the TI datasheet tables (SCES351Y, SCES218AA) at 3 V and 4.5 V, interpolated linearly at the actual logic supply (about 3.3 V): VT+ 1.6 to 2.1 V, VT- 1.0 to 1.4 V.
+\item Logic supply 3.3 V $\pm$5 \%; gate propagation 5 ns (negligible).
+\item Isolated gate driver + MOSFET response: STGAP2S propagation 50 to 90 ns (datasheet, measured at VDD = 5 V) plus 10 to 40 ns for the MOSFET gate (assumption); 60 to 130 ns in total, independent for each switch.
+\item Fast diode discharge of D6 / D12 (shunt opens, dummy closes): 40 to 140 ns (LTspice nominal 98 and 82 ns).
+\item TLV3502 input offset $\pm$6.5 mV max and 6 mV hysteresis (datasheet; $\pm$3 mV added to the offset budget, total $\pm$9.5 mV); DAC80504 total unadjusted error $\pm$0.1 \% FSR max ($\pm$2.5 mV, datasheet).
+\item Regulators (datasheets): TSR 0.5-2465 output $\pm$3 \%; U7 feedback voltage 1.228 to 1.252 V; MIC5239-3.3 output $\pm$1 \% at 25~\textdegree C and $\pm$2 \% over -40 to 125~\textdegree C ($\pm$2 \%, used here); Nucleo ADC reference corrected by VREFINT ($\pm$0.5 \%).
+\end{itemize}
+\section{Cut-off sequence with tolerances}
+Delays are measured from the Blanking edge. The three rules are: (1) the series switch opens before the shunt closes; (2) on resume the shunt opens before the series switch closes; (3) the dummy load opens last on resume.
+
+\begin{tabular}{|>{\raggedright\arraybackslash}p{4.60cm}|>{\raggedright\arraybackslash}p{1.38cm}|>{\raggedright\arraybackslash}p{1.38cm}|>{\raggedright\arraybackslash}p{1.38cm}|>{\raggedright\arraybackslash}p{1.38cm}|>{\raggedright\arraybackslash}p{1.38cm}|>{\raggedright\arraybackslash}p{1.38cm}|}
+\hline \textbf{Capacitor set} & \textbf{Series opens (ns)} & \textbf{Shunt closes (ns)} & \textbf{Overlap} & \textbf{Margin, random (ns)} & \textbf{Margin, corner (ns)} & \textbf{Rule 3 broken} \\ \hline
+C182 = 1.2 nF, C184 = 3.3 nF, C198 = 3.3 nF & 1330 (1095--1595) & 2830 (2219--3547) & 0.0\,\% & 584 & 510 & 0.0\,\% \\ \hline
+\end{tabular}
+
+
+\begin{figure}[H]\centering
+\includegraphics[trim=259.2bp 0bp 0bp 0bp,clip,width=.62\linewidth]{figures/sim_cutoff_mc.pdf}
+\caption{Distribution of the series-open and shunt-close delays over 200\,000 random boards.}
+\end{figure}
+
+\begin{keyfact}
+\textbf{Result.} The 74LVC1G17 Schmitt trigger is asymmetric (datasheet: VT$-$ about 1.0--1.4~V and VT$+$ about 1.6--2.1~V at 3.3~V). With C182 = 1.2~nF, C184 = 3.3~nF and C198 = 3.3~nF the series switch opens after \SOrange{}~$\mu$s and shunt closed \SCrange{}~$\mu$s (0.1 to 99.9\,\% of the boards); the smallest margin between the two is \GAPmc{}~ns over 200\,000 random boards and \GAPcorner{}~ns at the corner where every parameter is at its unfavourable extreme (resistors $\pm$1\,\%, capacitors $\pm$5\,\%, logic supply 3.135--3.465~V, thresholds and driver delays at their limits). Resume order and dummy-load order hold at every corner.
+\end{keyfact}
+
+Tomco GATE (datasheet DS006697C): falling-edge delay 500~ns typical, fall time 150~ns, rising-edge delay 1~ms typical. The RF starts to fall about 0.5~$\mu$s after the GATE input falls (datasheet typical values, no maximum given); this delay is not included in the cut-off sequence below, and on resume the RF appears about 1~ms after Blanking rises, long after the series switch has closed (\SCLrange{}~$\mu$s). The datasheet gives no maximum for the falling-edge delay, so the delay from a fault to the extinction of the RF at the transducer port is a system-level quantity (chapter~\ref{ch:verif}).
+
+The shunt closes after \SCrange{}~$\mu$s, so the transducer node stays floating, clamped by the TVS D4, for up to about 2.6~$\mu$s (chapter~\ref{ch:verif}, limitation on transducer stress).
+\section{Fast detection thresholds}
+For each operating point the DAC code is computed for the nominal amplitude, then the trip amplitude is evaluated on random boards: Thevenin network resistors (0.1\,\%), reference (0.2\,\%), DAC error (2.5~mV), comparator offset (6.5~mV) with 6~mV hysteresis (total budget $\pm$9.5~mV), buffer gain (0.1\,\% resistors). The error is expressed on the amplitude and on the power ($P\propto V^2$). The lower threshold, directivity, carrier phase and dynamic errors are not included.
+
+\begin{tabular}{|>{\raggedright\arraybackslash}p{4.60cm}|>{\raggedright\arraybackslash}p{3.07cm}|>{\raggedright\arraybackslash}p{3.07cm}|>{\raggedright\arraybackslash}p{3.07cm}|}
+\hline \textbf{Operating point} & \textbf{Amplitude (V)} & \textbf{Trip error (mV)} & \textbf{Power error (\%)} \\ \hline
+100 W (normal range) & 0.800 & -11.29--11.44 & -2.8 to +2.9 \\ \hline
+10 W (normal range) & 0.253 & -11.43--11.48 & -9.0 to +9.1 \\ \hline
+1 W (sensitive range) & 0.805 & -11.62--11.71 & -2.9 to +2.9 \\ \hline
+0.1 W (sensitive range) & 0.255 & -11.45--11.57 & -9.0 to +9.1 \\ \hline
+\end{tabular}
+
+
+The RF-activity half-window set by RV1 (nominal 29 to 86~mV) ranges from 28 to 89~mV over the 0.1--99.9\,\% of boards (extremes 26 and 92~mV). Against the comparator offset and five times the simulated noise (268~$\mu$V RMS) the window never collapses (probability 0).
+
+\begin{keyfact}The trip point error is dominated by the fixed offsets (about $\pm$13~mV at the extremes): about $\pm$3\,\% in power at 100~W and 1~W, but about $\pm$9\,\% at 10~W and 0.1~W because the amplitude is smaller. Margins in the firmware profile must include these values.\end{keyfact}
+\section{Supervisors, eFuses and rails}
+Rail voltage distribution against each protection threshold. The \emph{worst margin} is the smallest distance between a threshold and the rail over all boards; a negative value would mean a false trip.
+
+\begin{tabular}{|>{\raggedright\arraybackslash}p{4.60cm}|>{\raggedright\arraybackslash}p{1.72cm}|>{\raggedright\arraybackslash}p{1.72cm}|>{\raggedright\arraybackslash}p{1.72cm}|>{\raggedright\arraybackslash}p{1.72cm}|>{\raggedright\arraybackslash}p{1.72cm}|}
+\hline \textbf{Rail} & \textbf{Threshold} & \textbf{Range (V)} & \textbf{Rail range (V)} & \textbf{Worst margin} & \textbf{False trip} \\ \hline
++5 V & UV (U63) & 4.730--4.878 & 4.941--5.052 & 72 mV & 0.00\,\% \\ \hline
++5 V & OV (U64) & 5.096--5.258 & 4.941--5.052 & 53 mV & 0.00\,\% \\ \hline
++5 V & U18 trip & 4.358--4.553 & 4.941--5.052 & 395 mV & 0.00\,\% \\ \hline
++5 V & eFuse OVLO & 5.104--5.414 & 4.941--5.052 & 61 mV & 0.00\,\% \\ \hline
++3.3 V & U44 trip & 2.886--3.061 & 3.234--3.366 & 177 mV & 0.00\,\% \\ \hline
++3.3 V & eFuse OVLO & 3.542--3.749 & 3.234--3.366 & 182 mV & 0.00\,\% \\ \hline
+2.5 V ref & U45 trip & 2.309--2.447 & 2.495--2.505 & 50 mV & 0.00\,\% \\ \hline
++6.5 V & eFuse OVLO & 6.945--7.375 & 6.305--6.695 & 259 mV & 0.00\,\% \\ \hline
++12 V & UV (U65) & 9.680--10.082 & 11.640--12.360 & 1567 mV & 0.00\,\% \\ \hline
++12 V & OV (U65) & 14.027--14.612 & 11.640--12.360 & 1675 mV & 0.00\,\% \\ \hline
+\end{tabular}
+
+
+With the datasheet accuracies (U7 feedback 1.228--1.252 V, TPS3702 $\pm$0.9\,\%, TPS25963x OVLO 1.17--1.22 V) the 5~V overvoltage protections keep a worst-case margin of 61~mV (eFuse U84 lockout) and 53~mV (window supervisor U64) above the regulator output on all boards.
+
+\section{MCU rail monitor}
+\begin{tabular}{|>{\raggedright\arraybackslash}p{4.60cm}|>{\raggedright\arraybackslash}p{2.23cm}|>{\raggedright\arraybackslash}p{2.23cm}|>{\raggedright\arraybackslash}p{2.23cm}|>{\raggedright\arraybackslash}p{2.23cm}|}
+\hline \textbf{Rail} & \textbf{Reading error} & \textbf{Min margin to lower limit} & \textbf{Min margin to upper limit} & \textbf{False alarm} \\ \hline
++12 V & -2.1 to +2.1\,\% & 2.39 V & 1.87 V & 0.00\,\% \\ \hline
++6.5 V & -2.0 to +2.1\,\% & 0.18 V & 0.16 V & 0.00\,\% \\ \hline
++5 V & -2.0 to +2.1\,\% & 0.08 V & 0.08 V & 0.00\,\% \\ \hline
++3.3 V & -2.0 to +2.0\,\% & 0.16 V & 0.11 V & 0.00\,\% \\ \hline
+\end{tabular}
+
+
+The dividers (1\,\% resistors, 12-bit ADC, VREFINT correction) give about $\pm$2\,\% error. The margins include the spread of each rail. The firmware windows (12~V 9.0--14.5~V, 6.5~V 6.0--7.0~V, 5~V 4.75--5.25~V, 3.3~V 3.0--3.55~V) leave positive margin on every board at 25 \textdegree C. The MIC5239-3.3 output stays within 3.23--3.37~V over its full temperature range; the 3.3~V window (below the eFuse lockout of 3.54--3.75~V) covers that range with the reading error.
+
+\section{Time constants and currents}
+\begin{tabular}{|>{\raggedright\arraybackslash}p{6.00cm}|>{\raggedright\arraybackslash}p{4.05cm}|>{\raggedright\arraybackslash}p{4.05cm}|}
+\hline \textbf{Quantity} & \textbf{Minimum} & \textbf{Maximum} \\ \hline
+ARM debounce R124 C126 (ms) & 14.3 & 24.2 \\ \hline
+TRX\_CUT\_OK filter R185 C189 ($\mu$s) & 164 & 245 \\ \hline
+TRX\_CUT\_OK filter vs longest cut-off (ratio) & 44.7 & 66.9 \\ \hline
+RF input high-pass corner (Hz) & 116 & 170 \\ \hline
+Threshold filter 1 nF with R15 $\parallel$ R109 $\parallel$ R110 ($\mu$s) & 0.865 & 0.955 \\ \hline
+J18 loop filter R163 C163 (ms) & 0.743 & 1.11 \\ \hline
+\end{tabular}
+
+
+\begin{tabular}{|>{\raggedright\arraybackslash}p{6.00cm}|>{\raggedright\arraybackslash}p{4.05cm}|>{\raggedright\arraybackslash}p{4.05cm}|}
+\hline \textbf{Current} & \textbf{Minimum} & \textbf{Maximum} \\ \hline
+U106 LED via R194 (mA) & 6.37 & 9.20 \\ \hline
+U4 LED via R216 = 301~$\Omega$, +5 V from 4.75 to 5.25 V, VF up to 1.5 V (mA) & 10.70 & 14.22 \\ \hline
+TR input LED via R190 at 5 V (mA) & 7.07 & 9.13 \\ \hline
+TR input LED via R190 at TTL minimum 2.4 V (mA) & 2.11 & 3.01 \\ \hline
+LED green/red/yellow (mA) & 4.96 & 7.18 \\ \hline
+LED blue (mA) & 2.64 & 5.03 \\ \hline
+\end{tabular}
+
+
+The AQZ197 input current meets the 10 to 30~mA recommended operating range of the datasheet over the whole rail range. Current limit of the eFuses with $\pm$1\,\% resistor and $\pm$9\,\% device tolerance (formula 903/R + 0.0112, confirmed by the TPS2596 datasheet table):
+
+\begin{tabular}{|>{\raggedright\arraybackslash}p{6.00cm}|>{\raggedright\arraybackslash}p{4.05cm}|>{\raggedright\arraybackslash}p{4.05cm}|}
+\hline \textbf{eFuse} & \textbf{Minimum (A)} & \textbf{Maximum (A)} \\ \hline
+U83 +6.5 V & 0.41 & 0.50 \\ \hline
+U84 +5 V & 0.46 & 0.56 \\ \hline
+U85 +3.3 V & 0.22 & 0.27 \\ \hline
+\end{tabular}
+
+
+The TRX\_CUT\_OK filter keeps a ratio of at least 45 against the longest cut-off step (3.7~$\mu$s), so no false fault is raised during a normal cut-off. With the minimum TTL high level (2.4~V) the TR input LED still carries 2--3~mA, enough to drive the optocoupler. The 6.5~V eFuse limit (0.41 to 0.50~A) stays at or below the 0.5~A rating of the module U80.
+
+\section{Watchdog}
+The firmware kicks every 4~ms (clock error 1\,\%). The TPS3430 window is 2.22 to 9.35~ms: margin to the early limit 1.74~ms, to the late limit 5.31~ms. A missed kick is detected within 12.65~ms.
+
+\section{Fault injection on the decision chain}
+Each case forces one condition of the authorisation chain and evaluates the logic of chapter~\ref{ch:ch05_logic}. The chain is also checked exhaustively: all 4096 combinations of the 8 conditions, idle check, ARM edge, previous latch state and \net{Out} are evaluated; \net{Blanking} is high in 0 cases where a condition is missing. This check covers the ideal logic table only: it does not cover a stuck gate, a missing load or a failed switch.
+
+\begin{tabular}{|>{\raggedright\arraybackslash}p{4.60cm}|>{\raggedright\arraybackslash}p{3.07cm}|>{\raggedright\arraybackslash}p{3.07cm}|>{\raggedright\arraybackslash}p{3.07cm}|}
+\hline \textbf{Case} & \textbf{CLEAR\_N} & \textbf{ARMED} & \textbf{Blanking} \\ \hline
+Reference (all good, ARM pressed) & 1 & 1 & 1 \\ \hline
+STOP bus low / 5 V fault (PWR5\_OK) & 0 & 0 & 0 \\ \hline
+HW\_SUPPLY\_OK low (3.3 V or 2.5 V) & 0 & 0 & 0 \\ \hline
+Watchdog expired & 0 & 0 & 0 \\ \hline
+Range J1 mismatch & 0 & 0 & 0 \\ \hline
+Range J2 mismatch & 0 & 0 & 0 \\ \hline
+Cut-off state check failed & 0 & 0 & 0 \\ \hline
+Comparator tripped & 0 & 0 & 0 \\ \hline
+CONFIG not valid & 0 & 0 & 0 \\ \hline
+MCU withdraws Out & 1 & 1 & 0 \\ \hline
+ARM pressed while RF present / Out high (busy), not armed before & 1 & 0 & 0 \\ \hline
+ARM pressed during a fault & 0 & 0 & 0 \\ \hline
+\end{tabular}
+
+
+\section{Summary}
+\begin{tabular}{|c|L{5.2cm}|L{5cm}|L{3.2cm}|}
+\hline \textbf{No.} & \textbf{Result} & \textbf{Consequence} & \textbf{Verification}\\ \hline
+1 & Series-open to shunt-close margin: \GAPmc{}~ns (random draws), \GAPcorner{}~ns (extreme corner) & Order of the cut-off holds under the stated assumptions & Bench: $V_{GS}$ order and RF extinction\\ \hline
+2 & 5~V window margins: 53~mV (overvoltage U64), 61~mV (eFuse U84 lockout) & No nuisance trip expected & Measure U7\\ \hline
+3 & Fast trip error about $\pm$3\,\% (high power) to $\pm$9\,\% (low power) & Profile margins must cover it & Calibration\\ \hline
+4 & 6.5~V eFuse limit 0.41--0.50~A, module rated 0.5~A & The eFuse keeps the module within its rating; margin to the load is small & Measure the load; R217 raises the limit if needed\\ \hline
+5 & Decision chain: no single missing condition lets Blanking go high (4096 cases) & Model of the logic consistent with the stated equations & Fault injection on the bench\\ \hline
+6 & Rail monitor, watchdog, filters, LED and relay currents: positive margins & No issue found & None\\ \hline
+\end{tabular}
+
+\section{Datasheet values used}
+The following values come from the manufacturer datasheets.
+
+\begin{longtable}{|>{\raggedright\arraybackslash}p{6.00cm}|>{\raggedright\arraybackslash}p{8.40cm}|}
+\hline \textbf{Device} & \textbf{Values used} \\ \hline
+TPS3808G01 (U18, U44, U45) & Threshold 0.405 V, accuracy $\pm$2\,\% (typ. $\pm$1\,\%); reset delay about 5.7~ms/nF $\times C_T$ + 0.5~ms, $\pm$40\,\% \\ \hline
+TPS3702AX33 (U63, U64) & SET high: UV 3.23 V, OV 3.37 V; accuracy $\pm$0.9\,\%; hysteresis 0.55\,\% \\ \hline
+TPS3700 (U65) & Threshold 0.4 V, accuracy $\pm$1\,\% over temperature \\ \hline
+TPS3430 (U43) & SET0 = SET1 = 1, CWD to VDD through 10 k$\Omega$: lower window 1.48--2.22 ms, upper window 9.35--12.65 ms \\ \hline
+TPS7A2601 (U7) & Feedback voltage 1.228 / 1.24 / 1.252 V \\ \hline
+TPS25963x (U83--U85) & Current limit 0.113--0.139 A at 7.87 k$\Omega$, 0.224--0.269 A at 3.83 k$\Omega$, 0.949--1.051 A at 909 $\Omega$ (formula 903/R + 0.0112 confirmed); OVLO 1.17 / 1.20 / 1.22 V rising \\ \hline
+SN74LVC1G17 (U93, U94, U98) & VT+ 1.48--1.92 V and VT$-$ 0.89--1.20 V at 3 V; VT+ 2.19--2.74 V and VT$-$ 1.51--1.97 V at 4.5 V (interpolated at 3.3 V) \\ \hline
+SN74LVC1G14 (U92, U101, U103) & VT+ 1.50--1.87 V and VT$-$ 0.84--1.16 V at 3 V; VT+ 2.16--2.74 V at 4.5 V \\ \hline
+TLV3502 (U13, U14, U33) & Offset $\pm$1 mV typ., $\pm$6.5 mV max; hysteresis 6 mV; propagation 4.5 ns typ., 6.4 ns max \\ \hline
+DAC80504 (U17) & TUE $\pm$0.05\,\% typ., $\pm$0.1\,\% max FSR; offset $\pm$1.5 mV max; internal reference 2.495--2.505 V \\ \hline
+TRACO TSR 0.5-2465 (U80) & Input 8--32 V; output 6.5 V $\pm$3\,\%; continuous short-circuit protection with automatic recovery; ripple 30 mVpp; no minimum load; maximum output capacitance 220 $\mu$F; avoid routing traces under the converter \\ \hline
+MIC5239-3.3YS (U1) & Output accuracy $\pm$1\,\% at 25 \textdegree C and $\pm$2\,\% over temperature; input 2.3--30 V; dropout 350 mV typ. at 500 mA; stable with at least 3.3 $\mu$F at the output; SOT-223 pinout 1 IN, 2 GND, 3 OUT \\ \hline
+LTC6993-2 (U46) & Rising-edge, retriggerable; $t_{OUT}=N_{DIV}\,R_{SET}/50\,\mathrm{k\Omega}\times1\,\mu$s; $N_{DIV}=1$ with DIV on GND: 9.98 $\mu$s $\pm$6\,\%; TSOT-23 pinout matches the schematic \\ \hline
+ADL5511 (U8, U9) & Supply 4.75--5.25 V; ENBL $\geq$ 3.6 V; range $-29$ to +17 dBm; FLT1/2/3/4 equations confirm the capacitors chosen for a 517 kHz carrier (corners 16, 85, 78 and 18 kHz) \\ \hline
+STGAP2S (U86, U89, U99) & Variant with single output and Miller clamp; VDD 3.1--5.5 V; VH 9.6--26 V, UVLO on 9.1 V typ.; propagation 50/75/90 ns at VDD = 5 V; standby only if IN+ and IN$-$ are both high (IN$-$ is grounded here) \\ \hline
+RECOM R05P212S/P (U87, U90, U100) & 5 V to 12 V, 167 mA, unregulated: accuracy $\pm$5\,\% at full load, load regulation 10\,\% typ. from 100 to 10\,\% load; no minimum load; 6.4 kVDC isolation; /P = continuous short-circuit protection \\ \hline
+Panasonic AQZ197 (U4) & LED current 10--30 mA recommended, VF 1.17 V (10 mA), 1.5 V max; turn-on 0.7 ms typ., 3 ms max; turn-off 0.05 ms typ., 1 ms max; maximum 0.5 operations per second; load 200 V, 5 A \\ \hline
+Tomco BT-AlphaS-CW & GATE: logic low = blank; delay rising 1 ms typ., falling 500 ns typ.; GATE rise 300 ns, fall 150 ns; output limited to about 120 W; tolerates VSWR 2:1 at full power \\ \hline
+\end{longtable}
+

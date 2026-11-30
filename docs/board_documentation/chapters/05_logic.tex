@@ -1,0 +1,43 @@
+The safety logic decides whether the amplifier may emit. It is built from supervisors, a watchdog and standard logic gates, and it works without the microcontroller: the MCU provides two permissions and a heartbeat, nothing more.
+
+\section*{The two buses}
+\textbf{\net{STOP\_N}} is an open-drain wired bus (pulled up to +3.3~V by R25). Any of the following pulls it low:
+
+\begin{tabular}{|L{3.4cm}|L{8.8cm}|L{2.2cm}|}
+\toprule \textbf{Source} & \textbf{Condition} & \textbf{Block}\\\midrule
+SW1, J30 & STOP button pressed & L1, S5\\ \hline
+U63 (UV) / U64 (OV) & 5~V below 4.80~V / above 5.18~V & L2\\ \hline
+U65 & 12~V below about 9.7~V falling (released at 9.9~V rising) or above 14.3~V & L4\\ \hline
+U81 & External emergency loop 1 open (J18, J27) & L5\\ \hline
+U83, U84, U85 & eFuse fault (overvoltage / thermal) & P3, P5, P6\\
+\bottomrule
+\end{tabular}
+
+U18 (L1) takes \net{STOP\_N} on its manual-reset input and converts it into \textbf{\net{PWR5\_OK}}, which is released only after the delay set by C52.
+
+\medskip
+\textbf{\net{CLEAR\_N}} combines eight conditions (U74 NAND + U53 inverter):
+
+\begin{tabular}{|l|l|L{7.7cm}|}
+\toprule \textbf{Condition} & \textbf{Produced by} & \textbf{Low when}\\\midrule
+\net{PWR5\_OK} & U18 (L1) & A stop request on \net{STOP\_N} (table above) or 5~V under 4.46~V\\ \hline
+\net{HW\_SUPPLY\_OK} & U44, U45 (L3) & 3.3~V under 2.97~V or 2.5~V reference under 2.38~V (3.3~V overvoltage: eFuse U85 via \net{STOP\_N})\\ \hline
+\net{WD\_OK} & U43 (L6) & Watchdog kicked outside its window\\ \hline
+\net{GAIN\_J1\_OK}, \net{GAIN\_J2\_OK} & U79 (D7) & Actual range differs from the requested range\\ \hline
+\net{TRX\_CUT\_OK} & U98 (C7) & Series or shunt switch not in the commanded state\\ \hline
+\net{OV\_OK} & U53 from \net{OV\_TRIP\_STR} (L9) & A comparator has tripped (pulse stretched to about 1~$\mu$s; the arming latch keeps the board disarmed)\\ \hline
+\net{CONFIG\_OK} & U75 (L10) & MCU configuration not valid or DAC lines not idle\\
+\bottomrule
+\end{tabular}
+
+\section*{Arming sequence}
+The board goes from idle to emission in three steps; a lost condition brings it back to idle.
+
+\begin{tabular}{|L{3.6cm}|L{11cm}|}
+\toprule \textbf{Event} & \textbf{Result}\\\midrule
+All conditions good, RF line idle & \net{CLEAR\_N} = 1 (green LED); \net{RF\_PRESENT}, \net{HW\_GATE\_ACTUAL} and \net{Out} are 0, so \net{HW\_MASTER\_D} = 1\\ \hline
+ARM pressed (SW2 or J31) & after the 22~ms debounce U58 latches \net{ARMED} = 1 (TP7); a new press is needed after every disarm\\ \hline
+MCU raises \net{Out} & \net{Blanking} = 1 (yellow LED): the GATE gate opens, the series switch closes, the shunt opens, the dummy load is released\\ \hline
+Any condition lost & \net{CLEAR\_N} falls, \net{ARMED} and \net{Blanking} fall, and the cut-off sequence runs (chapter~\ref{ch:ch09_cutoff})\\
+\bottomrule
+\end{tabular}

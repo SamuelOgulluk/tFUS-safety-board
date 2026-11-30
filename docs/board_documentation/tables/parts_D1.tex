@@ -1,0 +1,19 @@
+{\small
+\begin{longtable}{|l|L{3.2cm}|L{3.6cm}|L{5.3cm}|}
+\toprule
+\textbf{Ref} & \textbf{Value} & \textbf{Part number} & \textbf{Connection} \\ \midrule
+\endhead
+C32 & 100nF & {\ttfamily\hyphenchar\font=-1 CC0603KR\allowbreak{}X7R9BB104} & \texttt{+5V} $\rightarrow$ \texttt{GND} \\ \hline
+C35 & 1uF & {\ttfamily\hyphenchar\font=-1 C0603C10\allowbreak{}5K4RACTU} & \texttt{+5V} $\rightarrow$ \texttt{GND} \\ \hline
+C40 & 100nF & {\ttfamily\hyphenchar\font=-1 CC0603KR\allowbreak{}X7R9BB104} & \texttt{RF\_J1} $\rightarrow$ \texttt{C40-Pad2} \\ \hline
+C158 & 100nF & {\ttfamily\hyphenchar\font=-1 CC0603KR\allowbreak{}X7R9BB104} & \texttt{GND} $\rightarrow$ \texttt{+5V} \\ \hline
+R10 & 560 & {\ttfamily\hyphenchar\font=-1 RC0603FR-\allowbreak{}07560RL} & \texttt{RF\_BUF} $\rightarrow$ \texttt{RF\_CMP} \\ \hline
+R11 & 2.49k & {\ttfamily\hyphenchar\font=-1 RT0603BR\allowbreak{}D072K49L} & \texttt{C40-Pad2} $\rightarrow$ \texttt{RF\_SENSE\_BIASED} \\ \hline
+R12 & 10k & {\ttfamily\hyphenchar\font=-1 CRT0603-\allowbreak{}BY-\allowbreak{}1002ELF} & \texttt{RF\_SENSE\_BIASED} $\rightarrow$ \texttt{VBIAS\_RF} \\ \hline
+R154 & 9.09k & {\ttfamily\hyphenchar\font=-1 RT0603BR\allowbreak{}D079K09L} & \texttt{U12-{}-} $\rightarrow$ \texttt{RF\_BUF} \\ \hline
+R155 & 1k & {\ttfamily\hyphenchar\font=-1 RT0603BR\allowbreak{}D071KL} & \texttt{U12-{}-} $\rightarrow$ \texttt{U77A-D1} \\ \hline
+R158 & 100k & {\ttfamily\hyphenchar\font=-1 RT0603BR\allowbreak{}D07100KL} & \texttt{GAIN\_J1\_ACT} $\rightarrow$ \texttt{GND} \\ \hline
+U12 & OPA810IDR & {\ttfamily\hyphenchar\font=-1 OPA810IDR} & \emph{see Appendix~\ref{app:ic}} \\
+\bottomrule
+\end{longtable}
+}

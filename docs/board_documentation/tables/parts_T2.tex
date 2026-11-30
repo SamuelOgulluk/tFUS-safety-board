@@ -1,0 +1,19 @@
+{\small
+\begin{longtable}{|l|L{3.2cm}|L{3.6cm}|L{5.3cm}|}
+\toprule
+\textbf{Ref} & \textbf{Value} & \textbf{Part number} & \textbf{Connection} \\ \midrule
+\endhead
+C14 & 10uF & {\ttfamily\hyphenchar\font=-1 GRM31CR7\allowbreak{}1E106KA12L} & \texttt{GND} $\rightarrow$ \texttt{+5V} \\ \hline
+C15 & 100nF & {\ttfamily\hyphenchar\font=-1 CC0603KR\allowbreak{}X7R9BB104} & \texttt{+5V} $\rightarrow$ \texttt{GND} \\ \hline
+D1 & 1N4148WS & {\ttfamily\hyphenchar\font=-1 1N4148WS-\allowbreak{}7-\allowbreak{}F} & \texttt{+5V} $\rightarrow$ \texttt{SSR\_RETURN} \\ \hline
+J13 & {\ttfamily\hyphenchar\font=-1 TOMCO\_DB25\_18\_19\_21} & {\ttfamily\hyphenchar\font=-1 61300311\allowbreak{}121} & 1:\texttt{J13-Pin\_1} 2:\texttt{TOMCO\_SHUTDOWN\_N} 3:\texttt{TOMCO\_GND} \\ \hline
+J19 & EMERGENCY STOP CH2 & {\ttfamily\hyphenchar\font=-1 1727010} & 1:\texttt{ESTOP2\_A} 2:\texttt{J13-Pin\_1} \\ \hline
+Q1 & DMN3404L-7 & {\ttfamily\hyphenchar\font=-1 DMN3404L-\allowbreak{}7} & \emph{see Appendix~\ref{app:ic}} \\ \hline
+R33 & 100 & {\ttfamily\hyphenchar\font=-1 RT0603BR\allowbreak{}D07100RL} & \texttt{ARMED} $\rightarrow$ \texttt{Q1-G} \\ \hline
+R34 & 10k & {\ttfamily\hyphenchar\font=-1 CRT0603-\allowbreak{}BY-\allowbreak{}1002ELF} & \texttt{Q1-G} $\rightarrow$ \texttt{GND} \\ \hline
+R39 & 1k & {\ttfamily\hyphenchar\font=-1 RT0603BR\allowbreak{}D071KL} & \texttt{TOMCO\_SHUTDOWN\_N} $\rightarrow$ \texttt{TOMCO\_GND} \\ \hline
+R216 & 301 & {\ttfamily\hyphenchar\font=-1 RC0603FR-\allowbreak{}07301RL} & \texttt{SSR\_RETURN} $\rightarrow$ \texttt{R216-Pad2} \\ \hline
+U4 & AQZ197 & {\ttfamily\hyphenchar\font=-1 AQZ197} & \emph{see Appendix~\ref{app:ic}} \\
+\bottomrule
+\end{longtable}
+}

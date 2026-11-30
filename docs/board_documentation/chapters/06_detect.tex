@@ -1,0 +1,50 @@
+The fast detection layer watches the RF samples of the two directional-coupler outputs with comparators whose thresholds are set by a DAC. It is the layer that reacts within nanoseconds to an over-limit signal, independently of any software.
+
+\section*{Signal chain (one channel)}
+\begin{tabular}{|r|L{4.6cm}|L{4.4cm}|L{3.6cm}|}
+\toprule \textbf{Step} & \textbf{Stage} & \textbf{Parts (channel J1 / J2)} & \textbf{Output}\\\midrule
+1 & SMA input and AC coupling, bias 1.25~V & C40, R11, R12 / C81, R60, R61 & \net{RF\_SENSE\_BIASED}\\ \hline
+2 & Buffer, gain 1 or 10.1 & U12 / U32 (OPA810), range switch U77 & \net{RF\_BUF}, \net{RF2\_BUF}\\ \hline
+3 & Series resistor and comparator input & R10 / R62, optional C202 / C203 (not fitted) & \net{RF\_CMP}, \net{RF2\_CMP}\\ \hline
+4 & Window comparators & U13 / U33 (TLV3502), thresholds from the DAC & \net{OV1\_TRIP}, \net{OV2\_TRIP}\\ \hline
+5 & OR (U76), pulse stretching and inverter (D3, U53) & U76, D3, U53 & \net{OV\_OK}\\
+\bottomrule
+\end{tabular}
+
+The two channels are identical and share the DAC, the reference and the range switch.
+
+\section*{Threshold law}
+The comparator thresholds are produced by a Thevenin network fed by the DAC output and the 2.5~V reference:
+
+\[
+V_{OV\_HI}=1.2826+0.4566\,V_{DAC\_HI},\qquad V_{OV\_LO}=0.0758+0.4566\,V_{DAC\_LO}
+\]
+
+with $V_{DAC}\in[0,\,2.5]$~V. The comparators trip when the buffered RF voltage crosses $V_{OV\_HI}$ upward or $V_{OV\_LO}$ downward. The signal is centred on $V_{BIAS\_RF}=1.25$~V, so the window is symmetric around the bias when $V_{OV\_HI}-1.25 = 1.25-V_{OV\_LO}$.
+
+\begin{figure}[H]\centering
+\includegraphics[width=.72\linewidth]{figures/plot_thresholds.pdf}
+\caption{Comparator thresholds as a function of the DAC voltage.}
+\end{figure}
+
+\section*{From power to threshold}
+The amplitude seen by the comparator grows with the square root of the RF power. The firmware profile stores it per square-root watt: $a=0.080$~V/$\sqrt{\mathrm{W}}$ in the normal range and $a=0.805$~V/$\sqrt{\mathrm{W}}$ in the sensitive range (gain 10.1). For a power limit $P_{lim}$ the upper threshold is
+\[
+V_{OV\_HI}=1.25+a\sqrt{P_{lim}}-\epsilon,\qquad
+V_{DAC\_HI}=\frac{V_{OV\_HI}-1.2826}{0.4566},
+\]
+where $\epsilon$ is the error margin subtracted by the firmware (15~mV in the example profile, set by the calibration of the board). The lower threshold is computed symmetrically around 1.25~V.
+
+\begin{keyfact}
+Two ranges exist for each channel (normal, gain 1; sensitive, gain 10.1), selected by the MCU and latched in U78. U79 compares the requested and actual ranges; a mismatch removes \net{GAIN\_Jx\_OK} and therefore arming.
+\end{keyfact}
+
+\section*{Calibration (bench)}
+\begin{enumerate}
+\item Inject a known CW signal on J1 only and read \net{V\_OV\_HI}/\net{V\_OV\_LO} (TP1, TP2) and the RMS outputs (J10, J11) to confirm that J1/J2 are not swapped.
+\item Measure the noise on the comparator inputs (R10 pad~2 for J1, TP29 for J2): record the RMS value; the peaks stay below 50~mV.
+\item For each of the two ranges, at several power levels (100, 10, 1 and 0.1~W), find the CW power that trips the comparator for a given DAC code; adjust the profile's error term.
+\item Set RV1 so that the RF-activity window ($\pm29$ to $\pm86$~mV around 1.25~V) is just above the noise; read the result through the DETECT message (\net{V\_DET\_HI\_MON}).
+\item Check the response to 50~$\mu$s pulses and compare the measured energy with a reference.
+\end{enumerate}
+

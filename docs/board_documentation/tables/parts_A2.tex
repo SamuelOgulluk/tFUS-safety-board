@@ -1,0 +1,15 @@
+{\small
+\begin{longtable}{|l|L{3.2cm}|L{3.6cm}|L{5.3cm}|}
+\toprule
+\textbf{Ref} & \textbf{Value} & \textbf{Part number} & \textbf{Connection} \\ \midrule
+\endhead
+C66 & 1nF & {\ttfamily\hyphenchar\font=-1 GRM1885C\allowbreak{}1H102JA01D} & \texttt{ADC\_CH0} $\rightarrow$ \texttt{GND} \\ \hline
+C67 & 1nF & {\ttfamily\hyphenchar\font=-1 GRM1885C\allowbreak{}1H102JA01D} & \texttt{ADC\_CH1} $\rightarrow$ \texttt{GND} \\ \hline
+R40 & 100 & {\ttfamily\hyphenchar\font=-1 RC0603FR-\allowbreak{}07100RL} & \texttt{RMS\_J1\_BUFFER} $\rightarrow$ \texttt{ADC\_CH0} \\ \hline
+R41 & 100 & {\ttfamily\hyphenchar\font=-1 RC0603FR-\allowbreak{}07100RL} & \texttt{RMS\_J2\_BUFFER} $\rightarrow$ \texttt{ADC\_CH1} \\ \hline
+R136 & 1k & {\ttfamily\hyphenchar\font=-1 RT0603BR\allowbreak{}D071KL} & \texttt{RMS\_J1\_BUFFER} $\rightarrow$ \texttt{Analog1\_MCU} \\ \hline
+R137 & 1k & {\ttfamily\hyphenchar\font=-1 RT0603BR\allowbreak{}D071KL} & \texttt{RMS\_J2\_BUFFER} $\rightarrow$ \texttt{Analog2\_MCU} \\ \hline
+U29 & MCP6004-I/SL & {\ttfamily\hyphenchar\font=-1 MCP6004-\allowbreak{}I/\allowbreak{}SL} & \emph{see Appendix~\ref{app:ic}} \\
+\bottomrule
+\end{longtable}
+}

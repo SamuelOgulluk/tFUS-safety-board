@@ -1,0 +1,28 @@
+{\small
+\begin{longtable}{|l|L{3.2cm}|L{3.6cm}|L{5.3cm}|}
+\toprule
+\textbf{Ref} & \textbf{Value} & \textbf{Part number} & \textbf{Connection} \\ \midrule
+\endhead
+C33 & 100nF & {\ttfamily\hyphenchar\font=-1 CC0603KR\allowbreak{}X7R9BB104} & \texttt{+5V} $\rightarrow$ \texttt{GND} \\ \hline
+C36 & 1uF & {\ttfamily\hyphenchar\font=-1 C0603C10\allowbreak{}5K4RACTU} & \texttt{+5V} $\rightarrow$ \texttt{GND} \\ \hline
+C38 & 100nF & {\ttfamily\hyphenchar\font=-1 CC0603KR\allowbreak{}X7R9BB104} & \texttt{+3.3V} $\rightarrow$ \texttt{GND} \\ \hline
+C47 & 1nF & {\ttfamily\hyphenchar\font=-1 GRM1885C\allowbreak{}1H102JA01D} & \texttt{V\_OV\_HI} $\rightarrow$ \texttt{GND} \\ \hline
+C48 & 1nF & {\ttfamily\hyphenchar\font=-1 GRM1885C\allowbreak{}1H102JA01D} & \texttt{V\_OV\_LO} $\rightarrow$ \texttt{GND} \\ \hline
+C49 & 1nF & {\ttfamily\hyphenchar\font=-1 GRM1885C\allowbreak{}1H102JA01D} & \texttt{V\_DET\_HI} $\rightarrow$ \texttt{GND} \\ \hline
+C50 & 1nF & {\ttfamily\hyphenchar\font=-1 GRM1885C\allowbreak{}1H102JA01D} & \texttt{V\_DET\_LO} $\rightarrow$ \texttt{GND} \\ \hline
+C202 & 10pF (\textbf{DNP}) & \emph{optional, not in BOM} & \texttt{RF\_CMP} $\rightarrow$ \texttt{GND} \\ \hline
+R15 & 2k & {\ttfamily\hyphenchar\font=-1 RT0603BR\allowbreak{}D072KL} & \texttt{DAC\_J1\_HI} $\rightarrow$ \texttt{V\_OV\_HI} \\ \hline
+R16 & 2k & {\ttfamily\hyphenchar\font=-1 RT0603BR\allowbreak{}D072KL} & \texttt{DAC\_J1\_LO} $\rightarrow$ \texttt{V\_OV\_LO} \\ \hline
+R76 & 4.99k & {\ttfamily\hyphenchar\font=-1 RT0603BR\allowbreak{}D074K99L} & \texttt{HW\_REF2V5} $\rightarrow$ \texttt{V\_DET\_HI} \\ \hline
+R77 & 237 & {\ttfamily\hyphenchar\font=-1 RC0603FR-\allowbreak{}07237RL} & \texttt{V\_DET\_HI} $\rightarrow$ \texttt{R77-Pad2} \\ \hline
+R78 & 1k & {\ttfamily\hyphenchar\font=-1 RC0603FR-\allowbreak{}071KL} & \texttt{R77-Pad2} $\rightarrow$ \texttt{V\_DET\_LO} \\ \hline
+R79 & 4.99k & {\ttfamily\hyphenchar\font=-1 RT0603BR\allowbreak{}D074K99L} & \texttt{V\_DET\_LO} $\rightarrow$ \texttt{GND} \\ \hline
+R109 & 1.78k & {\ttfamily\hyphenchar\font=-1 RT0603BR\allowbreak{}D071K78L} & \texttt{HW\_REF2V5} $\rightarrow$ \texttt{V\_OV\_HI} \\ \hline
+R110 & 30.1k & {\ttfamily\hyphenchar\font=-1 RT0603BR\allowbreak{}D0730K1L} & \texttt{V\_OV\_HI} $\rightarrow$ \texttt{GND} \\ \hline
+R111 & 30.1k & {\ttfamily\hyphenchar\font=-1 RT0603BR\allowbreak{}D0730K1L} & \texttt{HW\_REF2V5} $\rightarrow$ \texttt{V\_OV\_LO} \\ \hline
+R112 & 1.78k & {\ttfamily\hyphenchar\font=-1 RT0603BR\allowbreak{}D071K78L} & \texttt{V\_OV\_LO} $\rightarrow$ \texttt{GND} \\ \hline
+RV1 & 1k & {\ttfamily\hyphenchar\font=-1 3296W-\allowbreak{}1-\allowbreak{}102LF} & 1:\texttt{R77-Pad2} 2:\texttt{V\_DET\_LO} 3:\texttt{V\_DET\_LO} \\ \hline
+U13 & TLV3502AIDR & {\ttfamily\hyphenchar\font=-1 TLV3502A\allowbreak{}IDR} & \emph{see Appendix~\ref{app:ic}} \\
+\bottomrule
+\end{longtable}
+}

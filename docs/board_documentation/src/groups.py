@@ -1,0 +1,62 @@
+"""Functional groups of the board documentation: id, schematic sheet file, title, refs."""
+G = []
+def g(i, sheet, title, refs):
+    G.append(dict(id=i, sheet=sheet, title=title, refs=refs.split()))
+R = 'board_safety'
+g('P1', R, "12 V input and protections", "J4 F1 D9 Q6 R186 D10 C1 C2")
+g('P2', R, "12 V to 6.5 V pre-regulator", "U80 C161 C162")
+g('P3', R, "+6.5 V eFuse (U83)", "U83 R165 R166 R167 R217 C167 C168")
+g('P4', R, "5 V linear regulator (U7)", "U7 R138 R139 C12 C13")
+g('P5', R, "+5 V eFuse (U84)", "U84 R168 R169 R170 C169 C170 C16 C17")
+g('P6', R, "3.3 V regulator and eFuse (U1, U85)", "U1 C6 C5 U85 R171 R172 R173 C171 C172")
+g('P7', R, "STM32 interface (J5) and observation header (J9)", "J5 J9 R3 R4 R5")
+L = 'interverrouillage'
+g('L1', L, "5 V undervoltage monitor and STOP button", "U18 R19 R20 R21 R25 C51 C52 C53 SW1")
+g('L2', L, "5 V supply window", "U63 U64 R146 R147 R148 R149 C134 C135")
+g('L3', L, "3.3 V and 2.5 V reference monitors", "U44 U45 R83 R84 R85 R86 R87 C103 C104 C105 C106 C107 C108")
+g('L4', L, "12 V supply window", "U65 R150 R151 R152 R153 C136")
+g('L5', L, "External emergency stop, channel 1", "J18 U81 R162 R163 C163 C164")
+g('L6', L, "Hardware watchdog", "U43 R80 R81 R82 R122 C102")
+g('L7', L, "RF presence and idle check", "U46 U47 R88 R123 C109 TP8")
+g('L8', L, "Manual arming", "SW2 R105 R124 C126 U53")
+g('L9', L, "Validation (CLEAR_N)", "U74 D3 R164 C165 TP9")
+g('L10', L, "Arming latch and GATE enable", "U58 U75 R32 R125 R127 C123 TP7 TP10")
+g('L11', L, "Configuration interlock", "R27")
+g('L12', L, "Safety status header J20 and decoupling", "J20 C110 C118 C156 C157 C192")
+D = 'detection_rapide'
+g('D1', D, "J1 (incident) RF buffer", "U12 R10 R11 R12 R154 R155 R158 C32 C35 C40 C158 TP13")
+g('D2', D, "J2 (reflected) RF buffer and range switch", "U32 R60 R61 R62 R156 R157 R159 C81 C82 C83 TP29 U77")
+g('D3', D, "2.5 V reference, RF bias and RF activity", "U38 U14 R13 R14 R113 C34 C37 C39 C41 C42 C96 C97 TP6 TP14")
+g('D4', D, "DAC80504: four thresholds", "U17 R28 R29 R30 R31 C43 C44 C45 C46 C191 C193 TP5")
+g('D5', D, "J1 over-limit detection", "U13 C202 R15 R16 R76 R77 R78 R79 RV1 R109 R110 R111 R112 C33 C36 C38 C47 C48 C49 C50 TP1 TP2 TP3 TP4")
+g('D6', D, "J2 over-limit detection", "U33 C203 R17 R18 R114 R115 R116 R117 R118 C84 C85 C86 C91 C92 TP27 TP28 TP30")
+g('D7', D, "Fault combination, range latches, OV_TRIP", "U76 U78 U79 U82 R119 R160 R161 C87 C159 C160 C166 J16 TP15")
+M = 'mesures_rms'
+g('M1', M, "RMS measurement J1 (ADL5511 U8)", "J1 R6 C18 C19 C22 C24 C26 U8 C3 R1 R8 J10 TP11 C28 C30")
+g('M2', M, "RMS measurement J2 (ADL5511 U9)", "J2 R7 C20 C21 C23 C25 C27 U9 C4 R2 R9 J11 TP12 C29 C31")
+g('M3', M, "RMS detector enable", "U66 C130")
+A = 'monitoring_adc'
+g('A1', A, "MCP3208 ADC and 3.0 V reference", "U28 U30 R52 R53 C74 C75 C76 C77 C78 C79 C80 TP16")
+g('A2', A, "Channels CH0/CH1: RMS J1/J2 buffers", "U29 R40 R41 R136 R137 C66 C67 TP17 TP18")
+g('A3', A, "Channels CH2 to CH5: threshold readback", "R42 R43 R44 R45 C68 C69 C70 C71 TP19 TP20 TP21 TP22")
+g('A4', A, "Channels CH6/CH7: 5 V and 3.3 V monitoring", "R46 R47 R48 R49 R50 R51 C72 C73 TP23 TP24")
+g('A5', A, "GATE feedback signals", "U31 R54 R55 R56 R57 R58 R59 TP25 TP26")
+T = 'interface_tomco'
+g('T1', T, "Amplifier interface: GATE (J6/J7)", "U27 J6 J7 R35 R36 R37 R38 C65")
+g('T2', T, "Emergency stop channel 2 and SHUTDOWN (U4)", "U4 Q1 D1 J13 J19 R39 R33 R34 R216 C14 C15")
+C = 'coupure_transducteur'
+g('C1', C, "RF path: series switch and damped shunt", "J21 J22 Q2 Q3 Q4 Q5 R174 D4")
+g('C2', C, "Timing of the commands from Blanking", "U92 U93 U94 D5 D6 R183 R184 C181 C182 C183 C184 C185 TP31 TP32")
+g('C3', C, "Isolated driver of the series switch", "U86 R195 U87 U88 R175 R176 R177 R178 C173 C174 C175 C176")
+g('C4', C, "Isolated driver of the damped shunt", "U89 R196 U90 U91 R179 R180 R181 R182 C177 C178 C179 C180")
+g('C5', C, "Dummy load: command, switch and driver", "U101 R197 D12 R189 C198 C199 Q7 Q8 D11 R188 J23 U99 R187 C197")
+g('C6', C, "Dummy load: isolated gate-drive supply", "U100 C194 C195 C196")
+g('C7', C, "State check to TRX_CUT_OK", "U95 U96 U97 U98 D7 D8 R185 C186 C187 C188 C189 C190 TP33")
+N = 'support_nucleo'
+g('N1', N, "MRI TR input (BNC J24)", "J24 R190 D13 U102 R191 U103 C200 TP34")
+g('N2', N, "Nucleo F401RE sockets (J14, J15)", "J14 J15 H1 H2 H3")
+g('S1', N, "Amplifier mains contactor channel (PA_PWR)", "U104 R192 R194 C201 U106 J25 TP35")
+g('S2', N, "Supply rail monitor (MCU ADC)", "R198 R199 R200 R201 R202 R203 R204 R205 C204 C205 C206 C207")
+g('S3', N, "Threshold and condition readback to the MCU", "J14 J15 R206 C208 R207 R208 R209 R210 R211")
+g('S4', N, "Front-panel indicators", "U107 D14 D15 D16 D17 R212 R213 R214 R215 C209")
+g('S5', N, "Panel buttons, M8 emergency-stop sockets, 12 V jack", "J27 J28 J29 J30 J31 J32")

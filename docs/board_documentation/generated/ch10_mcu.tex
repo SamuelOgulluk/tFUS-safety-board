@@ -1,0 +1,81 @@
+\chapter{MCU interface and monitoring}\label{ch:ch10_mcu}
+\input{chapters/10_mcu.tex}
+\Needspace{14\baselineskip}
+\section{STM32 interface (J5) and observation header (J9)}\label{sec:P7}
+\noindent\textbf{Function.} Interface connectors to the STM32 (J5) and observation header (J9), with pull-downs on the critical signals.\hfill{\footnotesize Block P7, sheet: root sheet}\par\smallskip
+\begin{figure}[H]\centering
+\includegraphics[page=1,trim=607.2 659.6 422.6 47.9,clip,width=0.472\linewidth,height=.25\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
+\\[3pt]
+\includegraphics[page=1,trim=117.6 505.1 761.4 141.7,clip,width=0.916\linewidth,height=.25\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
+\caption{Block P7: schematic extract.}
+\end{figure}
+\noindent J5 is the connector that carries the signals between the board and a microcontroller (the Nucleo plugs into J14/J15, section~\ref{sec:N2}; J5 gives access to the same signals for a separate MCU board). J9 is a header to observe the main signals with a probe. The pull-down resistors R3, R4, R5 keep \net{WD}, \net{Out} and \net{RESERVED\_RESET} low while the microcontroller is not running, which is the safe state.
+\par\noindent In the final assembly the Nucleo plugs in through J14/J15 (section~\ref{sec:N2}); J5 gives access to the same signals for a stand-alone microcontroller board, and the two must never drive the same signals at the same time. The microcontroller keeps \net{Out} and \net{CONFIG\_VALID} low at start-up and kicks \net{WD} within the window of section~\ref{sec:L6}.
+\Needspace{7\baselineskip}
+\par\smallskip\noindent\textbf{Components.}\nopagebreak
+\input{tables/parts_P7.tex}
+\bigskip
+\Needspace{14\baselineskip}
+\section{Nucleo F401RE sockets (J14, J15)}\label{sec:N2}
+\noindent\textbf{Function.} 2$\times$19 female sockets for the Nucleo F401RE (J14 = CN7, J15 = CN10) and the three M2 nylon standoffs.\hfill{\footnotesize Block N2, sheet: Nucleo F401RE support}\par\smallskip
+\begin{figure}[H]\centering
+\includegraphics[page=7,trim=109.4 565.8 908.5 76.8,clip,width=0.465\linewidth,height=.25\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
+\includegraphics[page=7,trim=365.1 565.8 642.0 76.8,clip,width=0.495\linewidth,height=.25\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
+\\[3pt]
+\includegraphics[page=7,trim=20.4 22.4 923.0 750.0,clip,width=0.727\linewidth,height=.25\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
+\caption{Block N2: schematic extract.}
+\end{figure}
+\noindent J14 and J15 are the two 2$\times$19 female sockets that carry the Nucleo F401RE above the board; H1 to H3 are the M2 nylon standoffs that hold it. The pins actually used are listed in Table~\ref{tab:nucleopins}. Keep the area under the Nucleo free of tall parts.
+\par\noindent The volume under the Nucleo outline is kept free of tall components such as BNC connectors and relays. The pad numbers of J14 and J15 are swapped pairwise with respect to the official CN7/CN10 numbering; Table~\ref{tab:nucleopins} gives the correspondence.
+\Needspace{7\baselineskip}
+\par\smallskip\noindent\textbf{Components.}\nopagebreak
+\input{tables/parts_N2.tex}
+\bigskip
+\Needspace{14\baselineskip}
+\section{Supply rail monitor (MCU ADC)}\label{sec:S2}
+\noindent\textbf{Function.} Supply rail monitor: four dividers feed free ADC pins of the STM32, independent of the board regulators.\hfill{\footnotesize Block S2, sheet: Nucleo F401RE support}\par\smallskip
+\begin{figure}[H]\centering
+\includegraphics[page=7,trim=49.9 342.7 726.5 383.0,clip,width=0.960\linewidth,height=.32\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
+\caption{Block S2: schematic extract.}
+\end{figure}
+\noindent Four resistor dividers bring the 12~V, 6.5~V, 5~V and 3.3~V rails to analog inputs of the microcontroller (R198/R199 and C204, R200/R201 and C205, R202/R203 and C206, R204/R205 and C207). This monitor does not depend on the board's own regulators, so the firmware can tell which rail failed. Each reading is filtered by a 100~nF capacitor and read in the microcontroller idle time.
+\begin{gather*}
+V_{pin}=V_{rail}\frac{R_{low}}{R_{high}+R_{low}}:\quad k_{12}=0.175,\ k_{6.5}=0.3125,\ k_5=0.5,\ k_{3.3}=0.5 \\
+V_{rail,\,max}=\frac{3.3\ \mathrm{V}}{k}:\ 18.8\ \mathrm{V},\ 10.6\ \mathrm{V},\ 6.6\ \mathrm{V},\ 6.6\ \mathrm{V}
+\end{gather*}
+\par\noindent The division ratios are 0.175 (12~V), 0.3125 (6.5~V), 0.5 (5~V) and 0.5 (3.3~V), so the pins stay below 3.3~V up to 18.8, 10.6, 6.6 and 6.6~V. Each divider with its 100~nF capacitor forms a low-pass of 190--320~Hz, so the measurement is slow and averaged by design. The firmware windows are 9.0--14.5~V (12~V), 6.0--7.0~V (6.5~V), 4.75--5.25~V (5~V) and 3.0--3.55~V (3.3~V); after configuration, two consecutive out-of-window readings raise the fault F\_RAIL. The Nucleo supply is also measured (from VREFINT), and the Nucleo is powered through the ST-LINK USB with jumper JP5 on U5V so that it survives a failure of a board rail.
+\Needspace{7\baselineskip}
+\par\smallskip\noindent\textbf{Components.}\nopagebreak
+\input{tables/parts_S2.tex}
+\bigskip
+\Needspace{14\baselineskip}
+\section{Threshold and condition readback to the MCU}\label{sec:S3}
+\noindent\textbf{Function.} Readback of the RF detection threshold and of the conditions of CLEAR\_N to the MCU (diagnostics only).\hfill{\footnotesize Block S3, sheet: Nucleo F401RE support}\par\smallskip
+\begin{figure}[H]\centering
+\includegraphics[page=7,trim=52.7 565.8 642.0 76.8,clip,width=0.960\linewidth,height=.25\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
+\\[3pt]
+\includegraphics[page=7,trim=445.9 342.7 589.6 386.4,clip,width=0.456\linewidth,height=.25\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
+\caption{Block S3: schematic extract.}
+\end{figure}
+\noindent The RF-detection threshold \net{V\_DET\_HI} is read through R206 and C208 on an ADC input, which lets the firmware help adjust the trimmer RV1. Five of the conditions are copied to digital inputs of the microcontroller through 47~k$\Omega$ resistors: \net{PWR5\_OK}, \net{HW\_SUPPLY\_OK}, \net{TRX\_CUT\_OK}, \net{CONFIG\_OK} and the output \net{CLEAR\_N} (R207--R211); \net{WD\_OK} is copied through R122. These copies cut nothing; they tell the PC which condition is missing.
+\par\noindent \net{GAIN\_Jx\_OK} are deduced from the requested and observed ranges and \net{OV\_OK} from \net{OV\_TRIP\_MON}.
+\Needspace{7\baselineskip}
+\par\smallskip\noindent\textbf{Components.}\nopagebreak
+\input{tables/parts_S3.tex}
+\bigskip
+\Needspace{14\baselineskip}
+\section{MRI TR input (BNC J24)}\label{sec:N1}
+\noindent\textbf{Function.} BNC input J24 for the MRI TR signal, isolated by an optocoupler, read by timer TIM4\_CH1 of the Nucleo (PB6) and sent to the PC.\hfill{\footnotesize Block N1, sheet: Nucleo F401RE support}\par\smallskip
+\begin{figure}[H]\centering
+\includegraphics[page=7,trim=675.8 594.7 92.7 112.8,clip,width=0.960\linewidth,height=.32\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
+\caption{Block N1: schematic extract.}
+\end{figure}
+\noindent The TTL trigger signal from the MRI enters on the BNC J24. It drives the LED of the optocoupler U102 through R190 (about 8~mA), with D13 protecting the LED against reverse voltage. The phototransistor output is pulled up by R191, cleaned by the Schmitt inverter U103 and sent to a timer input of the microcontroller (\net{TR\_IN}, PB6, test point TP34). The optocoupler gives functional isolation of the MRI side.
+\begin{gather*}
+I_{LED} = \frac{5-1.2}{470} \approx 8\ \mathrm{mA}
+\end{gather*}
+\par\noindent The LED current is $(5-1.2)/470\approx 8$~mA. The rising edge is delayed by 0.05--0.12~$\mu$s (nominal) and at most 3.5~$\mu$s (2.4~V high level, CTR 0.7); the falling edge is delayed by 5--26~$\mu$s, which has no consequence because only the rising edge is used. The firmware applies a 3.2~$\mu$s input filter and rejects edges closer than 200~$\mu$s. The input is TTL (0--5~V); above about 25~V the LED would exceed its 50~mA maximum. The isolation is functional only (optocoupler plus a copper-free zone under the MRI side), not a medical-grade isolation.
+\Needspace{7\baselineskip}
+\par\smallskip\noindent\textbf{Components.}\nopagebreak
+\input{tables/parts_N1.tex}
+\bigskip

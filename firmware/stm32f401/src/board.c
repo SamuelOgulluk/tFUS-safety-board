@@ -22,7 +22,7 @@ static volatile uint64_t gate_total;
 static volatile uint32_t gate_rise,gate_edges;
 static volatile bool gate_high;
 #define RX_SIZE 512u
-#define TX_SIZE 512u
+#define TX_SIZE 1024u
 static uint8_t rx_ring[RX_SIZE],tx_ring[TX_SIZE];
 static volatile unsigned rx_head,rx_tail,tx_head,tx_tail;
 static uint32_t irq_lock(void){uint32_t x=__get_PRIMASK();__disable_irq();return x;}
@@ -57,6 +57,7 @@ static void adc_init(void){
  RCC->AHB1ENR|=RCC_AHB1ENR_DMA2EN;RCC->APB2ENR|=RCC_APB2ENR_ADC1EN;RCC->APB1ENR|=RCC_APB1ENR_TIM2EN;
  gpio_mode(GPIOA,0,3,0);gpio_mode(GPIOA,1,3,0);
  gpio_mode(GPIOA,6,3,0);gpio_mode(GPIOA,7,3,0);gpio_mode(GPIOB,1,3,0);gpio_mode(GPIOC,5,3,0); /* rails : PA6 IN6, PA7 IN7, PB1 IN9, PC5 IN15 */
+ gpio_mode(GPIOC,4,3,0); /* seuil de detection RF V_DET_HI_MON : PC4 IN14 (R206/C208) */
  DMA2_Stream0->CR=0;while(DMA2_Stream0->CR&DMA_SxCR_EN){}DMA2->LIFCR=0x3du;
  DMA2_Stream0->PAR=(uint32_t)(uintptr_t)&ADC1->DR;DMA2_Stream0->M0AR=(uint32_t)(uintptr_t)adc_dma;
  DMA2_Stream0->NDTR=FW_ADC_PAIRS_PER_BLOCK*4;DMA2_Stream0->FCR=0;
@@ -64,12 +65,14 @@ static void adc_init(void){
    DMA_SxCR_HTIE|DMA_SxCR_TCIE|DMA_SxCR_TEIE|DMA_SxCR_DMEIE|DMA_SxCR_PL_1;
  ADC->CCR=ADC_CCR_ADCPRE_0|ADC_CCR_TSVREFE; /* PCLK2 / 4 = 20 MHz ; VREFINT pour la surveillance des rails */
  ADC1->CR1=ADC_CR1_SCAN|ADC_CR1_OVRIE;ADC1->SMPR2=(2u<<0)|(2u<<3)|(5u<<18)|(5u<<21)|(5u<<27); /* 28 cycles pour IN0/IN1 ; 144 pour IN6/IN7/IN9 (rails) */
- ADC1->SMPR1=(5u<<15)|(7u<<21); /* IN15 : 144 cycles ; IN17 (VREFINT) : 480 cycles (>= 10 us) */
+ ADC1->SMPR1=(7u<<12)|(5u<<15)|(7u<<21); /* IN14 (V_DET_HI_MON) : 480 cycles ; IN15 : 144 cycles ; IN17 (VREFINT) : 480 cycles (>= 10 us) */
  ADC1->SQR1=1u<<20;ADC1->SQR3=(0u<<0)|(1u<<5);
  ADC1->CR2=ADC_CR2_DMA|ADC_CR2_DDS|ADC_CR2_EXTEN_0|(6u<<24)|ADC_CR2_ADON;
  NVIC_SetPriority(DMA2_Stream0_IRQn,2);NVIC_EnableIRQ(DMA2_Stream0_IRQn);NVIC_SetPriority(ADC_IRQn,1);NVIC_EnableIRQ(ADC_IRQn);
- DMA2_Stream0->CR|=DMA_SxCR_EN;board_delay_us(10);
- TIM2->PSC=0;TIM2->ARR=399;TIM2->CR2=TIM_CR2_MMS_1;TIM2->EGR=TIM_EGR_UG;TIM2->CR1=TIM_CR1_CEN;
+ TIM2->PSC=0;TIM2->ARR=399;TIM2->CR2=TIM_CR2_MMS_1;TIM2->EGR=TIM_EGR_UG; /* TIM2 et DMA ne demarrent qu'a board_sampling_start(), apres l'initialisation du coeur */
+}
+void board_sampling_start(void){
+ DMA2_Stream0->CR|=DMA_SxCR_EN;board_delay_us(10);TIM2->CR1=TIM_CR1_CEN;
 }
 static void capture_init(void){
  RCC->APB1ENR|=RCC_APB1ENR_TIM4EN;gpio_af(GPIOB,8,2);gpio_af(GPIOB,9,2);gpio_af(GPIOB,6,2);
@@ -90,7 +93,7 @@ static void uart_init(void){
  HOST_USART->CR3=USART_CR3_EIE;NVIC_SetPriority(HOST_IRQ,3);NVIC_EnableIRQ(HOST_IRQ);
 }
 bool board_init(void){
- RCC->AHB1ENR|=RCC_AHB1ENR_GPIOAEN|RCC_AHB1ENR_GPIOBEN|RCC_AHB1ENR_GPIOCEN;__DSB();
+ RCC->AHB1ENR|=RCC_AHB1ENR_GPIOAEN|RCC_AHB1ENR_GPIOBEN|RCC_AHB1ENR_GPIOCEN|RCC_AHB1ENR_GPIODEN;__DSB();
  GPIOB->BSRR=((1u<<5)|(1u<<10)|(1u<<0))<<16;GPIOC->BSRR=(1u<<7)<<16;
  GPIOB->BSRR=1u<<12;GPIOC->BSRR=(1u<<8)|(1u<<9);GPIOA->BSRR=(1u<<4)<<16;
  gpio_mode(GPIOB,5,1,2);gpio_mode(GPIOB,10,1,2);gpio_mode(GPIOB,12,1,1);
@@ -99,6 +102,7 @@ bool board_init(void){
  gpio_mode(GPIOA,4,1,2);gpio_mode(GPIOB,0,1,2);
  gpio_mode(GPIOB,4,0,2);gpio_mode(GPIOC,0,0,2);gpio_mode(GPIOC,1,0,2);
  gpio_mode(GPIOC,2,0,2);gpio_mode(GPIOC,3,0,2);gpio_mode(GPIOC,6,0,2);gpio_mode(GPIOA,8,0,2);
+ gpio_mode(GPIOA,11,0,0);gpio_mode(GPIOA,12,0,0);gpio_mode(GPIOB,7,0,0);gpio_mode(GPIOC,11,0,0);gpio_mode(GPIOC,12,0,0);gpio_mode(GPIOD,2,0,0); /* conditions de CLEAR_N (R207-R211, R122) : entrees sans tirage, les sources ont leur propre rappel */
  if(!clock_init())return false;
  RCC->APB1ENR|=RCC_APB1ENR_TIM5EN;TIM5->PSC=79;TIM5->ARR=0xffffffffu;TIM5->EGR=TIM_EGR_UG;TIM5->CR1=TIM_CR1_CEN;
  NVIC_SetPriority(TIM5_IRQn,0);NVIC_EnableIRQ(TIM5_IRQn);
@@ -113,6 +117,10 @@ bool board_init(void){
  uint32_t t=board_now_us();while(IWDG->SR&(IWDG_SR_PVU|IWDG_SR_RVU)){if(board_now_us()-t>25000u)return false;}
  IWDG->KR=0xaaaau;
  return true;
+}
+uint32_t board_conditions(void){uint32_t a=GPIOA->IDR,b=GPIOB->IDR,c=GPIOC->IDR,d=GPIOD->IDR,r=0;
+ if(a&(1u<<11))r|=FW_COND_PWR5;if(a&(1u<<12))r|=FW_COND_SUPPLY;if(b&(1u<<7))r|=FW_COND_WD;
+ if(c&(1u<<12))r|=FW_COND_TRX;if(c&(1u<<11))r|=FW_COND_CONFIG;if(d&(1u<<2))r|=FW_COND_CLEAR_N;return r;
 }
 uint32_t board_inputs(void){uint32_t a=GPIOA->IDR,b=GPIOB->IDR,c=GPIOC->IDR,r=0;(void)a;
  if(c&(1u<<3))r|=I_ARMED;if(c&(1u<<2))r|=I_OV;if(c&(1u<<6))r|=I_RF_PRESENT;
@@ -188,7 +196,7 @@ bool board_adc_block(unsigned *half,const uint16_t **p,uint32_t *stamp){
  uint32_t k=irq_lock();unsigned h=adc_ready[0]?0:1;if(!adc_ready[h]){irq_unlock(k);return false;}
  *half=h;*stamp=adc_stamp[h];*p=(const uint16_t *)(uintptr_t)&adc_dma[h*FW_ADC_PAIRS_PER_BLOCK*2];__DMB();irq_unlock(k);return true;
 }
-/* Groupe injecte (declenchement logiciel) : IN15 (12 V), IN6 (6,5 V), IN7 (5 V), IN9 (3,3 V), puis IN17 (VREFINT).
+/* Groupe injecte (declenchement logiciel) : IN15 (12 V), IN6 (6,5 V), IN7 (5 V), IN9 (3,3 V), puis IN14 (V_DET_HI_MON) et IN17 (VREFINT).
    Les declenchements du scan regulier perdus pendant ces ~60 us sont sans effet hors tir ; pas de lecture si Out est actif. */
 static bool injected(uint32_t jsqr,uint16_t *dst,unsigned n){
  ADC1->SR&=~(ADC_SR_JEOC|ADC_SR_JSTRT);ADC1->JSQR=jsqr;ADC1->CR2|=ADC_CR2_JSWSTART;
@@ -197,11 +205,11 @@ static bool injected(uint32_t jsqr,uint16_t *dst,unsigned n){
  for(unsigned i=0;i<n;i++)dst[i]=(uint16_t)(*jdr[i]&0xfffu);
  ADC1->SR&=~(ADC_SR_JEOC|ADC_SR_JSTRT);return true;
 }
-bool board_rails_read(uint16_t raw[4],uint16_t *vref_raw,uint16_t *vref_cal){
+bool board_rails_read(uint16_t raw[4],uint16_t *vdet_raw,uint16_t *vref_raw,uint16_t *vref_cal){
  if(permitting)return false;
  if(!injected((3u<<20)|(15u<<0)|(6u<<5)|(7u<<10)|(9u<<15),raw,4))return false;
- uint16_t v;if(!injected((0u<<20)|(17u<<15),&v,1)||permitting)return false;
- *vref_raw=v;*vref_cal=*(volatile const uint16_t *)0x1FFF7A2Au;return true;
+ uint16_t v[2];if(!injected((1u<<20)|(14u<<10)|(17u<<15),v,2)||permitting)return false; /* JL=1 : JSQ3=IN14 -> JDR1, JSQ4=IN17 -> JDR2 */
+ *vdet_raw=v[0];*vref_raw=v[1];*vref_cal=*(volatile const uint16_t *)0x1FFF7A2Au;return true;
 }
 void board_adc_done(unsigned h){__DMB();adc_ready[h]=0;}
 static void uart_irq(void){uint32_t sr=HOST_USART->SR;
@@ -217,6 +225,7 @@ bool board_uart_write(const uint8_t *p,unsigned n){
  for(unsigned i=0;i<n;i++){tx_ring[head]=p[i];head=(head+1)&(TX_SIZE-1);}
  __DMB();uint32_t k=irq_lock();tx_head=head;HOST_USART->CR1|=USART_CR1_TXEIE;irq_unlock(k);return true;
 }
+unsigned board_uart_free(void){return (tx_tail-tx_head-1u)&(TX_SIZE-1u);}
 static bool bus_prepare(void *u,unsigned mode,unsigned div){(void)u;
  if(!(GPIOB->ODR&(1u<<12))||!(GPIOC->ODR&(1u<<8))||!(GPIOC->ODR&(1u<<9)))return false;
  unsigned br=div==8?2:div==64?5:7;
@@ -237,7 +246,67 @@ static void bus_ldac(void *u,bool h){(void)u;GPIOC->BSRR=h?(1u<<9):((1u<<9)<<16)
 static void bus_delay(void *u,uint32_t us){(void)u;board_delay_us(us);}
 static const fw_bus bus={bus_prepare,bus_transfer,bus_select,bus_ldac,bus_delay,NULL};
 const fw_bus *board_bus(void){return &bus;}
-bool board_program_dac(void *u,const uint16_t c[4]){(void)u;return dac80504_program(&bus,c);}
+
+/* ------------------------------------------------------------------------ */
+/* Programmation du DAC en etapes (voir devices.h)                           */
+/* ------------------------------------------------------------------------ */
+
+static dac_job dac_programming;
+
+void board_dac_start(void *u,const uint16_t codes[4]) {
+ (void)u;
+ dac80504_job_start(&dac_programming,codes);
+}
+
+fw_dac_status board_dac_step(void *u) {
+ (void)u;
+ dac_job_state state=dac80504_job_step(&bus,&dac_programming);
+ if(state==DAC_JOB_DONE)return FW_DAC_DONE;
+ if(state==DAC_JOB_FAILED)return FW_DAC_FAILED;
+ return FW_DAC_BUSY; /* DAC_JOB_BUSY, et DAC_JOB_IDLE par prudence : on ne conclut pas a une reussite */
+}
+
+/* ------------------------------------------------------------------------ */
+/* Garde de pile                                                             */
+/* ------------------------------------------------------------------------ */
+
+/*
+ * La pile occupe le haut de la RAM et descend vers la fin des variables (_ebss).
+ * Seize mots sentinelles sont poses juste au-dessus de _ebss : si la pile deborde,
+ * elle les ecrase AVANT d'atteindre les variables, et board_stack_guard_ok() le voit.
+ */
+extern uint32_t _ebss;
+#define STACK_GUARD_WORDS   16u
+#define STACK_GUARD_PATTERN 0x5AFE57ACu
+
+void board_stack_guard_arm(void) {
+ uint32_t *guard=&_ebss;
+ for(unsigned i=0;i<STACK_GUARD_WORDS;i++)guard[i]=STACK_GUARD_PATTERN;
+}
+
+bool board_stack_guard_ok(void) {
+ const volatile uint32_t *guard=&_ebss;
+ for(unsigned i=0;i<STACK_GUARD_WORDS;i++){
+  if(guard[i]!=STACK_GUARD_PATTERN)return false;
+ }
+ return true;
+}
+
+/* ------------------------------------------------------------------------ */
+/* Cause de la derniere reinitialisation                                     */
+/* ------------------------------------------------------------------------ */
+
+/*
+ * Une mise sous tension normale n'est pas un evenement anormal. En revanche un
+ * reset du watchdog (le programme s'est bloque), un reset logiciel ou un reset
+ * de mode basse consommation signalent que le MCU a redemarre sans l'avoir demande.
+ */
+bool board_take_unexpected_reset(void) {
+ const uint32_t unexpected=RCC_CSR_IWDGRSTF|RCC_CSR_WWDGRSTF|RCC_CSR_SFTRSTF|RCC_CSR_LPWRRSTF;
+ uint32_t flags=RCC->CSR;
+ RCC->CSR|=RCC_CSR_RMVF; /* efface les indicateurs pour le prochain demarrage */
+ return (flags&unexpected)!=0;
+}
 void board_internal_watchdog_service(void){IWDG->KR=0xaaaau;}
 void board_watchdog_service(void){
  if(kill_flags)return;

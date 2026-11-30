@@ -1,0 +1,42 @@
+\chapter{Introduction}\label{ch:intro}
+
+\section{Purpose of the board}
+The tFUS Safety Board is a hardware interlock placed between a radio-frequency power amplifier (Tomco RFPA) and a focused-ultrasound transducer used in an MRI environment. The amplifier can deliver about 120~W of RF at a carrier of a few hundred kHz (517~kHz in the test profile; transducers of 0.5 to 0.65~MHz). Without a protection layer a software error, a mis-set amplitude or a hardware failure could expose a subject to an ultrasound dose above the allowed limits, or leave the amplifier energised in an undefined state.
+
+The board therefore enforces, \emph{in hardware and independently of the PC and of the firmware}, five safety functions:
+
+\begin{enumerate}[label=\textbf{F\arabic*}]
+\item \textbf{Fast over-limit detection.} Two sampled RF channels (incident J1 and reflected J2) are compared against programmable thresholds by fast comparators (propagation time a few ns); any crossing is memorised and removes the permission to emit (chapter~\ref{ch:ch06_detect}).
+\item \textbf{Authorisation chain.} Emission is possible only when every supply, watchdog, range, configuration and cut-off check is good \emph{and} the operator has armed the board with a physical button (chapter~\ref{ch:ch05_logic}).
+\item \textbf{Blanking of the amplifier.} The signal \net{Blanking} gates the GATE line of the amplifier through an AND gate; the SHUTDOWN line is released by a PhotoMOS relay that follows the arming latch \net{ARMED} (chapter~\ref{ch:ch08_amp}).
+\item \textbf{Cut-off of the transducer.} A series switch opens the RF path to the transducer, a damped shunt then closes, and a dummy load takes over the amplifier output, in a timed sequence of about 1 to 4~$\mu$s (chapter~\ref{ch:ch09_cutoff}).
+\item \textbf{Cut-off of the amplifier supply.} The board drives an external mains contactor that removes the amplifier power (chapter~\ref{ch:ch08_amp}, block S1).
+\end{enumerate}
+
+In addition the board measures the RF power (RMS detectors and ADC) and the supply rails, reports everything to a Nucleo F401RE microcontroller that talks to the PC, and provides the operator interface: STOP, ARM and POWER buttons, two external emergency-stop loops, four status LEDs.
+
+\section{Safety philosophy}
+\begin{keyfact}
+\textbf{Fail-safe by construction.} Every safety output is in its safe state when the board is unpowered, when a signal is missing and when a wire is cut. Permission is a conjunction (logical AND) of conditions; a lost condition removes it. Arming is an edge that must be re-issued after every fault.
+\end{keyfact}
+
+\begin{itemize}
+\item \textbf{Defence in depth.} The same hazard is covered by several independent layers: fast comparators, watchdog, rail supervisors, a rail monitor in the microcontroller, firmware limits (power, mechanical index, intensities), the physical cut-off and the amplifier shutdown.
+\item \textbf{Independence from the MCU.} The decision chain (chapter~\ref{ch:ch05_logic}) uses discrete logic and supervisors. The microcontroller supplies the permissions \net{Out} and \net{CONFIG\_VALID}, the range requests and the contactor request, programs the thresholds and kicks a hardware watchdog, but it cannot arm the board, cannot clear a fault and cannot override a comparator.
+\item \textbf{Human in the loop.} Arming requires pressing a physical button (SW2 or the lid button J31). A remote command can never arm.
+\item \textbf{Diagnosability.} Each condition of the authorisation chain is copied to the microcontroller (section~\ref{sec:S3}) and, except \net{TRX\_CUT\_OK} (TP33), to a header (J20), so the PC can tell which condition is missing.
+\end{itemize}
+
+\section{Environment}
+\begin{tabular}{|L{4.2cm}|L{10.4cm}|}
+\toprule \textbf{Element} & \textbf{Role and interface}\\\midrule
+Tomco RFPA & Power amplifier. Gated by a TTL GATE input; SHUTDOWN line and auxiliary 5~V on a DB25 connector (pins 18, 19, 21). Mains 110--240~V, 1~kVA, inrush taken as 25~A at 115~V (40~A at 230~V), to confirm with the manufacturer.\\ \hline
+Generator (AWG) & Provides the RF burst and the GATE signal \net{TXgateIn} (BNC J6).\\ \hline
+Directional coupler & Gives forward and reflected samples to J1 and J2 (SMA).\\ \hline
+Transducer & Connected to J22 (BNC). Tested transducers: BrainSonix 30~mm (0.65~MHz), H-104MR-08 (0.5~MHz).\\ \hline
+Nucleo F401RE & Plugged into the sockets J14/J15; powered from its ST-LINK USB; communicates with the PC over a virtual serial port.\\ \hline
+Mains contactor & External 2-pole contactor (coil 12~V) that cuts the amplifier mains; driven by the dry contact J25.\\ \hline
+MRI scanner & TR synchronisation signal on J24 (monitoring only).\\ \hline
+Power supply & 12~V DC, 25~W (jack J29 or terminal J4).\\
+\bottomrule
+\end{tabular}

@@ -1,0 +1,44 @@
+Two measurement paths complement the fast comparators: the RMS detectors measure average RF amplitude on each channel, and an external 12-bit ADC digitises the RMS values, the thresholds and two supply rails. These measurements feed the firmware limits (average power, mechanical index, intensities); they do not replace the hardware cut-off.
+
+\section*{RMS measurement chain (one channel)}
+\begin{tabular}{|r|L{4.2cm}|L{4.6cm}|L{3.4cm}|}
+\toprule \textbf{Step} & \textbf{Stage} & \textbf{Parts (J1 / J2)} & \textbf{Signal}\\\midrule
+1 & 75~$\Omega$ termination, AC coupling & R6, C18 / R7, C20 & RF at the detector\\ \hline
+2 & RMS detector & U8 / U9 (ADL5511) & \net{VRMS\_J1\_RAW}\\ \hline
+3 & Divider and filter & R1, R8, C3 / R2, R9, C4 & \net{Analog1}, \net{Analog2}\\ \hline
+4 & Buffer & U29A / U29B & \net{RMS\_J1\_BUFFER}, \net{RMS\_J2\_BUFFER}\\ \hline
+5 & Digitisation & MCP3208 CH0 / CH1; STM32 PA0 / PA1 & ADC codes\\
+\bottomrule
+\end{tabular}
+
+The detector output is scaled by the divider (factor 0.80) and buffered. Two copies are read: the external MCP3208 (one channel per millisecond) and the internal ADC1 of the STM32 (about 200\,000 pairs of samples per second, timer-triggered, DMA).
+
+\section*{ADC channel map (MCP3208, reference 3.0~V)}
+\[
+V_{pin}=\frac{\text{code}}{4096}\times3.000\ \mathrm{V}\qquad(1\ \mathrm{LSB}=0.73\ \mathrm{mV})
+\]
+\begin{tabular}{|l|l|l|l|l|}
+\toprule \textbf{Channel} & \textbf{Signal} & \textbf{Source (series filter)} & \textbf{Reconstruction} & \textbf{TP}\\\midrule
+CH0 & \net{ADC\_CH0} (RMS J1) & U29A via R40 (100~$\Omega$) & $V_{RMS}=V/0.80$ & TP17\\ \hline
+CH1 & \net{ADC\_CH1} (RMS J2) & U29B via R41 & $V_{RMS}=V/0.80$ & TP18\\ \hline
+CH2 & \net{ADC\_CH2} = \net{V\_OV\_HI} & R42 (1~k$\Omega$) & $V_{thr}=V$ & TP19\\ \hline
+CH3 & \net{ADC\_CH3} = \net{V\_OV\_LO} & R43 & $V_{thr}=V$ & TP20\\ \hline
+CH4 & \net{ADC\_CH4} = \net{V\_OV2\_HI} & R44 & $V_{thr}=V$ & TP21\\ \hline
+CH5 & \net{ADC\_CH5} = \net{V\_OV2\_LO} & R45 & $V_{thr}=V$ & TP22\\ \hline
+CH6 & \net{ADC\_CH6} (+5~V / 2) & U29C via R46 & $V_{5V}=2V$ & TP23\\ \hline
+CH7 & \net{ADC\_CH7} (+3.3~V / 2) & U29D via R47 & $V_{3.3V}=2V$ & TP24\\
+\bottomrule
+\end{tabular}
+
+\begin{figure}[H]\centering
+\includegraphics[width=.85\linewidth]{figures/plot_filters.pdf}
+\caption{Frequency response of the main RC filters of the board.}
+\end{figure}
+
+\section*{RMS-to-power law}
+The detector follows $V_{RMS}\approx a\sqrt{P}+b$ with calibration coefficients stored in the firmware profile. The coefficients are determined by calibrating the board against a power meter (the example profile uses $a=89.57$~mV/$\sqrt{\mathrm{W}}$ and $b=15.33$~mV). An RMS detector with a slow averaging filter underestimates short pulses: the firmware therefore bounds the average power with the instantaneous ceiling and the GATE duration.
+
+\begin{remember}
+The ADCs digitise RMS voltages, thresholds and rails. They do \emph{not} digitise the RF carrier; the instantaneous protection is done in hardware by the comparators (chapter~\ref{ch:ch06_detect}).
+\end{remember}
+

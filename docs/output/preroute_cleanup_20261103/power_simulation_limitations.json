@@ -1,6 +1,0 @@
-{
-  "status": "not validated",
-  "reason": "Custom eFuse behavioural model does not converge through startup; interrupted runs are not passed tests",
-  "supplied_by_manufacturer": false,
-  "requires": "Manufacturer model or physical startup, overload, overvoltage and power-order tests"
-}

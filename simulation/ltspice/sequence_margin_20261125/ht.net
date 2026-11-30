@@ -1,0 +1,104 @@
+* CURRENT BOARD HT stress
+.param emf=2*sqrt(2*p*50)
+Venv env 0 PWL(0 1 3.002e-05 1 3.056e-05 0 6.015e-05 0 6.045e-05 1)
+Bamp src 0 V=max(V(env),stuck)*{emf}*sin(2*pi*{f}*time+2*pi*phase)
+Rsrc src amp 50.0
+Vblk cleanblk 0 PWL(0 3.3 3e-05 3.3 3.0005e-05 0 6e-05 0 6.0005e-05 3.3)
+BNOISE blk 0 V=V(cleanblk)+noise*sin(2*pi*20Meg*time)
+* commande serie : R183 / D5 / C182
+Rs1 blk n_s 1k
+* D5 non monte
+Cs1 n_s 0 {cs}
+Bs cmds 0 V=3.3*u(V(n_s)-1.65)
+* commande derivation : /Blanking, R184 / D6 / C184
+Binv blkn 0 V=3.3*u(1.65-delay(V(blk),4n))
+Rh1 blkn n_h 1k
+Dh1 n_h blkn DBAT
+Ch1 n_h 0 {ch}
+Bh cmdh 0 V=3.3*u(V(n_h)-1.65)
+* commande charge fictive : R189 / D12 / C198 puis inverseur U101
+Rd1 blk n_d 1k
+Dd1 n_d blk DBAT
+Cd1 n_d 0 {cd}
+Bdm cmdd 0 V=3.3*u(1.65-V(n_d))
+* pilotes isoles (retard 75 ns, 15 V, 2 ohms) et resistances de grille 4,7 ohms
+Bds gsi ssrc V=15*u(delay(V(cmds),{delay})-1.65)
+Rods gsi gd_s 2
+Rgs gd_s g_s 4.7
+Rpds g_s ssrc 100k
+Bdh ghi hsrc V=15*u(delay(V(cmdh),{delay})-1.65)
+Rodh ghi gd_h 2
+Rgh gd_h g_h 4.7
+Rpdh g_h hsrc 100k
+Bdd gdi dsrc V=15*u(delay(V(cmdd),{delay})-1.65)
+Rodd gdi gd_d 2
+Rgd gd_d g_d 4.7
+Rpdd g_d dsrc 100k
+Rleak1 ssrc 0 100Meg
+Rleak2 hsrc 0 100Meg
+Rleak3 dsrc 0 100Meg
+* interrupteur serie
+M2 amp g_s ssrc ssrc IPD60
+M3 trx g_s ssrc ssrc IPD60
+* derivation amortie
+Rdamp trx shd 4.7
+M4 shd g_h hsrc hsrc IPD60
+M5 0 g_h hsrc hsrc IPD60
+* charge fictive 50 ohms
+M7 amp g_d dsrc dsrc IPD60
+M8 dl g_d dsrc dsrc IPD60
+Rdum dl 0 50
+* TVS bidirectionnelle
+Dt1 trx mid DTVS
+Dt2 0 mid DTVS
+* reseau d'adaptation et transducteur
+Lser trx nl 1.58312e-05 Rser=0.1
+Csh nl 0 1.18305e-09
+C0 nl 0 {c0}
+Rm nl nm1 99.4718
+Lmot nm1 nm2 0.000253303
+Cmot nm2 0 4e-10
+
+.model IPD60 VDMOS(Vto=3.2 Kp=0.45 Lambda=0.001 Rd=0.06 Rs=0.03 Rg=1.5 Cgs=450p Cgdmax=250p Cgdmin=3p A=0.15
++ Cjo=1n M=0.6 Vj=0.7 Is=1e-12 Rb=0.1 N=1 tt=250n Vds=5000)
+.model DBAT D(Is=1e-7 Rs=0.5 N=1 Cjo=10p Bv=30 Ibv=1e-4 Vj=0.4 M=0.45)
+.model DTVS D(Is=1n Rs=7 N=1.1 BV=189 IBV=1m Cjo=120p)
+
+RFAULT trx 0 {if(rl==50,1e12,rl)}
+.options plotwinsize=0
+.tran 0 7.5e-05 0 2n
+.step param k 0 15 1
+.param f=table(k,0,517000,1,517000,2,517000,3,517000,4,517000,5,517000,6,517000,7,517000,8,517000,9,517000,10,517000,11,517000,12,517000,13,517000,14,517000,15,517000)
+.param p=table(k,0,120,1,120,2,120,3,120,4,120,5,120,6,120,7,120,8,120,9,120,10,120,11,120,12,120,13,120,14,120,15,120)
+.param phase=table(k,0,0,1,0.25,2,0.5,3,0.75,4,0,5,0.25,6,0.5,7,0.75,8,0,9,0.25,10,0.5,11,0.75,12,0,13,0.25,14,0.5,15,0.75)
+.param cs=table(k,0,1.51e-09,1,1.51e-09,2,1.51e-09,3,1.51e-09,4,1.51e-09,5,1.51e-09,6,1.51e-09,7,1.51e-09,8,1.84e-09,9,1.84e-09,10,1.84e-09,11,1.84e-09,12,1.84e-09,13,1.84e-09,14,1.84e-09,15,1.84e-09)
+.param ch=table(k,0,2.66e-09,1,2.66e-09,2,2.66e-09,3,2.66e-09,4,2.66e-09,5,2.66e-09,6,2.66e-09,7,2.66e-09,8,3.43e-09,9,3.43e-09,10,3.43e-09,11,3.43e-09,12,3.43e-09,13,3.43e-09,14,3.43e-09,15,3.43e-09)
+.param cd=table(k,0,2.2e-09,1,2.2e-09,2,2.2e-09,3,2.2e-09,4,2.2e-09,5,2.2e-09,6,2.2e-09,7,2.2e-09,8,3.3e-09,9,3.3e-09,10,3.3e-09,11,3.3e-09,12,3.3e-09,13,3.3e-09,14,3.3e-09,15,3.3e-09)
+.param c0=table(k,0,2e-09,1,2e-09,2,2e-09,3,2e-09,4,2e-09,5,2e-09,6,2e-09,7,2e-09,8,2e-09,9,2e-09,10,2e-09,11,2e-09,12,2e-09,13,2e-09,14,2e-09,15,2e-09)
+.param rl=table(k,0,50,1,50,2,50,3,50,4,50,5,1000000000,6,0.05,7,50,8,50,9,50,10,50,11,50,12,50,13,1000000000,14,0.05,15,50)
+.param noise=table(k,0,0,1,0,2,0,3,0,4,0,5,0,6,0,7,0,8,0,9,0,10,0,11,0,12,0,13,0,14,0,15,0)
+.param stuck=table(k,0,0,1,0,2,0,3,0,4,1,5,0,6,0,7,0,8,0,9,0,10,0,11,0,12,1,13,0,14,0,15,0)
+.param delay=table(k,0,7.5e-08,1,7.5e-08,2,7.5e-08,3,7.5e-08,4,7.5e-08,5,7.5e-08,6,7.5e-08,7,1.3e-07,8,7.5e-08,9,7.5e-08,10,7.5e-08,11,7.5e-08,12,7.5e-08,13,7.5e-08,14,7.5e-08,15,1.3e-07)
+
+BVDS1 vd1 0 V=abs(V(amp,ssrc))
+BVDS2 vd2 0 V=abs(V(trx,ssrc))
+BVAMP va 0 V=abs(V(amp))
+BVTRX vt 0 V=abs(V(nl))
+BG1 gs 0 V=V(g_s,ssrc)
+BG2 gh 0 V=V(g_h,hsrc)
+BG3 gd 0 V=V(g_d,dsrc)
+BOVER ov 0 V=if((V(gs)>3.5)&(V(gh)>3.5),1,0)
+BGAP gap 0 V=if((V(gs)<3.5)&(V(gd)<3.5)&(max(V(env),stuck)>.05),1,0)
+BPD pd 0 V=I(Rdamp)*I(Rdamp)*4.7
+.meas tran vds1 MAX V(vd1)
+.meas tran vds2 MAX V(vd2)
+.meas tran amp_peak MAX V(va)
+.meas tran trx_peak MAX V(vt)
+.meas tran vgs_max MAX V(gs)
+.meas tran vgs_min MIN V(gs)
+.meas tran overlap INTEG V(ov) FROM 29u TO 75u
+.meas tran open_rf INTEG V(gap) FROM 29u TO 75u
+.meas tran damp_peak MAX V(pd)
+.meas tran damp_energy INTEG V(pd) FROM 29u TO 75u
+.save V(vd1) V(vd2) V(va) V(vt) V(gs) V(gh) V(gd) V(ov) V(gap) V(pd)
+.end

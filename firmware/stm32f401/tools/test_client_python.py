@@ -38,6 +38,11 @@ class ClientTests(unittest.TestCase):
   status=decode_status(payload)
   expected={'rms_j1':101,'rms_j2':202,'threshold_j1_hi':303,'threshold_j1_lo':404,'threshold_j2_hi':505,'threshold_j2_lo':606,'rail_5v_div2':707,'rail_3v3_div2':808}
   self.assertEqual(status['adc_monitor_counts'],expected);self.assertEqual(status['adc_monitor'],tuple(expected.values()))
+ def test_pa_power_status_bits(self):
+  payload=bytearray(96);struct.pack_into('<I',payload,28,128)
+  st=decode_status(payload);self.assertTrue(st['pa_power_requested']);self.assertFalse(st['pa_power_ready'])
+  struct.pack_into('<I',payload,28,128|256)
+  st=decode_status(payload);self.assertTrue(st['pa_power_requested']);self.assertTrue(st['pa_power_ready'])
  def test_actual_gui_units(self):
   limits={'limits':{'mi':{'max':1.9},'isppa':{'max':190,'unit':'W/cm2'},'ispta':{'max':720,'unit':'mW/cm2'}}}
   c=config_from_gui({'f0_mhz':.517,'duration_s':1},limits,profile_id=1396789809,forward_peak_w=2,reflected_peak_w=2,short_average_w=2,long_average_w=.1)

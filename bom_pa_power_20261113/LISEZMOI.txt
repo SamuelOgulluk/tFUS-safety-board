@@ -1,3 +1,0 @@
-BOM avec le canal PA_PWR (13/11/2026). Ajouts : U104 SN74LVC1G11DBVR, U106 AQY212GSZ, R194 270 ohm, R192 (100 kohm), C201 (100 nF), J25 (SMA de bord 132289, comme J1 et J2).
-TP35 est un point de test sans composant. A verifier avant commande : empreinte et pastilles du AQY212GS (plan de pose Panasonic), stock et prix.
-Le fichier de pose (pick and place) sera a regenerer apres ton routage.

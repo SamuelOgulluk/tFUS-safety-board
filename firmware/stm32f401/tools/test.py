@@ -4,7 +4,7 @@ R=Path(__file__).resolve().parents[1];sys.path.insert(0,str(R));import build
 B=R/'build/tests';B.mkdir(exist_ok=True,parents=True)
 meta=build.generate(R/'profiles/bench_example.json',B/'profile.c')
 exe=B/'test_firmware.exe';flags=['-std=c11','-O2','-g','-Wall','-Wextra','-Werror','-Wno-misleading-indentation','-Iinclude']
-build.run([build.ZIG,'cc',*flags,'tests/test_firmware.c','src/safety_core.c','src/wire.c','src/devices.c','src/app.c',B/'profile.c','-o',exe])
+build.run([build.ZIG,'cc',*flags,'tests/test_firmware.c','tests/test_monitors.c','src/safety_core.c','src/integrity.c','src/crc32.c','src/flow_monitor.c','src/wire.c','src/devices.c','src/app.c',B/'profile.c','-o',exe])
 t=time.time()
 try:p=subprocess.run([str(exe)],cwd=R,capture_output=True,text=True,timeout=60)
 except OSError as exc:

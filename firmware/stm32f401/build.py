@@ -10,12 +10,12 @@ def run(args):
 def build(bench=False,uart=2,profile=None):
  B=R/'build'/(('bench' if bench else 'production')+('_uart1' if uart==1 else ''));B.mkdir(parents=True,exist_ok=True)
  meta=generate(profile or R/'profiles/bench_example.json',B/'profile.c')
- flags=['-target','thumb-freestanding-eabihf','-mcpu=cortex_m4','-mfpu=fpv4-sp-d16','-mfloat-abi=hard',
+ flags=['-target','thumb-freestanding-eabihf','-mcpu=cortex_m4+vfp4d16sp','-mfloat-abi=hard',
         '-std=c11','-O2','-g','-ffreestanding','-fno-builtin','-fno-math-errno','-fno-unwind-tables','-fno-asynchronous-unwind-tables',
         '-ffunction-sections','-fdata-sections','-fstack-usage','-Wall','-Wextra','-Werror','-Wno-misleading-indentation',
         '-Iinclude','-Ivendor',f'-DFW_ALLOW_BENCH={int(bench)}',f'-DFW_HOST_UART={uart}']
  objects=[]
- for src in [*map(lambda n:R/'src'/n,['safety_core.c','wire.c','devices.c','app.c','board.c','main.c','runtime.c']),B/'profile.c',R/'vendor/startup_stm32f401xe.s']:
+ for src in [*map(lambda n:R/'src'/n,['safety_core.c','integrity.c','crc32.c','flow_monitor.c','wire.c','devices.c','app.c','board.c','main.c','runtime.c']),B/'profile.c',R/'vendor/startup_stm32f401xe.s']:
   obj=B/(src.stem+'.o');run([ZIG,'cc',*(flags[:5]+['-g'] if src.suffix=='.s' else flags),'-c',src,'-o',obj]);objects.append(obj)
  elf=B/'circuit_safety.elf';run([ZIG,'cc',*flags[:5],'-nostdlib',*objects,'-Wl,-T,stm32f401re.ld','-Wl,--gc-sections','-Wl,-e,Reset_Handler','-o',elf])
  run([ZIG,'objcopy','-O','binary',elf,B/'circuit_safety.bin'])

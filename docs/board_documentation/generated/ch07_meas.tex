@@ -1,0 +1,126 @@
+\chapter{RMS measurement and ADC monitoring}\label{ch:ch07_meas}
+\input{chapters/07_meas.tex}
+\Needspace{14\baselineskip}
+\section{RMS measurement J1 (ADL5511 U8)}\label{sec:M1}
+\noindent\textbf{Function.} RMS measurement of channel J1 (incident) with an ADL5511 detector (U8). The output \net{Analog1} is read by the STM32 and by the MCP3208.\hfill{\footnotesize Block M1, sheet: Analog / J1 A+B / J2}\par\smallskip
+\begin{figure}[H]\centering
+\includegraphics[page=2,trim=44.2 272.4 459.8 116.8,clip,width=0.960\linewidth,height=.32\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
+\caption{Block M1: schematic extract.}
+\end{figure}
+\noindent The RF sample of J1 is terminated by 75~$\Omega$ (R6), coupled through C18 and measured by the RMS detector U8 (ADL5511). Four capacitors (C19, C22, C24, C26) set its averaging filters for a carrier near 500~kHz. Its output \net{VRMS\_J1\_RAW} (test header J10) is divided by R1/R8 into \net{Analog1} (TP11). The detector is enabled by \net{RF\_RMS\_EN5V}.
+\begin{gather*}
+V_{Analog} = V_{RMS}\,\frac{R_8}{R_1+R_8} = V_{RMS}\times\frac{20}{24.99} = 0.80\,V_{RMS} \\
+V_{RMS}\approx a\sqrt{P} + b\ \ \text{(coefficients $a$, $b$ of the calibration profile)}
+\end{gather*}
+\par\noindent The filter capacitors set the response time of the detector. This detector is slow compared with the comparators of blocks D1--D6: it serves the average-power measurement and not the fast cut-off, and it underestimates a very short pulse, so the firmware applies its average-power limit conservatively, bounded by the instantaneous ceiling and the GATE time. In simulation at 517~kHz with 50~$\mu$s bursts, the error on the last 5~$\mu$s is about $-$0.4~\% after DC calibration, and integrating the squared calibrated signal over the 50~$\mu$s recovers about 80.6~\% of the pulse energy; the decay after the pulse is taken into account. The detector needs ENBL $\geq$ 3.6~V, supplied by block M3.
+\Needspace{7\baselineskip}
+\par\smallskip\noindent\textbf{Components.}\nopagebreak
+\input{tables/parts_M1.tex}
+\bigskip
+\Needspace{14\baselineskip}
+\section{RMS measurement J2 (ADL5511 U9)}\label{sec:M2}
+\noindent\textbf{Function.} RMS measurement of channel J2 (reflected) with an ADL5511 detector (U9). The output \net{Analog2} is read by the STM32 and by the MCP3208.\hfill{\footnotesize Block M2, sheet: Analog / J1 A+B / J2}\par\smallskip
+\begin{figure}[H]\centering
+\includegraphics[page=2,trim=433.1 286.9 59.5 116.8,clip,width=0.960\linewidth,height=.32\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
+\caption{Block M2: schematic extract.}
+\end{figure}
+\noindent Same circuit as M1 for J2 (reflected wave): termination R7, coupling C20, detector U9, filter capacitors C21, C23, C25, C27, divider R2/R9 giving \net{Analog2} (TP12), test header J11.
+\begin{gather*}
+V_{Analog} = V_{RMS}\,\frac{R_9}{R_2+R_9} = V_{RMS}\times\frac{20}{24.99} = 0.80\,V_{RMS} \\
+V_{RMS}\approx a\sqrt{P} + b\ \ \text{(coefficients $a$, $b$ of the calibration profile)}
+\end{gather*}
+\par\noindent Timing, accuracy and enable are the same as for M1.
+\Needspace{7\baselineskip}
+\par\smallskip\noindent\textbf{Components.}\nopagebreak
+\input{tables/parts_M2.tex}
+\bigskip
+\Needspace{14\baselineskip}
+\section{RMS detector enable}\label{sec:M3}
+\noindent\textbf{Function.} Enable of the RMS detectors: turns \net{PWR5\_OK\_N}, the inverse of \net{PWR5\_OK}, into a firm 5 V enable level.\hfill{\footnotesize Block M3, sheet: Analog / J1 A+B / J2}\par\smallskip
+\begin{figure}[H]\centering
+\includegraphics[page=2,trim=283.2 110.6 354.6 364.8,clip,width=0.600\linewidth,height=.32\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
+\caption{Block M3: schematic extract.}
+\end{figure}
+\noindent U53 produces \net{PWR5\_OK\_N}, the inverse of \net{PWR5\_OK}, in the 3.3~V logic. The inverter U66 (powered at 5~V) inverts it again into a firm 5~V enable level, \net{RF\_RMS\_EN5V}, for the two RMS detectors, which need at least 3.6~V to start. With the 5~V low, the detectors are off.
+\par\noindent The inverter propagates in a few nanoseconds. Its 5~V output level meets the 3.6~V minimum of the detector enable inputs.
+\Needspace{7\baselineskip}
+\par\smallskip\noindent\textbf{Components.}\nopagebreak
+\input{tables/parts_M3.tex}
+\bigskip
+\Needspace{14\baselineskip}
+\section{MCP3208 ADC and 3.0 V reference}\label{sec:A1}
+\noindent\textbf{Function.} MCP3208 12-bit, 8-channel ADC with its 3.0 V reference (REF3030).\hfill{\footnotesize Block A1, sheet: ADC monitoring / logging}\par\smallskip
+\begin{figure}[H]\centering
+\includegraphics[page=6,trim=751.2 407.6 188.5 201.0,clip,width=0.738\linewidth,height=.32\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
+\caption{Block A1: schematic extract.}
+\end{figure}
+\noindent U28 (MCP3208) is a 12-bit, 8-channel ADC read over SPI; it measures the RMS values, the four thresholds and two rails. Its 3.0~V reference U30 (REF3030, with C76) gives a resolution of 0.73~mV per step. R52 keeps its chip-select high at start-up and R53 limits the data line current.
+\begin{gather*}
+\mathrm{LSB} = \frac{3.0\ \mathrm{V}}{4096} = 0.73\ \mathrm{mV}
+\end{gather*}
+\par\noindent One LSB is 3.0~V / 4096 = 0.73~mV. The firmware reads one channel per millisecond, so a full scan of the eight channels takes 8~ms, with an SPI clock of 625~kHz. The 3.0~V reference is below the 3.3~V supply of the ADC, as its operation requires.
+\Needspace{7\baselineskip}
+\par\smallskip\noindent\textbf{Components.}\nopagebreak
+\input{tables/parts_A1.tex}
+\bigskip
+\Needspace{14\baselineskip}
+\section{Channels CH0/CH1: RMS J1/J2 buffers}\label{sec:A2}
+\noindent\textbf{Function.} Channels CH0 and CH1: buffered copies of the two RMS measurements to the ADC (U29A/B) and to the STM32.\hfill{\footnotesize Block A2, sheet: ADC monitoring / logging}\par\smallskip
+\begin{figure}[H]\centering
+\includegraphics[page=6,trim=222.0 529.8 607.7 130.7,clip,width=0.960\linewidth,height=.32\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
+\caption{Block A2: schematic extract.}
+\end{figure}
+\noindent U29A and U29B (MCP6004) buffer the two RMS voltages \net{Analog1} and \net{Analog2}. Each buffered signal goes to the external ADC through an anti-alias filter (R40/C66, R41/C67) and to the microcontroller's own fast ADC (PA0, PA1) through R136 and R137.
+\begin{gather*}
+R_{40}C_{66} = 100\,\Omega\times1\,\mathrm{nF} = 100\ \mathrm{ns}
+\end{gather*}
+\par\noindent The anti-alias filters have a time constant of 100~ns (R40 $\times$ C66). The MCP6004 runs at 3.3~V, so the RMS signals must stay below about 3~V; the divider of blocks M1 and M2 limits them to 80~\% of the detector output.
+\Needspace{7\baselineskip}
+\par\smallskip\noindent\textbf{Components.}\nopagebreak
+\input{tables/parts_A2.tex}
+\bigskip
+\Needspace{14\baselineskip}
+\section{Channels CH2 to CH5: threshold readback}\label{sec:A3}
+\noindent\textbf{Function.} Channels CH2 to CH5: readback of the four thresholds (\net{V\_OV\_HI}, \net{V\_OV\_LO}, \net{V\_OV2\_HI}, \net{V\_OV2\_LO}) by the ADC.\hfill{\footnotesize Block A3, sheet: ADC monitoring / logging}\par\smallskip
+\begin{figure}[H]\centering
+\includegraphics[page=6,trim=232.7 303.3 614.8 281.2,clip,width=0.960\linewidth,height=.32\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
+\caption{Block A3: schematic extract.}
+\end{figure}
+\noindent The four comparator thresholds (\net{V\_OV\_HI}, \net{V\_OV\_LO}, \net{V\_OV2\_HI}, \net{V\_OV2\_LO}) are read by the ADC through filters R42--R45 with C68--C71 (about 0.19~ms). This lets the firmware check that the values programmed in the DAC are really present.
+\begin{gather*}
+\tau = 1\,\mathrm{k\Omega}\times100\,\mathrm{nF} = 100\ \mu\mathrm{s}
+\end{gather*}
+\par\noindent The filter time constant is about 0.19~ms: R42 plus the 0.91~k$\Omega$ source resistance of the threshold network, times 100~nF. The firmware compares the readings with the programmed values and accepts a difference of up to 10~mV.
+\Needspace{7\baselineskip}
+\par\smallskip\noindent\textbf{Components.}\nopagebreak
+\input{tables/parts_A3.tex}
+\bigskip
+\Needspace{14\baselineskip}
+\section{Channels CH6/CH7: 5 V and 3.3 V monitoring}\label{sec:A4}
+\noindent\textbf{Function.} Channels CH6 and CH7: monitoring of the +5 V and +3.3 V rails by the ADC (divided by two).\hfill{\footnotesize Block A4, sheet: ADC monitoring / logging}\par\smallskip
+\begin{figure}[H]\centering
+\includegraphics[page=6,trim=273.3 166.4 600.4 375.3,clip,width=0.932\linewidth,height=.32\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
+\caption{Block A4: schematic extract.}
+\end{figure}
+\noindent The 5~V and 3.3~V rails are divided by two (R48/R49 and R50/R51), buffered by U29C and U29D and filtered (R46/C72, R47/C73) before reaching ADC channels 6 and 7. This is a control measurement: a reading error does not cut the RF.
+\begin{gather*}
+V_{rail} = 2\,V_{ADC}
+\end{gather*}
+\par\noindent The filter time constant is 100~$\mu$s. The two channels are also read back on TP23 and TP24.
+\Needspace{7\baselineskip}
+\par\smallskip\noindent\textbf{Components.}\nopagebreak
+\input{tables/parts_A4.tex}
+\bigskip
+\Needspace{14\baselineskip}
+\section{GATE feedback signals}\label{sec:A5}
+\noindent\textbf{Function.} Feedback of the input and output GATE signals to the STM32 and to the hardware logic.\hfill{\footnotesize Block A5, sheet: ADC monitoring / logging}\par\smallskip
+\begin{figure}[H]\centering
+\includegraphics[page=6,trim=733.3 133.8 166.1 460.1,clip,width=0.856\linewidth,height=.32\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
+\caption{Block A5: schematic extract.}
+\end{figure}
+\noindent The Schmitt-trigger buffer U31 senses the input GATE and the output GATE through R54 and R55 and gives clean copies: the copies for the microcontroller (R56, R57, pulled down by R58, R59) and the signal \net{HW\_GATE\_ACTUAL} used by the idle check. The firmware timestamps both edges.
+\par\noindent The buffer propagates in a few nanoseconds. The firmware timestamps both rising and falling edges with timer TIM4 (1~$\mu$s resolution), so that a GATE stuck high is detected.
+\Needspace{7\baselineskip}
+\par\smallskip\noindent\textbf{Components.}\nopagebreak
+\input{tables/parts_A5.tex}
+\bigskip

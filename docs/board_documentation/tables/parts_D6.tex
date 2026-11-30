@@ -1,0 +1,22 @@
+{\small
+\begin{longtable}{|l|L{3.2cm}|L{3.6cm}|L{5.3cm}|}
+\toprule
+\textbf{Ref} & \textbf{Value} & \textbf{Part number} & \textbf{Connection} \\ \midrule
+\endhead
+C84 & 100nF & {\ttfamily\hyphenchar\font=-1 CC0603KR\allowbreak{}X7R9BB104} & \texttt{+5V} $\rightarrow$ \texttt{GND} \\ \hline
+C85 & 1uF & {\ttfamily\hyphenchar\font=-1 C0603C10\allowbreak{}5K4RACTU} & \texttt{+5V} $\rightarrow$ \texttt{GND} \\ \hline
+C86 & 100nF & {\ttfamily\hyphenchar\font=-1 CC0603KR\allowbreak{}X7R9BB104} & \texttt{+3.3V} $\rightarrow$ \texttt{GND} \\ \hline
+C91 & 1nF & {\ttfamily\hyphenchar\font=-1 GRM1885C\allowbreak{}1H102JA01D} & \texttt{V\_OV2\_HI} $\rightarrow$ \texttt{GND} \\ \hline
+C92 & 1nF & {\ttfamily\hyphenchar\font=-1 GRM1885C\allowbreak{}1H102JA01D} & \texttt{V\_OV2\_LO} $\rightarrow$ \texttt{GND} \\ \hline
+C203 & 10pF (\textbf{DNP}) & \emph{optional, not in BOM} & \texttt{RF2\_CMP} $\rightarrow$ \texttt{GND} \\ \hline
+R17 & 2k & {\ttfamily\hyphenchar\font=-1 RT0603BR\allowbreak{}D072KL} & \texttt{DAC\_J2\_HI} $\rightarrow$ \texttt{V\_OV2\_HI} \\ \hline
+R18 & 2k & {\ttfamily\hyphenchar\font=-1 RT0603BR\allowbreak{}D072KL} & \texttt{DAC\_J2\_LO} $\rightarrow$ \texttt{V\_OV2\_LO} \\ \hline
+R114 & 1.78k & {\ttfamily\hyphenchar\font=-1 RT0603BR\allowbreak{}D071K78L} & \texttt{HW\_REF2V5} $\rightarrow$ \texttt{V\_OV2\_HI} \\ \hline
+R115 & 30.1k & {\ttfamily\hyphenchar\font=-1 RT0603BR\allowbreak{}D0730K1L} & \texttt{V\_OV2\_HI} $\rightarrow$ \texttt{GND} \\ \hline
+R116 & 30.1k & {\ttfamily\hyphenchar\font=-1 RT0603BR\allowbreak{}D0730K1L} & \texttt{HW\_REF2V5} $\rightarrow$ \texttt{V\_OV2\_LO} \\ \hline
+R117 & 1.78k & {\ttfamily\hyphenchar\font=-1 RT0603BR\allowbreak{}D071K78L} & \texttt{V\_OV2\_LO} $\rightarrow$ \texttt{GND} \\ \hline
+R118 & 47k & {\ttfamily\hyphenchar\font=-1 RT0603BR\allowbreak{}D0747KL} & \texttt{OV2\_TRIP} $\rightarrow$ \texttt{OV2\_TRIP\_MON} \\ \hline
+U33 & TLV3502AIDR & {\ttfamily\hyphenchar\font=-1 TLV3502A\allowbreak{}IDR} & \emph{see Appendix~\ref{app:ic}} \\
+\bottomrule
+\end{longtable}
+}

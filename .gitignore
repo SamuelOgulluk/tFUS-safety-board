@@ -15,3 +15,6 @@ fp-info-cache
 _autosave-*
 *.kicad_prl
 .history/
+node_modules/
+# sauvegardes manuelles volumineuses (zip)
+_sauvegardes/
