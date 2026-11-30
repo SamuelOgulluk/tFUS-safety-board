@@ -33,7 +33,7 @@ rows = [
 ]
 _SUP = json.load(open('simulation/simulations_20261124/results.json'))['supervisors']
 _KEY = {'+12 V input': '+12 V', '+6.5 V rail': '+6.5 V', '+5 V rail': '+5 V', '+3.3 V rail': '+3.3 V'}
-fig, axs = plt.subplots(4, 1, figsize=(6.4, 5.2))
+fig, axs = plt.subplots(4, 1, figsize=(6.4, 3.5))
 for ax, (n, a, b, th, nom, fw) in zip(axs, rows):
     ax.set_xlim(a, b); ax.set_ylim(0, 1); ax.set_yticks([]); ax.grid(False)
     ax.axvspan(fw[0], fw[1], color=G_, alpha=.15)
@@ -163,19 +163,26 @@ print('plots ok')
 # 7. current limits per rail
 rows = [
     ('+12 V input', 0, 2.6, [(1.1, 'PTC hold 1.1', K), (2.2, 'PTC trip 2.2', R)], None),
-    ('+6.5 V rail', 0, 0.8, [(0.5, 'U80 rating 0.5', K), (0.45, 'eFuse U83 0.45', R)], None),
-    ('+5 V rail', 0, 0.8, [(0.51, 'eFuse U84 0.51', R)], None),
-    ('+3.3 V rail', 0, 0.8, [(0.25, 'eFuse U85 0.25', R), (0.5, 'U1 rating 0.5', K)], None),
+    ('+6.5 V rail', 0, 0.8, [(0.45, 'eFuse U83 0.45', R), (0.5, 'U80 rating 0.5', K)], 'U83 +6.5 V'),
+    ('+5 V rail', 0, 0.8, [(0.51, 'eFuse U84 0.51', R)], 'U84 +5 V'),
+    ('+3.3 V rail', 0, 0.8, [(0.25, 'eFuse U85 0.25', R), (0.5, 'U1 rating 0.5', K)], 'U85 +3.3 V'),
 ]
-fig, axs = plt.subplots(4, 1, figsize=(6.4, 4.6))
-for ax, (n, a, b, th, _) in zip(axs, rows):
+_LIM = json.load(open('simulation/simulations_20261124/results.json'))['efuse_limits_A']
+fig, axs = plt.subplots(4, 1, figsize=(6.4, 3.3))
+for ax, (n, a, b, th, key) in zip(axs, rows):
     ax.set_xlim(a, b); ax.set_ylim(0, 1); ax.set_yticks([]); ax.grid(False)
-    ax.axvspan(a, min(x for x, _, c in th if c == R), color=G_, alpha=.12)
+    low = _LIM[key]['min'] if key else min(x for x, _, c in th if c == R)
+    ax.axvspan(a, low, color=G_, alpha=.12)
+    if key:   # spread of the eFuse limit with resistor and device tolerances
+        ax.axvspan(_LIM[key]['min'], _LIM[key]['max'], ymin=.62, ymax=.95, color=R, alpha=.55)
+    if n.startswith('+6.5'):   # estimated load, not measured
+        ax.axvspan(0.3, 0.4, ymin=.62, ymax=.95, fc='none', ec=K, hatch='////', lw=.8)
+        ax.text(0.29, .78, 'estimated load', fontsize=7, color=K, ha='right', va='center')
     for i, (x, t_, c) in enumerate(th):
         ax.axvline(x, color=c, lw=1.2, ls='--')
-        ax.text(x, .1 + .42 * (i % 2), t_, fontsize=7, color=c, ha='center', bbox=dict(fc='white', ec='none', pad=.5))
+        ax.text(x, .08 + .34 * (i % 2), t_, fontsize=7, color=c, ha='center', bbox=dict(fc='white', ec='none', pad=.5))
     ax.set_ylabel(n, rotation=0, ha='right', va='center', fontsize=8)
     ax.spines['left'].set_visible(False)
-axs[0].set_title('Current limits per rail (green = below the limit; nominal formula values)', fontsize=9)
+axs[0].set_title('Nominal current limits (dashed) and their spread with tolerances (dark red bar)', fontsize=8)
 axs[-1].set_xlabel('Current (A); the 6.5 V rail feeds both branches, so U80 (0.5 A) limits the total')
 fig.tight_layout(); fig.savefig(OUT + 'plot_currents.pdf'); plt.close(fig)
