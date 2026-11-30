@@ -112,7 +112,7 @@ for state in ('idle', 'emission'):
             ilim = rng.normal(lim['mean'], lim['sd'], N).clip(lim['min'], lim['max']) * 1000
             d[state]['P_over_limit'] = float(np.mean(v > ilim))
         if k == 'U80 output':
-            d[state]['P_over_rating'] = float(np.mean(v > 500))
+            d[state]['P_over_rating'] = float(np.mean(v > 1000))
 json.dump(out, open(os.path.join(HERE, 'currents.json'), 'w'), indent=1)
 for k, d in out['rails'].items():
     for s, x in d.items():

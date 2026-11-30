@@ -12002,7 +12002,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "TSR 0.5-2465"
+		(property "Value" "TSR 1-2465"
 			(at 121.92 104.14 0)
 			(show_name no)
 			(do_not_autoplace no)

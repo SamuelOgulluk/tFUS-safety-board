@@ -15,12 +15,12 @@
 \bigskip
 \Needspace{14\baselineskip}
 \section{12 V to 6.5 V pre-regulator}\label{sec:P2}
-\noindent\textbf{Function.} Step-down module (TRACO TSR 0.5-2465) from 12 V to 6.5 V. It reduces the dissipation of the 5 V and 3.3 V linear regulators.\hfill{\footnotesize Block P2, sheet: root sheet}\par\smallskip
+\noindent\textbf{Function.} Step-down module (TRACO TSR 1-2465) from 12 V to 6.5 V. It reduces the dissipation of the 5 V and 3.3 V linear regulators.\hfill{\footnotesize Block P2, sheet: root sheet}\par\smallskip
 \begin{figure}[H]\centering
 \includegraphics[page=1,trim=234.1 479.6 704.7 278.4,clip,width=0.740\linewidth,height=.32\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
 \caption{Block P2: schematic extract.}
 \end{figure}
-\noindent U80 is a ready-made switching module that converts the 12~V to 6.5~V (0.5~A maximum). It exists to reduce the heat of the two linear regulators behind it, which would otherwise burn the difference between 12~V and their output. C161 filters its input and C162 its output.
+\noindent U80 is a ready-made switching module that converts the 12~V to 6.5~V (1~A maximum). It exists to reduce the heat of the two linear regulators behind it, which would otherwise burn the difference between 12~V and their output. C161 filters its input and C162 its output.
 \par\noindent The module switches at several hundred kHz, so its output carries a small switching ripple that the two linear regulators behind it attenuate. It supplies the 5~V and 3.3~V regulators. The three isolated converters of the cut-off stage (U87, U90, U100) are fed from the 5~V rail, so their start-up current adds to the capacitor charging current.
 \Needspace{7\baselineskip}
 \par\smallskip\noindent\textbf{Components.}\nopagebreak
@@ -38,7 +38,7 @@
 V_{OVLO} = 1.2\,\mathrm{V}\times\frac{R_{165}+R_{166}}{R_{166}} = 1.2\times\frac{59.9}{10} = 7.19\ \mathrm{V} \\
 I_{LIM} \approx \frac{903}{R_{167}[\Omega]} + 0.0112 = \frac{903}{2050} + 0.0112 = 0.45\ \mathrm{A}
 \end{gather*}
-\par\noindent The overvoltage threshold is set by the divider R165/R166 and the current limit by R167; the output ramp time is set by C167, which also limits the inrush into the downstream capacitors. With component tolerances the current limit lies between 0.41 and 0.50~A, at or below the 0.5~A rating of the module U80, which the eFuse therefore protects. The simulated load of the rail in emission is 0.33~A nominal (0.29 to 0.40~A) (chapter~\ref{ch:ch04_power}); if the eFuse trips in normal operation, fitting R217 (6.19~k$\Omega$, 0603) in parallel with R167 restores a limit of 0.54 to 0.66~A, above the module rating. The fault output pulls \net{STOP\_N} low on an overvoltage (OVLO) or on a thermal shutdown, for example after a sustained short circuit, but not while the device simply limits the current.
+\par\noindent The overvoltage threshold is set by the divider R165/R166 and the current limit by R167; the output ramp time is set by C167, which also limits the inrush into the downstream capacitors. With component tolerances the current limit lies between 0.41 and 0.50~A, below the 1~A rating of the module U80, which the eFuse therefore protects. The simulated load of the rail in emission is 0.33~A nominal (0.29 to 0.40~A) (chapter~\ref{ch:ch04_power}); if the eFuse trips in normal operation, fitting R217 (6.19~k$\Omega$, 0603) in parallel with R167 restores a limit of 0.54 to 0.66~A, still below the module rating. The fault output pulls \net{STOP\_N} low on an overvoltage (OVLO) or on a thermal shutdown, for example after a sustained short circuit, but not while the device simply limits the current.
 \Needspace{7\baselineskip}
 \par\smallskip\noindent\textbf{Components.}\nopagebreak
 \input{tables/parts_P3.tex}

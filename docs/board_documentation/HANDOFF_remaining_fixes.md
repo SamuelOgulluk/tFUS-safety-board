@@ -22,7 +22,7 @@ cd docs/board_documentation && pdflatex -interaction=nonstopmode main.tex       
 
 ## Still open
 - PCB rearranged around U87, U90, U100 (DRC: 0 error, 4 warnings: three silkscreen overlaps and a 0.4 mm DUM_SRC stub on In2). The enclosure heights have not been re-checked with the 9.8 mm converter bodies.
-- Converters: Murata MEJ1S0512SC applied (design files, BOM, purchases, documentation). Measure the no-load input current of one converter: about 50 mA expected, above 70 mA the margin to U83 is too small (R217, already on the board and not fitted, then raises the limit but exceeds the 0.5 A of U80).
+- Converters: Murata MEJ1S0512SC applied (design files, BOM, purchases, documentation). Measure the no-load input current of one converter: about 50 mA expected, above 70 mA the margin to U83 (0.45 A) is too small: fit R217 (on the board, not fitted), within the rating of U80, now a TSR 1-2465 (1 A).
 - Supply budget: simulation 0.33 A (0.29 to 0.40) in emission on the 6.5 V rail, eFuse 0.45 A.
 - Schematic MPN fields stale (report only, not changed): R138, R139, R146, R148, R152, D7, D8, Q2-Q5 (BOM CSV is the truth); R217 copies the fields of R167.
 - Ch. 9: the "208.2 V with a resume delay of 3.4 us" sentence is kept (it is in the LTspice results); re-check if the campaign is re-run.

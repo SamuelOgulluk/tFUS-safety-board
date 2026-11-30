@@ -42307,7 +42307,7 @@
 				)
 			)
 		)
-		(property "Value" "TSR 0.5-2465"
+		(property "Value" "TSR 1-2465"
 			(at 1.65 9.75 0)
 			(layer "F.Fab")
 			(uuid "08946aaf-4729-4538-b19e-ec3b92e390f7")

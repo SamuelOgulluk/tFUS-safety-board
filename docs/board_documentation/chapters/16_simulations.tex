@@ -18,7 +18,7 @@ The tolerance study is analytical (Python), not a transient LTspice run, and it 
 \item Isolated gate driver + MOSFET response: STGAP2S propagation 50 to 90 ns (datasheet, measured at VDD = 5 V) plus 10 to 40 ns for the MOSFET gate (assumption); 60 to 130 ns in total, independent for each switch.
 \item Fast diode discharge of D6 / D12 (shunt opens, dummy closes): 40 to 140 ns (LTspice nominal 98 and 82 ns).
 \item TLV3502 input offset $\pm$6.5 mV max and 6 mV hysteresis (datasheet; $\pm$3 mV added to the offset budget, total $\pm$9.5 mV); DAC80504 total unadjusted error $\pm$0.1 \% FSR max ($\pm$2.5 mV, datasheet).
-\item Regulators (datasheets): TSR 0.5-2465 output $\pm$3 \%; U7 feedback voltage 1.228 to 1.252 V; MIC5239-3.3 output $\pm$1 \% at 25~\textdegree C and $\pm$2 \% over -40 to 125~\textdegree C ($\pm$2 \%, used here); Nucleo ADC reference corrected by VREFINT ($\pm$0.5 \%).
+\item Regulators (datasheets): U80 output taken as $\pm$3 \% (TSR 1-2465: $\pm$2 \%); U7 feedback voltage 1.228 to 1.252 V; MIC5239-3.3 output $\pm$1 \% at 25~\textdegree C and $\pm$2 \% over -40 to 125~\textdegree C ($\pm$2 \%, used here); Nucleo ADC reference corrected by VREFINT ($\pm$0.5 \%).
 \end{itemize}
 \section{Cut-off sequence with tolerances}
 Delays are measured from the Blanking edge. The three rules are: (1) the series switch opens before the shunt closes; (2) on resume the shunt opens before the series switch closes; (3) the dummy load opens last on resume.
@@ -121,7 +121,7 @@ U85 +3.3 V & 0.22 & 0.27 \\ \hline
 \end{tabular}
 
 
-The TRX\_CUT\_OK filter keeps a ratio of at least 45 against the longest cut-off step (3.7~$\mu$s), so no false fault is raised during a normal cut-off. With the minimum TTL high level (2.4~V) the TR input LED still carries 2--3~mA, enough to drive the optocoupler. The 6.5~V eFuse limit (0.41 to 0.50~A) stays at or below the 0.5~A rating of the module U80.
+The TRX\_CUT\_OK filter keeps a ratio of at least 45 against the longest cut-off step (3.7~$\mu$s), so no false fault is raised during a normal cut-off. With the minimum TTL high level (2.4~V) the TR input LED still carries 2--3~mA, enough to drive the optocoupler. The 6.5~V eFuse limit (0.41 to 0.50~A) stays below the 1~A rating of the module U80.
 
 \section{Watchdog}
 The firmware kicks every 4~ms (clock error 1\,\%). The TPS3430 window is 2.22 to 9.35~ms: margin to the early limit 1.74~ms, to the late limit 5.31~ms. A missed kick is detected within 12.65~ms.
@@ -152,7 +152,7 @@ ARM pressed during a fault & 0 & 0 & 0 \\ \hline
 1 & Series-open to shunt-close margin: \GAPmc{}~ns (random draws), \GAPcorner{}~ns (extreme corner) & Order of the cut-off holds under the stated assumptions & Bench: $V_{GS}$ order and RF extinction\\ \hline
 2 & 5~V window margins: 53~mV (overvoltage U64), 61~mV (eFuse U84 lockout) & No nuisance trip expected & Measure U7\\ \hline
 3 & Fast trip error about $\pm$3\,\% (high power) to $\pm$9\,\% (low power) & Profile margins must cover it & Calibration\\ \hline
-4 & 6.5~V eFuse limit 0.41--0.50~A, module rated 0.5~A & The simulated load in emission stays below this limit (chapter 4) & Measure the load; R217 raises the limit if needed\\ \hline
+4 & 6.5~V eFuse limit 0.41--0.50~A, module rated 1~A & The simulated load in emission stays below this limit (chapter 4) & Measure the load; R217 raises the limit if needed\\ \hline
 5 & Decision chain: no single missing condition lets Blanking go high (4096 cases) & Model of the logic consistent with the stated equations & Fault injection on the bench\\ \hline
 6 & Rail monitor, watchdog, filters, LED and relay currents: positive margins & No issue found & None\\ \hline
 \end{tabular}
@@ -172,7 +172,7 @@ SN74LVC1G17 (U93, U94, U98) & VT+ 1.48--1.92 V and VT$-$ 0.89--1.20 V at 3 V; VT
 SN74LVC1G14 (U92, U101, U103) & VT+ 1.50--1.87 V and VT$-$ 0.84--1.16 V at 3 V; VT+ 2.16--2.74 V at 4.5 V \\ \hline
 TLV3502 (U13, U14, U33) & Offset $\pm$1 mV typ., $\pm$6.5 mV max; hysteresis 6 mV; propagation 4.5 ns typ., 6.4 ns max \\ \hline
 DAC80504 (U17) & TUE $\pm$0.05\,\% typ., $\pm$0.1\,\% max FSR; offset $\pm$1.5 mV max; internal reference 2.495--2.505 V \\ \hline
-TRACO TSR 0.5-2465 (U80) & Input 8--32 V; output 6.5 V $\pm$3\,\%; continuous short-circuit protection with automatic recovery; ripple 30 mVpp; no minimum load; maximum output capacitance 220 $\mu$F; avoid routing traces under the converter \\ \hline
+TRACO TSR 1-2465 (U80) & Input 9--36 V; output 6.5 V $\pm$2\,\% at full load; continuous short-circuit protection with automatic recovery; no minimum load; maximum output capacitance 470 $\mu$F; no-load input current 1 mA typ. \\ \hline
 MIC5239-3.3YS (U1) & Output accuracy $\pm$1\,\% at 25 \textdegree C and $\pm$2\,\% over temperature; input 2.3--30 V; dropout 350 mV typ. at 500 mA; stable with at least 3.3 $\mu$F at the output; SOT-223 pinout 1 IN, 2 GND, 3 OUT \\ \hline
 LTC6993-2 (U46) & Rising-edge, retriggerable; $t_{OUT}=N_{DIV}\,R_{SET}/50\,\mathrm{k\Omega}\times1\,\mu$s; $N_{DIV}=1$ with DIV on GND: 9.98 $\mu$s $\pm$6\,\%; TSOT-23 pinout matches the schematic \\ \hline
 ADL5511 (U8, U9) & Supply 4.75--5.25 V; ENBL $\geq$ 3.6 V; range $-29$ to +17 dBm; FLT1/2/3/4 equations confirm the capacitors chosen for a 517 kHz carrier (corners 16, 85, 78 and 18 kHz) \\ \hline

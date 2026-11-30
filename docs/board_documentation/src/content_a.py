@@ -22,11 +22,11 @@ c('P1', r"Brings the 12 V onto the board and protects it: resettable fuse, surge
          r"Hot-plugging a ceramic input capacitor through a cable inductance can ring up to roughly $2\times12$ V: check the peak with a laboratory supply at first connection.",
          r"J4 is the hard 12 V entry (no power switch); the pushbutton only controls the jack path."))
 
-c('P2', r"Step-down module (TRACO TSR 0.5-2465) from 12 V to 6.5 V. It reduces the dissipation of the 5 V and 3.3 V linear regulators.",
-  [r"U80: input \net{+12V}, output \net{+6V5\_RAW}, rated 0.5 A.",
+c('P2', r"Step-down module (TRACO TSR 1-2465) from 12 V to 6.5 V. It reduces the dissipation of the 5 V and 3.3 V linear regulators.",
+  [r"U80: input \net{+12V}, output \net{+6V5\_RAW}, rated 1 A.",
    r"C161 (\uF{10}, $\geq$25 V) on the input, C162 (\uF{10}, $\geq$16 V) on the output."],
-  timing=(r"Start-up and output ripple: see the TSR 0.5 datasheet (switching ripple at several hundred kHz).",),
-  notes=(r"The 0.5 A module feeds both the 5 V regulator (U7) and the 3.3 V regulator (U1). Total board current at start-up and in operation must be measured with a current-limited supply.",
+  timing=(r"Start-up and output ripple: see the TSR 1 datasheet (switching ripple at several hundred kHz).",),
+  notes=(r"The 1 A module feeds both the 5 V regulator (U7) and the 3.3 V regulator (U1). Total board current at start-up and in operation must be measured with a current-limited supply.",
          r"The three isolated DC-DC converters (U87, U90, U100) are fed from +5 V: their inrush adds to the capacitor inrush."))
 
 c('P3', r"Protects \net{+6V5}: U83 (TPS259630) limits current and cuts the output on overvoltage (OVLO). Its fault output \net{FLT} is wired to \net{STOP\_N}.",
@@ -37,7 +37,7 @@ c('P3', r"Protects \net{+6V5}: U83 (TPS259630) limits current and cuts the outpu
   adj=(r"R167: current limit. R165/R166: overvoltage threshold. C167: output ramp time.",),
   timing=(r"Output ramp time is set by C167 (dV/dT table of the datasheet). The inrush of the downstream capacitors, including C168, is limited by this slope.",),
   notes=(r"FLT pulls \net{STOP\_N} low on a fault; \net{STOP\_N} does not drive the eFuse enables. A pure undervoltage or current limitation does not assert FLT.",
-         r"With the tolerances the limit is 0.41 to 0.50 A, at or below the 0.5 A rating of U80. If the board trips at start-up or in normal operation, fit R217 (\kO{6.19}, 0603) in parallel with R167: the equivalent \kO{1.54} restores a limit of 0.54 to 0.66 A.",
+         r"With the tolerances the limit is 0.41 to 0.50 A, below the 1 A rating of U80. If the board trips at start-up or in normal operation, fit R217 (\kO{6.19}, 0603) in parallel with R167: the equivalent \kO{1.54} restores a limit of 0.54 to 0.66 A.",
          r"First bench check: start-up waveform of +6.5 V (no overshoot, no restart cycling)."))
 
 c('P4', r"5 V linear regulator (TPS7A2601) fed from the 6.5 V rail.",

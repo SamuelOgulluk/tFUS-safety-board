@@ -57,7 +57,7 @@ The tolerance study is analytical (Python), not a transient LTspice run, and it 
 
 \\begin{itemize}''')
 for s in R['assumptions']:
-    a('\\item ' + esc(s.replace(' (read in the PDF)', '').replace('Yageo RC0603FR /', 'Yageo RC0603FR, AC0603FR /')).replace('+-', '$\\pm$').replace(' uF', '~$\\mu$F').replace('1 uF', '1~$\\mu$F').replace('25 C', '25~\\textdegree C'))
+    a('\\item ' + esc(s.replace(' (read in the PDF)', '').replace('TSR 0.5-2465 output +-3 %', 'U80 output taken as +-3 % (TSR 1-2465: +-2 %)').replace('Yageo RC0603FR /', 'Yageo RC0603FR, AC0603FR /')).replace('+-', '$\\pm$').replace(' uF', '~$\\mu$F').replace('1 uF', '1~$\\mu$F').replace('25 C', '25~\\textdegree C'))
 a(BS + 'end{itemize}')
 
 # ---- cut-off
@@ -127,7 +127,7 @@ a(table('lrr', ['Current', 'Minimum', 'Maximum'], rows))
 a('The AQZ197 input current meets the 10 to 30~mA recommended operating range of the datasheet over the whole rail range. Current limit of the eFuses with $\\pm$1\\,\\% resistor and $\\pm$9\\,\\% device tolerance (formula 903/R + 0.0112, confirmed by the TPS2596 datasheet table):\n')
 rows = [[k, '%.2f' % v['min'], '%.2f' % v['max']] for k, v in R['efuse_limits_A'].items()]
 a(table('lrr', ['eFuse', 'Minimum (A)', 'Maximum (A)'], rows))
-a('The TRX\\_CUT\\_OK filter keeps a ratio of at least 45 against the longest cut-off step (3.7~$\\mu$s), so no false fault is raised during a normal cut-off. With the minimum TTL high level (2.4~V) the TR input LED still carries 2--3~mA, enough to drive the optocoupler. The 6.5~V eFuse limit (0.41 to 0.50~A) stays at or below the 0.5~A rating of the module U80.\n')
+a('The TRX\\_CUT\\_OK filter keeps a ratio of at least 45 against the longest cut-off step (3.7~$\\mu$s), so no false fault is raised during a normal cut-off. With the minimum TTL high level (2.4~V) the TR input LED still carries 2--3~mA, enough to drive the optocoupler. The 6.5~V eFuse limit (0.41 to 0.50~A) stays below the 1~A rating of the module U80.\n')
 
 # ---- watchdog
 w = R['watchdog']
@@ -147,7 +147,7 @@ a('''\\begin{tabular}{|c|L{5.2cm}|L{5cm}|L{3.2cm}|}
 1 & Series-open to shunt-close margin: \\GAPmc{}~ns (random draws), \\GAPcorner{}~ns (extreme corner) & Order of the cut-off holds under the stated assumptions & Bench: $V_{GS}$ order and RF extinction\\\\ \\hline
 2 & 5~V window margins: 53~mV (overvoltage U64), 61~mV (eFuse U84 lockout) & No nuisance trip expected & Measure U7\\\\ \\hline
 3 & Fast trip error about $\\pm$3\\,\\% (high power) to $\\pm$9\\,\\% (low power) & Profile margins must cover it & Calibration\\\\ \\hline
-4 & 6.5~V eFuse limit 0.41--0.50~A, module rated 0.5~A & The simulated load in emission stays below this limit (chapter 4) & Measure the load; R217 raises the limit if needed\\\\ \\hline
+4 & 6.5~V eFuse limit 0.41--0.50~A, module rated 1~A & The simulated load in emission stays below this limit (chapter 4) & Measure the load; R217 raises the limit if needed\\\\ \\hline
 5 & Decision chain: no single missing condition lets Blanking go high (4096 cases) & Model of the logic consistent with the stated equations & Fault injection on the bench\\\\ \\hline
 6 & Rail monitor, watchdog, filters, LED and relay currents: positive margins & No issue found & None\\\\ \\hline
 \\end{tabular}
@@ -165,7 +165,7 @@ rows_ds = [['TPS3808G01 (U18, U44, U45)', 'Threshold 0.405 V, accuracy $\\pm$2\\
            ['SN74LVC1G14 (U92, U101, U103)', 'VT+ 1.50--1.87 V and VT$-$ 0.84--1.16 V at 3 V; VT+ 2.16--2.74 V at 4.5 V'],
            ['TLV3502 (U13, U14, U33)', 'Offset $\\pm$1 mV typ., $\\pm$6.5 mV max; hysteresis 6 mV; propagation 4.5 ns typ., 6.4 ns max'],
            ['DAC80504 (U17)', 'TUE $\\pm$0.05\\,\\% typ., $\\pm$0.1\\,\\% max FSR; offset $\\pm$1.5 mV max; internal reference 2.495--2.505 V'],
-           ['TRACO TSR 0.5-2465 (U80)', 'Input 8--32 V; output 6.5 V $\\pm$3\\,\\%; continuous short-circuit protection with automatic recovery; ripple 30 mVpp; no minimum load; maximum output capacitance 220 $\\mu$F; avoid routing traces under the converter'],
+           ['TRACO TSR 1-2465 (U80)', 'Input 9--36 V; output 6.5 V $\\pm$2\\,\\% at full load; continuous short-circuit protection with automatic recovery; no minimum load; maximum output capacitance 470 $\\mu$F; no-load input current 1 mA typ.'],
            ['MIC5239-3.3YS (U1)', 'Output accuracy $\\pm$1\\,\\% at 25 \\textdegree C and $\\pm$2\\,\\% over temperature; input 2.3--30 V; dropout 350 mV typ. at 500 mA; stable with at least 3.3 $\\mu$F at the output; SOT-223 pinout 1 IN, 2 GND, 3 OUT'],
            ['LTC6993-2 (U46)', 'Rising-edge, retriggerable; $t_{OUT}=N_{DIV}\\,R_{SET}/50\\,\\mathrm{k\\Omega}\\times1\\,\\mu$s; $N_{DIV}=1$ with DIV on GND: 9.98 $\\mu$s $\\pm$6\\,\\%; TSOT-23 pinout matches the schematic'],
            ['ADL5511 (U8, U9)', 'Supply 4.75--5.25 V; ENBL $\\geq$ 3.6 V; range $-29$ to +17 dBm; FLT1/2/3/4 equations confirm the capacitors chosen for a 517 kHz carrier (corners 16, 85, 78 and 18 kHz)'],
