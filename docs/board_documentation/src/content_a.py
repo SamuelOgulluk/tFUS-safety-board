@@ -61,7 +61,7 @@ c('P5', r"Protects \net{+5V}: U84 cuts on overvoltage and limits current. \net{F
          r"A current limit alone does not assert FLT."))
 
 c('P6', r"3.3 V linear regulator (MIC5239-3.3) fed from the 6.5 V rail, followed by its own eFuse U85.",
-  [r"U1: \net{+6V5} to \net{+3V3\_RAW}; output capacitor C6 (\uF{4.7}, at least \uF{3.3} required).",
+  [r"U1: \net{+6V5} to \net{+3V3\_RAW}; output capacitor C6 (\uF{10} X7R 1206, at least \uF{3.3} required).",
    r"U85: OVLO by R171 (\kO{20.5}) / R172 (\kO{10}); current limit by R173 (\kO{3.83}); ramp by C171 (\nF{33}); C172 (\uF{47}, 16 V) on the output. \net{FLT} to \net{STOP\_N}."],
   eq=(r"V_{OVLO} = 1.2\times\frac{20.5+10}{10} = 3.66\ \mathrm{V}",
       r"I_{LIM} \approx \frac{903}{3830}+0.0112 = 0.25\ \mathrm{A}",

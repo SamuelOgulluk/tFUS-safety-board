@@ -69,7 +69,7 @@ Useful test points: TP7 \net{ARMED}, TP9 \net{CLEAR\_N}, TP15 \net{OV\_TRIP}, TP
 \section{Calibrations}\label{sec:calibrations}
 The calibrations below are done once on the finished board, and again after any repair of the detection or measurement chain. Those that need RF use the 50~$\Omega$ dummy load and a calibrated power meter, never the transducer. The \emph{Calibration} tab of the console guides each of them, takes the readings of the board from the telemetry, computes the fits and checks the acceptance rule. Each saved step is written, with its date, its values and its verdict, to a calibration file that the console loads at every start.
 
-\begin{tabular}{|L{3.0cm}|L{5.6cm}|L{4.2cm}|}
+\begin{tabular}{|L{2.9cm}|L{6.7cm}|L{5.0cm}|}
 \toprule \textbf{Calibration} & \textbf{Procedure} & \textbf{Acceptance}\\\midrule
 J1 / J2 orientation & Inject a known CW signal on J1 only; compare the rise of the RMS outputs (J10, J11) and of the thresholds \net{V\_OV\_HI}, \net{V\_OV\_LO} (TP1, TP2). & J1 detector rises by more than 30~mV, J2 by less than a quarter of that.\\ \hline
 Comparator noise & Scope on the comparator inputs (R10 pad~2 for J1, TP29 for J2), RF off; record the RMS value and the peaks. & Peaks below 50~mV.\\ \hline

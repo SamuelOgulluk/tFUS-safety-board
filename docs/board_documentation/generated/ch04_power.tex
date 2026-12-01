@@ -88,7 +88,7 @@ I_{LIM} \approx \frac{903}{1820}+0.0112 = 0.51\ \mathrm{A}
 \includegraphics[page=1,trim=791.4 216.6 92.1 479.9,clip,width=0.903\linewidth,height=.25\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
 \caption{Block P6: schematic extract.}
 \end{figure}
-\noindent The 3.3~V rail is made from the 6.5~V rail by the linear regulator U1 (input capacitor C5, output capacitor C6 of 4.7~$\mu$F) and then protected by the electronic fuse U85: cut-off above 3.66~V (R171/R172), current limit about 0.25~A (R173), slow ramp (C171), output capacitor C172. Its fault output pulls \net{STOP\_N} low; losing the 3.3~V puts the whole board in the safe state.
+\noindent The 3.3~V rail is made from the 6.5~V rail by the linear regulator U1 (input capacitor C5, output capacitor C6 of 10~$\mu$F) and then protected by the electronic fuse U85: cut-off above 3.66~V (R171/R172), current limit about 0.25~A (R173), slow ramp (C171), output capacitor C172. Its fault output pulls \net{STOP\_N} low; losing the 3.3~V puts the whole board in the safe state.
 \begin{gather*}
 V_{OVLO} = 1.2\times\frac{20.5+10}{10} = 3.66\ \mathrm{V} \\
 I_{LIM} \approx \frac{903}{3830}+0.0112 = 0.25\ \mathrm{A} \\

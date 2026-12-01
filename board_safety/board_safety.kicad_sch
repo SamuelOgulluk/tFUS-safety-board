@@ -16704,7 +16704,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "4.7uF"
+		(property "Value" "10uF"
 			(at 188.6559 33.0199 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16715,7 +16715,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+		(property "Footprint" "Capacitor_SMD:C_1206_3216Metric"
 			(at 186.3852 35.56 0)
 			(hide yes)
 			(show_name no)
