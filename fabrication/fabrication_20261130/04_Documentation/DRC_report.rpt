@@ -1,12 +1,8 @@
 ** Drc report for board_safety.kicad_pcb **
-** Created on 2026-12-01T11:59:37 **
+** Created on 2026-12-01T15:14:42 **
 ** Report includes: Errors, Warnings, Exclusions **
 
-** Found 5 DRC violations **
-[clearance]: Violation d'isolation (netclasse 'Default' isolation 0,2000 mm; réel 0,1081 mm)
-    Rule: netclasse 'Default'; error
-    @(120.1950 mm, 98.2950 mm): Track [+3V3_RAW] on F.Cu, length 3.5143 mm
-    @(121.7450 mm, 98.5800 mm): Pad 2 [GND] of C6 on F.Cu
+** Found 4 DRC violations **
 [track_dangling]: Track has unconnected end
     Local override; warning
     @(220.9218 mm, 131.0500 mm): Track [DUM_SRC] on In2.Cu, length 0.4218 mm

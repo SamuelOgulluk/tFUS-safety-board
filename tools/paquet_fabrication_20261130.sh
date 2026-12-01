@@ -17,7 +17,8 @@ mkdir -p $G $O/02_BOM $O/03_Assembly $D
 "$K" pcb export pos --format csv --units mm --side front --smd-only --exclude-dnp -o $O/03_Assembly/pos_raw.csv $PCB > /dev/null
 cp docs/achats/BOM_SMD_2026-11-24.csv $O/02_BOM/BOM_SMD.csv
 cp docs/achats/BOM_THT_2026-11-24.csv $O/02_BOM/BOM_THT.csv
-cp fabrication/fabrication_20261125/02_BOM/DNP_optional_parts.csv $O/02_BOM/DNP_optional_parts.csv
+# La liste des pieces non montees est maintenue a la main dans le paquet : on ne l'ecrase pas (copie de l'ancien paquet seulement si elle manque).
+[ -f $O/02_BOM/DNP_optional_parts.csv ] || cp fabrication/fabrication_20261125/02_BOM/DNP_optional_parts.csv $O/02_BOM/DNP_optional_parts.csv
 for l in "F.Cu:Layer1_top_copper" "In1.Cu:Layer2_inner_signals" "In2.Cu:Layer3_supply_planes" "B.Cu:Layer4_GND_plane"; do
   "$K" pcb export pdf --check-zones --layers ${l%%:*},F.Silkscreen,Edge.Cuts --mode-single -o $D/${l##*:}.pdf $PCB > /dev/null
 done
