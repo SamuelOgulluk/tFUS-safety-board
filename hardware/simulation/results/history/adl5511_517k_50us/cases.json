@@ -1,0 +1,98 @@
+[
+  {
+    "name": "pulse_10us",
+    "width_us": 10,
+    "phase": 0,
+    "cscale": 1,
+    "maxstep_ns": 10,
+    "period_us": 1000000.0
+  },
+  {
+    "name": "pulse_50us",
+    "width_us": 50,
+    "phase": 0,
+    "cscale": 1,
+    "maxstep_ns": 10,
+    "period_us": 1000000.0
+  },
+  {
+    "name": "pulse_100us",
+    "width_us": 100,
+    "phase": 0,
+    "cscale": 1,
+    "maxstep_ns": 10,
+    "period_us": 1000000.0
+  },
+  {
+    "name": "pulse_200us",
+    "width_us": 200,
+    "phase": 0,
+    "cscale": 1,
+    "maxstep_ns": 10,
+    "period_us": 1000000.0
+  },
+  {
+    "name": "pulse_1000us",
+    "width_us": 1000,
+    "phase": 0,
+    "cscale": 1,
+    "maxstep_ns": 10,
+    "period_us": 1000000.0
+  },
+  {
+    "name": "pulse_50us_phase90",
+    "width_us": 50,
+    "phase": 90,
+    "cscale": 1,
+    "maxstep_ns": 10,
+    "period_us": 1000000.0
+  },
+  {
+    "name": "pulse_50us_phase180",
+    "width_us": 50,
+    "phase": 180,
+    "cscale": 1,
+    "maxstep_ns": 10,
+    "period_us": 1000000.0
+  },
+  {
+    "name": "pulse_50us_phase270",
+    "width_us": 50,
+    "phase": 270,
+    "cscale": 1,
+    "maxstep_ns": 10,
+    "period_us": 1000000.0
+  },
+  {
+    "name": "pulse_50us_caps_0p95",
+    "width_us": 50,
+    "phase": 0,
+    "cscale": 0.95,
+    "maxstep_ns": 10,
+    "period_us": 1000000.0
+  },
+  {
+    "name": "pulse_50us_caps_1p05",
+    "width_us": 50,
+    "phase": 0,
+    "cscale": 1.05,
+    "maxstep_ns": 10,
+    "period_us": 1000000.0
+  },
+  {
+    "name": "pulse_50us_fine_step",
+    "width_us": 50,
+    "phase": 0,
+    "cscale": 1,
+    "maxstep_ns": 5,
+    "period_us": 1000000.0
+  },
+  {
+    "name": "train_50us_100us",
+    "width_us": 50,
+    "phase": 0,
+    "cscale": 1,
+    "maxstep_ns": 10,
+    "period_us": 100
+  }
+]

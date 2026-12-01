@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""Writes chapters/16_simulations.tex and generated/numbers.tex from hardware/simulation/simulations_20261124/results.json. Run from the project root."""
+"""Writes chapters/16_simulations.tex and generated/numbers.tex from hardware/simulation/results/tolerances_20261124/results.json. Run from the project root."""
 import json
-R = json.load(open('hardware/simulation/simulations_20261124/results.json'))
+R = json.load(open('hardware/simulation/results/tolerances_20261124/results.json'))
 BS = chr(92)
 E = BS + BS
 H = BS + 'hline'

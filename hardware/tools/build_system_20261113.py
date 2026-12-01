@@ -1,7 +1,7 @@
 """Full 414-reference system checks with explicitly functional analogue macros."""
 from pathlib import Path
 import json,re
-ROOT=Path(__file__).resolve().parents[2];P=ROOT/'hardware/simulation/ltspice/carte_fonctionnelle'
+ROOT=Path(__file__).resolve().parents[2];P=ROOT/'hardware/simulation/ltspice/functional_board'
 def pwl(points):return 'PWL('+ ' '.join(f'{t:.12g} {v:.9g}' for t,v in points)+')'
 def edges(events,init=0):
     pts=[(0,init)]

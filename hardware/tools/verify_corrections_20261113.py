@@ -26,7 +26,7 @@ for bad in (rows[:-4],[dict(r,frequency_hz=500000) for r in rows],[dict(r,fast_u
     try:fitcal.fit(bad,base,.015)
     except ValueError:checks.append('reject incomplete/frequency-mismatched/unresolvable measurements')
     else:raise AssertionError('bad measurements accepted')
-P=ROOT/'hardware/simulation/ltspice/carte_fonctionnelle'
+P=ROOT/'hardware/simulation/ltspice/functional_board'
 # The final feedback campaign supersedes the earlier nine-case results. Its first
 # nine scenarios preserve the same stimuli and include the current hardware/model fixes.
 RUN=ROOT/'hardware/simulation/ltspice/feedback_fix_20261113'
@@ -45,7 +45,7 @@ for k,(a,b) in enumerate(list(zip(bounds,bounds[1:]))[:9]):
     if k not in (1,):check(max(gate[after])<.8,f'case {k}: no automatic rearm after fault with button held')
     report.append({'case':k,'name':json.loads((P/'system_cases.json').read_text())[k],'gate_before_fault_max_v':float(max(gate[during])),'gate_after_fault_max_v':float(max(gate[after]))})
 check('XU97 P1 P2 P5 P4 P5 P3 SIM_AND3' in (P/'parts.lib').read_text(),'two-input AND unused model input tied high')
-sources=json.loads((ROOT/'hardware/simulation/ltspice/carte_actuelle/manifest.json').read_text())['schematics']
+sources=json.loads((ROOT/'hardware/simulation/ltspice/current_board/manifest.json').read_text())['schematics']
 check(all(hashlib.sha256((ROOT/'hardware/board_safety'/name).read_bytes()).hexdigest()==sha for name,sha in sources.items()),'simulation source manifest matches current hardware')
 O=ROOT/'output/corrections_20261113';O.mkdir(exist_ok=True)
 (O/'verification.json').write_text(json.dumps({'checks_passed':len(checks),'checks':checks,'system_cases':report,'functional_macros_not_vendor_qualification':True},indent=2))

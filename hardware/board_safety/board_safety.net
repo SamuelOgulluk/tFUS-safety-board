@@ -61,7 +61,7 @@
 				(company "tFUS safety board")
 				(rev "A")
 				(date "2026-11-10")
-				(source "mesures_rms.kicad_sch")
+				(source "rms_measurement.kicad_sch")
 				(comment
 					(number "1")
 					(value "")
@@ -109,7 +109,7 @@
 				(company "tFUS safety board")
 				(rev "A")
 				(date "2026-11-10")
-				(source "detection_rapide.kicad_sch")
+				(source "fast_detection.kicad_sch")
 				(comment
 					(number "1")
 					(value "")
@@ -157,7 +157,7 @@
 				(company "tFUS safety board")
 				(rev "A")
 				(date "2026-11-10")
-				(source "interverrouillage.kicad_sch")
+				(source "interlock.kicad_sch")
 				(comment
 					(number "1")
 					(value "")
@@ -349,7 +349,7 @@
 				(company "tFUS safety board")
 				(rev "A")
 				(date "2026-11-10")
-				(source "coupure_transducteur.kicad_sch")
+				(source "transducer_cutoff.kicad_sch")
 				(comment
 					(number "1")
 					(value "")
@@ -3473,7 +3473,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "mesures_rms.kicad_sch")
+				(value "rms_measurement.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -3547,7 +3547,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "mesures_rms.kicad_sch")
+				(value "rms_measurement.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -3615,7 +3615,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "mesures_rms.kicad_sch")
+				(value "rms_measurement.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -3683,7 +3683,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "mesures_rms.kicad_sch")
+				(value "rms_measurement.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -3751,7 +3751,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "mesures_rms.kicad_sch")
+				(value "rms_measurement.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -3819,7 +3819,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "mesures_rms.kicad_sch")
+				(value "rms_measurement.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -3893,7 +3893,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "mesures_rms.kicad_sch")
+				(value "rms_measurement.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -3967,7 +3967,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "mesures_rms.kicad_sch")
+				(value "rms_measurement.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -4041,7 +4041,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "mesures_rms.kicad_sch")
+				(value "rms_measurement.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -4115,7 +4115,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "mesures_rms.kicad_sch")
+				(value "rms_measurement.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -4189,7 +4189,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "mesures_rms.kicad_sch")
+				(value "rms_measurement.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -4263,7 +4263,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "mesures_rms.kicad_sch")
+				(value "rms_measurement.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -4331,7 +4331,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "mesures_rms.kicad_sch")
+				(value "rms_measurement.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -4399,7 +4399,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "mesures_rms.kicad_sch")
+				(value "rms_measurement.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -4467,7 +4467,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "mesures_rms.kicad_sch")
+				(value "rms_measurement.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -4535,7 +4535,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "mesures_rms.kicad_sch")
+				(value "rms_measurement.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -4589,7 +4589,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "mesures_rms.kicad_sch")
+				(value "rms_measurement.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -4657,7 +4657,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "mesures_rms.kicad_sch")
+				(value "rms_measurement.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -4725,7 +4725,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "mesures_rms.kicad_sch")
+				(value "rms_measurement.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -4793,7 +4793,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "mesures_rms.kicad_sch")
+				(value "rms_measurement.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -4861,7 +4861,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "mesures_rms.kicad_sch")
+				(value "rms_measurement.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -4935,7 +4935,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "mesures_rms.kicad_sch")
+				(value "rms_measurement.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -5009,7 +5009,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "mesures_rms.kicad_sch")
+				(value "rms_measurement.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -5083,7 +5083,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "mesures_rms.kicad_sch")
+				(value "rms_measurement.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -5157,7 +5157,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "mesures_rms.kicad_sch")
+				(value "rms_measurement.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -5231,7 +5231,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "mesures_rms.kicad_sch")
+				(value "rms_measurement.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -5305,7 +5305,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "mesures_rms.kicad_sch")
+				(value "rms_measurement.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -5379,7 +5379,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "mesures_rms.kicad_sch")
+				(value "rms_measurement.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -5450,7 +5450,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "mesures_rms.kicad_sch")
+				(value "rms_measurement.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -5533,7 +5533,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "mesures_rms.kicad_sch")
+				(value "rms_measurement.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -5660,7 +5660,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "mesures_rms.kicad_sch")
+				(value "rms_measurement.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -5755,7 +5755,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "mesures_rms.kicad_sch")
+				(value "rms_measurement.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -5832,7 +5832,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -5900,7 +5900,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -5968,7 +5968,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -6036,7 +6036,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -6104,7 +6104,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -6172,7 +6172,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -6240,7 +6240,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -6308,7 +6308,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -6376,7 +6376,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -6444,7 +6444,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -6512,7 +6512,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -6592,7 +6592,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -6672,7 +6672,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -6752,7 +6752,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -6832,7 +6832,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -6912,7 +6912,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -6992,7 +6992,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -7072,7 +7072,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -7152,7 +7152,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -7218,7 +7218,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -7284,7 +7284,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -7350,7 +7350,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -7416,7 +7416,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -7482,7 +7482,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -7548,7 +7548,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -7614,7 +7614,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -7680,7 +7680,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -7746,7 +7746,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -7812,7 +7812,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -7872,7 +7872,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -7926,7 +7926,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -7980,7 +7980,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -8034,7 +8034,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -8088,7 +8088,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -8148,7 +8148,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -8208,7 +8208,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -8262,7 +8262,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "dnp")
@@ -8319,7 +8319,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "dnp")
@@ -8382,7 +8382,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -8474,7 +8474,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -8554,7 +8554,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -8634,7 +8634,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -8714,7 +8714,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -8794,7 +8794,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -8880,7 +8880,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -8966,7 +8966,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -9052,7 +9052,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -9138,7 +9138,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -9224,7 +9224,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -9310,7 +9310,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -9396,7 +9396,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -9482,7 +9482,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -9554,7 +9554,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -9626,7 +9626,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -9698,7 +9698,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -9764,7 +9764,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -9830,7 +9830,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -9896,7 +9896,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -9962,7 +9962,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -10028,7 +10028,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -10094,7 +10094,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -10160,7 +10160,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -10226,7 +10226,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -10292,7 +10292,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -10358,7 +10358,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -10424,7 +10424,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -10490,7 +10490,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -10556,7 +10556,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -10622,7 +10622,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -10688,7 +10688,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -10748,7 +10748,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -10808,7 +10808,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -10868,7 +10868,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -10928,7 +10928,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -10988,7 +10988,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -11048,7 +11048,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -11108,7 +11108,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -11168,7 +11168,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -11252,7 +11252,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -11329,7 +11329,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -11400,7 +11400,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -11471,7 +11471,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -11542,7 +11542,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -11613,7 +11613,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -11684,7 +11684,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -11755,7 +11755,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -11826,7 +11826,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -11897,7 +11897,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -11954,7 +11954,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -12011,7 +12011,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -12068,7 +12068,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -12125,7 +12125,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -12190,7 +12190,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -12276,7 +12276,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(sheetpath
 				(names "/FAST RF DETECTION/")
@@ -12354,7 +12354,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(sheetpath
 				(names "/FAST RF DETECTION/")
@@ -12438,7 +12438,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -12543,7 +12543,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -12621,7 +12621,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(sheetpath
 				(names "/FAST RF DETECTION/")
@@ -12685,7 +12685,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -12754,7 +12754,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -12879,7 +12879,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(sheetpath
 				(names "/FAST RF DETECTION/")
@@ -12961,7 +12961,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -13063,7 +13063,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -13147,7 +13147,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "detection_rapide.kicad_sch")
+				(value "fast_detection.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -13251,7 +13251,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "interverrouillage.kicad_sch")
+				(value "interlock.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -13331,7 +13331,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "interverrouillage.kicad_sch")
+				(value "interlock.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -13411,7 +13411,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "interverrouillage.kicad_sch")
+				(value "interlock.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -13477,7 +13477,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "interverrouillage.kicad_sch")
+				(value "interlock.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -13537,7 +13537,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "interverrouillage.kicad_sch")
+				(value "interlock.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -13603,7 +13603,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "interverrouillage.kicad_sch")
+				(value "interlock.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -13663,7 +13663,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "interverrouillage.kicad_sch")
+				(value "interlock.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -13723,7 +13723,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "interverrouillage.kicad_sch")
+				(value "interlock.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -13789,7 +13789,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "interverrouillage.kicad_sch")
+				(value "interlock.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -13849,7 +13849,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "interverrouillage.kicad_sch")
+				(value "interlock.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -13915,7 +13915,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "interverrouillage.kicad_sch")
+				(value "interlock.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -13981,7 +13981,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "interverrouillage.kicad_sch")
+				(value "interlock.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -14047,7 +14047,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "interverrouillage.kicad_sch")
+				(value "interlock.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -14113,7 +14113,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "interverrouillage.kicad_sch")
+				(value "interlock.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -14167,7 +14167,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "interverrouillage.kicad_sch")
+				(value "interlock.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -14221,7 +14221,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "interverrouillage.kicad_sch")
+				(value "interlock.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -14275,7 +14275,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "interverrouillage.kicad_sch")
+				(value "interlock.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -14329,7 +14329,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "interverrouillage.kicad_sch")
+				(value "interlock.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -14383,7 +14383,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "interverrouillage.kicad_sch")
+				(value "interlock.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -14437,7 +14437,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "interverrouillage.kicad_sch")
+				(value "interlock.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -14497,7 +14497,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "interverrouillage.kicad_sch")
+				(value "interlock.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -14557,7 +14557,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "interverrouillage.kicad_sch")
+				(value "interlock.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -14617,7 +14617,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "interverrouillage.kicad_sch")
+				(value "interlock.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -14677,7 +14677,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "interverrouillage.kicad_sch")
+				(value "interlock.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -14731,7 +14731,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "interverrouillage.kicad_sch")
+				(value "interlock.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -14785,7 +14785,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "interverrouillage.kicad_sch")
+				(value "interlock.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -14845,7 +14845,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "interverrouillage.kicad_sch")
+				(value "interlock.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -14961,7 +14961,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "interverrouillage.kicad_sch")
+				(value "interlock.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -15053,7 +15053,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "interverrouillage.kicad_sch")
+				(value "interlock.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -15145,7 +15145,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "interverrouillage.kicad_sch")
+				(value "interlock.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -15237,7 +15237,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "interverrouillage.kicad_sch")
+				(value "interlock.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -15329,7 +15329,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "interverrouillage.kicad_sch")
+				(value "interlock.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -15421,7 +15421,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "interverrouillage.kicad_sch")
+				(value "interlock.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -15493,7 +15493,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "interverrouillage.kicad_sch")
+				(value "interlock.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -15565,7 +15565,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "interverrouillage.kicad_sch")
+				(value "interlock.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -15637,7 +15637,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "interverrouillage.kicad_sch")
+				(value "interlock.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -15709,7 +15709,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "interverrouillage.kicad_sch")
+				(value "interlock.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -15781,7 +15781,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "interverrouillage.kicad_sch")
+				(value "interlock.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -15853,7 +15853,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "interverrouillage.kicad_sch")
+				(value "interlock.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -15925,7 +15925,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "interverrouillage.kicad_sch")
+				(value "interlock.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -15997,7 +15997,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "interverrouillage.kicad_sch")
+				(value "interlock.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -16069,7 +16069,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "interverrouillage.kicad_sch")
+				(value "interlock.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -16141,7 +16141,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "interverrouillage.kicad_sch")
+				(value "interlock.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -16213,7 +16213,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "interverrouillage.kicad_sch")
+				(value "interlock.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -16285,7 +16285,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "interverrouillage.kicad_sch")
+				(value "interlock.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -16357,7 +16357,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "interverrouillage.kicad_sch")
+				(value "interlock.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -16429,7 +16429,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "interverrouillage.kicad_sch")
+				(value "interlock.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -16501,7 +16501,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "interverrouillage.kicad_sch")
+				(value "interlock.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -16579,7 +16579,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "interverrouillage.kicad_sch")
+				(value "interlock.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -16657,7 +16657,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "interverrouillage.kicad_sch")
+				(value "interlock.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -16735,7 +16735,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "interverrouillage.kicad_sch")
+				(value "interlock.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -16813,7 +16813,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "interverrouillage.kicad_sch")
+				(value "interlock.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -16879,7 +16879,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "interverrouillage.kicad_sch")
+				(value "interlock.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -16945,7 +16945,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "interverrouillage.kicad_sch")
+				(value "interlock.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -17023,7 +17023,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "interverrouillage.kicad_sch")
+				(value "interlock.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -17089,7 +17089,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "interverrouillage.kicad_sch")
+				(value "interlock.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -17149,7 +17149,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "interverrouillage.kicad_sch")
+				(value "interlock.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -17209,7 +17209,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "interverrouillage.kicad_sch")
+				(value "interlock.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -17269,7 +17269,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "interverrouillage.kicad_sch")
+				(value "interlock.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -17343,7 +17343,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "interverrouillage.kicad_sch")
+				(value "interlock.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -17393,7 +17393,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "interverrouillage.kicad_sch")
+				(value "interlock.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -17463,7 +17463,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "interverrouillage.kicad_sch")
+				(value "interlock.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -17534,7 +17534,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "interverrouillage.kicad_sch")
+				(value "interlock.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -17605,7 +17605,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "interverrouillage.kicad_sch")
+				(value "interlock.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -17676,7 +17676,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "interverrouillage.kicad_sch")
+				(value "interlock.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -17747,7 +17747,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "interverrouillage.kicad_sch")
+				(value "interlock.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -17816,7 +17816,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "interverrouillage.kicad_sch")
+				(value "interlock.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -17897,7 +17897,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "interverrouillage.kicad_sch")
+				(value "interlock.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -17966,7 +17966,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "interverrouillage.kicad_sch")
+				(value "interlock.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -18035,7 +18035,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "interverrouillage.kicad_sch")
+				(value "interlock.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -18101,7 +18101,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "interverrouillage.kicad_sch")
+				(value "interlock.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -18214,7 +18214,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "interverrouillage.kicad_sch")
+				(value "interlock.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -18338,7 +18338,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "interverrouillage.kicad_sch")
+				(value "interlock.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -18404,7 +18404,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "interverrouillage.kicad_sch")
+				(value "interlock.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -18470,7 +18470,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "interverrouillage.kicad_sch")
+				(value "interlock.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -18536,7 +18536,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "interverrouillage.kicad_sch")
+				(value "interlock.kicad_sch")
 			)
 			(sheetpath
 				(names "/SAFETY LOGIC / SHUTDOWN/")
@@ -18594,7 +18594,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "interverrouillage.kicad_sch")
+				(value "interlock.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -18680,7 +18680,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "interverrouillage.kicad_sch")
+				(value "interlock.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -18776,7 +18776,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "interverrouillage.kicad_sch")
+				(value "interlock.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -27959,7 +27959,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "coupure_transducteur.kicad_sch")
+				(value "transducer_cutoff.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -28025,7 +28025,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "coupure_transducteur.kicad_sch")
+				(value "transducer_cutoff.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -28091,7 +28091,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "coupure_transducteur.kicad_sch")
+				(value "transducer_cutoff.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -28157,7 +28157,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "coupure_transducteur.kicad_sch")
+				(value "transducer_cutoff.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -28223,7 +28223,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "coupure_transducteur.kicad_sch")
+				(value "transducer_cutoff.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -28289,7 +28289,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "coupure_transducteur.kicad_sch")
+				(value "transducer_cutoff.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -28355,7 +28355,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "coupure_transducteur.kicad_sch")
+				(value "transducer_cutoff.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -28421,7 +28421,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "coupure_transducteur.kicad_sch")
+				(value "transducer_cutoff.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -28487,7 +28487,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "coupure_transducteur.kicad_sch")
+				(value "transducer_cutoff.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -28547,7 +28547,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "coupure_transducteur.kicad_sch")
+				(value "transducer_cutoff.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -28613,7 +28613,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "coupure_transducteur.kicad_sch")
+				(value "transducer_cutoff.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -28673,7 +28673,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "coupure_transducteur.kicad_sch")
+				(value "transducer_cutoff.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -28739,7 +28739,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "coupure_transducteur.kicad_sch")
+				(value "transducer_cutoff.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -28805,7 +28805,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "coupure_transducteur.kicad_sch")
+				(value "transducer_cutoff.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -28871,7 +28871,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "coupure_transducteur.kicad_sch")
+				(value "transducer_cutoff.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -28937,7 +28937,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "coupure_transducteur.kicad_sch")
+				(value "transducer_cutoff.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -28997,7 +28997,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "coupure_transducteur.kicad_sch")
+				(value "transducer_cutoff.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -29063,7 +29063,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "coupure_transducteur.kicad_sch")
+				(value "transducer_cutoff.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -29117,7 +29117,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "coupure_transducteur.kicad_sch")
+				(value "transducer_cutoff.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -29171,7 +29171,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "coupure_transducteur.kicad_sch")
+				(value "transducer_cutoff.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -29225,7 +29225,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "coupure_transducteur.kicad_sch")
+				(value "transducer_cutoff.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -29279,7 +29279,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "coupure_transducteur.kicad_sch")
+				(value "transducer_cutoff.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -29333,7 +29333,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "coupure_transducteur.kicad_sch")
+				(value "transducer_cutoff.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -29387,7 +29387,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "coupure_transducteur.kicad_sch")
+				(value "transducer_cutoff.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -29459,7 +29459,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "coupure_transducteur.kicad_sch")
+				(value "transducer_cutoff.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -29519,7 +29519,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "coupure_transducteur.kicad_sch")
+				(value "transducer_cutoff.kicad_sch")
 			)
 			(property
 				(name "dnp")
@@ -29582,7 +29582,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "coupure_transducteur.kicad_sch")
+				(value "transducer_cutoff.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -29648,7 +29648,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "coupure_transducteur.kicad_sch")
+				(value "transducer_cutoff.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -29714,7 +29714,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "coupure_transducteur.kicad_sch")
+				(value "transducer_cutoff.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -29768,7 +29768,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "coupure_transducteur.kicad_sch")
+				(value "transducer_cutoff.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -29822,7 +29822,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "coupure_transducteur.kicad_sch")
+				(value "transducer_cutoff.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -29894,7 +29894,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "coupure_transducteur.kicad_sch")
+				(value "transducer_cutoff.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -29966,7 +29966,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "coupure_transducteur.kicad_sch")
+				(value "transducer_cutoff.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -30020,7 +30020,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "coupure_transducteur.kicad_sch")
+				(value "transducer_cutoff.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -30092,7 +30092,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "coupure_transducteur.kicad_sch")
+				(value "transducer_cutoff.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -30163,7 +30163,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "coupure_transducteur.kicad_sch")
+				(value "transducer_cutoff.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -30234,7 +30234,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "coupure_transducteur.kicad_sch")
+				(value "transducer_cutoff.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -30305,7 +30305,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "coupure_transducteur.kicad_sch")
+				(value "transducer_cutoff.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -30358,7 +30358,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "coupure_transducteur.kicad_sch")
+				(value "transducer_cutoff.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -30411,7 +30411,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "coupure_transducteur.kicad_sch")
+				(value "transducer_cutoff.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -30470,7 +30470,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "coupure_transducteur.kicad_sch")
+				(value "transducer_cutoff.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -30530,7 +30530,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "coupure_transducteur.kicad_sch")
+				(value "transducer_cutoff.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -30590,7 +30590,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "coupure_transducteur.kicad_sch")
+				(value "transducer_cutoff.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -30650,7 +30650,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "coupure_transducteur.kicad_sch")
+				(value "transducer_cutoff.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -30710,7 +30710,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "coupure_transducteur.kicad_sch")
+				(value "transducer_cutoff.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -30770,7 +30770,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "coupure_transducteur.kicad_sch")
+				(value "transducer_cutoff.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -30830,7 +30830,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "coupure_transducteur.kicad_sch")
+				(value "transducer_cutoff.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -30890,7 +30890,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "coupure_transducteur.kicad_sch")
+				(value "transducer_cutoff.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -30950,7 +30950,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "coupure_transducteur.kicad_sch")
+				(value "transducer_cutoff.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -31010,7 +31010,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "coupure_transducteur.kicad_sch")
+				(value "transducer_cutoff.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -31070,7 +31070,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "coupure_transducteur.kicad_sch")
+				(value "transducer_cutoff.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -31130,7 +31130,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "coupure_transducteur.kicad_sch")
+				(value "transducer_cutoff.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -31184,7 +31184,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "coupure_transducteur.kicad_sch")
+				(value "transducer_cutoff.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -31238,7 +31238,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "coupure_transducteur.kicad_sch")
+				(value "transducer_cutoff.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -31292,7 +31292,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "coupure_transducteur.kicad_sch")
+				(value "transducer_cutoff.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -31346,7 +31346,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "coupure_transducteur.kicad_sch")
+				(value "transducer_cutoff.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -31400,7 +31400,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "coupure_transducteur.kicad_sch")
+				(value "transducer_cutoff.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -31454,7 +31454,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "coupure_transducteur.kicad_sch")
+				(value "transducer_cutoff.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -31514,7 +31514,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "coupure_transducteur.kicad_sch")
+				(value "transducer_cutoff.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -31571,7 +31571,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "coupure_transducteur.kicad_sch")
+				(value "transducer_cutoff.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -31628,7 +31628,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "coupure_transducteur.kicad_sch")
+				(value "transducer_cutoff.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -31685,7 +31685,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "coupure_transducteur.kicad_sch")
+				(value "transducer_cutoff.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -31775,7 +31775,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "coupure_transducteur.kicad_sch")
+				(value "transducer_cutoff.kicad_sch")
 			)
 			(sheetpath
 				(names "/TRANSDUCER CUT-OFF/")
@@ -31833,7 +31833,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "coupure_transducteur.kicad_sch")
+				(value "transducer_cutoff.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -31899,7 +31899,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "coupure_transducteur.kicad_sch")
+				(value "transducer_cutoff.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -31989,7 +31989,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "coupure_transducteur.kicad_sch")
+				(value "transducer_cutoff.kicad_sch")
 			)
 			(sheetpath
 				(names "/TRANSDUCER CUT-OFF/")
@@ -32047,7 +32047,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "coupure_transducteur.kicad_sch")
+				(value "transducer_cutoff.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -32113,7 +32113,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "coupure_transducteur.kicad_sch")
+				(value "transducer_cutoff.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -32182,7 +32182,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "coupure_transducteur.kicad_sch")
+				(value "transducer_cutoff.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -32251,7 +32251,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "coupure_transducteur.kicad_sch")
+				(value "transducer_cutoff.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -32320,7 +32320,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "coupure_transducteur.kicad_sch")
+				(value "transducer_cutoff.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -32389,7 +32389,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "coupure_transducteur.kicad_sch")
+				(value "transducer_cutoff.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -32458,7 +32458,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "coupure_transducteur.kicad_sch")
+				(value "transducer_cutoff.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -32527,7 +32527,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "coupure_transducteur.kicad_sch")
+				(value "transducer_cutoff.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -32590,7 +32590,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "coupure_transducteur.kicad_sch")
+				(value "transducer_cutoff.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
@@ -32662,7 +32662,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "coupure_transducteur.kicad_sch")
+				(value "transducer_cutoff.kicad_sch")
 			)
 			(sheetpath
 				(names "/TRANSDUCER CUT-OFF/")
@@ -32714,7 +32714,7 @@
 			)
 			(property
 				(name "Sheetfile")
-				(value "coupure_transducteur.kicad_sch")
+				(value "transducer_cutoff.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")

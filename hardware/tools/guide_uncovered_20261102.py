@@ -13,7 +13,7 @@ for f in glob.glob(os.path.join(os.path.dirname(__file__), '../board_safety/*.ki
         sheetof.setdefault(m.group(1), set()).add(os.path.basename(f))
 key = lambda x: (re.sub(r'\d', '', x), int(re.sub(r'\D', '', x) or 0))
 unc = [r for r in comps if r not in cov]
-print(len(comps), 'composants,', len(unc), 'hors groupes existants')
+print(len(comps), 'components,', len(unc), 'hors groupes existants')
 by = collections.defaultdict(list)
 for r in unc:
     by[tuple(sorted(sheetof.get(r, ['?'])))].append(r)

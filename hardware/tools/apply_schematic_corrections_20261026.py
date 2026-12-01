@@ -8,8 +8,8 @@ import kicad_edit as k
 
 snap=Path('tmp/before_corrections_20261026/board_safety')
 assert snap.is_dir()
-names=['board_safety.kicad_sch','mesures_rms.kicad_sch','detection_rapide.kicad_sch',
-       'interverrouillage.kicad_sch','interface_tomco.kicad_sch','monitoring_adc.kicad_sch']
+names=['board_safety.kicad_sch','rms_measurement.kicad_sch','fast_detection.kicad_sch',
+       'interlock.kicad_sch','interface_tomco.kicad_sch','monitoring_adc.kicad_sch']
 files={n:k.parse((snap/n).read_text(encoding='utf8')) for n in names}
 main=files[names[0]];rid=str(k.get(main,'uuid')[1]);paths={names[0]:'/'+rid}
 for sh in k.kids(main,'sheet'):paths[str(k.prop(sh,'Sheetfile')[2])]='/'+rid+'/'+str(k.get(sh,'uuid')[1])
@@ -146,7 +146,7 @@ def tp(name,x,y):
  field(s,'Reference',x+2.54,y-3.81,'left');field(s,'Value',x+2.54,y-1.27,'left')
 
 select('monitoring_adc.kicad_sch');change('R40','100');change('R41','100')
-select('mesures_rms.kicad_sch')
+select('rms_measurement.kicad_sch')
 for ref in ['U8','U9']:
  s=sch.syms[ref];a=pp(s,4)
  for n in list(k.kids(r,'wire')):
@@ -173,7 +173,7 @@ c=passive('C','4.7uF >=16V',116.84,40.64,ref='C13',fp='Capacitor_SMD:C_0805_2012
 wire(pp(u,5),pp(u,7));net(u,7,'GND','down')
 divider(147.32,58.42,'30.3k','10k','+5V','REG5_FB');net(u,2,'REG5_FB','right')
 
-select('interverrouillage.kicad_sch')
+select('interlock.kicad_sch')
 # Reuse one unused Schmitt inverter; the second, AHCT inverter drives the RF enables at 5 V.
 clearbox(320,550,355,585)
 u=put('U53',337.82,565.15,unit=5);net(u,11,'PWR5_OK');net(u,10,'PWR5_OK_N','right')

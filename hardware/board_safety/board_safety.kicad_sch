@@ -18126,7 +18126,7 @@
 				(justify left)
 			)
 		)
-		(property "Sheetfile" "detection_rapide.kicad_sch"
+		(property "Sheetfile" "fast_detection.kicad_sch"
 			(at 175.26 96.52 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18171,7 +18171,7 @@
 				(justify left)
 			)
 		)
-		(property "Sheetfile" "coupure_transducteur.kicad_sch"
+		(property "Sheetfile" "transducer_cutoff.kicad_sch"
 			(at 175.26 177.8 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18261,7 +18261,7 @@
 				(justify left)
 			)
 		)
-		(property "Sheetfile" "interverrouillage.kicad_sch"
+		(property "Sheetfile" "interlock.kicad_sch"
 			(at 175.26 116.84 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18351,7 +18351,7 @@
 				(justify left)
 			)
 		)
-		(property "Sheetfile" "mesures_rms.kicad_sch"
+		(property "Sheetfile" "rms_measurement.kicad_sch"
 			(at 175.26 76.2 0)
 			(show_name no)
 			(do_not_autoplace no)

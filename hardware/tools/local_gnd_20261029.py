@@ -78,7 +78,7 @@ for filename,path in paths.items():
     direction=(1 if dx>0 else -1,0) if abs(dx)>abs(dy) else (0,1 if dy>=0 else -1);break
   r.remove(n);add_ground(p,direction)
  # Keep the RMS signal visibly clear of an unrelated local ground symbol.
- if filename=='mesures_rms.kicad_sch':
+ if filename=='rms_measurement.kicad_sch':
   for w in list(k.kids(r,'wire')):
    ends=[tuple(map(float,q[1:3])) for q in k.kids(k.get(w,'pts'),'xy')]
    if set(ends)=={(102.87,76.2),(160.02,76.2)}:

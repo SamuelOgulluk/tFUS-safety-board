@@ -1,0 +1,1102 @@
+[
+ {
+  "group": "RAIL",
+  "id": "RAIL-V12_UV_slow",
+  "title": "+12 V slow ramp down 12->8 V in 100 ms",
+  "stimulus": "applied at 0.36 s while armed with Out and gate request high",
+  "expected": "safe state (ARMED & GATE low) when the rail leaves 9.88-14.32 V; no needless trip inside",
+  "measured": {
+   "pre_event": {
+    "ARMED": 3.288,
+    "GATE": 4.954,
+    "SSR_IN": 4.978,
+    "STOP_N": 3.296,
+    "CLEAR_N": 3.296,
+    "PWR5_OK": 3.296,
+    "WD_OK": 3.296,
+    "SHUTDOWN_N": 4.502,
+    "OV_TRIP": 0.0,
+    "Blanking": 3.291
+   },
+   "rail": "V12",
+   "rail_min_V": 8.0,
+   "rail_max_V": 12.0,
+   "rail_at_ARMED_fall_V": 9.743,
+   "latency_us": {
+    "ARMED_low": 56413.678,
+    "GATE_low": 56413.699,
+    "Blanking_low": 56413.69,
+    "CLEAR_N_low": 56413.674,
+    "SSR_IN_off": 56413.678,
+    "SHUTDOWN_N_low": 57413.678,
+    "PWR5_OK_low": 56413.638
+   },
+   "GATE_max_after_GATE_low_V": 0.0,
+   "tolerated_window_V": [
+    9.88,
+    14.32
+   ],
+   "end": {
+    "ARMED": -0.0,
+    "GATE": 0.0,
+    "SSR_IN": 0.0,
+    "STOP_N": 0.003,
+    "CLEAR_N": 0.0,
+    "PWR5_OK": 0.003,
+    "WD_OK": 3.295,
+    "SHUTDOWN_N": 0.0,
+    "OV_TRIP": 0.0,
+    "Blanking": 0.0
+   }
+  },
+  "criterion": "tripped => ARMED & GATE low at end; not tripped => rail stayed inside the tolerated window",
+  "status": "PASS",
+  "deck": "simulation\\ltspice\\chain_20261103\\decks\\rail_V12_UV_slow.net",
+  "note": "tolerated window = supervisor thresholds for 12V/5V/3.3V UV/2.5V UV; +-10 % assumed where no supervisor exists"
+ },
+ {
+  "group": "RAIL",
+  "id": "RAIL-V12_UV_dip",
+  "title": "+12 V brown-out 12->6 V for 300 us",
+  "stimulus": "applied at 0.36 s while armed with Out and gate request high",
+  "expected": "safe state (ARMED & GATE low) when the rail leaves 9.88-14.32 V; no needless trip inside",
+  "measured": {
+   "pre_event": {
+    "ARMED": 3.288,
+    "GATE": 4.954,
+    "SSR_IN": 4.978,
+    "STOP_N": 3.296,
+    "CLEAR_N": 3.296,
+    "PWR5_OK": 3.296,
+    "WD_OK": 3.296,
+    "SHUTDOWN_N": 4.502,
+    "OV_TRIP": 0.0,
+    "Blanking": 3.291
+   },
+   "rail": "V12",
+   "rail_min_V": 6.0,
+   "rail_max_V": 12.0,
+   "rail_at_ARMED_fall_V": 6.0,
+   "latency_us": {
+    "ARMED_low": 18.421,
+    "GATE_low": 18.443,
+    "Blanking_low": 18.433,
+    "CLEAR_N_low": 18.417,
+    "SSR_IN_off": 18.422,
+    "SHUTDOWN_N_low": 1018.422,
+    "PWR5_OK_low": 18.381
+   },
+   "GATE_max_after_GATE_low_V": 0.0,
+   "tolerated_window_V": [
+    9.88,
+    14.32
+   ],
+   "end": {
+    "ARMED": 0.0,
+    "GATE": 0.0,
+    "SSR_IN": 0.0,
+    "STOP_N": 3.296,
+    "CLEAR_N": 0.0,
+    "PWR5_OK": 0.003,
+    "WD_OK": 3.296,
+    "SHUTDOWN_N": 0.0,
+    "OV_TRIP": 0.0,
+    "Blanking": 0.0
+   }
+  },
+  "criterion": "tripped => ARMED & GATE low at end; not tripped => rail stayed inside the tolerated window",
+  "status": "PASS",
+  "deck": "simulation\\ltspice\\chain_20261103\\decks\\rail_V12_UV_dip.net",
+  "note": "tolerated window = supervisor thresholds for 12V/5V/3.3V UV/2.5V UV; +-10 % assumed where no supervisor exists"
+ },
+ {
+  "group": "RAIL",
+  "id": "RAIL-V12_UV_dip0",
+  "title": "+12 V drop-out to 0 V for 300 us",
+  "stimulus": "applied at 0.36 s while armed with Out and gate request high",
+  "expected": "safe state (ARMED & GATE low) when the rail leaves 9.88-14.32 V; no needless trip inside",
+  "measured": {
+   "pre_event": {
+    "ARMED": 3.288,
+    "GATE": 4.954,
+    "SSR_IN": 4.978,
+    "STOP_N": 3.296,
+    "CLEAR_N": 3.296,
+    "PWR5_OK": 3.296,
+    "WD_OK": 3.296,
+    "SHUTDOWN_N": 4.502,
+    "OV_TRIP": 0.0,
+    "Blanking": 3.291
+   },
+   "rail": "V12",
+   "rail_min_V": 0.0,
+   "rail_max_V": 12.0,
+   "rail_at_ARMED_fall_V": 0.0,
+   "latency_us": {
+    "ARMED_low": 3.603,
+    "GATE_low": 3.67,
+    "Blanking_low": 3.605,
+    "CLEAR_N_low": 3.607,
+    "SSR_IN_off": 3.668,
+    "SHUTDOWN_N_low": 1003.668,
+    "PWR5_OK_low": 3.627
+   },
+   "GATE_max_after_GATE_low_V": 0.0,
+   "tolerated_window_V": [
+    9.88,
+    14.32
+   ],
+   "end": {
+    "ARMED": 0.0,
+    "GATE": 0.0,
+    "SSR_IN": 0.0,
+    "STOP_N": 3.295,
+    "CLEAR_N": 0.0,
+    "PWR5_OK": 0.003,
+    "WD_OK": 3.295,
+    "SHUTDOWN_N": 0.0,
+    "OV_TRIP": 0.0,
+    "Blanking": 0.0
+   }
+  },
+  "criterion": "tripped => ARMED & GATE low at end; not tripped => rail stayed inside the tolerated window",
+  "status": "PASS",
+  "deck": "simulation\\ltspice\\chain_20261103\\decks\\rail_V12_UV_dip0.net",
+  "note": "tolerated window = supervisor thresholds for 12V/5V/3.3V UV/2.5V UV; +-10 % assumed where no supervisor exists"
+ },
+ {
+  "group": "RAIL",
+  "id": "RAIL-V12_OV_slow",
+  "title": "+12 V slow ramp up 12->17 V in 100 ms",
+  "stimulus": "applied at 0.36 s while armed with Out and gate request high",
+  "expected": "safe state (ARMED & GATE low) when the rail leaves 9.88-14.32 V; no needless trip inside",
+  "measured": {
+   "pre_event": {
+    "ARMED": 3.288,
+    "GATE": 4.954,
+    "SSR_IN": 4.978,
+    "STOP_N": 3.296,
+    "CLEAR_N": 3.296,
+    "PWR5_OK": 3.296,
+    "WD_OK": 3.296,
+    "SHUTDOWN_N": 4.502,
+    "OV_TRIP": 0.0,
+    "Blanking": 3.291
+   },
+   "rail": "V12",
+   "rail_min_V": 12.0,
+   "rail_max_V": 17.0,
+   "rail_at_ARMED_fall_V": 14.321,
+   "latency_us": {
+    "ARMED_low": 46417.329,
+    "GATE_low": 46417.351,
+    "Blanking_low": 46417.341,
+    "CLEAR_N_low": 46417.325,
+    "SSR_IN_off": 46417.33,
+    "SHUTDOWN_N_low": 47417.329,
+    "PWR5_OK_low": 46417.289
+   },
+   "GATE_max_after_GATE_low_V": 0.0,
+   "tolerated_window_V": [
+    9.88,
+    14.32
+   ],
+   "end": {
+    "ARMED": -0.0,
+    "GATE": 0.0,
+    "SSR_IN": 0.0,
+    "STOP_N": 0.003,
+    "CLEAR_N": 0.0,
+    "PWR5_OK": 0.003,
+    "WD_OK": 3.295,
+    "SHUTDOWN_N": 0.0,
+    "OV_TRIP": 0.0,
+    "Blanking": 0.0
+   }
+  },
+  "criterion": "tripped => ARMED & GATE low at end; not tripped => rail stayed inside the tolerated window",
+  "status": "PASS",
+  "deck": "simulation\\ltspice\\chain_20261103\\decks\\rail_V12_OV_slow.net",
+  "note": "tolerated window = supervisor thresholds for 12V/5V/3.3V UV/2.5V UV; +-10 % assumed where no supervisor exists"
+ },
+ {
+  "group": "RAIL",
+  "id": "RAIL-V12_OV_step",
+  "title": "+12 V step to 20 V for 1 ms",
+  "stimulus": "applied at 0.36 s while armed with Out and gate request high",
+  "expected": "safe state (ARMED & GATE low) when the rail leaves 9.88-14.32 V; no needless trip inside",
+  "measured": {
+   "pre_event": {
+    "ARMED": 3.288,
+    "GATE": 4.954,
+    "SSR_IN": 4.978,
+    "STOP_N": 3.296,
+    "CLEAR_N": 3.296,
+    "PWR5_OK": 3.296,
+    "WD_OK": 3.296,
+    "SHUTDOWN_N": 4.502,
+    "OV_TRIP": 0.0,
+    "Blanking": 3.291
+   },
+   "rail": "V12",
+   "rail_min_V": 12.0,
+   "rail_max_V": 20.0,
+   "rail_at_ARMED_fall_V": 20.0,
+   "latency_us": {
+    "ARMED_low": 18.335,
+    "GATE_low": 18.356,
+    "Blanking_low": 18.347,
+    "CLEAR_N_low": 18.331,
+    "SSR_IN_off": 18.336,
+    "SHUTDOWN_N_low": 1018.335,
+    "PWR5_OK_low": 18.295
+   },
+   "GATE_max_after_GATE_low_V": 0.0,
+   "tolerated_window_V": [
+    9.88,
+    14.32
+   ],
+   "end": {
+    "ARMED": 0.0,
+    "GATE": 0.0,
+    "SSR_IN": 0.0,
+    "STOP_N": 3.296,
+    "CLEAR_N": 0.0,
+    "PWR5_OK": 0.003,
+    "WD_OK": 3.296,
+    "SHUTDOWN_N": 0.0,
+    "OV_TRIP": 0.0,
+    "Blanking": 0.0
+   }
+  },
+  "criterion": "tripped => ARMED & GATE low at end; not tripped => rail stayed inside the tolerated window",
+  "status": "PASS",
+  "deck": "simulation\\ltspice\\chain_20261103\\decks\\rail_V12_OV_step.net",
+  "note": "tolerated window = supervisor thresholds for 12V/5V/3.3V UV/2.5V UV; +-10 % assumed where no supervisor exists"
+ },
+ {
+  "group": "RAIL",
+  "id": "RAIL-V6V5_UV_slow",
+  "title": "+6.5 V slow ramp down to 3.5 V in 100 ms",
+  "stimulus": "applied at 0.36 s while armed with Out and gate request high",
+  "expected": "safe state (ARMED & GATE low) when the rail leaves 5.85-7.15 V; no needless trip inside",
+  "measured": {
+   "pre_event": {
+    "ARMED": 3.288,
+    "GATE": 4.954,
+    "SSR_IN": 4.978,
+    "STOP_N": 3.296,
+    "CLEAR_N": 3.296,
+    "PWR5_OK": 3.296,
+    "WD_OK": 3.296,
+    "SHUTDOWN_N": 4.502,
+    "OV_TRIP": 0.0,
+    "Blanking": 3.291
+   },
+   "rail": "V6V5",
+   "rail_min_V": 3.52,
+   "rail_max_V": 6.5,
+   "rail_at_ARMED_fall_V": 5.1,
+   "latency_us": {
+    "ARMED_low": 46993.854,
+    "GATE_low": 46993.875,
+    "Blanking_low": 46993.865,
+    "CLEAR_N_low": 46993.85,
+    "SSR_IN_off": 46993.854,
+    "SHUTDOWN_N_low": 47993.854,
+    "PWR5_OK_low": 46993.813
+   },
+   "GATE_max_after_GATE_low_V": 0.0,
+   "tolerated_window_V": [
+    5.85,
+    7.15
+   ],
+   "end": {
+    "ARMED": 0.0,
+    "GATE": 0.0,
+    "SSR_IN": 0.0,
+    "STOP_N": 1.518,
+    "CLEAR_N": 0.0,
+    "PWR5_OK": 0.002,
+    "WD_OK": 0.002,
+    "SHUTDOWN_N": 0.0,
+    "OV_TRIP": 0.0,
+    "Blanking": 0.0
+   }
+  },
+  "criterion": "tripped => ARMED & GATE low at end; not tripped => rail stayed inside the tolerated window",
+  "status": "PASS",
+  "deck": "simulation\\ltspice\\chain_20261103\\decks\\rail_V6V5_UV_slow.net",
+  "note": "tolerated window = supervisor thresholds for 12V/5V/3.3V UV/2.5V UV; +-10 % assumed where no supervisor exists"
+ },
+ {
+  "group": "RAIL",
+  "id": "RAIL-V6V5_UV_dip",
+  "title": "+6.5 V dip to 2 V for 500 us",
+  "stimulus": "applied at 0.36 s while armed with Out and gate request high",
+  "expected": "safe state (ARMED & GATE low) when the rail leaves 5.85-7.15 V; no needless trip inside",
+  "measured": {
+   "pre_event": {
+    "ARMED": 3.288,
+    "GATE": 4.954,
+    "SSR_IN": 4.978,
+    "STOP_N": 3.296,
+    "CLEAR_N": 3.296,
+    "PWR5_OK": 3.296,
+    "WD_OK": 3.296,
+    "SHUTDOWN_N": 4.502,
+    "OV_TRIP": 0.0,
+    "Blanking": 3.291
+   },
+   "rail": "V6V5",
+   "rail_min_V": 2.029,
+   "rail_max_V": 6.501,
+   "rail_at_ARMED_fall_V": 3.309,
+   "latency_us": {
+    "ARMED_low": 7.164,
+    "GATE_low": 7.288,
+    "Blanking_low": 7.167,
+    "CLEAR_N_low": 7.172,
+    "SSR_IN_off": 7.289,
+    "SHUTDOWN_N_low": 1007.289,
+    "PWR5_OK_low": 7.192
+   },
+   "GATE_max_after_GATE_low_V": 0.0,
+   "tolerated_window_V": [
+    5.85,
+    7.15
+   ],
+   "end": {
+    "ARMED": 0.0,
+    "GATE": 0.0,
+    "SSR_IN": 0.0,
+    "STOP_N": 3.295,
+    "CLEAR_N": 0.0,
+    "PWR5_OK": 0.003,
+    "WD_OK": 3.295,
+    "SHUTDOWN_N": 0.0,
+    "OV_TRIP": 0.0,
+    "Blanking": 0.0
+   }
+  },
+  "criterion": "tripped => ARMED & GATE low at end; not tripped => rail stayed inside the tolerated window",
+  "status": "PASS",
+  "deck": "simulation\\ltspice\\chain_20261103\\decks\\rail_V6V5_UV_dip.net",
+  "note": "tolerated window = supervisor thresholds for 12V/5V/3.3V UV/2.5V UV; +-10 % assumed where no supervisor exists"
+ },
+ {
+  "group": "RAIL",
+  "id": "RAIL-V6V5_OV_slow",
+  "title": "+6.5 V slow ramp up to 9 V in 100 ms",
+  "stimulus": "applied at 0.36 s while armed with Out and gate request high",
+  "expected": "safe state (ARMED & GATE low) when the rail leaves 5.85-7.15 V; no needless trip inside",
+  "measured": {
+   "pre_event": {
+    "ARMED": 3.288,
+    "GATE": 4.954,
+    "SSR_IN": 4.978,
+    "STOP_N": 3.296,
+    "CLEAR_N": 3.296,
+    "PWR5_OK": 3.296,
+    "WD_OK": 3.296,
+    "SHUTDOWN_N": 4.502,
+    "OV_TRIP": 0.0,
+    "Blanking": 3.291
+   },
+   "rail": "V6V5",
+   "rail_min_V": 6.5,
+   "rail_max_V": 8.983,
+   "rail_at_ARMED_fall_V": null,
+   "latency_us": {
+    "ARMED_low": null,
+    "GATE_low": null,
+    "Blanking_low": null,
+    "CLEAR_N_low": null,
+    "SSR_IN_off": null,
+    "SHUTDOWN_N_low": null,
+    "PWR5_OK_low": null
+   },
+   "GATE_max_after_GATE_low_V": null,
+   "tolerated_window_V": [
+    5.85,
+    7.15
+   ],
+   "end": {
+    "ARMED": 3.288,
+    "GATE": 4.954,
+    "SSR_IN": 4.978,
+    "STOP_N": 3.296,
+    "CLEAR_N": 3.296,
+    "PWR5_OK": 3.296,
+    "WD_OK": 3.296,
+    "SHUTDOWN_N": 4.502,
+    "OV_TRIP": 0.0,
+    "Blanking": 3.291
+   }
+  },
+  "criterion": "tripped => ARMED & GATE low at end; not tripped => rail stayed inside the tolerated window",
+  "status": "FAIL",
+  "deck": "simulation\\ltspice\\chain_20261103\\decks\\rail_V6V5_OV_slow.net",
+  "note": "tolerated window = supervisor thresholds for 12V/5V/3.3V UV/2.5V UV; +-10 % assumed where no supervisor exists"
+ },
+ {
+  "group": "RAIL",
+  "id": "RAIL-V5_UV_slow",
+  "title": "+5 V slow ramp down to 3.0 V in 100 ms",
+  "stimulus": "applied at 0.36 s while armed with Out and gate request high",
+  "expected": "safe state (ARMED & GATE low) when the rail leaves 4.74-5.17 V; no needless trip inside",
+  "measured": {
+   "pre_event": {
+    "ARMED": 3.288,
+    "GATE": 4.956,
+    "SSR_IN": 4.98,
+    "STOP_N": 3.296,
+    "CLEAR_N": 3.296,
+    "PWR5_OK": 3.296,
+    "WD_OK": 3.296,
+    "SHUTDOWN_N": 4.502,
+    "OV_TRIP": 0.0,
+    "Blanking": 3.291
+   },
+   "rail": "V5",
+   "rail_min_V": 3.039,
+   "rail_max_V": 4.982,
+   "rail_at_ARMED_fall_V": 4.734,
+   "latency_us": {
+    "ARMED_low": 12751.11,
+    "GATE_low": 12751.131,
+    "Blanking_low": 12751.121,
+    "CLEAR_N_low": 12751.105,
+    "SSR_IN_off": 12751.11,
+    "SHUTDOWN_N_low": 13751.11,
+    "PWR5_OK_low": 12751.069
+   },
+   "GATE_max_after_GATE_low_V": 0.0,
+   "tolerated_window_V": [
+    4.74,
+    5.17
+   ],
+   "end": {
+    "ARMED": -0.0,
+    "GATE": 0.0,
+    "SSR_IN": 0.0,
+    "STOP_N": 0.003,
+    "CLEAR_N": 0.0,
+    "PWR5_OK": 0.003,
+    "WD_OK": 3.295,
+    "SHUTDOWN_N": 0.0,
+    "OV_TRIP": 0.0,
+    "Blanking": 0.0
+   }
+  },
+  "criterion": "tripped => ARMED & GATE low at end; not tripped => rail stayed inside the tolerated window",
+  "status": "PASS",
+  "deck": "simulation\\ltspice\\chain_20261103\\decks\\rail_V5_UV_slow.net",
+  "note": "tolerated window = supervisor thresholds for 12V/5V/3.3V UV/2.5V UV; +-10 % assumed where no supervisor exists"
+ },
+ {
+  "group": "RAIL",
+  "id": "RAIL-V5_UV_dip1ms",
+  "title": "+5 V dip to 3 V for 1 ms",
+  "stimulus": "applied at 0.36 s while armed with Out and gate request high",
+  "expected": "safe state (ARMED & GATE low) when the rail leaves 4.74-5.17 V; no needless trip inside",
+  "measured": {
+   "pre_event": {
+    "ARMED": 3.288,
+    "GATE": 4.956,
+    "SSR_IN": 4.98,
+    "STOP_N": 3.296,
+    "CLEAR_N": 3.296,
+    "PWR5_OK": 3.296,
+    "WD_OK": 3.296,
+    "SHUTDOWN_N": 4.502,
+    "OV_TRIP": 0.0,
+    "Blanking": 3.291
+   },
+   "rail": "V5",
+   "rail_min_V": 3.039,
+   "rail_max_V": 4.982,
+   "rail_at_ARMED_fall_V": 3.039,
+   "latency_us": {
+    "ARMED_low": 20.379,
+    "GATE_low": 20.399,
+    "Blanking_low": 20.391,
+    "CLEAR_N_low": 20.375,
+    "SSR_IN_off": 7.979,
+    "SHUTDOWN_N_low": 1007.717,
+    "PWR5_OK_low": 20.339
+   },
+   "GATE_max_after_GATE_low_V": 0.0,
+   "tolerated_window_V": [
+    4.74,
+    5.17
+   ],
+   "end": {
+    "ARMED": 0.0,
+    "GATE": 0.0,
+    "SSR_IN": 0.0,
+    "STOP_N": 3.296,
+    "CLEAR_N": 0.0,
+    "PWR5_OK": 0.003,
+    "WD_OK": 3.296,
+    "SHUTDOWN_N": 0.0,
+    "OV_TRIP": 0.0,
+    "Blanking": 0.0
+   }
+  },
+  "criterion": "tripped => ARMED & GATE low at end; not tripped => rail stayed inside the tolerated window",
+  "status": "PASS",
+  "deck": "simulation\\ltspice\\chain_20261103\\decks\\rail_V5_UV_dip1ms.net",
+  "note": "tolerated window = supervisor thresholds for 12V/5V/3.3V UV/2.5V UV; +-10 % assumed where no supervisor exists"
+ },
+ {
+  "group": "RAIL",
+  "id": "RAIL-V5_UV_dip10us",
+  "title": "+5 V dip to 3 V for 10 us",
+  "stimulus": "applied at 0.36 s while armed with Out and gate request high",
+  "expected": "safe state (ARMED & GATE low) when the rail leaves 4.74-5.17 V; no needless trip inside",
+  "measured": {
+   "pre_event": {
+    "ARMED": 3.288,
+    "GATE": 4.956,
+    "SSR_IN": 4.98,
+    "STOP_N": 3.296,
+    "CLEAR_N": 3.296,
+    "PWR5_OK": 3.296,
+    "WD_OK": 3.296,
+    "SHUTDOWN_N": 4.502,
+    "OV_TRIP": 0.0,
+    "Blanking": 3.291
+   },
+   "rail": "V5",
+   "rail_min_V": 3.039,
+   "rail_max_V": 4.982,
+   "rail_at_ARMED_fall_V": null,
+   "latency_us": {
+    "ARMED_low": null,
+    "GATE_low": null,
+    "Blanking_low": null,
+    "CLEAR_N_low": null,
+    "SSR_IN_off": 0.888,
+    "SHUTDOWN_N_low": null,
+    "PWR5_OK_low": null
+   },
+   "GATE_max_after_GATE_low_V": null,
+   "tolerated_window_V": [
+    4.74,
+    5.17
+   ],
+   "end": {
+    "ARMED": 3.288,
+    "GATE": 4.956,
+    "SSR_IN": 4.98,
+    "STOP_N": 3.296,
+    "CLEAR_N": 3.296,
+    "PWR5_OK": 3.296,
+    "WD_OK": 3.296,
+    "SHUTDOWN_N": 4.502,
+    "OV_TRIP": 0.0,
+    "Blanking": 3.291
+   }
+  },
+  "criterion": "tripped => ARMED & GATE low at end; not tripped => rail stayed inside the tolerated window",
+  "status": "FAIL",
+  "deck": "simulation\\ltspice\\chain_20261103\\decks\\rail_V5_UV_dip10us.net",
+  "note": "tolerated window = supervisor thresholds for 12V/5V/3.3V UV/2.5V UV; +-10 % assumed where no supervisor exists"
+ },
+ {
+  "group": "RAIL",
+  "id": "RAIL-V5_OV_slow",
+  "title": "+5 V slow ramp up to 6.0 V in 100 ms",
+  "stimulus": "applied at 0.36 s while armed with Out and gate request high",
+  "expected": "safe state (ARMED & GATE low) when the rail leaves 4.74-5.17 V; no needless trip inside",
+  "measured": {
+   "pre_event": {
+    "ARMED": 3.288,
+    "GATE": 4.956,
+    "SSR_IN": 4.98,
+    "STOP_N": 3.296,
+    "CLEAR_N": 3.296,
+    "PWR5_OK": 3.296,
+    "WD_OK": 3.296,
+    "SHUTDOWN_N": 4.502,
+    "OV_TRIP": 0.0,
+    "Blanking": 3.291
+   },
+   "rail": "V5",
+   "rail_min_V": 4.982,
+   "rail_max_V": 5.98,
+   "rail_at_ARMED_fall_V": 5.17,
+   "latency_us": {
+    "ARMED_low": 18877.724,
+    "GATE_low": 18877.746,
+    "Blanking_low": 18877.736,
+    "CLEAR_N_low": 18877.72,
+    "SSR_IN_off": 18877.725,
+    "SHUTDOWN_N_low": 19877.725,
+    "PWR5_OK_low": 18877.684
+   },
+   "GATE_max_after_GATE_low_V": 0.0,
+   "tolerated_window_V": [
+    4.74,
+    5.17
+   ],
+   "end": {
+    "ARMED": -0.0,
+    "GATE": 0.0,
+    "SSR_IN": 0.0,
+    "STOP_N": 0.003,
+    "CLEAR_N": 0.0,
+    "PWR5_OK": 0.003,
+    "WD_OK": 3.295,
+    "SHUTDOWN_N": 0.0,
+    "OV_TRIP": 0.0,
+    "Blanking": 0.0
+   }
+  },
+  "criterion": "tripped => ARMED & GATE low at end; not tripped => rail stayed inside the tolerated window",
+  "status": "PASS",
+  "deck": "simulation\\ltspice\\chain_20261103\\decks\\rail_V5_OV_slow.net",
+  "note": "tolerated window = supervisor thresholds for 12V/5V/3.3V UV/2.5V UV; +-10 % assumed where no supervisor exists"
+ },
+ {
+  "group": "RAIL",
+  "id": "RAIL-V5_OV_step",
+  "title": "+5 V step to 6 V for 1 ms",
+  "stimulus": "applied at 0.36 s while armed with Out and gate request high",
+  "expected": "safe state (ARMED & GATE low) when the rail leaves 4.74-5.17 V; no needless trip inside",
+  "measured": {
+   "pre_event": {
+    "ARMED": 3.288,
+    "GATE": 4.956,
+    "SSR_IN": 4.98,
+    "STOP_N": 3.296,
+    "CLEAR_N": 3.296,
+    "PWR5_OK": 3.296,
+    "WD_OK": 3.296,
+    "SHUTDOWN_N": 4.502,
+    "OV_TRIP": 0.0,
+    "Blanking": 3.291
+   },
+   "rail": "V5",
+   "rail_min_V": 4.982,
+   "rail_max_V": 5.98,
+   "rail_at_ARMED_fall_V": 5.98,
+   "latency_us": {
+    "ARMED_low": 20.992,
+    "GATE_low": 21.014,
+    "Blanking_low": 21.004,
+    "CLEAR_N_low": 20.987,
+    "SSR_IN_off": 20.992,
+    "SHUTDOWN_N_low": 1020.992,
+    "PWR5_OK_low": 20.951
+   },
+   "GATE_max_after_GATE_low_V": 0.0,
+   "tolerated_window_V": [
+    4.74,
+    5.17
+   ],
+   "end": {
+    "ARMED": 0.0,
+    "GATE": 0.0,
+    "SSR_IN": 0.0,
+    "STOP_N": 3.296,
+    "CLEAR_N": 0.0,
+    "PWR5_OK": 0.003,
+    "WD_OK": 3.296,
+    "SHUTDOWN_N": 0.0,
+    "OV_TRIP": 0.0,
+    "Blanking": 0.0
+   }
+  },
+  "criterion": "tripped => ARMED & GATE low at end; not tripped => rail stayed inside the tolerated window",
+  "status": "PASS",
+  "deck": "simulation\\ltspice\\chain_20261103\\decks\\rail_V5_OV_step.net",
+  "note": "tolerated window = supervisor thresholds for 12V/5V/3.3V UV/2.5V UV; +-10 % assumed where no supervisor exists"
+ },
+ {
+  "group": "RAIL",
+  "id": "RAIL-V3V3_UV_slow",
+  "title": "+3.3 V slow ramp down to 2.0 V in 100 ms",
+  "stimulus": "applied at 0.36 s while armed with Out and gate request high",
+  "expected": "safe state (ARMED & GATE low) when the rail leaves 2.97-3.63 V; no needless trip inside",
+  "measured": {
+   "pre_event": {
+    "ARMED": 3.288,
+    "GATE": 4.954,
+    "SSR_IN": 4.978,
+    "STOP_N": 3.296,
+    "CLEAR_N": 3.296,
+    "PWR5_OK": 3.296,
+    "WD_OK": 3.296,
+    "SHUTDOWN_N": 4.502,
+    "OV_TRIP": 0.0,
+    "Blanking": 3.291
+   },
+   "rail": "V3V3",
+   "rail_min_V": 2.025,
+   "rail_max_V": 3.296,
+   "rail_at_ARMED_fall_V": 2.972,
+   "latency_us": {
+    "ARMED_low": 25473.042,
+    "GATE_low": 25473.063,
+    "Blanking_low": 25473.054,
+    "CLEAR_N_low": 25473.038,
+    "SSR_IN_off": 25473.042,
+    "SHUTDOWN_N_low": 26473.042,
+    "PWR5_OK_low": null
+   },
+   "GATE_max_after_GATE_low_V": 0.0,
+   "tolerated_window_V": [
+    2.97,
+    3.63
+   ],
+   "end": {
+    "ARMED": 0.0,
+    "GATE": 0.0,
+    "SSR_IN": 0.0,
+    "STOP_N": 2.025,
+    "CLEAR_N": 0.0,
+    "PWR5_OK": 2.025,
+    "WD_OK": 2.025,
+    "SHUTDOWN_N": 0.0,
+    "OV_TRIP": 0.0,
+    "Blanking": 0.0
+   }
+  },
+  "criterion": "tripped => ARMED & GATE low at end; not tripped => rail stayed inside the tolerated window",
+  "status": "PASS",
+  "deck": "simulation\\ltspice\\chain_20261103\\decks\\rail_V3V3_UV_slow.net",
+  "note": "tolerated window = supervisor thresholds for 12V/5V/3.3V UV/2.5V UV; +-10 % assumed where no supervisor exists"
+ },
+ {
+  "group": "RAIL",
+  "id": "RAIL-V3V3_UV_dip0",
+  "title": "+3.3 V drop-out to 0 V for 100 us",
+  "stimulus": "applied at 0.36 s while armed with Out and gate request high",
+  "expected": "safe state (ARMED & GATE low) when the rail leaves 2.97-3.63 V; no needless trip inside",
+  "measured": {
+   "pre_event": {
+    "ARMED": 3.288,
+    "GATE": 4.954,
+    "SSR_IN": 4.978,
+    "STOP_N": 3.296,
+    "CLEAR_N": 3.296,
+    "PWR5_OK": 3.296,
+    "WD_OK": 3.296,
+    "SHUTDOWN_N": 4.502,
+    "OV_TRIP": 0.0,
+    "Blanking": 3.291
+   },
+   "rail": "V3V3",
+   "rail_min_V": 0.064,
+   "rail_max_V": 3.296,
+   "rail_at_ARMED_fall_V": 1.654,
+   "latency_us": {
+    "ARMED_low": 0.523,
+    "GATE_low": 0.55,
+    "Blanking_low": 0.524,
+    "CLEAR_N_low": 0.525,
+    "SSR_IN_off": 0.545,
+    "SHUTDOWN_N_low": 1000.545,
+    "PWR5_OK_low": 0.545
+   },
+   "GATE_max_after_GATE_low_V": 0.0,
+   "tolerated_window_V": [
+    2.97,
+    3.63
+   ],
+   "end": {
+    "ARMED": 0.0,
+    "GATE": 0.0,
+    "SSR_IN": 0.0,
+    "STOP_N": 3.296,
+    "CLEAR_N": 0.0,
+    "PWR5_OK": 0.003,
+    "WD_OK": 3.296,
+    "SHUTDOWN_N": 0.0,
+    "OV_TRIP": 0.0,
+    "Blanking": 0.0
+   }
+  },
+  "criterion": "tripped => ARMED & GATE low at end; not tripped => rail stayed inside the tolerated window",
+  "status": "PASS",
+  "deck": "simulation\\ltspice\\chain_20261103\\decks\\rail_V3V3_UV_dip0.net",
+  "note": "tolerated window = supervisor thresholds for 12V/5V/3.3V UV/2.5V UV; +-10 % assumed where no supervisor exists"
+ },
+ {
+  "group": "RAIL",
+  "id": "RAIL-V3V3_UV_dip2v2",
+  "title": "+3.3 V dip to 2.2 V for 1 ms",
+  "stimulus": "applied at 0.36 s while armed with Out and gate request high",
+  "expected": "safe state (ARMED & GATE low) when the rail leaves 2.97-3.63 V; no needless trip inside",
+  "measured": {
+   "pre_event": {
+    "ARMED": 3.288,
+    "GATE": 4.954,
+    "SSR_IN": 4.978,
+    "STOP_N": 3.296,
+    "CLEAR_N": 3.296,
+    "PWR5_OK": 3.296,
+    "WD_OK": 3.296,
+    "SHUTDOWN_N": 4.502,
+    "OV_TRIP": 0.0,
+    "Blanking": 3.291
+   },
+   "rail": "V3V3",
+   "rail_min_V": 2.221,
+   "rail_max_V": 3.296,
+   "rail_at_ARMED_fall_V": 2.222,
+   "latency_us": {
+    "ARMED_low": 28.444,
+    "GATE_low": 28.466,
+    "Blanking_low": 28.456,
+    "CLEAR_N_low": 28.44,
+    "SSR_IN_off": 28.445,
+    "SHUTDOWN_N_low": 1028.445,
+    "PWR5_OK_low": null
+   },
+   "GATE_max_after_GATE_low_V": 0.0,
+   "tolerated_window_V": [
+    2.97,
+    3.63
+   ],
+   "end": {
+    "ARMED": 0.0,
+    "GATE": 0.0,
+    "SSR_IN": 0.0,
+    "STOP_N": 3.296,
+    "CLEAR_N": 0.0,
+    "PWR5_OK": 3.296,
+    "WD_OK": 3.296,
+    "SHUTDOWN_N": 0.0,
+    "OV_TRIP": 0.0,
+    "Blanking": 0.0
+   }
+  },
+  "criterion": "tripped => ARMED & GATE low at end; not tripped => rail stayed inside the tolerated window",
+  "status": "PASS",
+  "deck": "simulation\\ltspice\\chain_20261103\\decks\\rail_V3V3_UV_dip2v2.net",
+  "note": "tolerated window = supervisor thresholds for 12V/5V/3.3V UV/2.5V UV; +-10 % assumed where no supervisor exists"
+ },
+ {
+  "group": "RAIL",
+  "id": "RAIL-V3V3_OV_slow",
+  "title": "+3.3 V slow ramp up to 4.5 V in 100 ms",
+  "stimulus": "applied at 0.36 s while armed with Out and gate request high",
+  "expected": "safe state (ARMED & GATE low) when the rail leaves 2.97-3.63 V; no needless trip inside",
+  "measured": {
+   "pre_event": {
+    "ARMED": 3.288,
+    "GATE": 4.954,
+    "SSR_IN": 4.978,
+    "STOP_N": 3.296,
+    "CLEAR_N": 3.296,
+    "PWR5_OK": 3.296,
+    "WD_OK": 3.296,
+    "SHUTDOWN_N": 4.502,
+    "OV_TRIP": 0.0,
+    "Blanking": 3.291
+   },
+   "rail": "V3V3",
+   "rail_min_V": 3.296,
+   "rail_max_V": 4.476,
+   "rail_at_ARMED_fall_V": null,
+   "latency_us": {
+    "ARMED_low": null,
+    "GATE_low": null,
+    "Blanking_low": null,
+    "CLEAR_N_low": null,
+    "SSR_IN_off": null,
+    "SHUTDOWN_N_low": null,
+    "PWR5_OK_low": null
+   },
+   "GATE_max_after_GATE_low_V": null,
+   "tolerated_window_V": [
+    2.97,
+    3.63
+   ],
+   "end": {
+    "ARMED": 4.466,
+    "GATE": 4.954,
+    "SSR_IN": 4.979,
+    "STOP_N": 4.476,
+    "CLEAR_N": 4.476,
+    "PWR5_OK": 4.476,
+    "WD_OK": 4.476,
+    "SHUTDOWN_N": 4.502,
+    "OV_TRIP": 0.0,
+    "Blanking": 4.47
+   }
+  },
+  "criterion": "tripped => ARMED & GATE low at end; not tripped => rail stayed inside the tolerated window",
+  "status": "FAIL",
+  "deck": "simulation\\ltspice\\chain_20261103\\decks\\rail_V3V3_OV_slow.net",
+  "note": "tolerated window = supervisor thresholds for 12V/5V/3.3V UV/2.5V UV; +-10 % assumed where no supervisor exists"
+ },
+ {
+  "group": "RAIL",
+  "id": "RAIL-REF_UV_slow",
+  "title": "2.5 V reference slow ramp down to 2.0 V in 100 ms",
+  "stimulus": "applied at 0.36 s while armed with Out and gate request high",
+  "expected": "safe state (ARMED & GATE low) when the rail leaves 2.377-2.75 V; no needless trip inside",
+  "measured": {
+   "pre_event": {
+    "ARMED": 3.288,
+    "GATE": 4.954,
+    "SSR_IN": 4.978,
+    "STOP_N": 3.296,
+    "CLEAR_N": 3.296,
+    "PWR5_OK": 3.296,
+    "WD_OK": 3.296,
+    "SHUTDOWN_N": 4.502,
+    "OV_TRIP": 0.0,
+    "Blanking": 3.291
+   },
+   "rail": "HW_REF2V5",
+   "rail_min_V": 2.005,
+   "rail_max_V": 2.5,
+   "rail_at_ARMED_fall_V": 2.377,
+   "latency_us": {
+    "ARMED_low": 24801.885,
+    "GATE_low": 24801.907,
+    "Blanking_low": 24801.897,
+    "CLEAR_N_low": 24801.881,
+    "SSR_IN_off": 24801.885,
+    "SHUTDOWN_N_low": 25801.886,
+    "PWR5_OK_low": null
+   },
+   "GATE_max_after_GATE_low_V": 0.0,
+   "tolerated_window_V": [
+    2.377,
+    2.75
+   ],
+   "end": {
+    "ARMED": -0.0,
+    "GATE": 0.0,
+    "SSR_IN": 0.0,
+    "STOP_N": 3.296,
+    "CLEAR_N": 0.0,
+    "PWR5_OK": 3.296,
+    "WD_OK": 3.296,
+    "SHUTDOWN_N": 0.0,
+    "OV_TRIP": 0.0,
+    "Blanking": 0.0
+   }
+  },
+  "criterion": "tripped => ARMED & GATE low at end; not tripped => rail stayed inside the tolerated window",
+  "status": "PASS",
+  "deck": "simulation\\ltspice\\chain_20261103\\decks\\rail_REF_UV_slow.net",
+  "note": "tolerated window = supervisor thresholds for 12V/5V/3.3V UV/2.5V UV; +-10 % assumed where no supervisor exists"
+ },
+ {
+  "group": "RAIL",
+  "id": "RAIL-REF_UV_dip",
+  "title": "2.5 V reference dip to 1 V for 1 ms",
+  "stimulus": "applied at 0.36 s while armed with Out and gate request high",
+  "expected": "safe state (ARMED & GATE low) when the rail leaves 2.377-2.75 V; no needless trip inside",
+  "measured": {
+   "pre_event": {
+    "ARMED": 3.288,
+    "GATE": 4.954,
+    "SSR_IN": 4.978,
+    "STOP_N": 3.296,
+    "CLEAR_N": 3.296,
+    "PWR5_OK": 3.296,
+    "WD_OK": 3.296,
+    "SHUTDOWN_N": 4.502,
+    "OV_TRIP": 0.0,
+    "Blanking": 3.291
+   },
+   "rail": "HW_REF2V5",
+   "rail_min_V": 1.015,
+   "rail_max_V": 2.5,
+   "rail_at_ARMED_fall_V": 1.015,
+   "latency_us": {
+    "ARMED_low": 24.045,
+    "GATE_low": 24.067,
+    "Blanking_low": 24.057,
+    "CLEAR_N_low": 24.041,
+    "SSR_IN_off": 24.045,
+    "SHUTDOWN_N_low": 1024.045,
+    "PWR5_OK_low": null
+   },
+   "GATE_max_after_GATE_low_V": 0.0,
+   "tolerated_window_V": [
+    2.377,
+    2.75
+   ],
+   "end": {
+    "ARMED": 0.0,
+    "GATE": 0.0,
+    "SSR_IN": 0.0,
+    "STOP_N": 3.296,
+    "CLEAR_N": 0.0,
+    "PWR5_OK": 3.296,
+    "WD_OK": 3.296,
+    "SHUTDOWN_N": 0.0,
+    "OV_TRIP": 0.0,
+    "Blanking": 0.0
+   }
+  },
+  "criterion": "tripped => ARMED & GATE low at end; not tripped => rail stayed inside the tolerated window",
+  "status": "PASS",
+  "deck": "simulation\\ltspice\\chain_20261103\\decks\\rail_REF_UV_dip.net",
+  "note": "tolerated window = supervisor thresholds for 12V/5V/3.3V UV/2.5V UV; +-10 % assumed where no supervisor exists"
+ },
+ {
+  "group": "RAIL",
+  "id": "RAIL-REF_OV_slow",
+  "title": "2.5 V reference slow ramp up to 3.0 V in 100 ms",
+  "stimulus": "applied at 0.36 s while armed with Out and gate request high",
+  "expected": "safe state (ARMED & GATE low) when the rail leaves 2.377-2.75 V; no needless trip inside",
+  "measured": {
+   "pre_event": {
+    "ARMED": 3.288,
+    "GATE": 4.954,
+    "SSR_IN": 4.978,
+    "STOP_N": 3.296,
+    "CLEAR_N": 3.296,
+    "PWR5_OK": 3.296,
+    "WD_OK": 3.296,
+    "SHUTDOWN_N": 4.502,
+    "OV_TRIP": 0.0,
+    "Blanking": 3.291
+   },
+   "rail": "HW_REF2V5",
+   "rail_min_V": 2.5,
+   "rail_max_V": 2.995,
+   "rail_at_ARMED_fall_V": null,
+   "latency_us": {
+    "ARMED_low": null,
+    "GATE_low": null,
+    "Blanking_low": null,
+    "CLEAR_N_low": null,
+    "SSR_IN_off": null,
+    "SHUTDOWN_N_low": null,
+    "PWR5_OK_low": null
+   },
+   "GATE_max_after_GATE_low_V": null,
+   "tolerated_window_V": [
+    2.377,
+    2.75
+   ],
+   "end": {
+    "ARMED": 3.288,
+    "GATE": 4.954,
+    "SSR_IN": 4.978,
+    "STOP_N": 3.296,
+    "CLEAR_N": 3.296,
+    "PWR5_OK": 3.296,
+    "WD_OK": 3.296,
+    "SHUTDOWN_N": 4.502,
+    "OV_TRIP": 0.0,
+    "Blanking": 3.291
+   }
+  },
+  "criterion": "tripped => ARMED & GATE low at end; not tripped => rail stayed inside the tolerated window",
+  "status": "FAIL",
+  "deck": "simulation\\ltspice\\chain_20261103\\decks\\rail_REF_OV_slow.net",
+  "note": "tolerated window = supervisor thresholds for 12V/5V/3.3V UV/2.5V UV; +-10 % assumed where no supervisor exists"
+ }
+]

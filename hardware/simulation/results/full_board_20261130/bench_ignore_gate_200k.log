@@ -1,0 +1,43 @@
+LTspice 26.1.1 for Windows
+Circuit: .\simulation\ltspice\carte_integrale_20261130\bench_ignore_gate_200k.net
+Start Time: Tue Dec  1 13:00:00 2026
+Options:plotwinsize=0 method=gear reltol=0.003
+solver = Normal
+Maximum thread count: 8
+tnom = 27
+temp = 27
+method = Gear
+reltol = 0.003
+Per .tran options, skipping operating point for transient analysis.
+Total elapsed time: 174.215 seconds.
+Total iterations: 1949717
+
+Files loaded:
+.\simulation\ltspice\carte_integrale_20261130\bench_ignore_gate_200k.net
+.\simulation\ltspice\carte_integrale_20261130\models\functional_20261103.lib
+.\simulation\ltspice\carte_integrale_20261130\models\OPA810_LT.lib
+.\simulation\ltspice\carte_integrale_20261130\models\TLV3501_LT.lib
+.\simulation\ltspice\carte_integrale_20261130\models\LTC6993-2.sub
+.\simulation\ltspice\carte_integrale_20261130\parts_bench.lib
+.\simulation\ltspice\carte_integrale_20261130\par_crit.inc
+.\simulation\ltspice\carte_integrale_20261130\parasitics_star.inc
+
+vds_ser: MAX(abs(V(RF_AMP_IN)-V(SER_SRC)))=269.4686203 FROM 0 TO 0.042
+vds_ser2: MAX(abs(V(Net__D4_A1)-V(SER_SRC)))=162.897182465 FROM 0 TO 0.042
+vtrx: MAX(abs(V(Net__D4_A1)))=195.565872192 FROM 0 TO 0.042
+vnl: MAX(abs(V(nl)))=181.925140381 FROM 0 TO 0.042
+vamp: MAX(abs(V(RF_AMP_IN)))=97.2788925171 FROM 0 TO 0.042
+vgs_ser_max: MAX(V(SER_G)-V(SER_SRC))=12.8377509117 FROM 0 TO 0.042
+vgs_sht_max: MAX(V(SHT_G)-V(SHT_SRC))=11.7123381793 FROM 0 TO 0.042
+vgs_dum_max: MAX(V(DUM_G)-V(DUM_SRC))=11.7704238892 FROM 0 TO 0.042
+t_pwr5: V(PWR5_OK)=2.5 AT 0.0205516521229
+t_wdok: V(WD_OK)=2.5 AT 0.00694577777772
+t_clear: V(CLEAR_N)=2.5 AT 0.0330000562309
+t_armed: V(ARMED)=2.5 AT 0.0356554574065
+t_blank_on: V(Blanking)=2.5 AT 0.0365000201263
+t_blank_off: V(Blanking)=2.5 AT 0.0375000224062
+Measurement "t_ovtrip" FAIL'ed
+v33min: MIN(V(V3V3))=3.29050302505 FROM 0.027 TO 0.042
+v5min: MIN(V(V5))=4.92665096494 FROM 0.027 TO 0.042
+vhi1: MAX(V(V_OV_HI))=2.04988026619 FROM 0.031 TO 0.034
+vlo1: MIN(V(V_OV_LO))=0.447842954345 FROM 0.031 TO 0.034

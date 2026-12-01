@@ -3,7 +3,7 @@ import sys,copy,json,shutil,math,xml.etree.ElementTree as E
 import kicad_edit as k
 from guide_carte_content import GROUPS
 B=Path('hardware/board_safety');S=Path('archives/before_stm32_average_20261030');S.mkdir(exist_ok=True);O=Path('output/stm32_average_20261030');O.mkdir(exist_ok=True)
-names=['board_safety','mesures_rms','detection_rapide','interverrouillage','interface_tomco','monitoring_adc']
+names=['board_safety','rms_measurement','fast_detection','interlock','interface_tomco','monitoring_adc']
 for name in names:
  p=B/(name+'.kicad_sch');q=S/p.name
  if not q.exists():shutil.copy2(p,q)
@@ -82,9 +82,9 @@ def prune(r):
  # No-connect markers belonging to removed devices are no longer meaningful.
  pinsleft={pp(r,s,p[1]) for s in k.kids(r,'symbol') if not str(k.prop(s,'Reference')[2]).startswith('#') for p in actualpins(r,s)}
  r[:]=[z for z in r if not(k.tag(z,'no_connect') and xy(z) not in pinsleft)]
-for n in ['board_safety','mesures_rms','interverrouillage','detection_rapide']:prune(f[n])
+for n in ['board_safety','rms_measurement','interlock','fast_detection']:prune(f[n])
 # Reconnect changed control pins explicitly.
-r=f['interverrouillage'];sc=k.Sch(r,paths['interverrouillage'],'interverrouillage.kicad_sch')
+r=f['interlock'];sc=k.Sch(r,paths['interlock'],'interlock.kicad_sch')
 def sym(ref,u=1):return next(z for z in k.kids(r,'symbol') if k.prop(z,'Reference')[2]==ref and int(k.get(z,'unit')[1])==u)
 pwc=998100
 def supply(ref,p,u=1):
@@ -98,7 +98,7 @@ for u,ins,out in [(3,[9,10],8),(4,[12,13],11)]:
   a=pp(r,sym('U47',u),p);pwc+=1;z=sc.add('power:GND','#PWR'+str(pwc),'GND',*a,angle=90);k.prop(z,'Reference').append(['hide','yes']);k.get(k.prop(z,'Value'),'at')[:]=k.at(a[0]-3.81,a[1],0)
  sc.nc(sym('U47',u),out)
 # J16/1 no longer drives mean DACs.
-r=f['detection_rapide'];sc=k.Sch(r,paths['detection_rapide'],'detection_rapide.kicad_sch');j=next(s for s in k.kids(r,'symbol') if k.prop(s,'Reference')[2]=='J16');sc.nc(j,1)
+r=f['fast_detection'];sc=k.Sch(r,paths['fast_detection'],'fast_detection.kicad_sch');j=next(s for s in k.kids(r,'symbol') if k.prop(s,'Reference')[2]=='J16');sc.nc(j,1)
 # Pack the two RMS channels next to each other on A4.
 def shift(z,dx,dy):
  if not isinstance(z,list):return
@@ -106,7 +106,7 @@ def shift(z,dx,dy):
   try:z[1]=k.num(float(z[1])+dx);z[2]=k.num(float(z[2])+dy)
   except ValueError:pass
  for t in z:shift(t,dx,dy)
-r=f['mesures_rms'];r[:]=[z for z in r if not k.tag(z,'text')]
+r=f['rms_measurement'];r[:]=[z for z in r if not k.tag(z,'text')]
 for z in r:
  if not isinstance(z,list):continue
  if z[0] in ['symbol','global_label','label','junction','no_connect']:
@@ -117,9 +117,9 @@ for z in r:
   ps=k.kids(k.get(z,'pts'),'xy');ys=[float(p[2]) for p in ps]
   if min(ys)>290:shift(z,139.7,-280.67)
   elif min(ys)>120 and max(ys)<290:shift(z,0,-82.55)
-k.get(r,'paper')[1]=k.Q('A4');sc=k.Sch(r,paths['mesures_rms'],'mesures_rms.kicad_sch');sc.text('DEUX MESURES RMS - J1 INCIDENT / J2 REFLECHI',15.24,15.24);sc.text('Moyennes de puissance : futur firmware STM32, sans protection moyenne autonome.',15.24,120.65,1)
+k.get(r,'paper')[1]=k.Q('A4');sc=k.Sch(r,paths['rms_measurement'],'rms_measurement.kicad_sch');sc.text('DEUX MESURES RMS - J1 INCIDENT / J2 REFLECHI',15.24,15.24);sc.text('Moyennes de puissance : futur firmware STM32, sans protection moyenne autonome.',15.24,120.65,1)
 # Replace obsolete page headings; retain independent instantaneous protection.
-r=f['interverrouillage']
+r=f['interlock']
 for z in k.kids(r,'text'):
  if 'DEFAUTS ET ARMEMENT' in z[1]:z[1]=k.Q('DEFAUT RF ET ARMEMENT')
 stage=O/'staging';stage.mkdir(exist_ok=True)

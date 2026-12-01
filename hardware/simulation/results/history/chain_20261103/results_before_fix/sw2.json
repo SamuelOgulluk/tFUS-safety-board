@@ -1,0 +1,70 @@
+[
+ {
+  "group": "SW2",
+  "id": "SW2-01",
+  "title": "SW2 held down through an over-limit fault: no automatic re-arm; re-arm needs a new press",
+  "stimulus": "SW2 held 0.26-0.50 s, 1 W burst at 0.36 s (limit 0.5 W), second press 0.60-0.70 s with Out low",
+  "expected": "ARMED stays low after the fault clears although SW2 is still pressed; re-arms at the second press",
+  "measured": {
+   "pre_event": {
+    "ARMED": 3.288,
+    "GATE": 4.954,
+    "SSR_IN": 4.978,
+    "STOP_N": 3.296,
+    "CLEAR_N": 3.296,
+    "PWR5_OK": 3.296,
+    "WD_OK": 3.296,
+    "SHUTDOWN_N": 4.502,
+    "OV_TRIP": 0.0,
+    "Blanking": 3.291
+   },
+   "HW_ACK_at_event": 3.3,
+   "ARMED_max_after_fault_while_held_V": 0.0,
+   "CLEAR_N_recovery_us": 10.55,
+   "ARMED_after_second_press": 3.29
+  },
+  "criterion": "ARMED<0.8 V between fault and release; ARMED>3 V after second press",
+  "status": "PASS",
+  "deck": "simulation\\ltspice\\chain_20261103\\decks\\sw2_held_fault.net",
+  "note": ""
+ },
+ {
+  "group": "SW2",
+  "id": "SW2-02",
+  "title": "SW2 pressed and released while the stop condition persists: no arming when it clears",
+  "stimulus": "SW1 (STOP) held 0.36-0.50 s, SW2 pressed 0.42-0.47 s (edge lost during fault); CONFIG_VALID re-committed at 0.70 s so the range latches do not mask the test",
+  "expected": "ARMED stays low until a new SW2 press",
+  "measured": {
+   "pre_event": {
+    "ARMED": 3.288,
+    "GATE": 4.954,
+    "SSR_IN": 4.978,
+    "STOP_N": 3.296,
+    "CLEAR_N": 3.296,
+    "PWR5_OK": 3.296,
+    "WD_OK": 3.296,
+    "SHUTDOWN_N": 4.502,
+    "OV_TRIP": 0.0,
+    "Blanking": 3.291
+   },
+   "ARMED_max_after_event_V": 0.0,
+   "PWR5_OK_back_ms": 688.8,
+   "end": {
+    "ARMED": -0.0,
+    "GATE": 0.0,
+    "SSR_IN": 0.0,
+    "STOP_N": 3.296,
+    "CLEAR_N": 3.296,
+    "PWR5_OK": 3.296,
+    "WD_OK": 3.296,
+    "SHUTDOWN_N": 0.0,
+    "OV_TRIP": 0.0,
+    "Blanking": 0.0
+   }
+  },
+  "criterion": "ARMED<0.8 V for the rest of the run",
+  "status": "PASS",
+  "deck": "simulation\\ltspice\\chain_20261103\\decks\\sw2_press_in_fault.net",
+  "note": ""
+ }
+]

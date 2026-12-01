@@ -188,8 +188,8 @@ result=dict(date='2026-10-26',scope='Six active schematic sheets only; PCB exclu
             post_RMS_external_filter_energy=energy,passive_tolerance_examples=tol_examples,
             supply_supervision=supervision,timing=timing,LTC1966=ltc,
             no_proof_claims=['No acoustic exposure limit established','No guaranteed detector pulse-energy accuracy','No complete fault-tolerance qualification','No PCB or firmware validation'])
-out=BASE/'documentation/revue_schemas_20261026_calculs.json'
+out=BASE/'documentation/revue_schematics_20261026_calculs.json'
 out.write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
-with (BASE/'documentation/revue_schemas_20261026_condensateurs.csv').open('w',newline='',encoding='utf-8-sig') as f:
+with (BASE/'documentation/revue_schematics_20261026_condensateurs.csv').open('w',newline='',encoding='utf-8-sig') as f:
     writer=csv.DictWriter(f,fieldnames=list(inventory[0]),delimiter=';');writer.writeheader();writer.writerows(inventory)
 print(json.dumps({k:result[k] for k in ['parts','capacitors','loaded_thresholds','ADC_sampling_examples','post_RMS_external_filter_energy','timing']},indent=2))

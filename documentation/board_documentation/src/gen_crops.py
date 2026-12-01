@@ -7,8 +7,8 @@ sys.path.insert(0, 'documentation/board_documentation/src')
 from kicad_edit import w, kids, get
 from groups import G
 
-PAGE = {'board_safety': 1, 'mesures_rms': 2, 'detection_rapide': 3, 'interverrouillage': 4, 'interface_tomco': 5,
-        'monitoring_adc': 6, 'support_nucleo': 7, 'coupure_transducteur': 8}
+PAGE = {'board_safety': 1, 'rms_measurement': 2, 'fast_detection': 3, 'interlock': 4, 'interface_tomco': 5,
+        'monitoring_adc': 6, 'support_nucleo': 7, 'transducer_cutoff': 8}
 PW = {1: 420, 2: 297, 3: 594, 4: 420, 5: 297, 6: 420, 7: 420, 8: 420}
 PH = {1: 297, 2: 210, 3: 420, 4: 297, 5: 210, 6: 297, 7: 297, 8: 297}
 MX, MY = 22.0, 11.0     # margins (labels extend sideways)

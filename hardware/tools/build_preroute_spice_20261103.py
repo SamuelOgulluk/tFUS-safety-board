@@ -12,7 +12,7 @@ import xml.etree.ElementTree as E, re, json, hashlib, shutil
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / 'hardware/simulation/ltspice/preroute_20261103'
-OLDM = ROOT / 'hardware/simulation/ltspice/models'
+OLDM = ROOT / 'hardware/simulation/models/components'
 NETXML = ROOT / 'output/guide_actuel/netlist.xml'
 (OUT / 'models').mkdir(parents=True, exist_ok=True)
 for f in ['OPA810_LT.lib', 'LTC6993-2.sub']:

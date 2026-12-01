@@ -2,7 +2,7 @@
 from pathlib import Path
 import sys
 sys.path.insert(0,str(Path(__file__).resolve().parent));import kicad_edit as k
-B=Path('hardware/board_safety');fn='interverrouillage.kicad_sch';r=k.parse((B/fn).read_text(encoding='utf8'));main=k.parse((B/'board_safety.kicad_sch').read_text(encoding='utf8'));rid=str(k.get(main,'uuid')[1]);sh=next(s for s in k.kids(main,'sheet') if k.prop(s,'Sheetfile')[2]==fn);sc=k.Sch(r,'/'+rid+'/'+str(k.get(sh,'uuid')[1]),fn)
+B=Path('hardware/board_safety');fn='interlock.kicad_sch';r=k.parse((B/fn).read_text(encoding='utf8'));main=k.parse((B/'board_safety.kicad_sch').read_text(encoding='utf8'));rid=str(k.get(main,'uuid')[1]);sh=next(s for s in k.kids(main,'sheet') if k.prop(s,'Sheetfile')[2]==fn);sc=k.Sch(r,'/'+rid+'/'+str(k.get(sh,'uuid')[1]),fn)
 for rv,rs,rg,wname,oname in [('RV1','R168','R169','ZERO_A_WIPER','ZERO_A'),('RV2','R170','R171','ZERO_B_WIPER','ZERO_B'),('RV3','R172','R173','RMS_NULL_A_WIPER','RMS_NULL_A'),('RV4','R174','R175','RMS_NULL_B_WIPER','RMS_NULL_B')]:
  pot,series,shunt=[sc.syms[z] for z in [rv,rs,rg]]
  if k.get(series,'at')[3]=='90':continue

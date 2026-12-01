@@ -8,7 +8,7 @@ OUT = ROOT + 'tables/'
 os.makedirs(OUT, exist_ok=True)
 nl = json.load(open(ROOT + 'src/net.json', encoding='utf8'))
 C, N = nl['comps'], nl['nets']
-ACH = 'fabrication/achats/'
+ACH = 'fabrication/purchasing/'
 DATE = '2026-11-24'
 
 

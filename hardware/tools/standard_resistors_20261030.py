@@ -20,7 +20,7 @@ def err(p):
  x=json.loads(p.read_text(encoding='utf8'));return {(v['type'],tuple(sorted(i.get('uuid','') for i in v['items']))) for s in x['sheets'] for v in s['violations'] if v['type']!='lib_symbol_issues'}
 assert err(O/'erc_before.json')==err(O/'erc_staging.json')
 S=Path('archives/before_standard_resistors_20261030');B=Path('hardware/board_safety')
-for name in ['board_safety.kicad_sch','interverrouillage.kicad_sch']:
+for name in ['board_safety.kicad_sch','interlock.kicad_sch']:
  assert (S/name).read_bytes()==(B/name).read_bytes();shutil.copy2(O/'staging'/name,B/name)
 proof={'resistors_checked':len(rows),'all_resistors_E24_or_E96':True,'changed_references':changes,'component_count':len(bb),'net_partitions_identical':True,'footprints_identical':True,'tolerances_identical':True,'erc_unchanged_ignoring_staging_library_path_issues':True,'erc_existing_issue_count':62,'nominal_voltage_calculations':{'regulator_V_before':1.24*(1+30300/10000),'regulator_V_after':1.24*(1+30900/10200),'UV5_V_before':3.234*(1+493/1000),'UV5_V_after':3.234*(1+499/1000),'OV12_V_before':.4*(1+352000/10000),'OV12_V_after':.4*(1+348000/10000)},'resistor_inventory':rows,'native_source_sha256':{p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in B.glob('*.kicad_sch') if p.stem!='support_nucleo'}}
 (O/'verification.json').write_text(json.dumps(proof,indent=2,ensure_ascii=False)+'\n',encoding='utf8');shutil.copy2(O/'staging_netlist.xml',O/'netlist.xml');print('Applied four verified values;',len(rows),'standard resistors; electrical graph, tolerances and footprints unchanged.')

@@ -2,7 +2,7 @@
 from pathlib import Path
 import openpyxl
 R = Path(__file__).resolve().parents[2]
-f = R / 'fabrication/achats/BOM_achat_safety_20261103.xlsx'
+f = R / 'fabrication/purchasing/BOM_achat_safety_20261103.xlsx'
 wb = openpyxl.load_workbook(f)
 ws = wb.worksheets[0]
 for row in ws.iter_rows(min_row=6):

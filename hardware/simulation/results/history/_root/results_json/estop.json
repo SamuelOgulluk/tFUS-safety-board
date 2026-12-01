@@ -1,0 +1,38 @@
+{
+  "file": "simulation\\ltspice\\tests\\estop.cir",
+  "deck_sha256": "63077bfb461d8a6bceff42d0b1584d036d8b6c743e665f0045cbdcde60d31f22",
+  "source_sha256": "9e4eb64f92bf2e4865b563445ab006ce53a995db8c72d94d171026fbc310f4a0",
+  "completed": true,
+  "reached_time_s": 0.7,
+  "timed_out": false,
+  "exit_code": 0,
+  "seconds": 5.03,
+  "launch_attempt": 1,
+  "measurements": {
+    "armed_before": 3.29208445549,
+    "armed_after": 0.0,
+    "mean_at_end": 0.249773487449,
+    "dac_limit": 0.256957858801,
+    "watchdog_after": 3.29988026619
+  },
+  "log_tail": [
+    "temp = 27",
+    "method = Gear",
+    "abstol = 1e-09",
+    "reltol = 0.002",
+    "Direct Newton iteration succeeded in finding operating point.",
+    "Total elapsed time: 4.238 seconds.",
+    "Total iterations: 108310",
+    "",
+    "Files loaded:",
+    ".\\simulation\\ltspice\\tests\\estop.net",
+    ".\\simulation\\ltspice\\models\\functional.lib",
+    ".\\simulation\\ltspice\\board_slow.inc",
+    "",
+    "armed_before: V(ARMED)=3.29208445549 at 0.51",
+    "armed_after: V(ARMED)=0 at 0.65",
+    "mean_at_end: V(AVG_J1_POWER_BUFFER)=0.249773487449 at 0.7",
+    "dac_limit: V(AVG_J1_LIMIT)=0.256957858801 at 0.49",
+    "watchdog_after: V(WD_OK)=3.29988026619 at 0.65"
+  ]
+}

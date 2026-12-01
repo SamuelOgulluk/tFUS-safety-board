@@ -1,0 +1,126 @@
+{
+ "Q3|1": [
+  "SER_G",
+  "P_SER_G_Q3_1"
+ ],
+ "Q2|1": [
+  "SER_G",
+  "P_SER_G_Q2_1"
+ ],
+ "R176|1": [
+  "SER_G",
+  "P_SER_G_R176_1"
+ ],
+ "R177|1": [
+  "SER_G",
+  "P_SER_G_R177_1"
+ ],
+ "D7|1": [
+  "SER_G",
+  "P_SER_G_D7_1"
+ ],
+ "C174|2": [
+  "SER_SRC",
+  "P_SER_SRC_C174_2"
+ ],
+ "Q3|3": [
+  "SER_SRC",
+  "P_SER_SRC_Q3_3"
+ ],
+ "U87|5": [
+  "SER_SRC",
+  "P_SER_SRC_U87_5"
+ ],
+ "Q2|3": [
+  "SER_SRC",
+  "P_SER_SRC_Q2_3"
+ ],
+ "R176|2": [
+  "SER_SRC",
+  "P_SER_SRC_R176_2"
+ ],
+ "C175|2": [
+  "SER_SRC",
+  "P_SER_SRC_C175_2"
+ ],
+ "D7|2": [
+  "SER_SRC",
+  "P_SER_SRC_D7_2"
+ ],
+ "U88|2": [
+  "SER_SRC",
+  "P_SER_SRC_U88_2"
+ ],
+ "R195|2": [
+  "SER_SRC",
+  "P_SER_SRC_R195_2"
+ ],
+ "R180|1": [
+  "SHT_G",
+  "P_SHT_G_R180_1"
+ ],
+ "R181|1": [
+  "SHT_G",
+  "P_SHT_G_R181_1"
+ ],
+ "U90|5": [
+  "SHT_SRC",
+  "P_SHT_SRC_U90_5"
+ ],
+ "D8|2": [
+  "SHT_SRC",
+  "P_SHT_SRC_D8_2"
+ ],
+ "Q5|3": [
+  "SHT_SRC",
+  "P_SHT_SRC_Q5_3"
+ ],
+ "U91|2": [
+  "SHT_SRC",
+  "P_SHT_SRC_U91_2"
+ ],
+ "Q4|3": [
+  "SHT_SRC",
+  "P_SHT_SRC_Q4_3"
+ ],
+ "C178|2": [
+  "SHT_SRC",
+  "P_SHT_SRC_C178_2"
+ ],
+ "R180|2": [
+  "SHT_SRC",
+  "P_SHT_SRC_R180_2"
+ ],
+ "R196|2": [
+  "SHT_SRC",
+  "P_SHT_SRC_R196_2"
+ ],
+ "C179|2": [
+  "SHT_SRC",
+  "P_SHT_SRC_C179_2"
+ ],
+ "Q8|1": [
+  "DUM_G",
+  "P_DUM_G_Q8_1"
+ ],
+ "Q7|1": [
+  "DUM_G",
+  "P_DUM_G_Q7_1"
+ ],
+ "U99|7": [
+  "DUM_G",
+  "P_DUM_G_U99_7"
+ ],
+ "R188|1": [
+  "DUM_G",
+  "P_DUM_G_R188_1"
+ ],
+ "D11|1": [
+  "DUM_G",
+  "P_DUM_G_D11_1"
+ ],
+ "D11|2": [
+  "DUM_SRC",
+  "P_DUM_SRC_D11_2"
+ ]
+}

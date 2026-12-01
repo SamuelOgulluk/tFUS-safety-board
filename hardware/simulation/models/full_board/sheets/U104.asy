@@ -1,0 +1,41 @@
+Version 4
+SymbolType CELL
+ARC Normal -80 -80 80 80 0 80 0 -80
+LINE Normal 0 80 -96 80
+LINE Normal -96 80 -96 -80
+LINE Normal -96 -80 0 -80
+LINE Normal -192 0 -96 0
+LINE Normal 0 128 0 80
+LINE Normal -192 64 -96 64
+LINE Normal 160 0 80 0
+LINE Normal 0 -128 0 -80
+LINE Normal -192 -64 -96 -64
+PIN -192 0 NONE 0
+PINATTR PinName 1
+PINATTR SpiceOrder 1
+PIN 0 128 NONE 0
+PINATTR PinName GND:2
+PINATTR SpiceOrder 2
+PIN -192 64 NONE 0
+PINATTR PinName 3
+PINATTR SpiceOrder 3
+PIN 160 0 NONE 0
+PINATTR PinName 4
+PINATTR SpiceOrder 4
+PIN 0 -128 NONE 0
+PINATTR PinName VCC:5
+PINATTR SpiceOrder 5
+PIN -192 -64 NONE 0
+PINATTR PinName 6
+PINATTR SpiceOrder 6
+TEXT -144 -10 Center 1 1
+TEXT 0 74 VCenter 1 GND
+TEXT -10 104 VCenter 1 2
+TEXT -144 54 Center 1 3
+TEXT 120 -10 Center 1 4
+TEXT 0 -74 VCenter 1 VCC
+TEXT -10 -104 VCenter 1 5
+TEXT -144 -74 Center 1 6
+SYMATTR Prefix X
+SYMATTR InstName U
+SYMATTR Value U104

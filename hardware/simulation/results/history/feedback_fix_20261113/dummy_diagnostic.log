@@ -1,0 +1,26 @@
+LTspice 26.1.1 for Windows
+Circuit: .\simulation\ltspice\feedback_fix_20261113\dummy_diagnostic.net
+Start Time: Fri Nov 13 16:57:11 2026
+Options:plotwinsize=0 method=gear
+solver = Normal
+Maximum thread count: 8
+tnom = 27
+temp = 27
+method = Gear
+Per .tran options, skipping operating point for transient analysis.
+Total elapsed time: 8.248 seconds.
+Total iterations: 68944
+
+Files loaded:
+.\simulation\ltspice\feedback_fix_20261113\dummy_diagnostic.net
+.\simulation\ltspice\carte_fonctionnelle\models\functional_20261103.lib
+.\simulation\ltspice\feedback_fix_20261113\fault_parts.lib
+
+rail5: MIN(V(V5))=4.96171665192 FROM 0.24 TO 0.27
+rail33: MIN(V(V3V3))=3.29431700706 FROM 0.24 TO 0.27
+armed_before: MAX(V(ARMED))=3.28648233414 FROM 0.268 TO 0.27
+gate_during: MAX(V(TXgateOut))=4.93852742223 FROM 0.271 TO 0.273
+gate_after: MAX(V(TXgateOut))=4.93849372864 FROM 0.281 TO 0.282
+gate_idle: MAX(V(TXgateOut))=0 FROM 0 TO 0.269
+dummy_vh_max: MAX(V(DUM_VH,DUM_SRC))=0 FROM 0.25 TO 0.27
+dummy_vgs_max: MAX(V(DUM_G,DUM_SRC))=2.98023223877e-08 FROM 0.25 TO 0.27

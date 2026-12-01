@@ -1,13 +1,13 @@
 # circuit_safety
 
-Carte de sécurité RF pour la tFUS (STM32F401 Nucleo, amplificateur Tomco).
+RF safety board for tFUS (STM32F401 Nucleo, Tomco amplifier).
 
-| Dossier | Contenu |
+| Folder | Content |
 |---|---|
-| `software/` | Interface graphique `GUI_tfus` (Python, MATLAB, tests) |
-| `firmware/` | Firmware STM32 (`firmware/stm32f401`), profils de calibration, tests |
-| `hardware/` | Carte KiCad (`board_safety`), boîtier (`boitier`), simulations (`simulation`), scripts de conception et de vérification (`tools`) |
-| `fabrication/` | Paquets de fabrication (Gerbers, BOM, positions) et documents d'achat (`achats`) |
-| `documentation/` | Documentation de la carte (`board_documentation`, PDF REV 1.0), références, schémas, audits, archives |
+| `software/` | `GUI_tfus` graphical interface (Python, MATLAB, tests) |
+| `firmware/` | STM32 firmware (`firmware/stm32f401`), calibration profiles, tests |
+| `hardware/` | KiCad board (`board_safety`), enclosure (`enclosure`), simulations (`simulation`), design and verification scripts (`tools`) |
+| `fabrication/` | Fabrication package (Gerbers, BOM, pick and place) and purchasing documents (`purchasing`) |
+| `documentation/` | Board documentation (`board_documentation`, PDF REV 1.0), references, schematics, audits |
 
-Les scripts de `hardware/tools` et de `documentation/board_documentation/src` se lancent depuis la racine de ce dossier.
+The scripts in `hardware/tools` and `documentation/board_documentation/src` are run from the root of this folder.

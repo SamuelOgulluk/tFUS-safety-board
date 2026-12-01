@@ -1,0 +1,151 @@
+[
+ {
+  "group": "PWR",
+  "id": "PWR-01",
+  "title": "Cold power-up: GATE stays low without SW2",
+  "stimulus": "12 V ramp 5 ms, MCU boots 50 ms, DAC/CONFIG done, Out=1 and gate request=1 from 0.31 s, SW2 never pressed",
+  "expected": "ARMED, GATE and interlock contact stay low for 0.40 s",
+  "measured": {
+   "GATE_max_V": 0.0,
+   "ARMED_max_V_after_10ms": 0.0,
+   "ARMED_max_V_first_10ms_modelglitch": 1.597,
+   "SHUTDOWN_N_max_V": 0.0,
+   "SSR_input_max_V": 3.235,
+   "PWR5_OK_rise_ms": 193.0,
+   "end": {
+    "ARMED": 0.0,
+    "GATE": 0.0,
+    "SSR_IN": 0.0,
+    "STOP_N": 3.296,
+    "CLEAR_N": 3.296,
+    "PWR5_OK": 3.296,
+    "WD_OK": 3.296,
+    "SHUTDOWN_N": 0.0,
+    "OV_TRIP": 0.0,
+    "Blanking": 0.0
+   }
+  },
+  "criterion": "max(GATE)<0.8 V and SHUTDOWN_N<0.8 V over the whole run; max(ARMED)<0.8 V for t>10 ms (a 15 ns, 1.6 V glitch at the 1.6 V macro-enable instant is a model artifact, reported)",
+  "status": "PASS",
+  "deck": "simulation\\ltspice\\chain_20261103\\decks\\pwr_nosw2.net",
+  "note": ""
+ },
+ {
+  "group": "PWR",
+  "id": "PWR-02",
+  "title": "Re-arm by SW2 then GATE released",
+  "stimulus": "SW2 pressed 0.26-0.33 s (RC 22k/1uF), Out=1 at 0.31 s, gate request 1",
+  "expected": "ARMED rises after SW2 RC delay; GATE rises only after ARMED & Out; SSR on; interlock contact closes",
+  "measured": {
+   "ARMED_rise_ms": 283.1,
+   "GATE_rise_ms": 310.0,
+   "GATE_max_before_ARMED_V": 0.0,
+   "end": {
+    "ARMED": 3.288,
+    "GATE": 4.954,
+    "SSR_IN": 4.978,
+    "STOP_N": 3.296,
+    "CLEAR_N": 3.296,
+    "PWR5_OK": 3.296,
+    "WD_OK": 3.296,
+    "SHUTDOWN_N": 4.502,
+    "OV_TRIP": 0.0,
+    "Blanking": 3.291
+   },
+   "SSR_IN_on": 4.98
+  },
+  "criterion": "GATE never high before ARMED; at 0.399 s ARMED, GATE and SHUTDOWN_N high",
+  "status": "PASS",
+  "deck": "simulation\\ltspice\\chain_20261103\\decks\\pwr_rearm.net",
+  "note": ""
+ },
+ {
+  "group": "PWR",
+  "id": "PWR-03",
+  "title": "SW2 already held when faults clear: no arming",
+  "stimulus": "SW2 held 0.10-0.33 s: HW_ACK rises before PWR5_OK/CLEAR_N",
+  "expected": "no edge after CLEAR_N rises -> ARMED stays low",
+  "measured": {
+   "HW_ACK_rise_ms": 123.1,
+   "PWR5_OK_rise_ms": 193.0,
+   "ARMED_max_V": 0.0,
+   "end": {
+    "ARMED": -0.0,
+    "GATE": 0.0,
+    "SSR_IN": 0.0,
+    "STOP_N": 3.296,
+    "CLEAR_N": 3.296,
+    "PWR5_OK": 3.296,
+    "WD_OK": 3.296,
+    "SHUTDOWN_N": 0.0,
+    "OV_TRIP": 0.0,
+    "Blanking": 0.0
+   }
+  },
+  "criterion": "max(ARMED)<0.8 V",
+  "status": "PASS",
+  "deck": "simulation\\ltspice\\chain_20261103\\decks\\pwr_sw2_early.net",
+  "note": ""
+ },
+ {
+  "group": "PWR",
+  "id": "PWR-04",
+  "title": "Arming refused while Out (permit) is high",
+  "stimulus": "Out=1 from 0.24 s, SW2 pressed 0.26 s",
+  "expected": "D input of latch low (HW_BUSY) -> no arming",
+  "measured": {
+   "ARMED_max_V": 0.0,
+   "HW_BUSY_at_ACK": 3.3,
+   "end": {
+    "ARMED": 0.0,
+    "GATE": 0.0,
+    "SSR_IN": 0.0,
+    "STOP_N": 3.296,
+    "CLEAR_N": 3.296,
+    "PWR5_OK": 3.296,
+    "WD_OK": 3.296,
+    "SHUTDOWN_N": 0.0,
+    "OV_TRIP": 0.0,
+    "Blanking": 0.0
+   }
+  },
+  "criterion": "max(ARMED)<0.8 V",
+  "status": "PASS",
+  "deck": "simulation\\ltspice\\chain_20261103\\decks\\pwr_out_early.net",
+  "note": ""
+ },
+ {
+  "group": "PWR",
+  "id": "PWR-05",
+  "title": "Arming refused while RF is present on J1",
+  "stimulus": "sensitive range 0.5 W limit; 0.02 W, 200 kHz burst covering the HW_ACK clock edge",
+  "expected": "RF_PRESENT high -> MASTER_D low -> no arm",
+  "measured": {
+   "HW_ACK_rise_ms": 283.1,
+   "RF_PRESENT_at_ack": 3.3,
+   "HW_MASTER_D_at_ack": 0.0,
+   "ARMED_after": 0.0
+  },
+  "criterion": "ARMED<0.8 V after the clock edge and RF_PRESENT high at the edge",
+  "status": "PASS",
+  "deck": "simulation\\ltspice\\chain_20261103\\decks\\pwr_rf_present.net",
+  "note": ""
+ },
+ {
+  "group": "PWR",
+  "id": "PWR-06",
+  "title": "12 V removed 40 ms then restored while armed: no spontaneous re-arm",
+  "stimulus": "V12 off at 0.36 s for 40 ms (Out and gate request stay high)",
+  "expected": "GATE falls as rails collapse; after restore ARMED and GATE stay low (no SW2)",
+  "measured": {
+   "GATE_fall_after_loss_us": 36.9,
+   "GATE_max_after_restore_V": 0.0,
+   "ARMED_max_after_restore_V": 0.0,
+   "V5_at_GATE_fall": 4.98
+  },
+  "criterion": "GATE falls below 0.8 V; after restore (t>0.41 s, i.e. 10 ms after V12 returns, to skip the model enable glitch) max(GATE)<0.8 V and max(ARMED)<0.8 V",
+  "status": "PASS",
+  "deck": "simulation\\ltspice\\chain_20261103\\decks\\pwr_cycle.net",
+  "note": ""
+ }
+]

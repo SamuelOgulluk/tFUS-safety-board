@@ -10,17 +10,17 @@ IMG = ROOT / 'documentation/board_documentation/images'
 (W / 'svg').mkdir(parents=True, exist_ok=True); IMG.mkdir(exist_ok=True)
 K = 'C:/Program Files/KiCad/10.0/bin/kicad-cli.exe'
 CH = 'C:/Program Files/Google/Chrome/Application/chrome.exe'
-SVGNAME = {'board_safety': 'board_safety.svg', 'interverrouillage': 'board_safety-SAFETY LOGIC _ SHUTDOWN.svg',
-           'detection_rapide': 'board_safety-FAST RF DETECTION.svg', 'mesures_rms': 'board_safety-ANALOG _ J1 A+B _ J2.svg',
+SVGNAME = {'board_safety': 'board_safety.svg', 'interlock': 'board_safety-SAFETY LOGIC _ SHUTDOWN.svg',
+           'fast_detection': 'board_safety-FAST RF DETECTION.svg', 'rms_measurement': 'board_safety-ANALOG _ J1 A+B _ J2.svg',
            'monitoring_adc': 'board_safety-ADC MONITORING _ LOGGING.svg', 'interface_tomco': 'board_safety-TOMCO INTERFACE.svg',
-           'coupure_transducteur': 'board_safety-TRANSDUCER CUT-OFF.svg', 'support_nucleo': 'board_safety-NUCLEO F401RE SUPPORT.svg'}
+           'transducer_cutoff': 'board_safety-TRANSDUCER CUT-OFF.svg', 'support_nucleo': 'board_safety-NUCLEO F401RE SUPPORT.svg'}
 
 def shot(html, out, wpx, hpx):
     subprocess.run([CH, '--headless=new', '--no-sandbox', '--user-data-dir=' + str(W / 'chp'), '--hide-scrollbars', f'--screenshot={out}',
                     f'--window-size={int(wpx)},{int(hpx)}', 'file:///' + pathlib.Path(html).as_posix()], capture_output=True)
 
 def main(only=None):
-    if not (W / 'svg' / SVGNAME['interverrouillage']).exists():
+    if not (W / 'svg' / SVGNAME['interlock']).exists():
         subprocess.run([K, 'sch', 'export', 'svg', '-o', str(W / 'svg'), 'hardware/board_safety/board_safety.kicad_sch'], check=True, capture_output=True)
     pos = {}
     for sh in SVGNAME:
@@ -49,7 +49,7 @@ def main(only=None):
     for g in G:
         if only and g['id'] not in only:
             continue
-        # ---- schema (une vue par amas de symboles)
+        # ---- schema (une vue par amas de symbols)
         pts = [p for r in g['refs'] for p in pos[g['sheet']].get(r, [])]
         if not pts:
             print('pas de position', g['id']); continue

@@ -1,0 +1,94 @@
+[
+ {
+  "cas": "actuel_descente_rapide",
+  "descente_rf": "rapide",
+  "coupure": {
+   "charge_fictive_ferme_ns": 82,
+   "rf_a_cet_instant_pct": 84,
+   "serie_ouvert_ns": 92,
+   "rf_a_cet_instant_pct_serie": 79,
+   "derivation_fermee_ns": 310,
+   "rf_zero_ns": 250,
+   "fenetre_circuit_ouvert_avec_rf_ns": 0,
+   "pic_v_ampli_V": 25.1
+  },
+  "reprise": {
+   "derivation_ouverte_ns": 96,
+   "serie_ferme_ns": 306,
+   "charge_fictive_ouverte_ns": 784,
+   "fenetre_circuit_ouvert_avec_rf_ns": 0,
+   "chevauchement_serie_derivation_ns": 0,
+   "pic_v_ampli_V": 131.4
+  },
+  "chevauchement_serie_derivation_coupure_ns": 0
+ },
+ {
+  "cas": "actuel_descente_lente",
+  "descente_rf": "lente",
+  "coupure": {
+   "charge_fictive_ferme_ns": 82,
+   "rf_a_cet_instant_pct": 89,
+   "serie_ouvert_ns": 92,
+   "rf_a_cet_instant_pct_serie": 87,
+   "derivation_fermee_ns": 310,
+   "rf_zero_ns": 560,
+   "fenetre_circuit_ouvert_avec_rf_ns": 0,
+   "pic_v_ampli_V": 48.6
+  },
+  "reprise": {
+   "derivation_ouverte_ns": 96,
+   "serie_ferme_ns": 306,
+   "charge_fictive_ouverte_ns": 784,
+   "fenetre_circuit_ouvert_avec_rf_ns": 0,
+   "chevauchement_serie_derivation_ns": 0,
+   "pic_v_ampli_V": 131.4
+  },
+  "chevauchement_serie_derivation_coupure_ns": 0
+ },
+ {
+  "cas": "propose_descente_rapide",
+  "descente_rf": "rapide",
+  "coupure": {
+   "charge_fictive_ferme_ns": 82,
+   "rf_a_cet_instant_pct": 84,
+   "serie_ouvert_ns": 1136,
+   "rf_a_cet_instant_pct_serie": 0,
+   "derivation_fermee_ns": 1606,
+   "rf_zero_ns": 250,
+   "fenetre_circuit_ouvert_avec_rf_ns": 0,
+   "pic_v_ampli_V": 37.1
+  },
+  "reprise": {
+   "derivation_ouverte_ns": 98,
+   "serie_ferme_ns": 1118,
+   "charge_fictive_ouverte_ns": 1616,
+   "fenetre_circuit_ouvert_avec_rf_ns": 0,
+   "chevauchement_serie_derivation_ns": 0,
+   "pic_v_ampli_V": 145.3
+  },
+  "chevauchement_serie_derivation_coupure_ns": 0
+ },
+ {
+  "cas": "propose_descente_lente",
+  "descente_rf": "lente",
+  "coupure": {
+   "charge_fictive_ferme_ns": 82,
+   "rf_a_cet_instant_pct": 89,
+   "serie_ouvert_ns": 1136,
+   "rf_a_cet_instant_pct_serie": 0,
+   "derivation_fermee_ns": 1604,
+   "rf_zero_ns": 560,
+   "fenetre_circuit_ouvert_avec_rf_ns": 0,
+   "pic_v_ampli_V": 30.2
+  },
+  "reprise": {
+   "derivation_ouverte_ns": 98,
+   "serie_ferme_ns": 1118,
+   "charge_fictive_ouverte_ns": 1618,
+   "fenetre_circuit_ouvert_avec_rf_ns": 0,
+   "chevauchement_serie_derivation_ns": 0,
+   "pic_v_ampli_V": 145.3
+  },
+  "chevauchement_serie_derivation_coupure_ns": 0
+ }
+]

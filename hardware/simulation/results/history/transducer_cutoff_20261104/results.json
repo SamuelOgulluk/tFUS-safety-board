@@ -1,0 +1,248 @@
+{
+ "hypotheses": {
+  "f0_hz": 500000.0,
+  "rs_ohm": 50.0,
+  "c0_nF": 2.0,
+  "cm_nF": 0.4,
+  "lm_uH": 253.30295910584445,
+  "rm_ohm": 99.47183943243459,
+  "qm": 8.0,
+  "l_serie_uH": 15.83121177967428,
+  "c_shunt_nF": 1.1830539919647303
+ },
+ "cas": [
+  {
+   "cas": "A nominal, sans blanking",
+   "p_transducteur_regime_permanent_W": 118.4,
+   "t_ouverture_serie_ns": null,
+   "t_fermeture_derivation_ns": null,
+   "chevauchement_serie_derivation_ns": 0,
+   "t_pression_10pct_us": null,
+   "t_pression_1pct_us": null,
+   "t_equivalent_pleine_puissance_us": 83.0,
+   "pic_vds_serie_A_V": 0.6,
+   "pic_vds_serie_B_V": 0.6,
+   "pic_id_serie_A_A": 2.18,
+   "pic_id_derivation_A": 0.03,
+   "pic_v_noeud_ampli_V": 110.2,
+   "pic_v_borne_transducteur_V": 153.5,
+   "pic_v_ligne_apres_interrupteur_V": 109.0,
+   "energie_Rdamp_mJ": 0.0
+  },
+  {
+   "cas": "B protege, phase 0.0 us",
+   "p_transducteur_regime_permanent_W": 118.4,
+   "t_ouverture_serie_ns": 90,
+   "t_fermeture_derivation_ns": 312,
+   "chevauchement_serie_derivation_ns": 0,
+   "t_pression_10pct_us": 12.5,
+   "t_pression_1pct_us": 24.25,
+   "t_equivalent_pleine_puissance_us": 2.21,
+   "pic_vds_serie_A_V": 324.4,
+   "pic_vds_serie_B_V": 223.8,
+   "pic_id_serie_A_A": 2.18,
+   "pic_id_derivation_A": 2.71,
+   "pic_v_noeud_ampli_V": 219.1,
+   "pic_v_borne_transducteur_V": 153.5,
+   "pic_v_ligne_apres_interrupteur_V": 197.6,
+   "energie_Rdamp_mJ": 0.049
+  },
+  {
+   "cas": "B protege, phase 0.5 us",
+   "p_transducteur_regime_permanent_W": 118.4,
+   "t_ouverture_serie_ns": 90,
+   "t_fermeture_derivation_ns": 312,
+   "chevauchement_serie_derivation_ns": 0,
+   "t_pression_10pct_us": 13.0,
+   "t_pression_1pct_us": 24.5,
+   "t_equivalent_pleine_puissance_us": 2.37,
+   "pic_vds_serie_A_V": 417.2,
+   "pic_vds_serie_B_V": 230.1,
+   "pic_id_serie_A_A": 2.18,
+   "pic_id_derivation_A": 3.36,
+   "pic_v_noeud_ampli_V": 219.1,
+   "pic_v_borne_transducteur_V": 208.6,
+   "pic_v_ligne_apres_interrupteur_V": 214.1,
+   "energie_Rdamp_mJ": 0.068
+  },
+  {
+   "cas": "B protege, phase 1.0 us",
+   "p_transducteur_regime_permanent_W": 118.4,
+   "t_ouverture_serie_ns": 90,
+   "t_fermeture_derivation_ns": 312,
+   "chevauchement_serie_derivation_ns": 0,
+   "t_pression_10pct_us": 12.5,
+   "t_pression_1pct_us": 24.25,
+   "t_equivalent_pleine_puissance_us": 2.21,
+   "pic_vds_serie_A_V": 223.8,
+   "pic_vds_serie_B_V": 324.4,
+   "pic_id_serie_A_A": 2.18,
+   "pic_id_derivation_A": 2.71,
+   "pic_v_noeud_ampli_V": 219.1,
+   "pic_v_borne_transducteur_V": 153.5,
+   "pic_v_ligne_apres_interrupteur_V": 197.6,
+   "energie_Rdamp_mJ": 0.049
+  },
+  {
+   "cas": "B protege, phase 1.5 us",
+   "p_transducteur_regime_permanent_W": 118.4,
+   "t_ouverture_serie_ns": 90,
+   "t_fermeture_derivation_ns": 312,
+   "chevauchement_serie_derivation_ns": 0,
+   "t_pression_10pct_us": 13.0,
+   "t_pression_1pct_us": 24.5,
+   "t_equivalent_pleine_puissance_us": 2.37,
+   "pic_vds_serie_A_V": 230.0,
+   "pic_vds_serie_B_V": 417.2,
+   "pic_id_serie_A_A": 2.18,
+   "pic_id_derivation_A": 3.36,
+   "pic_v_noeud_ampli_V": 219.1,
+   "pic_v_borne_transducteur_V": 208.2,
+   "pic_v_ligne_apres_interrupteur_V": 214.1,
+   "energie_Rdamp_mJ": 0.068
+  },
+  {
+   "cas": "C serie seul, sans derivation",
+   "p_transducteur_regime_permanent_W": 118.4,
+   "t_ouverture_serie_ns": 90,
+   "t_fermeture_derivation_ns": null,
+   "chevauchement_serie_derivation_ns": 0,
+   "t_pression_10pct_us": 12.25,
+   "t_pression_1pct_us": 22.25,
+   "t_equivalent_pleine_puissance_us": 1.97,
+   "pic_vds_serie_A_V": 407.7,
+   "pic_vds_serie_B_V": 217.9,
+   "pic_id_serie_A_A": 2.18,
+   "pic_id_derivation_A": 0.36,
+   "pic_v_noeud_ampli_V": 222.8,
+   "pic_v_borne_transducteur_V": 246.9,
+   "pic_v_ligne_apres_interrupteur_V": 203.3,
+   "energie_Rdamp_mJ": 0.0
+  },
+  {
+   "cas": "D protege, 100 W",
+   "p_transducteur_regime_permanent_W": 98.7,
+   "t_ouverture_serie_ns": 88,
+   "t_fermeture_derivation_ns": 312,
+   "chevauchement_serie_derivation_ns": 0,
+   "t_pression_10pct_us": 12.5,
+   "t_pression_1pct_us": 24.25,
+   "t_equivalent_pleine_puissance_us": 2.21,
+   "pic_vds_serie_A_V": 310.1,
+   "pic_vds_serie_B_V": 204.3,
+   "pic_id_serie_A_A": 1.99,
+   "pic_id_derivation_A": 2.46,
+   "pic_v_noeud_ampli_V": 200.0,
+   "pic_v_borne_transducteur_V": 140.1,
+   "pic_v_ligne_apres_interrupteur_V": 196.5,
+   "energie_Rdamp_mJ": 0.041
+  },
+  {
+   "cas": "E MOSFET serie en court-circuit",
+   "p_transducteur_regime_permanent_W": 118.1,
+   "t_ouverture_serie_ns": 80,
+   "t_fermeture_derivation_ns": 310,
+   "chevauchement_serie_derivation_ns": 0,
+   "t_pression_10pct_us": null,
+   "t_pression_1pct_us": null,
+   "t_equivalent_pleine_puissance_us": 4.91,
+   "pic_vds_serie_A_V": 110.4,
+   "pic_vds_serie_B_V": 108.9,
+   "pic_id_serie_A_A": 0.0,
+   "pic_id_derivation_A": 4.33,
+   "pic_v_noeud_ampli_V": 110.4,
+   "pic_v_borne_transducteur_V": 153.3,
+   "pic_v_ligne_apres_interrupteur_V": 108.9,
+   "energie_Rdamp_mJ": 2.52
+  }
+ ],
+ "balayage_phase": [
+  {
+   "phase_us": 0.0,
+   "vds_A": 324.4,
+   "vds_B": 223.8,
+   "id_der": 2.71,
+   "t_eq_us": 2.21,
+   "v_borne": 153.5
+  },
+  {
+   "phase_us": 0.25,
+   "vds_A": 414.8,
+   "vds_B": 225.5,
+   "id_der": 3.45,
+   "t_eq_us": 1.98,
+   "v_borne": 204.3
+  },
+  {
+   "phase_us": 0.5,
+   "vds_A": 417.2,
+   "vds_B": 230.1,
+   "id_der": 3.36,
+   "t_eq_us": 2.37,
+   "v_borne": 208.6
+  },
+  {
+   "phase_us": 0.75,
+   "vds_A": 267.8,
+   "vds_B": 233.4,
+   "id_der": 2.88,
+   "t_eq_us": 2.53,
+   "v_borne": 159.0
+  },
+  {
+   "phase_us": 1.0,
+   "vds_A": 223.8,
+   "vds_B": 324.4,
+   "id_der": 2.71,
+   "t_eq_us": 2.21,
+   "v_borne": 153.5
+  },
+  {
+   "phase_us": 1.25,
+   "vds_A": 225.5,
+   "vds_B": 414.8,
+   "id_der": 3.45,
+   "t_eq_us": 1.98,
+   "v_borne": 204.1
+  },
+  {
+   "phase_us": 1.5,
+   "vds_A": 230.0,
+   "vds_B": 417.2,
+   "id_der": 3.36,
+   "t_eq_us": 2.37,
+   "v_borne": 208.2
+  },
+  {
+   "phase_us": 1.75,
+   "vds_A": 233.3,
+   "vds_B": 267.8,
+   "id_der": 2.88,
+   "t_eq_us": 2.53,
+   "v_borne": 159.1
+  }
+ ],
+ "balayage_qm": [
+  {
+   "qm": 4.0,
+   "t_10pct_us": 7.5,
+   "t_1pct_us": 15.0,
+   "t_eq_us": 1.26,
+   "p_W": 104.8
+  },
+  {
+   "qm": 16.0,
+   "t_10pct_us": 20.0,
+   "t_1pct_us": 42.0,
+   "t_eq_us": 3.63,
+   "p_W": 105.7
+  },
+  {
+   "qm": 30.0,
+   "t_10pct_us": 31.5,
+   "t_1pct_us": 63.25,
+   "t_eq_us": 5.43,
+   "p_W": 79.3
+  }
+ ]
+}

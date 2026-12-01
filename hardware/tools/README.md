@@ -1,11 +1,22 @@
-# Outils du projet
+# Project tools
 
-Pour le guide actuel :
+Scripts run from the root of `circuit_safety`.
 
-- `python hardware/tools/update_guide.py` : exporte les schémas, reconstruit les images et le guide, puis vérifie les liens et la couverture.
-- `build_illustrated_guide.py` et `guide_carte_content_current.py` : générateur et descriptions des groupes, sans dépendance aux anciennes versions du contenu.
-- `verify_guide.py` : vérifie les empreintes des sources, la couverture des composants, les liens, le texte PDF et les chemins de signaux documentés.
+## Current tools
 
-Pour le firmware : voir `firmware/stm32f401/README.md`. Pour la nomenclature : `build_bom_achat_20261102.py` utilise les données conservées dans `output/review_fixes_20261102/`.
+| Script | Purpose |
+|---|---|
+| `kicad_to_ltspice_sheets.py` | writes the 8 KiCad sheets as LTspice sheets (one to one) |
+| `verify_ltspice_sheets.py` | checks that the LTspice sheets connect exactly like the KiCad schematic |
+| `preview_ltspice_sheets.py` | draws an LTspice sheet as a PNG |
+| `build_full_board_20261130.py` | builds the full-board SPICE model from the KiCad netlist |
+| `extract_parasitics_20261130.py` | extracts the PCB parasitics (run with the KiCad Python) |
+| `build_full_board_bench_20261130.py` | writes the 28 test benches |
+| `run_full_board_campaign_20261130.py` | runs the campaign with LTspice |
+| `analyse_full_board_20261130.py` | extracts the results of the campaign |
+| `kicad_edit.py`, `spice_raw.py` | helpers (KiCad file editing, LTspice raw reader) |
+| `fabrication_package_20261130.sh` | builds the fabrication package |
 
-Les scripts datés de corrections restent des traces de conception. Ne pas les relancer sur le projet courant sans lire leur contexte : certains réappliquent une ancienne architecture. Les anciens rapports sont archivés ; leurs générateurs peuvent viser leurs anciens chemins.
+For the firmware: see `firmware/stm32f401/README.md`.
+
+The other dated scripts are design traces (schematic and PCB corrections, older simulations and verifications). Do not rerun them on the current project without reading their context: some reapply an older architecture, and several point to models that have been removed.

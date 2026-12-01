@@ -1,9 +1,0 @@
-{
-  "terminal_v_per_sqrt_w": 0.1,
-  "adl_input_ohms": 250,
-  "cmp_total_parasitics_f": 1.2e-11,
-  "injection": "before R10; interference directly at the comparator input is not covered",
-  "qualification": false,
-  "adc_readback_caps_f": 1e-07,
-  "scope": "R10/input capacitance/supplier comparator only; known RF_BUF amplitude substitutes upstream OPA to isolate the filter decision"
-}

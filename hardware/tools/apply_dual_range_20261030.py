@@ -11,7 +11,7 @@ assert json.loads((sim/'control_results.json').read_text())['all_16_checks_passe
 proof=json.loads((O/'verification_staging.json').read_text());assert proof['new_erc_issues']==0
 before=json.loads((O/'source_hashes_before.json').read_text())
 for n,h in before.items():assert hashlib.sha256((B/n).read_bytes()).hexdigest()==h, 'Active source changed: '+n
-changed=['board_safety.kicad_sch','detection_rapide.kicad_sch','interverrouillage.kicad_sch','RF_Verified.kicad_sym']
+changed=['board_safety.kicad_sch','fast_detection.kicad_sch','interlock.kicad_sch','RF_Verified.kicad_sym']
 for n in changed:shutil.copy2(S/n,B/n)
 for n,h in before.items():
  if n not in changed:assert hashlib.sha256((B/n).read_bytes()).hexdigest()==h

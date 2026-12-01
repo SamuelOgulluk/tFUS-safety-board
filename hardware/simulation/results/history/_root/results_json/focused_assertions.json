@@ -1,0 +1,30 @@
+[
+  {
+    "test": "vendor_rf_2000000_0p7",
+    "pass_behavior": true
+  },
+  {
+    "test": "vendor_rf_2000000_0p25",
+    "pass_behavior": true
+  },
+  {
+    "test": "vendor_rf_200000_0p7",
+    "pass_behavior": true
+  },
+  {
+    "test": "vendor_rf_200000_0p25",
+    "pass_behavior": true
+  },
+  {
+    "test": "spi_receivers",
+    "pass_behavior": true
+  },
+  {
+    "test": "adc_acquisition",
+    "pass_behavior": true
+  },
+  {
+    "test": "mean_rc_corners",
+    "pass_behavior": true
+  }
+]

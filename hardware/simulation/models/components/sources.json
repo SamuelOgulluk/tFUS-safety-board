@@ -1,0 +1,66 @@
+[
+  {
+    "name": "OPA810",
+    "url": "https://www.ti.com/lit/zip/SBOMB73",
+    "sha256": "bee7ec13330e01d291d3e05c3b703647af276f3b174a51d40680d36905c4a0a0",
+    "files": [
+      "opa810_a.lib",
+      "AC_Sweep.cir"
+    ]
+  },
+  {
+    "name": "OPA192",
+    "url": "https://www.ti.com/lit/zip/SBOM860",
+    "sha256": "a735093034e1497f5fd982e99408bffcec8f35bd4381aa9a4ad027c2eef92d64",
+    "files": [
+      "OPAx192.LIB",
+      "OPAx192.TSM"
+    ]
+  },
+  {
+    "name": "TLV903X",
+    "url": "https://www.ti.com/lit/zip/SNOM723",
+    "sha256": "6d0ec934fc95e0b6047a16337f1ae46745cf2e1e0715d7456032ac65a9b941b9",
+    "files": [
+      "TLV9032.TSM"
+    ]
+  },
+  {
+    "name": "TLV3501",
+    "url": "https://www.ti.com/lit/zip/SBOMBU6",
+    "sha256": "7f1eae2c140c1341dd2f9dbbcf267d9895009d32cb37653103669b275e40df21",
+    "files": [
+      "TLV3501.TSM"
+    ]
+  },
+  {
+    "name": "AD734.lib",
+    "source": "~\\AppData\\Local\\LTspice\\lib\\sub\\AD734.lib",
+    "sha256": "086eaae156732c13639a8c6120484ab1d6eba881fa4187c6a06ffcebd46954b3",
+    "kind": "bundled manufacturer model"
+  },
+  {
+    "name": "LTC3261.sub",
+    "source": "~\\AppData\\Local\\LTspice\\lib\\sub\\LTC3261.sub",
+    "sha256": "944c3685bcfdedaf95918e265d970011e7b5f222c489856eaf8ea5448dbbb20e",
+    "kind": "bundled manufacturer model"
+  },
+  {
+    "name": "LTC6993-2.sub",
+    "source": "~\\AppData\\Local\\LTspice\\lib\\sub\\LTC6993-2.sub",
+    "sha256": "ed467333c40a3ee50c8826a4c1cb30ca4fc4bc4da0fed270df7f6928e13dd936",
+    "kind": "bundled manufacturer model"
+  },
+  {
+    "name": "TLV3501_PSPICE",
+    "file": "TLV3501_PSPICE/tlv3501.lib",
+    "url": "https://www.ti.com/lit/zip/SBOMBU5",
+    "sha256": "4e4345dc2929ee91a99a0b5437369c32b3817e9c8673a7ae90310d5485a81ba9"
+  },
+  {
+    "name": "TLV9032_PSPICE",
+    "file": "TLV903X_PSPICE/tlv9032.lib",
+    "url": "https://www.ti.com/lit/zip/SNOM719",
+    "sha256": "8d52b92752a0169a06ffde90cc545f6e0d7a2ba1445d57bf7765c7a8f4aee17f"
+  }
+]

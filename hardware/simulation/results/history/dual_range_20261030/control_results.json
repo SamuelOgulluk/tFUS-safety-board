@@ -1,0 +1,22 @@
+{
+  "measures": {
+    "armed_initial": 3.29999995232,
+    "changed_req1_disarms": 1.32635361677e-24,
+    "actual1_held_before_commit": 0.0,
+    "actual1_after_commit": 3.29999995232,
+    "no_auto_rearm1": 0.0,
+    "rearmed1": 3.29999995232,
+    "changed_req2_disarms": 1.32635361935e-24,
+    "actual2_held_before_commit": 0.0,
+    "actual2_after_commit": 3.29999995232,
+    "no_auto_rearm2": 0.0,
+    "rearmed2": 3.29999995232,
+    "glitch_latches_stop": 0.0,
+    "rearmed_after_glitch": 3.29999995232,
+    "power_fail_disarms": -1.37318010893e-32,
+    "power_fail_range1_reset": 3.47057157345e-26,
+    "power_fail_range2_reset": 3.47057157345e-26
+  },
+  "all_16_checks_passed": true,
+  "model": "functional, not vendor timing"
+}

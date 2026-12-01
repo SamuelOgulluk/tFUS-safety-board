@@ -31,7 +31,7 @@ for path in sorted((base / 'hardware/board_safety').glob('*.kicad_sch')):
             changes.append(dict(ref=ref, field=str(p[1]), before=str(p[2]), after=new))
             p[2] = Q(new)
             modified = True
-    if path.name == 'mesures_rms.kicad_sch':
+    if path.name == 'rms_measurement.kicad_sch':
         uuids = {'29de0c8c-af90-4201-8661-6cd1723d29b6', '10650836-9174-41e7-971f-680c62c7fa34'}
         for item in list(root):
             if isinstance(item, list) and get(item, 'uuid') and str(get(item, 'uuid')[1]) in uuids:

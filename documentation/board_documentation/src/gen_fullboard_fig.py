@@ -1,12 +1,12 @@
 # -*- coding: utf-8 -*-
-"""Figures of the full-board LTspice campaign (chapter 16) from results_integrale.json. Run from the project root."""
+"""Figures of the full-board LTspice campaign (chapter 16) from results_full_board.json. Run from the project root."""
 import json
 import numpy as np
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 
-R = json.load(open('hardware/simulation/ltspice/carte_integrale_20261130/results_integrale.json'))
+R = json.load(open('hardware/simulation/results/full_board_20261130/results_full_board.json'))
 OUT = 'documentation/board_documentation/figures/'
 NAMES = [('nominal', 'Out removed (nominal)'), ('overpower', 'Overpower trip'), ('short', 'Transducer short'),
          ('open', 'Transducer open'), ('brownout', '12 V dip'), ('estop', 'Emergency stop'),

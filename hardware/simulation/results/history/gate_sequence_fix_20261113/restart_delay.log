@@ -1,0 +1,363 @@
+LTspice 26.1.1 for Windows
+Circuit: .\simulation\ltspice\gate_sequence_fix_20261113\restart_delay.net
+Start Time: Fri Nov 13 16:18:30 2026
+Options:plotwinsize=0
+
+.step k=0
+solver = Normal
+Maximum thread count: 8
+tnom = 27
+temp = 27
+method = trap
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=1
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=2
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=3
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=4
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=5
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=6
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=7
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=8
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=9
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=10
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=11
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=12
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=13
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=14
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=15
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=16
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=17
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=18
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=19
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=20
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=21
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=22
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=23
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=24
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=25
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=26
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=27
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=28
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=29
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=30
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=31
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=32
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=33
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=34
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=35
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=36
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=37
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=38
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=39
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=40
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=41
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=42
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=43
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=44
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=45
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=46
+Direct Newton iteration succeeded in finding operating point.
+
+.step k=47
+Direct Newton iteration succeeded in finding operating point.
+Total elapsed time: 39.953 seconds.
+Total iterations: 141008
+
+Files loaded:
+.\simulation\ltspice\gate_sequence_fix_20261113\restart_delay.net
+
+
+Measurement: trx_restart_peak
+  step	MAX(V(vt))	FROM	TO
+     1	245.812789917	6e-05	0.0001
+     2	250.346679688	6e-05	0.0001
+     3	245.848007202	6e-05	0.0001
+     4	250.350341797	6e-05	0.0001
+     5	257.282196045	6e-05	0.0001
+     6	262.441223145	6e-05	0.0001
+     7	257.35534668	6e-05	0.0001
+     8	262.44152832	6e-05	0.0001
+     9	185.623413086	6e-05	0.0001
+    10	187.48336792	6e-05	0.0001
+    11	185.62348938	6e-05	0.0001
+    12	187.486206055	6e-05	0.0001
+    13	33.9008255005	6e-05	0.0001
+    14	45.0602684021	6e-05	0.0001
+    15	33.9127464294	6e-05	0.0001
+    16	45.0650672913	6e-05	0.0001
+    17	249.967559814	6e-05	0.0001
+    18	252.519180298	6e-05	0.0001
+    19	249.967910767	6e-05	0.0001
+    20	252.51940918	6e-05	0.0001
+    21	260.422485352	6e-05	0.0001
+    22	268.263671875	6e-05	0.0001
+    23	260.422515869	6e-05	0.0001
+    24	268.263916016	6e-05	0.0001
+    25	186.599563599	6e-05	0.0001
+    26	190.85017395	6e-05	0.0001
+    27	186.599517822	6e-05	0.0001
+    28	190.850082397	6e-05	0.0001
+    29	58.3305702209	6e-05	0.0001
+    30	49.2203216553	6e-05	0.0001
+    31	58.3307685852	6e-05	0.0001
+    32	49.2204589844	6e-05	0.0001
+    33	247.715026855	6e-05	0.0001
+    34	251.692153931	6e-05	0.0001
+    35	247.714889526	6e-05	0.0001
+    36	251.691986084	6e-05	0.0001
+    37	260.636810303	6e-05	0.0001
+    38	266.787109375	6e-05	0.0001
+    39	260.63684082	6e-05	0.0001
+    40	266.78729248	6e-05	0.0001
+    41	186.926345825	6e-05	0.0001
+    42	190.692520142	6e-05	0.0001
+    43	186.92628479	6e-05	0.0001
+    44	190.692474365	6e-05	0.0001
+    45	54.3049888611	6e-05	0.0001
+    46	55.2907371521	6e-05	0.0001
+    47	54.3036689758	6e-05	0.0001
+    48	55.2896232605	6e-05	0.0001
+
+Measurement: series_vds_peak
+  step	MAX(V(vd1))	FROM	TO
+     1	159.816711426	0	0.0001
+     2	95.149597168	0	0.0001
+     3	164.258834839	0	0.0001
+     4	194.439071655	0	0.0001
+     5	112.177276611	0	0.0001
+     6	195.142822266	0	0.0001
+     7	208.178817749	0	0.0001
+     8	108.979637146	0	0.0001
+     9	193.081115723	0	0.0001
+    10	193.212265015	0	0.0001
+    11	202.086303711	0	0.0001
+    12	111.134376526	0	0.0001
+    13	205.982757568	0	0.0001
+    14	232.368392944	0	0.0001
+    15	276.347381592	0	0.0001
+    16	257.384063721	0	0.0001
+    17	159.816711426	0	0.0001
+    18	95.149597168	0	0.0001
+    19	164.258834839	0	0.0001
+    20	194.439071655	0	0.0001
+    21	51.1334915161	0	0.0001
+    22	195.142822266	0	0.0001
+    23	208.178817749	0	0.0001
+    24	28.6755065918	0	0.0001
+    25	193.081115723	0	0.0001
+    26	193.212265015	0	0.0001
+    27	202.086303711	0	0.0001
+    28	13.0938796997	0	0.0001
+    29	105.898017883	0	0.0001
+    30	44.7962760925	0	0.0001
+    31	2.67847704887	0	0.0001
+    32	13.1556396484	0	0.0001
+    33	159.816711426	0	0.0001
+    34	95.149597168	0	0.0001
+    35	164.258834839	0	0.0001
+    36	194.439071655	0	0.0001
+    37	51.1334915161	0	0.0001
+    38	195.142822266	0	0.0001
+    39	208.178817749	0	0.0001
+    40	28.6755065918	0	0.0001
+    41	193.081115723	0	0.0001
+    42	193.212265015	0	0.0001
+    43	202.086303711	0	0.0001
+    44	13.0938796997	0	0.0001
+    45	105.898017883	0	0.0001
+    46	44.7962760925	0	0.0001
+    47	2.67847704887	0	0.0001
+    48	13.1556396484	0	0.0001
+
+Measurement: series2_vds_peak
+  step	MAX(V(vd2))	FROM	TO
+     1	164.587585449	0	0.0001
+     2	194.452087402	0	0.0001
+     3	159.429382324	0	0.0001
+     4	95.4455413818	0	0.0001
+     5	208.129821777	0	0.0001
+     6	108.970420837	0	0.0001
+     7	112.152534485	0	0.0001
+     8	195.191680908	0	0.0001
+     9	202.08644104	0	0.0001
+    10	111.141227722	0	0.0001
+    11	193.078765869	0	0.0001
+    12	193.216171265	0	0.0001
+    13	276.32244873	0	0.0001
+    14	257.331817627	0	0.0001
+    15	205.951644897	0	0.0001
+    16	232.383575439	0	0.0001
+    17	164.587585449	0	0.0001
+    18	194.452087402	0	0.0001
+    19	159.429382324	0	0.0001
+    20	95.4455413818	0	0.0001
+    21	208.129821777	0	0.0001
+    22	28.685628891	0	0.0001
+    23	52.7880401611	0	0.0001
+    24	195.191680908	0	0.0001
+    25	202.08644104	0	0.0001
+    26	13.0784749985	0	0.0001
+    27	193.078765869	0	0.0001
+    28	193.216171265	0	0.0001
+    29	2.67623996735	0	0.0001
+    30	13.2216663361	0	0.0001
+    31	105.897872925	0	0.0001
+    32	44.6498985291	0	0.0001
+    33	164.587585449	0	0.0001
+    34	194.452087402	0	0.0001
+    35	159.429382324	0	0.0001
+    36	95.4455413818	0	0.0001
+    37	208.129821777	0	0.0001
+    38	28.685628891	0	0.0001
+    39	52.7880401611	0	0.0001
+    40	195.191680908	0	0.0001
+    41	202.08644104	0	0.0001
+    42	13.0784749985	0	0.0001
+    43	193.078765869	0	0.0001
+    44	193.216171265	0	0.0001
+    45	2.67623996735	0	0.0001
+    46	13.2216663361	0	0.0001
+    47	105.897872925	0	0.0001
+    48	44.6498985291	0	0.0001
+
+Measurement: open_rf
+  step	INTEG(V(gap))	FROM	TO
+     1	0	6e-05	0.0001
+     2	0	6e-05	0.0001
+     3	0	6e-05	0.0001
+     4	0	6e-05	0.0001
+     5	0	6e-05	0.0001
+     6	0	6e-05	0.0001
+     7	0	6e-05	0.0001
+     8	0	6e-05	0.0001
+     9	0	6e-05	0.0001
+    10	0	6e-05	0.0001
+    11	0	6e-05	0.0001
+    12	0	6e-05	0.0001
+    13	0	6e-05	0.0001
+    14	0	6e-05	0.0001
+    15	0	6e-05	0.0001
+    16	0	6e-05	0.0001
+    17	0	6e-05	0.0001
+    18	0	6e-05	0.0001
+    19	0	6e-05	0.0001
+    20	0	6e-05	0.0001
+    21	0	6e-05	0.0001
+    22	0	6e-05	0.0001
+    23	0	6e-05	0.0001
+    24	0	6e-05	0.0001
+    25	0	6e-05	0.0001
+    26	0	6e-05	0.0001
+    27	0	6e-05	0.0001
+    28	0	6e-05	0.0001
+    29	0	6e-05	0.0001
+    30	0	6e-05	0.0001
+    31	0	6e-05	0.0001
+    32	0	6e-05	0.0001
+    33	0	6e-05	0.0001
+    34	0	6e-05	0.0001
+    35	0	6e-05	0.0001
+    36	0	6e-05	0.0001
+    37	0	6e-05	0.0001
+    38	0	6e-05	0.0001
+    39	0	6e-05	0.0001
+    40	0	6e-05	0.0001
+    41	0	6e-05	0.0001
+    42	0	6e-05	0.0001
+    43	0	6e-05	0.0001
+    44	0	6e-05	0.0001
+    45	0	6e-05	0.0001
+    46	0	6e-05	0.0001
+    47	0	6e-05	0.0001
+    48	0	6e-05	0.0001

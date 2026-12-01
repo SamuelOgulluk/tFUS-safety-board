@@ -2,7 +2,7 @@
 
 Run with the KiCad Python:  "C:/Program Files/KiCad/10.0/bin/python.exe" hardware/tools/extract_parasitics_20261130.py
 
-Output (hardware/simulation/ltspice/carte_integrale_20261130/):
+Output (hardware/simulation/models/full_board/ (inputs) and results/full_board_20261130/ (report)):
   parasitics.inc        capacitance of every net to the plane under it, coupling capacitance between nets, via capacitance,
                         and series R/L (star from the driver) on the six isolated gate-drive nets
   parasitics_report.json  totals per net, assumptions
@@ -16,7 +16,12 @@ from pathlib import Path
 import pcbnew
 
 ROOT = Path('.')
-OUT = ROOT / 'hardware/simulation/ltspice/carte_integrale_20261130'
+CC = ROOT / 'hardware/simulation/models/full_board'
+OUT = CC / 'model'
+PAR = OUT / 'parasitics'
+PAR.mkdir(parents=True, exist_ok=True)
+RES = ROOT / 'hardware/simulation/results/full_board_20261130'
+RES.mkdir(parents=True, exist_ok=True)
 BOARD = ROOT / 'hardware/board_safety/board_safety.kicad_pcb'
 NODES = json.load(open(OUT / 'manifest.json'))['nodes']          # KiCad net name -> SPICE node
 NODES = {k: v for k, v in NODES.items()}
@@ -213,7 +218,7 @@ for (n1, n2), c in sorted(Cc.items()):
     report['nets'][a]['c_coupling_pF'] += c
     report['nets'].setdefault(bb, {}).setdefault('c_coupling_pF', 0)
     report['nets'][bb]['c_coupling_pF'] += c
-(OUT / 'parasitics.inc').write_text('\n'.join(lines) + '\n', encoding='ascii')
+(PAR / 'parasitics.inc').write_text('\n'.join(lines) + '\n', encoding='ascii')
 
 # star: per-pad series elements and the pin remap table
 remap = {}
@@ -230,8 +235,8 @@ for net, d in star.items():
         sl.append('LPS_%s %s_m %s %.4fn' % (pn, pn, pn, LPM * length * 1e9))
     report['nets'].setdefault(hubnode, {})['star_hub'] = d['hub']
     report['nets'][hubnode]['star_pads_mm'] = {'%s.%s' % k: round(v[0], 1) for k, v in d['pads'].items()}
-(OUT / 'parasitics_star.inc').write_text('\n'.join(sl) + '\n', encoding='ascii')
-(OUT / 'star_remap.json').write_text(json.dumps({'%s|%s' % k: v for k, v in remap.items()}, indent=1))
+(PAR / 'parasitics_star.inc').write_text('\n'.join(sl) + '\n', encoding='ascii')
+(PAR / 'star_remap.json').write_text(json.dumps({'%s|%s' % k: v for k, v in remap.items()}, indent=1))
 report['totals'] = dict(tracks_mm=sum(math.hypot(s['x2'] - s['x1'], s['y2'] - s['y1']) for s in segs), vias=len(vias), c_plane_total_pF=sum(Cg.values()), c_coupling_total_pF=sum(Cc.values()))
-(OUT / 'parasitics_report.json').write_text(json.dumps(report, indent=1, default=str))
+(RES / 'parasitics_report.json').write_text(json.dumps(report, indent=1, default=str))
 print(len(lines), 'parasitic capacitors;', len(sl) // 2, 'series pads;', report['totals'])

@@ -2,7 +2,7 @@
 R174 tolerance (5 %). Run from the project root."""
 import csv, io, re
 
-A = 'fabrication/achats/'
+A = 'fabrication/purchasing/'
 ALL = A + 'BOM_board_all_2026-11-24.csv'
 SMD = A + 'BOM_SMD_2026-11-24.csv'
 

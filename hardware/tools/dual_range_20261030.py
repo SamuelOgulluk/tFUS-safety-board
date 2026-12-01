@@ -13,7 +13,7 @@ for p in files:
  shutil.copy2(p,for_staging)
 hashes={p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in files}
 (O/'source_hashes_before.json').write_text(json.dumps(hashes,indent=2))
-roots={n:k.parse((B/(n+'.kicad_sch')).read_text(encoding='utf8')) for n in ['board_safety','detection_rapide','interverrouillage']}
+roots={n:k.parse((B/(n+'.kicad_sch')).read_text(encoding='utf8')) for n in ['board_safety','fast_detection','interlock']}
 before=copy.deepcopy(roots)
 rootid=str(k.get(roots['board_safety'],'uuid')[1])
 paths={'board_safety':'/'+rootid}
@@ -69,62 +69,62 @@ def pin(name,num,x,y,angle,typ='passive'):
 for u,sel,sa,sb,d in [(1,1,2,9,10),(2,5,4,7,6)]:
  sub=['symbol',k.Q('TMUX1136DGSR_'+str(u)+'_1'),['rectangle',['start','-5.08','5.08'],['end','5.08','-5.08'],['stroke',['width','0'],['type','default']],['fill',['type','background']]],pin('D'+str(u),d,-7.62,0,0),pin('S'+str(u)+'A',sa,7.62,2.54,180),pin('S'+str(u)+'B',sb,7.62,-2.54,180),pin('SEL'+str(u),sel,0,-7.62,90,'input')];lib.append(sub)
 lib.append(['symbol',k.Q('TMUX1136DGSR_3_1'),['rectangle',['start','-2.54','5.08'],['end','2.54','-5.08'],['stroke',['width','0'],['type','default']],['fill',['type','background']]],pin('VDD',8,0,7.62,270,'power_in'),pin('GND',3,0,-7.62,90,'power_in')])
-k.get(roots['detection_rapide'],'lib_symbols').append(lib)
+k.get(roots['fast_detection'],'lib_symbols').append(lib)
 # Source resistor loading becomes approximately 12.49 kohm per fast branch.
-for ref in ['R11','R60']:value('detection_rapide',ref,'2.49k','0.1%')
-for ref in ['R12','R61']:value('detection_rapide',ref,'10k','0.1%')
-for ref in ['R10','R62']:value('detection_rapide',ref,'560','1%')
+for ref in ['R11','R60']:value('fast_detection',ref,'2.49k','0.1%')
+for ref in ['R12','R61']:value('fast_detection',ref,'10k','0.1%')
+for ref in ['R10','R62']:value('fast_detection',ref,'560','1%')
 # Keep original input/output wiring. Insert Rf only in each former follower return.
 for u,ref,x,left,out,rf,rg,sel,sa,sb,d,act in [(1,'U12',90.17,80.01,102.87,'R154','R155',1,2,9,10,'GAIN_J1_ACT'),(2,'U32',473.71,463.55,486.41,'R156','R157',5,4,7,6,'GAIN_J2_ACT')]:
- r=roots['detection_rapide'];a=(out,68.58);b=(left,68.58)
+ r=roots['fast_detection'];a=(out,68.58);b=(left,68.58)
  old=next(z for z in k.kids(r,'wire') if {tuple(map(float,p[1:])) for p in k.get(z,'pts')[1:]}=={a,b});r.remove(old)
- z=resistor('detection_rapide',rf,'9.09k',x,68.58,True);style(z,0,3.81)
- sc['detection_rapide'].wire(b,sc['detection_rapide'].pp(z,1));sc['detection_rapide'].wire(sc['detection_rapide'].pp(z,2),a)
- z=resistor('detection_rapide',rg,'1k',left,78.74)
- sc['detection_rapide'].wire(b,sc['detection_rapide'].pp(z,1));sc['detection_rapide'].dot(b)
- sw=add('detection_rapide','RF_Verified:TMUX1136DGSR','U77','TMUX1136DGSR',x,88.9,'Package_SO:MSOP-10_3x3mm_P0.5mm',u=u)
+ z=resistor('fast_detection',rf,'9.09k',x,68.58,True);style(z,0,3.81)
+ sc['fast_detection'].wire(b,sc['fast_detection'].pp(z,1));sc['fast_detection'].wire(sc['fast_detection'].pp(z,2),a)
+ z=resistor('fast_detection',rg,'1k',left,78.74)
+ sc['fast_detection'].wire(b,sc['fast_detection'].pp(z,1));sc['fast_detection'].dot(b)
+ sw=add('fast_detection','RF_Verified:TMUX1136DGSR','U77','TMUX1136DGSR',x,88.9,'Package_SO:MSOP-10_3x3mm_P0.5mm',u=u)
  style(sw,21.59,-3.81)
- p=sc['detection_rapide'].pp(z,2);q=sc['detection_rapide'].pp(sw,d);sc['detection_rapide'].wire(p,(p[0],q[1]));sc['detection_rapide'].wire((p[0],q[1]),q)
- terminal('detection_rapide',sw,sa,'VBIAS_RF','right',3.81);terminal('detection_rapide',sw,sb,'RF_BUF' if u==1 else 'RF2_BUF','right',3.81);terminal('detection_rapide',sw,sel,act,'down',2.54)
+ p=sc['fast_detection'].pp(z,2);q=sc['fast_detection'].pp(sw,d);sc['fast_detection'].wire(p,(p[0],q[1]));sc['fast_detection'].wire((p[0],q[1]),q)
+ terminal('fast_detection',sw,sa,'VBIAS_RF','right',3.81);terminal('fast_detection',sw,sb,'RF_BUF' if u==1 else 'RF2_BUF','right',3.81);terminal('fast_detection',sw,sel,act,'down',2.54)
  # Both amplifier outputs now need explicit labels for the unity-gain switch branch.
- sc['detection_rapide'].label('RF_BUF' if u==1 else 'RF2_BUF',(out,68.58),0)
- z=resistor('detection_rapide','R158' if u==1 else 'R159','100k',x+21.59,107.95);terminal('detection_rapide',z,1,act,'up',2.54);terminal('detection_rapide',z,2,'GND','down',2.54)
+ sc['fast_detection'].label('RF_BUF' if u==1 else 'RF2_BUF',(out,68.58),0)
+ z=resistor('fast_detection','R158' if u==1 else 'R159','100k',x+21.59,107.95);terminal('fast_detection',z,1,act,'up',2.54);terminal('fast_detection',z,2,'GND','down',2.54)
 for refs,v in [(['R15','R16','R17','R18'],'2k'),(['R109','R112','R114','R117'],'1.78k'),(['R110','R111','R115','R116'],'30.1k')]:
- for ref in refs:value('detection_rapide',ref,v,'0.1%')
-z=add('detection_rapide','RF_Verified:TMUX1136DGSR','U77','TMUX1136DGSR',154.94,53.34,'Package_SO:MSOP-10_3x3mm_P0.5mm',u=3);style(z,8.89,-1.27);terminal('detection_rapide',z,8,'+5V','up');terminal('detection_rapide',z,3,'GND','down');cap('detection_rapide','C158',172.72,43.18,'+5V')
+ for ref in refs:value('fast_detection',ref,v,'0.1%')
+z=add('fast_detection','RF_Verified:TMUX1136DGSR','U77','TMUX1136DGSR',154.94,53.34,'Package_SO:MSOP-10_3x3mm_P0.5mm',u=3);style(z,8.89,-1.27);terminal('fast_detection',z,8,'+5V','up');terminal('fast_detection',z,3,'GND','down');cap('fast_detection','C158',172.72,43.18,'+5V')
 # Independent range bits captured only on the CONFIG_VALID rising edge.
 for u,x,y,D,CLK,PRE,CLR,Q,NQ,req,act,nact,ok in [(1,425.45,304.8,2,3,4,1,5,6,'GAIN_J1_REQ','GAIN_J1_ACT','GAIN_J1_N','GAIN_J1_OK'),(2,425.45,353.06,12,11,10,13,9,8,'GAIN_J2_REQ','GAIN_J2_ACT','GAIN_J2_N','GAIN_J2_OK')]:
- z=add('detection_rapide','74xx:74HC74','U78','SN74HC74DR',x,y,'Package_SO:SOIC-14_3.9x8.7mm_P1.27mm',u=u);style(z,0,-24.13)
- for p,net,direction in [(D,req,'left'),(CLK,'CONFIG_VALID','left'),(PRE,'+3.3V','up'),(CLR,'PWR5_OK','down'),(Q,act,'right'),(NQ,nact,'right')]:terminal('detection_rapide',z,p,net,direction,3.81)
- ex=add('detection_rapide','74xGxx:74LVC2G86','U79','SN74LVC2G86DCUR',508, y,'Package_SO:VSSOP-8_2.3x2mm_P0.5mm',u=u);style(ex,0,-10.16)
+ z=add('fast_detection','74xx:74HC74','U78','SN74HC74DR',x,y,'Package_SO:SOIC-14_3.9x8.7mm_P1.27mm',u=u);style(z,0,-24.13)
+ for p,net,direction in [(D,req,'left'),(CLK,'CONFIG_VALID','left'),(PRE,'+3.3V','up'),(CLR,'PWR5_OK','down'),(Q,act,'right'),(NQ,nact,'right')]:terminal('fast_detection',z,p,net,direction,3.81)
+ ex=add('fast_detection','74xGxx:74LVC2G86','U79','SN74LVC2G86DCUR',508, y,'Package_SO:VSSOP-8_2.3x2mm_P0.5mm',u=u);style(ex,0,-10.16)
  pins=(1,2,7) if u==1 else (5,6,3)
- terminal('detection_rapide',ex,pins[0],req,'left',2.54);terminal('detection_rapide',ex,pins[1],nact,'left',2.54);terminal('detection_rapide',ex,pins[2],ok,'right',2.54)
- z=resistor('detection_rapide','R160' if u==1 else 'R161','10k',388.62,y+7.62);terminal('detection_rapide',z,1,req,'up',2.54);terminal('detection_rapide',z,2,'GND','down',2.54)
+ terminal('fast_detection',ex,pins[0],req,'left',2.54);terminal('fast_detection',ex,pins[1],nact,'left',2.54);terminal('fast_detection',ex,pins[2],ok,'right',2.54)
+ z=resistor('fast_detection','R160' if u==1 else 'R161','10k',388.62,y+7.62);terminal('fast_detection',z,1,req,'up',2.54);terminal('fast_detection',z,2,'GND','down',2.54)
 for ref,lib,x,pv,pg,capref in [('U78','74xx:74HC74',425.45,14,7,'C159'),('U79','74xGxx:74LVC2G86',365.76,8,4,'C160')]:
- z=add('detection_rapide',lib,ref,'SN74HC74DR' if ref=='U78' else 'SN74LVC2G86DCUR',x,383.54,'Package_SO:SOIC-14_3.9x8.7mm_P1.27mm' if ref=='U78' else 'Package_SO:VSSOP-8_2.3x2mm_P0.5mm',u=3);style(z,8.89,-1.27);terminal('detection_rapide',z,pv,'+3.3V','up',2.54);terminal('detection_rapide',z,pg,'GND','down',2.54);cap('detection_rapide',capref,x+20.32,370.84,'+3.3V')
+ z=add('fast_detection',lib,ref,'SN74HC74DR' if ref=='U78' else 'SN74LVC2G86DCUR',x,383.54,'Package_SO:SOIC-14_3.9x8.7mm_P1.27mm' if ref=='U78' else 'Package_SO:VSSOP-8_2.3x2mm_P0.5mm',u=3);style(z,8.89,-1.27);terminal('fast_detection',z,pv,'+3.3V','up',2.54);terminal('fast_detection',z,pg,'GND','down',2.54);cap('fast_detection',capref,x+20.32,370.84,'+3.3V')
 # Reuse the two previously tied-high inputs of the existing safety NAND.
-z=sym('interverrouillage','U74');rr=roots['interverrouillage']
+z=sym('interlock','U74');rr=roots['interlock']
 for pin,net in [(4,'GAIN_J1_OK'),(5,'GAIN_J2_OK')]:
- p=sc['interverrouillage'].pp(z,pin); wires=[w for w in k.kids(rr,'wire') if any(tuple(map(float,q[1:]))==p for q in k.get(w,'pts')[1:])];assert len(wires)==1
+ p=sc['interlock'].pp(z,pin); wires=[w for w in k.kids(rr,'wire') if any(tuple(map(float,q[1:]))==p for q in k.get(w,'pts')[1:])];assert len(wires)==1
  w=wires[0];ends=[tuple(map(float,q[1:])) for q in k.get(w,'pts')[1:]];q=next(q for q in ends if q!=p)
  # Existing +3.3V marker is a global label in this layout.
  marker=next((a for a in k.kids(rr,'global_label') if tuple(map(float,k.get(a,'at')[1:3]))==q),None)
  if marker is not None:
   assert marker[1]=='+3.3V';marker[1]=k.Q(net)
  else:
-  marker=next(a for a in k.kids(rr,'symbol') if k.get(a,'lib_id')[1]=='power:+3.3V' and tuple(map(float,k.get(a,'at')[1:3]))==q);rr.remove(marker);sc['interverrouillage'].label(net,q,180)
+  marker=next(a for a in k.kids(rr,'symbol') if k.get(a,'lib_id')[1]=='power:+3.3V' and tuple(map(float,k.get(a,'at')[1:3]))==q);rr.remove(marker);sc['interlock'].label(net,q,180)
 # Connect existing spare STM32 header pins. Readbacks report logic state, not analog gain proof.
-for n,ref,assign in [('board_safety','J5',{13:'GAIN_J1_REQ',15:'GAIN_J2_REQ',17:'GAIN_J1_ACT',18:'GAIN_J2_ACT'}),('detection_rapide','J16',{3:'GAIN_J1_ACT',4:'GAIN_J2_ACT'})]:
+for n,ref,assign in [('board_safety','J5',{13:'GAIN_J1_REQ',15:'GAIN_J2_REQ',17:'GAIN_J1_ACT',18:'GAIN_J2_ACT'}),('fast_detection','J16',{3:'GAIN_J1_ACT',4:'GAIN_J2_ACT'})]:
  z=sym(n,ref)
  # Handle connector mirror, absent for these source symbols.
  assert k.get(z,'mirror') is None
  for p,net in assign.items():
   pos=sc[n].pp(z,p);nc=next(a for a in k.kids(roots[n],'no_connect') if tuple(map(float,k.get(a,'at')[1:3]))==pos);roots[n].remove(nc);terminal(n,z,p,net,'right' if n=='board_safety' and p==18 else 'left',5.08)
-value('detection_rapide','J16','RANGE_READBACK_J2')
-for t in k.kids(roots['detection_rapide'],'text'):
+value('fast_detection','J16','RANGE_READBACK_J2')
+for t in k.kids(roots['fast_detection'],'text'):
  if t[1]=='J2 - DEPASSEMENT':k.get(t,'at')[2]='109.22'
-sc['detection_rapide'].text('GAMMES J1 / J2 - MEMORISATION ET COHERENCE',365.76,260.35,1.27)
-sc['detection_rapide'].text('REQ=0 : gain AOP x1 ; REQ=1 : gain AOP x10\nEntree x0.801 ; gammes nominales 1-100 W / 0.01-1 W\nSelection avant tir, puis CONFIG_VALID. Changement : desarmement.\nPlages nominales sinus / coupleur -40 dB ; calibration requise.',365.76,270.51,1)
+sc['fast_detection'].text('GAMMES J1 / J2 - MEMORISATION ET COHERENCE',365.76,260.35,1.27)
+sc['fast_detection'].text('REQ=0 : gain AOP x1 ; REQ=1 : gain AOP x10\nEntree x0.801 ; gammes nominales 1-100 W / 0.01-1 W\nSelection avant tir, puis CONFIG_VALID. Changement : desarmement.\nPlages nominales sinus / coupleur -40 dB ; calibration requise.',365.76,270.51,1)
 # Save only changed top-level nodes, keeping every untouched source byte and all original placements.
 def spans(text):
  depth=0;quoted=False;esc=False;start=None;out=[]
@@ -164,7 +164,7 @@ for n,r in roots.items():
    assert k.get(z,'lib_id')[1]=='power:+3.3V' and tuple(map(float,k.get(z,'at')[1:3])) in [(190.5,207.01),(190.5,209.55)];continue
   zz=ns[str(k.get(z,'uuid')[1])];assert k.get(zz,'at')==k.get(z,'at');assert k.get(zz,'mirror')==k.get(z,'mirror')
 # Persist project-local symbol matching its embedded definition, so library checks remain meaningful.
-libroot=k.parse((B/'RF_Verified.kicad_sym').read_text(encoding='utf8'));standalone=copy.deepcopy(next(z for z in k.kids(k.get(roots['detection_rapide'],'lib_symbols'),'symbol') if z[1]=='RF_Verified:TMUX1136DGSR'));standalone[1]=k.Q('TMUX1136DGSR');libroot.append(standalone)
+libroot=k.parse((B/'RF_Verified.kicad_sym').read_text(encoding='utf8'));standalone=copy.deepcopy(next(z for z in k.kids(k.get(roots['fast_detection'],'lib_symbols'),'symbol') if z[1]=='RF_Verified:TMUX1136DGSR'));standalone[1]=k.Q('TMUX1136DGSR');libroot.append(standalone)
 text=(B/'RF_Verified.kicad_sym').read_text(encoding='utf8');idx=text.rfind(')');(S/'RF_Verified.kicad_sym').write_text(text[:idx]+'\n'+k.out(standalone)+'\n'+text[idx:],encoding='utf8')
 (O/'staging_changes.json').write_text(json.dumps(changes,indent=2))
 print('Staged minimal changes:',changes)

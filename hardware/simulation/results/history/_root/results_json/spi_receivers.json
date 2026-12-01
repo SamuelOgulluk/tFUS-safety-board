@@ -1,0 +1,39 @@
+{
+  "file": "simulation\\ltspice\\tests\\spi_receivers.cir",
+  "deck_sha256": "ed1c4f6eb068482b439527f25f105759763c36245565d50e19b3139c3cc59e4a",
+  "source_sha256": "c761a38a8625659f4c72f5b9eeb491180802d2d1163f1c9c208ff379bfbc8f9f",
+  "completed": true,
+  "reached_time_s": 0.003,
+  "timed_out": false,
+  "exit_code": 0,
+  "seconds": 2.03,
+  "launch_attempt": 1,
+  "measurements": {
+    "o0_end": 2.49996185303,
+    "o1_end": 0.0,
+    "o2_end": 2.49996185303,
+    "o3_end": 0.0,
+    "avg_end": 0.338745117188,
+    "avg_b_end": 0.338745117188
+  },
+  "log_tail": [
+    "Maximum thread count: 1",
+    "tnom = 27",
+    "temp = 27",
+    "method = trap",
+    "Per .tran options, skipping operating point for transient analysis.",
+    "Total elapsed time: 1.042 seconds.",
+    "Total iterations: 71397",
+    "",
+    "Files loaded:",
+    ".\\simulation\\ltspice\\tests\\spi_receivers.net",
+    ".\\simulation\\ltspice\\models\\functional.lib",
+    "",
+    "o0_end: V(o0)=2.49996185303 at 0.003",
+    "o1_end: V(o1)=0 at 0.003",
+    "o2_end: V(o2)=2.49996185303 at 0.003",
+    "o3_end: V(o3)=0 at 0.003",
+    "avg_end: V(avg)=0.338745117188 at 0.003",
+    "avg_b_end: V(avg_b)=0.338745117188 at 0.003"
+  ]
+}

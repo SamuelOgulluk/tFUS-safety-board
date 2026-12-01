@@ -1,9 +1,0 @@
-{
-  "board_safety.kicad_sch": "53d5dfdc385ded6dd363d75fe529a17dbb2abceb3f84fe2329ee584a7df7f6dc",
-  "detection_rapide.kicad_sch": "9fac3c93d819d40124bb7da77461579b21167075ff7e66324a1ca4f7ab2fa991",
-  "interface_tomco.kicad_sch": "35f0b18f0b978856d0b644418487dd50e4dac14f9085d0c63dfc7de314ec86ac",
-  "interverrouillage.kicad_sch": "d8056cb8f107322d265763ef09f1eca7f267040694db013d37c1c86a38873c87",
-  "mesures_rms.kicad_sch": "1f0463e08a6d20515baed607c6501195ba6c1ea8ca3e85245ec4e6644be71f7f",
-  "monitoring_adc.kicad_sch": "9207cc656214b3ccfad0c8d0c0600d1ac3aed320ee67a2d21a4e537ad2260ba7",
-  "support_nucleo.kicad_sch": "bf44fc8257030f4c648cfe77c91ecb6f3616551e9e8f176c3c63e16d8808f6ce"
-}

@@ -33,7 +33,7 @@ net(('U8','11'),('U59','1'),('U59','6'));net(('U67','11'),('U70','1'),('U70','6'
 assert bp['C128','1']!=bp['C151','1'];assert bp['U59','12']!=bp['U70','12'];net(('U60','2'),('U69','2'))
 # Independent DAC outputs, shared serial control; no output short.
 assert bp['U60','8']!=bp['U69','8']
-assert all((ROOT/'hardware/board_safety'/f).exists() for f in ['mesures_rms.kicad_sch','interverrouillage.kicad_sch','detection_rapide.kicad_sch'])
+assert all((ROOT/'hardware/board_safety'/f).exists() for f in ['rms_measurement.kicad_sch','interlock.kicad_sch','fast_detection.kicad_sch'])
 # Complementary threshold networks have equal nominal impedance and mirror ratios.
 def resistance(ref):
  s=bc[ref].findtext('value');return float(s[:-1])*1000 if s.endswith('k') else float(s)

@@ -5,13 +5,13 @@ const browser=await chromium.launch({channel:'msedge',headless:true});
 try{
  const page=await browser.newPage({viewport:{width:1440,height:1000}});
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
- await page.goto('./docs/schemas/pipeline-securite.html#system');
+ await page.goto('./docs/schematics/pipeline-securite.html#system');
  await page.getByRole('button',{name:'Explore SAFETY1',exact:true}).click();
  await page.getByRole('button',{name:'Explore RF sampling coupler',exact:true}).click();
  await page.getByRole('heading',{name:'Hardware requirements',exact:true}).waitFor();
  const text=await page.locator('#content').innerText();
  for(const expected of ['Input RF sampling coupler','Bandwidth: 200 kHz–2 MHz.','RF IN from the waveform generator'])if(!text.includes(expected))throw Error('Missing coupler detail: '+expected);
- await page.screenshot({path:'docs/schemas/explorer-component-preview.png',fullPage:true});
+ await page.screenshot({path:'docs/schematics/explorer-component-preview.png',fullPage:true});
  await page.getByRole('button',{name:'← Back',exact:true}).click();
  await page.getByRole('button',{name:'Explore Local fault latch + enable logic',exact:true}).click();
  if(!page.url().endsWith('#s1stop'))throw Error('Wrong local-shutdown route');
@@ -29,12 +29,12 @@ try{
  await page.getByRole('heading',{name:'Hardware requirements',exact:true}).waitFor();
  const detector=await page.locator('#content').innerText();
  if(!detector.includes('Forward RF power detector')||detector.includes('Reverse RF power detector'))throw Error('Wrong detector channel: '+detector);
- await page.goto('./docs/schemas/pipeline-securite.html#page-2');
+ await page.goto('./docs/schematics/pipeline-securite.html#page-2');
  await page.waitForURL(/#safety1$/);
  if(!page.url().endsWith('#safety1'))throw Error('Legacy route failed');
  await page.getByRole('button',{name:'System',exact:true}).click();
  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
- await page.screenshot({path:'docs/schemas/explorer-system-preview.png',fullPage:true});
+ await page.screenshot({path:'docs/schematics/explorer-system-preview.png',fullPage:true});
  if(errors.length)throw Error(errors.join('\n'));
  console.log('Verified system → stages → components, channel-specific requirements, Back, breadcrumbs and legacy links.');
 }finally{await browser.close();}

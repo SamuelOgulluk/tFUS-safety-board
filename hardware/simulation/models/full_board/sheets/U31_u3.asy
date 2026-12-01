@@ -1,0 +1,18 @@
+Version 4
+SymbolType CELL
+RECTANGLE Normal -64 64 64 -64
+LINE Normal 0 128 0 64
+LINE Normal 0 -128 0 -64
+PIN 0 128 NONE 0
+PINATTR PinName GND:2
+PINATTR SpiceOrder 1
+PIN 0 -128 NONE 0
+PINATTR PinName VCC:5
+PINATTR SpiceOrder 2
+TEXT 0 58 VCenter 1 GND
+TEXT -10 96 VCenter 1 2
+TEXT 0 -58 VCenter 1 VCC
+TEXT -10 -96 VCenter 1 5
+SYMATTR Prefix X
+SYMATTR InstName U
+SYMATTR Value U31

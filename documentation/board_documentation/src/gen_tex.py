@@ -16,8 +16,8 @@ os.makedirs(GEN, exist_ok=True)
 GM = {g['id']: g for g in G}
 import json
 CROPS = json.load(open(ROOT + 'src/crops.json'))
-SHEET = {'board_safety': 'root sheet', 'interverrouillage': 'Safety logic / shutdown', 'detection_rapide': 'Fast RF detection', 'mesures_rms': 'Analog / J1 A+B / J2',
-         'monitoring_adc': 'ADC monitoring / logging', 'interface_tomco': 'Tomco interface', 'coupure_transducteur': 'Transducer cut-off', 'support_nucleo': 'Nucleo F401RE support'}
+SHEET = {'board_safety': 'root sheet', 'interlock': 'Safety logic / shutdown', 'fast_detection': 'Fast RF detection', 'rms_measurement': 'Analog / J1 A+B / J2',
+         'monitoring_adc': 'ADC monitoring / logging', 'interface_tomco': 'Tomco interface', 'transducer_cutoff': 'Transducer cut-off', 'support_nucleo': 'Nucleo F401RE support'}
 CHAPTERS = [
     ('ch04_power', 'Power supply', 'chapters/04_power.tex', ['P1', 'P2', 'P3', 'P4', 'P5', 'P6']),
     ('ch05_logic', 'Safety logic', 'chapters/05_logic.tex', ['L1', 'L2', 'L3', 'L4', 'L5', 'L6', 'L7', 'L8', 'L9', 'L10', 'L11', 'L12']),

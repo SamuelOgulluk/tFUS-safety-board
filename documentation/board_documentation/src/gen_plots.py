@@ -31,7 +31,7 @@ rows = [
     ('+5 V rail', 4, 6, [(4.46, 'U18 4.46', K), (4.80, 'UV 4.80', R), (5.18, 'OV 5.18', R), (5.28, 'eFuse 5.28', K)], 5.0, (4.75, 5.25)),
     ('+3.3 V rail', 2.5, 4, [(2.97, 'U44 2.97', R), (3.66, 'eFuse OVLO 3.66', K)], 3.3, (3.0, 3.55)),
 ]
-_SUP = json.load(open('hardware/simulation/simulations_20261124/results.json'))['supervisors']
+_SUP = json.load(open('hardware/simulation/results/tolerances_20261124/results.json'))['supervisors']
 _KEY = {'+12 V input': '+12 V', '+6.5 V rail': '+6.5 V', '+5 V rail': '+5 V', '+3.3 V rail': '+3.3 V'}
 fig, axs = plt.subplots(4, 1, figsize=(6.4, 3.5))
 for ax, (n, a, b, th, nom, fw) in zip(axs, rows):
@@ -74,7 +74,7 @@ def timing(sig, xlabel, title, name):
 
 
 import json
-_J = json.load(open('hardware/simulation/simulations_20261124/results.json'))
+_J = json.load(open('hardware/simulation/results/tolerances_20261124/results.json'))
 _FIT = 'C182 = 1.2 nF, C184 = 3.3 nF, C198 = 3.3 nF (fitted)'
 _R, _C = _J['cutoff'][_FIT], _J['cutoff_corners'][_FIT]
 T0 = 8.0   # us: Blanking rises (resume) at this position of the common axis
@@ -167,8 +167,8 @@ rows = [
     ('+5 V rail', 0, 1.1, [(0.51, 'eFuse U84 0.51', R)], 'U84 +5 V'),
     ('+3.3 V rail', 0, 1.1, [(0.25, 'eFuse U85 0.25', R), (0.5, 'U1 rating 0.5', K)], 'U85 +3.3 V'),
 ]
-_LIM = json.load(open('hardware/simulation/simulations_20261124/results.json'))['efuse_limits_A']
-_CUR = json.load(open('hardware/simulation/simulations_20261124/currents.json'))['rails']
+_LIM = json.load(open('hardware/simulation/results/tolerances_20261124/results.json'))['efuse_limits_A']
+_CUR = json.load(open('hardware/simulation/results/tolerances_20261124/currents.json'))['rails']
 fig, axs = plt.subplots(4, 1, figsize=(6.4, 3.5))
 for ax, (n, a, b, th, key) in zip(axs, rows):
     ax.set_xlim(a, b); ax.set_ylim(0, 1); ax.set_yticks([]); ax.grid(False)

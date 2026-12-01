@@ -2,13 +2,13 @@
 from pathlib import Path
 import json,re
 ROOT=Path(__file__).resolve().parents[2]
-P=ROOT/'hardware/simulation/ltspice/carte_fonctionnelle'
+P=ROOT/'hardware/simulation/ltspice/functional_board'
 O=ROOT/'hardware/simulation/ltspice/feedback_fix_20261113';O.mkdir(exist_ok=True)
 cases=json.loads((P/'system_cases.json').read_text())+[
     'series_supply_lost_before_rf','shunt_supply_lost_before_rf','all_isolated_supplies_lost_before_rf',
     'series_supply_lost_during_rf','shunt_supply_lost_during_rf','dummy_supply_lost_before_rf']
 deck=(P/'system_checked.net').read_text().replace('.step param k 0 8 1','.step param k 0 14 1')
-deck=deck.replace('.include models/functional_20261103.lib','.include ../carte_fonctionnelle/models/functional_20261103.lib')
+deck=deck.replace('.include models/functional_20261103.lib','.include ../functional_board/models/functional_20261103.lib')
 deck=deck.replace('.include parts.lib','.include fault_parts.lib')
 deck=deck.replace('.tran 0 320m 0 50u uic','.tran 0 320m 0 50u uic\n.save V(DUM_VH) V(DUM_G) V(DUM_SRC)')
 parts=(P/'parts.lib').read_text()

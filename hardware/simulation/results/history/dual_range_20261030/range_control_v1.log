@@ -1,0 +1,31 @@
+LTspice 26.1.1 for Windows
+Circuit: .\simulation\ltspice\dual_range_20261030\range_control_v1.net
+Start Time: Fri Oct 30 16:51:53 2026
+solver = Normal
+Maximum thread count: 8
+tnom = 27
+temp = 27
+method = trap
+Direct Newton iteration succeeded in finding operating point.
+Total elapsed time: 0.327 seconds.
+Total iterations: 100882
+
+Files loaded:
+.\simulation\ltspice\dual_range_20261030\range_control_v1.net
+
+armed_initial: V(armed)=3.29999995232 at 1.5e-05
+changed_req1_disarms: V(armed)=1.32635361677e-24 at 1.9e-05
+actual1_held_before_commit: V(act1)=0 at 1.9e-05
+actual1_after_commit: V(act1)=3.29999995232 at 2.6e-05
+no_auto_rearm1: V(armed)=0 at 2.6e-05
+rearmed1: V(armed)=3.29999995232 at 3.5e-05
+changed_req2_disarms: V(armed)=1.32635361935e-24 at 4.1e-05
+actual2_held_before_commit: V(act2)=0 at 4.1e-05
+actual2_after_commit: V(act2)=3.29999995232 at 6.6e-05
+no_auto_rearm2: V(armed)=0 at 6.6e-05
+rearmed2: V(armed)=3.29999995232 at 7.5e-05
+glitch_latches_stop: V(armed)=0 at 8.1e-05
+rearmed_after_glitch: V(armed)=3.29999995232 at 9.1e-05
+power_fail_disarms: V(armed)=-1.37318010893e-32 at 9.6e-05
+power_fail_range1_reset: V(act1)=3.47057157345e-26 at 9.6e-05
+power_fail_range2_reset: V(act2)=3.47057157345e-26 at 9.6e-05

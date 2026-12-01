@@ -16,7 +16,7 @@ root=k.parse((base/'board_safety.kicad_sch').read_text(encoding='utf8'))
 rid=str(k.get(root,'uuid')[1]); sid=str(uuid.uuid4())
 page=k.newroot('A3')
 sch=k.Sch(page,'/'+rid+'/'+sid,'protection_j2.kicad_sch')
-old=k.parse((base/'detection_rapide.kicad_sch').read_text(encoding='utf8'))
+old=k.parse((base/'fast_detection.kicad_sch').read_text(encoding='utf8'))
 for lib in k.kids(k.get(old,'lib_symbols'),'symbol'):
     if str(lib[1]) in ['RF_Verified:TLV3502AIDR','Amplifier_Operational:OPA810xD','74xGxx:74LVC1G32']:
         sch.libs.append(copy.deepcopy(lib))
@@ -88,7 +88,7 @@ for name,x,y in [('V_OV2_HI',20.32,96.52),('V_OV2_LO',50.8,96.52),('RF2_CMP',175
 assert sum(n[1]=='OV_TRIP' for n in k.kids(old,'global_label'))==1
 for n in k.kids(old,'global_label'):
     if n[1]=='OV_TRIP':n[1]=k.Q('OV1_TRIP')
-hw=k.parse((base/'interverrouillage.kicad_sch').read_text(encoding='utf8'))
+hw=k.parse((base/'interlock.kicad_sch').read_text(encoding='utf8'))
 assert sum(n[1]=='DAC_CS_N' for n in k.kids(hw,'global_label'))==1
 for n in k.kids(hw,'global_label'):
     if n[1]=='DAC_CS_N':n[1]=k.Q('DAC_ALL_CS_N')
@@ -98,7 +98,7 @@ sheet=['sheet',k.at(175.26,162.56)[:3],['size','96.52','12.7'],['stroke',['width
        ['instances',['project',k.Q('board_safety'),['path',k.Q('/'+rid),['page',k.Q('8')]]]]]
 root.append(sheet)
 sch.save()
-for name,r in [('board_safety.kicad_sch',root),('detection_rapide.kicad_sch',old),('interverrouillage.kicad_sch',hw)]:
+for name,r in [('board_safety.kicad_sch',root),('fast_detection.kicad_sch',old),('interlock.kicad_sch',hw)]:
     (base/name).write_text(k.out(r)+'\n',encoding='utf8')
 Path('documentation/j2_fast_trip_components.json').write_text(json.dumps(k.manifest,indent=2,ensure_ascii=False)+'\n',encoding='utf8')
 print('Added J2 fast trip, programmable thresholds, readbacks and CS interlock;',len(k.manifest),'symbol instances.')

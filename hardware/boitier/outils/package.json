@@ -1,6 +1,0 @@
-{
-  "name": "boitier-rf-safety",
-  "private": true,
-  "type": "module",
-  "dependencies": { "manifold-3d": "^3.0.0" }
-}

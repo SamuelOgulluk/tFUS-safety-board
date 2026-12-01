@@ -12,7 +12,7 @@ assert set(a)-set(b)==removed;assert set(b)-set(a)==set(changes['new'])
 assert len(b)==356 and sum(ref.startswith('U') for ref in b)==43
 for ref in set(a)&set(b):
  for key in ['value','footprint']:assert a[ref].findtext(key)==b[ref].findtext(key),(ref,key)
-ctrl=k.parse((R/'archives/before_simplification_20261029/interverrouillage.kicad_sch').read_text(encoding='utf8'));ctrlrefs={str(k.prop(s,'Reference')[2]) for s in k.kids(ctrl,'symbol')};protected=set(a)-ctrlrefs-removed
+ctrl=k.parse((R/'archives/before_simplification_20261029/interlock.kicad_sch').read_text(encoding='utf8'));ctrlrefs={str(k.prop(s,'Reference')[2]) for s in k.kids(ctrl,'symbol')};protected=set(a)-ctrlrefs-removed
 reserved={p for p,n in op.items() if (p[0]=='J5' and n in ['V_OV_HI_MON','V_OV_LO_MON']) or (p[0]=='J9' and n=='ANDOut_MON') or (p[0]=='J16' and n in ['V_OV2_HI_ADC','V_OV2_LO_ADC'])}
 keep={p for p in op if p[0] in protected}-reserved
 project=lambda sets:{frozenset(s&keep) for s in sets if s&keep}

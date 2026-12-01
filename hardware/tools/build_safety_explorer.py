@@ -6,7 +6,7 @@ import xml.etree.ElementTree as ET
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[2]
-NS = {'x': 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'}
+NS = {'x': 'http://schematics.openxmlformats.org/spreadsheetml/2006/main'}
 
 def remove_page_references(value):
     if isinstance(value, list): return [remove_page_references(v) for v in value]

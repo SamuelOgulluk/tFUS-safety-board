@@ -700,11 +700,11 @@ async function writeBook(name,sheetName,headers,data){
  if(JSON.stringify(actual)!==JSON.stringify(rows))throw Error('Unexpected value change after merge: '+name);
  const renderEnd=spans.find(x=>x.end>=28)?.end??rows.length;
  const image=await wb.render({sheetName,range:`A1:D${Math.min(renderEnd,rows.length)}`,scale:1,format:'png'});
- await fs.writeFile(path.join(root,'docs','schemas',`${name}-preview.png`),new Uint8Array(await image.arrayBuffer()));
+ await fs.writeFile(path.join(root,'docs','schematics',`${name}-preview.png`),new Uint8Array(await image.arrayBuffer()));
  const changed=spans.find(x=>x.b.item==='Knob integrity and arming-position monitor'||x.b.item==='Safety1 interlock');
  if(changed){
   const preview=await wb.render({sheetName,range:`A${changed.start}:D${changed.end}`,scale:1,format:'png'});
-  await fs.writeFile(path.join(root,'docs','schemas',`${name}-changed-preview.png`),new Uint8Array(await preview.arrayBuffer()));
+  await fs.writeFile(path.join(root,'docs','schematics',`${name}-changed-preview.png`),new Uint8Array(await preview.arrayBuffer()));
  }
  const output=await SpreadsheetFile.exportXlsx(wb);
  let file=name+'.xlsx';
@@ -723,5 +723,5 @@ for(const [src,name] of [[oldCsv,'todo.superseded-by-materiel.csv'],[oldXlsx,'to
  try{await fs.rename(src,path.join(archive,name));}catch(e){if(e.code!=='ENOENT')archiveErrors.push({file:src,error:e.code});}
 }
 const summary={hardware:{file:h.file,blocks:h.blocks,constraints:h.requirements,merges:h.merges},integration:{file:r.file,blocks:r.blocks,requirements:r.requirements,merges:r.merges},csv:'materiel.csv',archiveErrors};
-await fs.writeFile(path.join(root,'docs','schemas','material-split-check.json'),JSON.stringify(summary,null,2));
+await fs.writeFile(path.join(root,'docs','schematics','material-split-check.json'),JSON.stringify(summary,null,2));
 console.log(JSON.stringify(summary));

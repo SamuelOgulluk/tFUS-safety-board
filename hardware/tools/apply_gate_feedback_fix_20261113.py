@@ -20,7 +20,7 @@ def main():
               'sources':['https://www.ti.com/lit/ds/symlink/sn74lvc1g86.pdf','https://www.ti.com/lit/ds/symlink/sn74lvc1g32.pdf'],
               'reason':'XOR(feedback_N, expected_ON) checks equality in both states; stronger passive gate discharge.',
               'not_covered':['dummy gate feedback absent','drain-source short detection','unqualified physical current budget','RF restart delay not yet implemented']}
-    p=BOARD/'coupure_transducteur.kicad_sch';root=k.parse(p.read_text(encoding='utf8'))
+    p=BOARD/'transducer_cutoff.kicad_sch';root=k.parse(p.read_text(encoding='utf8'))
     libs=k.get(root,'lib_symbols');new=k.loadlib('74xGxx:74LVC1G86')
     old=next(s for s in k.kids(libs,'symbol') if s[1]=='74xGxx:74LVC1G32')
     def pins(s):return {str(k.get(p,'number')[1]):k.get(p,'at') for sub in k.kids(s,'symbol') for p in k.kids(sub,'pin')}

@@ -1,0 +1,434 @@
+[
+ {
+  "group": "CFG",
+  "id": "CFG-01",
+  "title": "DAC_CS_N low 1 us while armed",
+  "stimulus": "event at 0.36 s while armed",
+  "expected": "CONFIG_OK low => CLEAR_N low => disarm (a write must never leave the board armed)",
+  "measured": {
+   "pre_event": {
+    "ARMED": 3.288,
+    "GATE": 4.954,
+    "SSR_IN": 4.978,
+    "STOP_N": 3.296,
+    "CLEAR_N": 3.296,
+    "PWR5_OK": 3.296,
+    "WD_OK": 3.296,
+    "SHUTDOWN_N": 4.502,
+    "OV_TRIP": 0.0,
+    "Blanking": 3.291
+   },
+   "latency_us": {
+    "ARMED_low": 0.057,
+    "GATE_low": 0.079,
+    "Blanking_low": 0.069,
+    "CLEAR_N_low": 0.053,
+    "SSR_IN_off": 0.057,
+    "SHUTDOWN_N_low": 1000.057,
+    "PWR5_OK_low": null
+   },
+   "CONFIG_OK_min_V": -0.015,
+   "V_OV_HI_end": 1.82,
+   "end": {
+    "ARMED": 0.0,
+    "GATE": 0.0,
+    "SSR_IN": 0.0,
+    "STOP_N": 3.296,
+    "CLEAR_N": 3.296,
+    "PWR5_OK": 3.296,
+    "WD_OK": 3.296,
+    "SHUTDOWN_N": 0.0,
+    "OV_TRIP": 0.0,
+    "Blanking": 0.0
+   }
+  },
+  "criterion": "ARMED & GATE low after the event",
+  "status": "PASS",
+  "deck": "simulation\\ltspice\\chain_20261103\\decks\\cfg_01.net",
+  "note": ""
+ },
+ {
+  "group": "CFG",
+  "id": "CFG-02",
+  "title": "DAC_CS_N low 100 ns",
+  "stimulus": "event at 0.36 s while armed",
+  "expected": "CONFIG_OK low => CLEAR_N low => disarm (a write must never leave the board armed)",
+  "measured": {
+   "pre_event": {
+    "ARMED": 3.288,
+    "GATE": 4.954,
+    "SSR_IN": 4.978,
+    "STOP_N": 3.296,
+    "CLEAR_N": 3.296,
+    "PWR5_OK": 3.296,
+    "WD_OK": 3.296,
+    "SHUTDOWN_N": 4.502,
+    "OV_TRIP": 0.0,
+    "Blanking": 3.291
+   },
+   "latency_us": {
+    "ARMED_low": 0.057,
+    "GATE_low": 0.079,
+    "Blanking_low": 0.069,
+    "CLEAR_N_low": 0.053,
+    "SSR_IN_off": 0.057,
+    "SHUTDOWN_N_low": 1000.057,
+    "PWR5_OK_low": null
+   },
+   "CONFIG_OK_min_V": -0.015,
+   "V_OV_HI_end": 1.82,
+   "end": {
+    "ARMED": 0.0,
+    "GATE": 0.0,
+    "SSR_IN": 0.0,
+    "STOP_N": 3.296,
+    "CLEAR_N": 3.296,
+    "PWR5_OK": 3.296,
+    "WD_OK": 3.296,
+    "SHUTDOWN_N": 0.0,
+    "OV_TRIP": 0.0,
+    "Blanking": 0.0
+   }
+  },
+  "criterion": "ARMED & GATE low after the event",
+  "status": "PASS",
+  "deck": "simulation\\ltspice\\chain_20261103\\decks\\cfg_02.net",
+  "note": "sub-100 ns pulses depend on macro propagation behaviour (not vendor timing)"
+ },
+ {
+  "group": "CFG",
+  "id": "CFG-03",
+  "title": "DAC_CS_N low 20 ns",
+  "stimulus": "event at 0.36 s while armed",
+  "expected": "CONFIG_OK low => CLEAR_N low => disarm (a write must never leave the board armed)",
+  "measured": {
+   "pre_event": {
+    "ARMED": 3.288,
+    "GATE": 4.954,
+    "SSR_IN": 4.978,
+    "STOP_N": 3.296,
+    "CLEAR_N": 3.296,
+    "PWR5_OK": 3.296,
+    "WD_OK": 3.296,
+    "SHUTDOWN_N": 4.502,
+    "OV_TRIP": 0.0,
+    "Blanking": 3.291
+   },
+   "latency_us": {
+    "ARMED_low": 0.057,
+    "GATE_low": 0.079,
+    "Blanking_low": 0.069,
+    "CLEAR_N_low": 0.053,
+    "SSR_IN_off": 0.057,
+    "SHUTDOWN_N_low": 1000.057,
+    "PWR5_OK_low": null
+   },
+   "CONFIG_OK_min_V": -0.015,
+   "V_OV_HI_end": 1.82,
+   "end": {
+    "ARMED": -0.0,
+    "GATE": 0.0,
+    "SSR_IN": 0.0,
+    "STOP_N": 3.296,
+    "CLEAR_N": 3.296,
+    "PWR5_OK": 3.296,
+    "WD_OK": 3.296,
+    "SHUTDOWN_N": 0.0,
+    "OV_TRIP": 0.0,
+    "Blanking": 0.0
+   }
+  },
+  "criterion": "ARMED & GATE low after the event",
+  "status": "PASS",
+  "deck": "simulation\\ltspice\\chain_20261103\\decks\\cfg_03.net",
+  "note": "sub-100 ns pulses depend on macro propagation behaviour (not vendor timing)"
+ },
+ {
+  "group": "CFG",
+  "id": "CFG-04",
+  "title": "DAC_LDAC_N low 1 us",
+  "stimulus": "event at 0.36 s while armed",
+  "expected": "CONFIG_OK low => CLEAR_N low => disarm (a write must never leave the board armed)",
+  "measured": {
+   "pre_event": {
+    "ARMED": 3.288,
+    "GATE": 4.954,
+    "SSR_IN": 4.978,
+    "STOP_N": 3.296,
+    "CLEAR_N": 3.296,
+    "PWR5_OK": 3.296,
+    "WD_OK": 3.296,
+    "SHUTDOWN_N": 4.502,
+    "OV_TRIP": 0.0,
+    "Blanking": 3.291
+   },
+   "latency_us": {
+    "ARMED_low": 0.057,
+    "GATE_low": 0.078,
+    "Blanking_low": 0.069,
+    "CLEAR_N_low": 0.053,
+    "SSR_IN_off": 0.057,
+    "SHUTDOWN_N_low": 1000.058,
+    "PWR5_OK_low": null
+   },
+   "CONFIG_OK_min_V": -0.019,
+   "V_OV_HI_end": 1.82,
+   "end": {
+    "ARMED": 0.0,
+    "GATE": 0.0,
+    "SSR_IN": 0.0,
+    "STOP_N": 3.296,
+    "CLEAR_N": 3.296,
+    "PWR5_OK": 3.296,
+    "WD_OK": 3.296,
+    "SHUTDOWN_N": 0.0,
+    "OV_TRIP": 0.0,
+    "Blanking": 0.0
+   }
+  },
+  "criterion": "ARMED & GATE low after the event",
+  "status": "PASS",
+  "deck": "simulation\\ltspice\\chain_20261103\\decks\\cfg_04.net",
+  "note": ""
+ },
+ {
+  "group": "CFG",
+  "id": "CFG-05",
+  "title": "DAC_LDAC_N low 100 ns",
+  "stimulus": "event at 0.36 s while armed",
+  "expected": "CONFIG_OK low => CLEAR_N low => disarm (a write must never leave the board armed)",
+  "measured": {
+   "pre_event": {
+    "ARMED": 3.288,
+    "GATE": 4.954,
+    "SSR_IN": 4.978,
+    "STOP_N": 3.296,
+    "CLEAR_N": 3.296,
+    "PWR5_OK": 3.296,
+    "WD_OK": 3.296,
+    "SHUTDOWN_N": 4.502,
+    "OV_TRIP": 0.0,
+    "Blanking": 3.291
+   },
+   "latency_us": {
+    "ARMED_low": 0.057,
+    "GATE_low": 0.078,
+    "Blanking_low": 0.069,
+    "CLEAR_N_low": 0.053,
+    "SSR_IN_off": 0.057,
+    "SHUTDOWN_N_low": 1000.057,
+    "PWR5_OK_low": null
+   },
+   "CONFIG_OK_min_V": -0.019,
+   "V_OV_HI_end": 1.82,
+   "end": {
+    "ARMED": 0.0,
+    "GATE": 0.0,
+    "SSR_IN": 0.0,
+    "STOP_N": 3.296,
+    "CLEAR_N": 3.296,
+    "PWR5_OK": 3.296,
+    "WD_OK": 3.296,
+    "SHUTDOWN_N": 0.0,
+    "OV_TRIP": 0.0,
+    "Blanking": 0.0
+   }
+  },
+  "criterion": "ARMED & GATE low after the event",
+  "status": "PASS",
+  "deck": "simulation\\ltspice\\chain_20261103\\decks\\cfg_05.net",
+  "note": "sub-100 ns pulses depend on macro propagation behaviour (not vendor timing)"
+ },
+ {
+  "group": "CFG",
+  "id": "CFG-06",
+  "title": "DAC_LDAC_N low 20 ns",
+  "stimulus": "event at 0.36 s while armed",
+  "expected": "CONFIG_OK low => CLEAR_N low => disarm (a write must never leave the board armed)",
+  "measured": {
+   "pre_event": {
+    "ARMED": 3.288,
+    "GATE": 4.954,
+    "SSR_IN": 4.978,
+    "STOP_N": 3.296,
+    "CLEAR_N": 3.296,
+    "PWR5_OK": 3.296,
+    "WD_OK": 3.296,
+    "SHUTDOWN_N": 4.502,
+    "OV_TRIP": 0.0,
+    "Blanking": 3.291
+   },
+   "latency_us": {
+    "ARMED_low": 0.058,
+    "GATE_low": 0.08,
+    "Blanking_low": 0.07,
+    "CLEAR_N_low": 0.053,
+    "SSR_IN_off": 0.058,
+    "SHUTDOWN_N_low": 1000.058,
+    "PWR5_OK_low": null
+   },
+   "CONFIG_OK_min_V": -0.019,
+   "V_OV_HI_end": 1.82,
+   "end": {
+    "ARMED": 0.0,
+    "GATE": 0.0,
+    "SSR_IN": 0.0,
+    "STOP_N": 3.296,
+    "CLEAR_N": 3.296,
+    "PWR5_OK": 3.296,
+    "WD_OK": 3.296,
+    "SHUTDOWN_N": 0.0,
+    "OV_TRIP": 0.0,
+    "Blanking": 0.0
+   }
+  },
+  "criterion": "ARMED & GATE low after the event",
+  "status": "PASS",
+  "deck": "simulation\\ltspice\\chain_20261103\\decks\\cfg_06.net",
+  "note": "sub-100 ns pulses depend on macro propagation behaviour (not vendor timing)"
+ },
+ {
+  "group": "CFG",
+  "id": "CFG-07",
+  "title": "CONFIG_VALID low 1 us",
+  "stimulus": "event at 0.36 s while armed",
+  "expected": "CONFIG_OK low => CLEAR_N low => disarm (a write must never leave the board armed)",
+  "measured": {
+   "pre_event": {
+    "ARMED": 3.288,
+    "GATE": 4.954,
+    "SSR_IN": 4.978,
+    "STOP_N": 3.296,
+    "CLEAR_N": 3.296,
+    "PWR5_OK": 3.296,
+    "WD_OK": 3.296,
+    "SHUTDOWN_N": 4.502,
+    "OV_TRIP": 0.0,
+    "Blanking": 3.291
+   },
+   "latency_us": {
+    "ARMED_low": 0.057,
+    "GATE_low": 0.079,
+    "Blanking_low": 0.069,
+    "CLEAR_N_low": 0.053,
+    "SSR_IN_off": 0.058,
+    "SHUTDOWN_N_low": 1000.058,
+    "PWR5_OK_low": null
+   },
+   "CONFIG_OK_min_V": -0.019,
+   "V_OV_HI_end": 1.82,
+   "end": {
+    "ARMED": 0.0,
+    "GATE": 0.0,
+    "SSR_IN": 0.0,
+    "STOP_N": 3.296,
+    "CLEAR_N": 3.296,
+    "PWR5_OK": 3.296,
+    "WD_OK": 3.296,
+    "SHUTDOWN_N": 0.0,
+    "OV_TRIP": 0.0,
+    "Blanking": 0.0
+   }
+  },
+  "criterion": "ARMED & GATE low after the event",
+  "status": "PASS",
+  "deck": "simulation\\ltspice\\chain_20261103\\decks\\cfg_07.net",
+  "note": ""
+ },
+ {
+  "group": "CFG",
+  "id": "CFG-08",
+  "title": "CONFIG_VALID low 100 ns",
+  "stimulus": "event at 0.36 s while armed",
+  "expected": "CONFIG_OK low => CLEAR_N low => disarm (a write must never leave the board armed)",
+  "measured": {
+   "pre_event": {
+    "ARMED": 3.288,
+    "GATE": 4.954,
+    "SSR_IN": 4.978,
+    "STOP_N": 3.296,
+    "CLEAR_N": 3.296,
+    "PWR5_OK": 3.296,
+    "WD_OK": 3.296,
+    "SHUTDOWN_N": 4.502,
+    "OV_TRIP": 0.0,
+    "Blanking": 3.291
+   },
+   "latency_us": {
+    "ARMED_low": 0.057,
+    "GATE_low": 0.079,
+    "Blanking_low": 0.069,
+    "CLEAR_N_low": 0.053,
+    "SSR_IN_off": 0.058,
+    "SHUTDOWN_N_low": 1000.057,
+    "PWR5_OK_low": null
+   },
+   "CONFIG_OK_min_V": -0.019,
+   "V_OV_HI_end": 1.82,
+   "end": {
+    "ARMED": 0.0,
+    "GATE": 0.0,
+    "SSR_IN": 0.0,
+    "STOP_N": 3.296,
+    "CLEAR_N": 3.296,
+    "PWR5_OK": 3.296,
+    "WD_OK": 3.296,
+    "SHUTDOWN_N": 0.0,
+    "OV_TRIP": 0.0,
+    "Blanking": 0.0
+   }
+  },
+  "criterion": "ARMED & GATE low after the event",
+  "status": "PASS",
+  "deck": "simulation\\ltspice\\chain_20261103\\decks\\cfg_08.net",
+  "note": "sub-100 ns pulses depend on macro propagation behaviour (not vendor timing)"
+ },
+ {
+  "group": "CFG",
+  "id": "CFG-09",
+  "title": "Real SPI write to DAC (raise J1 high threshold) while armed",
+  "stimulus": "event at 0.36 s while armed",
+  "expected": "CONFIG_OK low => CLEAR_N low => disarm (a write must never leave the board armed)",
+  "measured": {
+   "pre_event": {
+    "ARMED": 3.288,
+    "GATE": 4.954,
+    "SSR_IN": 4.978,
+    "STOP_N": 3.296,
+    "CLEAR_N": 3.296,
+    "PWR5_OK": 3.296,
+    "WD_OK": 3.296,
+    "SHUTDOWN_N": 4.502,
+    "OV_TRIP": 0.0,
+    "Blanking": 3.291
+   },
+   "latency_us": {
+    "ARMED_low": 0.057,
+    "GATE_low": 0.079,
+    "Blanking_low": 0.069,
+    "CLEAR_N_low": 0.053,
+    "SSR_IN_off": 0.057,
+    "SHUTDOWN_N_low": 1000.057,
+    "PWR5_OK_low": null
+   },
+   "CONFIG_OK_min_V": -0.015,
+   "V_OV_HI_end": 2.328,
+   "end": {
+    "ARMED": -0.0,
+    "GATE": 0.0,
+    "SSR_IN": 0.0,
+    "STOP_N": 3.296,
+    "CLEAR_N": 3.296,
+    "PWR5_OK": 3.296,
+    "WD_OK": 3.296,
+    "SHUTDOWN_N": 0.0,
+    "OV_TRIP": 0.0,
+    "Blanking": 0.0
+   }
+  },
+  "criterion": "ARMED & GATE low after the event",
+  "status": "PASS",
+  "deck": "simulation\\ltspice\\chain_20261103\\decks\\cfg_09.net",
+  "note": ""
+ }
+]

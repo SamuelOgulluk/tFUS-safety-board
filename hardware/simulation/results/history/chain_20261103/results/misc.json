@@ -1,0 +1,140 @@
+[
+ {
+  "group": "MISC",
+  "id": "MISC-01",
+  "title": "CAL / NC interlock contact (J17) opened while armed",
+  "stimulus": "event at 0.36 s",
+  "expected": "ARMED & GATE low",
+  "measured": {
+   "pre_event": {
+    "ARMED": 3.288,
+    "GATE": 4.954,
+    "SSR_IN": 4.978,
+    "STOP_N": 3.296,
+    "CLEAR_N": 3.296,
+    "PWR5_OK": 3.296,
+    "WD_OK": 3.296,
+    "SHUTDOWN_N": 4.502,
+    "OV_TRIP": 0.0,
+    "Blanking": 3.291
+   },
+   "latency_us": {
+    "ARMED_low": 0.591,
+    "GATE_low": 0.612,
+    "Blanking_low": 0.602,
+    "CLEAR_N_low": 0.586,
+    "SSR_IN_off": 0.591,
+    "SHUTDOWN_N_low": 1000.591,
+    "PWR5_OK_low": null
+   },
+   "end": {
+    "ARMED": -0.0,
+    "GATE": 0.0,
+    "SSR_IN": 0.0,
+    "STOP_N": 3.296,
+    "CLEAR_N": 0.0,
+    "PWR5_OK": 3.296,
+    "WD_OK": 3.296,
+    "SHUTDOWN_N": 0.0,
+    "OV_TRIP": 0.0,
+    "Blanking": 0.0
+   }
+  },
+  "criterion": "as expected",
+  "status": "PASS",
+  "deck": "simulation\\ltspice\\chain_20261103\\decks\\misc_01.net",
+  "note": ""
+ },
+ {
+  "group": "MISC",
+  "id": "MISC-02",
+  "title": "Out (permit) de-asserted by MCU while armed",
+  "stimulus": "event at 0.36 s",
+  "expected": "GATE low via Blanking, ARMED remains",
+  "measured": {
+   "pre_event": {
+    "ARMED": 3.288,
+    "GATE": 4.954,
+    "SSR_IN": 4.978,
+    "STOP_N": 3.296,
+    "CLEAR_N": 3.296,
+    "PWR5_OK": 3.296,
+    "WD_OK": 3.296,
+    "SHUTDOWN_N": 4.502,
+    "OV_TRIP": 0.0,
+    "Blanking": 3.291
+   },
+   "latency_us": {
+    "ARMED_low": null,
+    "GATE_low": 0.027,
+    "Blanking_low": 0.017,
+    "CLEAR_N_low": null,
+    "SSR_IN_off": null,
+    "SHUTDOWN_N_low": null,
+    "PWR5_OK_low": null
+   },
+   "end": {
+    "ARMED": 3.288,
+    "GATE": 0.0,
+    "SSR_IN": 4.978,
+    "STOP_N": 3.296,
+    "CLEAR_N": 3.296,
+    "PWR5_OK": 3.296,
+    "WD_OK": 3.296,
+    "SHUTDOWN_N": 4.502,
+    "OV_TRIP": 0.0,
+    "Blanking": 0.0
+   }
+  },
+  "criterion": "as expected",
+  "status": "PASS",
+  "deck": "simulation\\ltspice\\chain_20261103\\decks\\misc_02.net",
+  "note": ""
+ },
+ {
+  "group": "MISC",
+  "id": "MISC-03",
+  "title": "TX gate request (TXgateIn) toggled 3 times while armed (normal tFUS gating)",
+  "stimulus": "event at 0.36 s",
+  "expected": "no trip, GATE follows",
+  "measured": {
+   "pre_event": {
+    "ARMED": 3.288,
+    "GATE": 4.954,
+    "SSR_IN": 4.978,
+    "STOP_N": 3.296,
+    "CLEAR_N": 3.296,
+    "PWR5_OK": 3.296,
+    "WD_OK": 3.296,
+    "SHUTDOWN_N": 4.502,
+    "OV_TRIP": 0.0,
+    "Blanking": 3.291
+   },
+   "latency_us": {
+    "ARMED_low": null,
+    "GATE_low": 0.011,
+    "Blanking_low": null,
+    "CLEAR_N_low": null,
+    "SSR_IN_off": null,
+    "SHUTDOWN_N_low": null,
+    "PWR5_OK_low": null
+   },
+   "end": {
+    "ARMED": 3.288,
+    "GATE": 4.954,
+    "SSR_IN": 4.978,
+    "STOP_N": 3.296,
+    "CLEAR_N": 3.296,
+    "PWR5_OK": 3.296,
+    "WD_OK": 3.296,
+    "SHUTDOWN_N": 4.502,
+    "OV_TRIP": 0.0,
+    "Blanking": 3.291
+   }
+  },
+  "criterion": "as expected",
+  "status": "PASS",
+  "deck": "simulation\\ltspice\\chain_20261103\\decks\\misc_03.net",
+  "note": ""
+ }
+]

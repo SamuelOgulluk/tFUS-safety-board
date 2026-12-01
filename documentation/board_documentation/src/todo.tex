@@ -1,0 +1,133 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=18mm]{geometry}
+\usepackage{longtable,array,booktabs,amssymb,textcomp,fancyhdr,titlesec}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\titleformat{\section}{\large\bfseries}{}{0pt}{}
+\pagestyle{fancy}\fancyhf{}\fancyfoot[L]{RF Safety board -- bench calibration TODO}\fancyfoot[R]{Page \thepage}
+\renewcommand{\headrulewidth}{0pt}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\todo}{$\square$\ }
+\newenvironment{items}{\begin{longtable}{L{3.6cm}L{7.6cm}L{5.4cm}}\toprule\textbf{Measurement} & \textbf{How} & \textbf{Criterion / result to record}\\\midrule\endhead}{\bottomrule\end{longtable}}
+\begin{document}
+{\LARGE\bfseries TODO: bench calibrations before certifying the board}\par\medskip
+RF Safety board (STM32F401 / Tomco). List of the measurements that produce coefficients or that qualify a function. It complements the bench checklist (first power-up): here, these are the calibrations and qualifications.
+
+\textbf{Current state.} No measurement has been made: the bench profile (\texttt{bench\_example.json}) is entirely illustrative, the six qualification flags are false (\texttt{electrical\_calibration}, \texttt{acoustic\_calibration}, \texttt{pulse\_response}, \texttt{worst\_case\_stop\_latency}, \texttt{timebase\_and\_capture}, \texttt{rail\_and\_threshold\_readback}) and the production firmware refuses a non-qualified profile. The file \texttt{output/corrections\_20261113/calibration\_measurements.csv} contains only its header. Reminder: this document lists technical measurements. Regulatory certification (applicable standard, risk file, bench use, preclinical or human study) is a separate process that is not covered here.
+
+\section*{Equipment and general rules}
+\textbf{Instruments:} generator/AWG (known actual frequency), calibrated wattmeter or oscilloscope, 50~$\Omega$ power dummy load, high-impedance multimeter (never a 50~$\Omega$ termination on J10/J11), differential probes for floating points, VNA, calibrated hydrophone, thermometer/IR camera, current-limited laboratory supply.
+
+\textbf{Rules:} no RF power before power-up and the safety logic are complete; dummy load first, never the transducer; each point is recorded with its frequency, amplitude, temperature, load and the schematic and firmware versions; any out-of-tolerance value: stop and note it.
+
+\section*{1. RMS measurement: ADL5511 detectors (U8 = J1 incident, U9 = J2 reflected)}
+\textit{Why:} the ADL5511 datasheet is characterised mostly above 100~MHz; at 200~kHz--2~MHz the slope, offset and linearity are unknown. One channel = its own coefficients (J1 and J2 separately).
+\begin{items}
+\todo Slope and offset per channel & Inject a known sine on J1 then J2 (reference: wattmeter/oscilloscope), at 200~kHz, 517~kHz and 2~MHz, over the whole target range. Read V\textsubscript{RMS} on J10/J11 (multimeter) and what the STM32 ADC (Analog1/2\_MCU) and the MCP3208 (CH0/CH1) see. Fit V = K$\cdot$V\textsubscript{RMS} + V\textsubscript{offset}. & \texttt{rms\_a\_mv\_sqrtw}, \texttt{rms\_b\_mv} of the profile (today 89.57 and 15.33: placeholders), for each channel.\\
+\todo Error, floor, saturation & Points outside the fit to validate; smallest measurable signal; saturation level; thermal drift; repeatability. & \texttt{rms\_error\_mv} (3~mV: placeholder), \texttt{rms\_floor\_w} (0.001~W: design choice to confirm).\\
+\todo Pulses and trains & 50~\textmu s pulses, 100--500~\textmu s, trains up to 500~ms (PRF 1 to 1000~Hz, OFF $\geq$ 100~\textmu s); acquire the reference RF and V\textsubscript{RMS} until return to zero; measure energy, decay after the shot. & Acceptable energy error; \texttt{pulse\_response} flag.\\
+\todo Input impedance and response & VNA: actual input impedance of the ADL5511 (R6 = 75~$\Omega$ assumes $\approx$250~$\Omega$ to obtain $\approx$50~$\Omega$), matching, gain of the two channels at the retained frequencies. & If the matching is poor: review R6 or the capacitors FLT1--FLT4.\\
+\todo Aliasing and acquisition & Vary the ADC/carrier relative phase and the rate (200,000 pairs/s): look for a DC bias from aliasing; check there is no DMA loss and no ADC saturation. & No bias larger than the stated error.\\
+\end{items}
+
+\section*{2. Fast channels: comparators, ranges and cut-off thresholds}
+\textit{Why:} the instantaneous (overvoltage) protection is hardware. The real gain of each channel in each range ($\approx$10.1 or 1 through U77) and the threshold error are not known.
+\begin{items}
+\todo Effective analog gain per range & Inject a known RF on each port, in each range (do not rely on the GAIN\_Jx\_ACT bits alone); record the amplitude at RF\_CMP / RF2\_CMP. & \texttt{fast\_min\_v\_sqrtw} (0.080 high / 0.805 sensitive: calculation to check).\\
+\todo Trip threshold vs setpoint & CW calibration per range (100~W, 10~W, 1~W, 0.1~W): power at which OV\_TRIP drops; at 10~W and 0.1~W check that one can run at 90~\% of the setpoint without tripping. & \texttt{fast\_error\_v} (15~mV: placeholder). Today, at 2.35~W the cut-off would occur at about 77~\% of the target power.\\
+\todo Noise on RF\_CMP & RF\_CMP at rest, board powered: RMS value and peaks $>$ 50~mV (TP29 for J2; pad of C202 or pin 1 of U13 for J1). & Decide whether or not to fit C202 / C203 (10~pF, low-pass $\approx$28~MHz).\\
+\todo Inconsistent range request & Change GAIN\_Jx\_REQ during operation, interrupt a write, force an inconsistent ACT return. A new configuration must not rearm without a new press on SW2. & Behaviour consistent with the architecture.\\
+\todo Directivity and cabling direction & Inject on J1 only and check that nothing is seen on the reflected channel (J1 = incident, J2 = reflected); directivity leakage at high incident power. & Coupling and directivity coefficients of the real coupler.\\
+\end{items}
+
+\section*{3. DAC thresholds (overvoltage) and their readback}
+\textit{Why:} the four thresholds (J1/J2, high/low) are programmed by the DAC80504 then read back by the MCP3208; the nominal coefficients must be confirmed per channel.
+\begin{items}
+\todo DAC code $\to$ threshold transfer & Write varied codes, measure V\_OV\_HI/LO (TP1/TP2, TP27/TP28): VHI = 1.2826 + 0.4566$\cdot$VDAC; VLO = 0.0758 + 0.4566$\cdot$VDAC. & \texttt{hi\_offset\_v}, \texttt{lo\_offset\_v}, \texttt{threshold\_slope}, \texttt{dac\_fs\_v}, per channel.\\
+\todo Settling and readback & Wait 2~ms after a step, compare with the MCP3208 readback for several codes, temperatures and rails; internal DAC reference. & \texttt{readback\_tolerance\_mv} (10~mV); measured settling time.\\
+\todo VBIAS\_RF bias & Measure 1.25~V (TP14/TP6), its settling at power-up ($\tau \approx$ 5.5~ms, $\approx$ 38~ms for 0.1~\%) and the drift with the 2.5~V reference. & Firmware initialisation wait $\geq$ 40~ms confirmed.\\
+\end{items}
+
+\section*{4. RF presence detection and RF\_PRESENT}
+\textit{Why:} the real activity threshold and the hold time of RF\_PRESENT (LTC6993, $\approx$10~\textmu s nominal) were taken conservatively, never measured.
+\begin{items}
+\todo Detection threshold (RV1) & Adjust RV1 while reading V\_DET\_HI on the STM32 (PC4, message 0x85) or at TP3/TP4: window $\approx$ $\pm$29 to $\pm$86~mV around 1.25~V. & Smallest RF detected without false detection; RV1 value retained.\\
+\todo RF\_PRESENT hold & Measure the real pulse duration of U46 (R88 = 499~k$\Omega$, DIV to GND $\to$ $\approx$10~\textmu s), the continuity of RF\_PRESENT at 200~kHz, and its return to low after RF stops. & Continuous presence during RF; low again in less than 100~\textmu s; maxima published with amplitude and phase.\\
+\end{items}
+
+\section*{5. Stop delays and watchdog}
+\textit{Why:} \texttt{response\_guard\_us} (20,000~\textmu s) is an example. It must cover the total loss of software progress up to the RF stop, with margin.
+\begin{items}
+\todo Real RF extinction delay & Measure simultaneously RF, Out, CONFIG\_VALID, GATE\_OUT and the amplifier output on an overshoot, a STOP, an ESTOP (check CLEAR\_N and WD\_OK), a 50~\textmu s deadline, a PC loss, an MCU freeze and a crash. & Real maximum delay $\to$ \texttt{response\_guard\_us}; \texttt{worst\_case\_stop\_latency} flag.\\
+\todo Hardware latency & From the threshold crossing to the GATE cut (estimate: 100 to 150~ns of logic + $\approx$500~ns of Tomco GATE fall, to be measured), from the crossing and from the start of the fault. & Maxima with amplitude, threshold, phase, temperature, load.\\
+\todo Window watchdog U43 & Kick window 2.22 to 9.35~ms (SET0 = SET1 = 1, CWD = 10~k$\Omega$); kick every $\approx$4~ms on the falling edge; freeze the supervision loop while timers and DMA keep running; tolerances. & WD\_OK falls, CLEAR\_N falls; no autonomous interrupt keeps WD alive.\\
+\end{items}
+
+\section*{6. Time base, capture and acquisition}
+\textit{Why:} the energy is computed from these timings (50~\textmu s GATE, ADC rate).
+\begin{items}
+\todo Clock and ADC & Measure the real clock, the 200,000 pairs/s rate, the block processing time, the DMA filling, the IRQ times. & \texttt{timebase\_and\_capture} flag.\\
+\todo GATE capture & Capture of the 50~\textmu s GATE pulses by TIM4; inject a communication and capture overload: no overflow must leave the permission high. & No permission high after overload.\\
+\todo Stop deadline (TIM5) & Real latency of the interrupt and of the shut-off (Out and CONFIG\_VALID removed). & Maximum latency measured.\\
+\end{items}
+
+\section*{7. Supplies, supervisors and readbacks}
+\textit{Why:} the MCU rail readings and the hardware supervisors have never been compared with real measurements.
+\begin{items}
+\todo Rails measured by the MCU & Compare the readings of the dividers R198--R205 (12~V, 6.5~V, 5~V, 3.3~V) and of VDDA (VREFINT) with a multimeter; cross-check with the MCP3208 (CH6/CH7). & Firmware windows confirmed; \texttt{rail\_and\_threshold\_readback} flag.\\
+\todo CLEAR\_N conditions & For each condition (PWR5\_OK, HW\_SUPPLY\_OK, WD\_OK, TRX\_CUT\_OK, CONFIG\_OK, OV\_OK, GAIN\_Jx\_OK): force it to fail and check that message 0x86 names the right condition and that CLEAR\_N falls. & Displayed cause = real cause, for the eight conditions.\\
+\todo Supervisors and isolated supplies & TPS3808 delays (CT: $\approx$189~ms and 57.6~ms nominal), partial power-ups, gate supplies 15--18~V and never $>$ 19~V, 5~V current budget ($\leq$ 250~mA), temperatures. & Measured values vs simulation.\\
+\todo 2.5~V reference overvoltage & Behaviour of U38 and of HW\_REF2V5 under overvoltage (point listed as not covered by the pre-routing audit). & Behaviour documented.\\
+\end{items}
+
+\section*{8. Transducer cut-off stage (on dummy load only)}
+\textit{Why:} the dead times and the overvoltages were simulated, never measured.
+\begin{items}
+\todo Series/shunt dead times & Series VGS and shunt VGS on the same screen (differential probes) at cut-off and at resume. & Series opens before shunt $\geq$ 150~ns; shunt opens before series $\geq$ 100~ns.\\
+\todo Voltages and temperature & Drain-source peak of Q2/Q3 in steps (5, 20, 50, 100~W); voltage at terminal J22 at resume; temperature of TVS D4. & At 100~W compare with 428~V simulated and the 600~V rating; terminal J22 vs maximum transducer voltage ($\approx$270~V simulated).\\
+\end{items}
+
+\section*{9. Coupler, cables and transducer}
+\textit{Why:} the electrical and acoustic coefficients depend on the real coupling and on the transducer impedance.
+\begin{items}
+\todo Coupler & Real coupling (40~dB nominal: ambiguous source), directivity, insertion loss, VSWR condition ($\leq$ 1.2 for nominal power); losses of cables and attenuators. & Coupling coefficient per frequency.\\
+\todo Transducer impedance & Magnitude and phase at f0 with its tuning network (VNA); VSWR in operation; real AWG frequency (the profile says 517~kHz, the transducers 500 and 650~kHz). & Impedance recorded (current assumption: 50~$\Omega$ resistive); profile frequency corrected.\\
+\end{items}
+
+\section*{10. Acoustic calibration and applicable limits}
+\textit{Why:} the acoustic coefficients of the bench profile are wrong for the real transducers (0.05~MPa$^2$/W and 10~W/cm$^2$/W against $\approx$1.00 and 33.8 calculated for BrainSonix).
+\begin{items}
+\todo Pressure per watt & Hydrophone: measured k for each transducer, under the retained conditions (transcranial transmission included); linearity. & \texttt{pressure\_squared\_mpa2\_per\_w}, \texttt{intensity\_wcm2\_per\_w} valid as upper bounds.\\
+\todo Limits & Set and validate the applicable MI, Isppa, Ispta and maximum negative pressure; real pulses. & \texttt{mi\_limit}, \texttt{isppa\_limit}, \texttt{ispta\_limit}; \texttt{acoustic\_calibration} flag.\\
+\todo Thermal & The 10~s electrical average does not replace a thermal or regulatory qualification: plan these tests separately. & Separate thermal report.\\
+\end{items}
+
+\section*{11. Averages, energy and history}
+\textit{Why:} the firmware computes an upper bound of average power and energy; it must be compared with an independent reference.
+\begin{items}
+\todo Measured energy vs budget & Compare the measured energy and the upper safety budget with an independent reference, for short shots and trains. & No underestimation.\\
+\todo Windows and history & Short (100~ms) and long (10~s) windows, windows straddling two shots, ceiling changes, preservation of the history after a fault. & Behaviour consistent.\\
+\todo GUI and heartbeat & Freeze the GUI: without \texttt{renew()} the adapter must not keep sending heartbeats; freeze the MCU: the external watchdog must fall. & Consistent.\\
+\end{items}
+
+\section*{After the measurements}
+1.~Fill \texttt{output/corrections\_20261113/calibration\_measurements.csv} and the measurement log (uncertainties, conditions, versions). 2.~Create the qualified profile (\texttt{firmware/stm32f401/profiles/}): coefficients of the table above, then set to true each qualification flag that the measurements justify (the generator \texttt{calibration\_profile.py} refuses a ``qualified'' profile without all six). 3.~Regenerate, recompile and rerun \texttt{run\_checks.py}; reload the profile on the Nucleo. 4.~Redo an end-to-end test on a dummy load with the qualified profile before any test on the transducer. 5.~Update the schematic and the documentation if a measurement requires a component change (R6, FLT1--FLT4, C202/C203, R88, RV1\ldots).
+
+\section*{12. Additions from the review of the limitations}
+\textit{Why:} points raised in chapter 15 of the documentation (``Limitations'') that are not in the sections above.
+\begin{items}
+Emergency stop and AQZ197 & Measure the J13 $\to$ amplifier stop delay (the Tomco datasheet does not give it). Test the two loops (J27, J28) with open cables, then with a short circuit. & Maximum delay measured (AQZ197: opening $\leq$ 1~ms). Open loop = stop; a short circuit does not prevent the stop.\\
+Cut-off state feedback & Force a stuck gate, a short-circuited MOSFET and the loss of an isolated supply (single fault). & Behaviour recorded; limits of block C7 documented (short-circuited MOSFET and absent load not detected).\\
+Slow 3.3~V drop & Lower the 3.3~V slowly and record the cut-off: below 3.1~V the STGAP2S datasheet guarantees nothing. & Cut-off obtained before 3.1~V; otherwise adjust R83/R84.\\
+System-level isolation & With all the equipment connected (USB, coaxial grounds, chassis, Tomco, generator, 12~V, contactor): record paths, voltages and leakage currents. & Leakage currents measured, paths documented.\\
+Contactor box & Fit the diode across terminals A1/A2 (cathode on the + side). Measure the inrush current and the amplifier input current with a wattmeter. Note the make of the 10~A time-delay fuse. Wire one pole on the line, one on the neutral. & Inrush $\leq$ 25~A (115~V) / 40~A (230~V) announced by Tomco; continuous current $\leq$ 7.5~A; fuse identified; poles wired.\\
+Contactor command & PA\_POWER 0 (RF cut first, then contactor) and loss of the PC link, in all states. & Order respected; contactor open on link loss.\\
+Firmware faults & Inject clock, ADC, DMA, RAM and start-up faults; tick jitter, shifted DMA blocks, bursts, lost measurements. & Watchdog active within 12.65~ms; dose bound per tick (1,500~\textmu s of GATE) respected.\\
+6.5~V budget & Measure inrush, continuous current, drops and brown-out on the 6.5~V rail (eFuse U83: limit 0.41 to 0.50~A; R217 raises it to 0.54--0.66~A). & Real load below the limit; R217 fitted only if the eFuse trips.\\
+3.3~V stability (U1) & Measure the MIC5239 output at power-up and under load (C6: about 7~\textmu F worst case for 3.3~\textmu F required). & Stable output, no oscillation.\\
+Cut-off stage temperature & Measure Q2, Q3, R174 and U7 at the highest average power used. & Below 125~\textdegree C; 100~W continuous without heat sink out of use.\\
+\end{items}
+\end{document}

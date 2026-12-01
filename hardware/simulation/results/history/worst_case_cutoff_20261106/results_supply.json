@@ -1,0 +1,49 @@
+{
+ "supply": [
+  {
+   "pic_vds_A": 432.1,
+   "pic_vds_B": 317.3,
+   "pic_v_borne": 153.5,
+   "pic_v_ligne": 215.8,
+   "pic_id_serie": 2.18,
+   "pic_id_derivation": 1.25,
+   "pic_i_tvs_A": 1.86,
+   "e_tvs_mJ": 0.0271,
+   "e_rdamp_mJ": 0.0002,
+   "overlap_ns": 0,
+   "cas": "perte_15V_serie_et_derivation",
+   "t_ouverture_serie_us": 0.01,
+   "vgs_serie_fin_V": -0.0
+  },
+  {
+   "pic_vds_A": 1.2,
+   "pic_vds_B": 1.2,
+   "pic_v_borne": 153.5,
+   "pic_v_ligne": 109.0,
+   "pic_id_serie": 2.18,
+   "pic_id_derivation": 0.03,
+   "pic_i_tvs_A": 0.003,
+   "e_tvs_mJ": 0.0095,
+   "e_rdamp_mJ": 0.0001,
+   "overlap_ns": 0,
+   "cas": "perte_15V_pilotes_hiZ",
+   "t_ouverture_serie_us": null,
+   "vgs_serie_fin_V": 8.26
+  },
+  {
+   "pic_vds_A": 417.2,
+   "pic_vds_B": 230.1,
+   "pic_v_borne": 208.6,
+   "pic_v_ligne": 214.1,
+   "pic_id_serie": 2.18,
+   "pic_id_derivation": 3.36,
+   "pic_i_tvs_A": 1.738,
+   "e_tvs_mJ": 0.0184,
+   "e_rdamp_mJ": 0.0684,
+   "overlap_ns": 0,
+   "cas": "perte_3V3_logique",
+   "t_ouverture_serie_us": 0.09,
+   "vgs_serie_fin_V": 0.0
+  }
+ ]
+}

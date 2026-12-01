@@ -1,7 +1,7 @@
 from pathlib import Path
 import sys,copy,json
 sys.path.insert(0,'hardware/tools');import kicad_edit as k
-P=Path('hardware/board_safety/detection_rapide.kicad_sch');text=P.open(encoding='utf8',newline='').read();r=k.parse(text);old=copy.deepcopy(r);sc=k.Sch(r,'','')
+P=Path('hardware/board_safety/fast_detection.kicad_sch');text=P.open(encoding='utf8',newline='').read();r=k.parse(text);old=copy.deepcopy(r);sc=k.Sch(r,'','')
 def shift(z,dx,dy):
  if not isinstance(z,list):return
  if z[0] in ['at','xy'] and len(z)>2:

@@ -1,0 +1,3 @@
+.\simulation\ltspice\carte_integrale_20261130\bench_nominal_400k.net(11): syntax error
+.options plotwinsize=0 method=gear reltol=0.003 rshunt=1e9
+                                               ^^^^^^^^^^^

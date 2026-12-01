@@ -1,13 +1,13 @@
-# outils et caches volumineux (reconstructibles)
+# large tools and caches (rebuildable)
 firmware/.tools/
 __pycache__/
 *.pyc
 .zig-cache/
-# anciennes sauvegardes manuelles : remplacees par l'historique git
+# old manual backups: replaced by the git history
 documentation/archives/
-# resultats de simulation bruts
+# raw simulation results
 *.raw
-# fichiers temporaires KiCad
+# temporary KiCad files
 *-backups/
 *.lck
 ~*
@@ -16,5 +16,5 @@ _autosave-*
 *.kicad_prl
 .history/
 node_modules/
-# sauvegardes manuelles volumineuses (zip)
+# large manual backups (zip)
 _sauvegardes/

@@ -30,7 +30,7 @@ assert all(t['clear_with_other_conditions_good']==1 for t in truth if t['req']==
 oldhash=json.loads((O/'source_hashes_before.json').read_text())
 assert all(hashlib.sha256((B/name).read_bytes()).hexdigest()==h for name,h in oldhash.items()),'User edited sources since snapshot; do not apply'
 coords={}
-for file in ['board_safety.kicad_sch','detection_rapide.kicad_sch','interverrouillage.kicad_sch']:
+for file in ['board_safety.kicad_sch','fast_detection.kicad_sch','interlock.kicad_sch']:
  x=k.parse((A/file).read_text(encoding='utf8'));y=k.parse((S/file).read_text(encoding='utf8'));ys={str(k.get(z,'uuid')[1]):z for z in k.kids(y,'symbol')}
  for z in k.kids(x,'symbol'):
   ref=str(k.prop(z,'Reference')[2])

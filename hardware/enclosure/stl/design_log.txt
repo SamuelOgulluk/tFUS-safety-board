@@ -1,0 +1,21 @@
+lid screws: 4 (4 only); lid supports without screw: 5
+lid ribs: 186 segments of 4 mm
+Nucleo USB window (lid): x 104 to 130, y 58 to 80 ; Nucleo/lid margin 27.4 mm (Nucleo ~18.6 mm high)
+indicators D14 to D17: four 8.0 mm square holes + one transparent PETG light bar (LED at 11.6 mm above the board)
+reinforcement column omitted (collision with the base): x 268 y 118
+impact reinforcements: 6.0 mm plate around the 4 buttons, rails of 10 mm, 11 columns of 8 x 8 mm down to the floor
+button ESTOP (O22.3, IDEC HW) at x=291.0 y=40 -> J18/J19
+button power (E-Switch R1966 rocker, cutout 19.4 x 13.2 mm, 3.0 mm panel) at x=294.0 y=74 -> J32
+button ARM (O22.3, IDEC HW) at x=294.0 y=106 -> J31
+button STOP (O22.3, IDEC HW) at x=294.0 y=138 -> J30
+reinforcement columns: collision check against the base done (11 columns)
+button body ESTOP: intersection with the base 0.0 mm3 ; components touched: none ; body bottom at 13.9 mm (floor at 4 mm)
+button body power: intersection with the base 0.0 mm3 ; components touched: none ; body bottom at 34.1 mm (floor at 4 mm)
+button body ARM: intersection with the base 0.0 mm3 ; components touched: none ; body bottom at 13.9 mm (floor at 4 mm)
+button body STOP: intersection with the base 0.0 mm3 ; components touched: none ; body bottom at 13.9 mm (floor at 4 mm)
+BNC guide collars omitted (tall components nearby): none
+base_left.stl : 8446 triangles, 152.6 x 153.8 x 63.6 mm, volume 206.6 cm3 (PLA ~256 g plein)
+base_right.stl : 13006 triangles, 182.6 x 153.8 x 63.6 mm, volume 234.1 cm3 (PLA ~290 g plein)
+indicators_PETG.stl : 252 triangles, 43.4 x 9.8 x 39.1 mm, volume 9.5 cm3 (PLA ~12 g plein)
+lid_left.stl : 1824 triangles, 146.6 x 153.8 x 9.5 mm, volume 98.6 cm3 (PLA ~122 g plein)
+lid_right.stl : 7458 triangles, 176.6 x 155.2 x 59.8 mm, volume 154.3 cm3 (PLA ~191 g plein)

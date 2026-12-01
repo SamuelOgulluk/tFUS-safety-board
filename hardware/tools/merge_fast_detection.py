@@ -15,7 +15,7 @@ if '--from-snapshot' not in sys.argv:
         if p.is_file():shutil.copy2(p,snap/p.name)
     shutil.copy2(base/'board_safety.net',snap/'board_safety.net')
 else:assert snap.exists()
-names=['detection_rapide.kicad_sch','seuils_stm32.kicad_sch','protection_j2.kicad_sch']
+names=['fast_detection.kicad_sch','seuils_stm32.kicad_sch','protection_j2.kicad_sch']
 roots={f:k.parse((snap/f).read_text(encoding='utf8')) for f in names}
 main=k.parse((snap/'board_safety.kicad_sch').read_text(encoding='utf8'))
 rid=str(k.get(main,'uuid')[1])
@@ -222,8 +222,8 @@ sch.save()
 # Retain the original DETECTION RAPIDE RF sheet identity and main-page template.
 for s in list(k.kids(main,'sheet')):
     if k.prop(s,'Sheetfile')[2] in names[1:]:main.remove(s)
-positions={'mesures_rms.kicad_sch':(175.26,60.96,'2'),'detection_rapide.kicad_sch':(175.26,81.28,'3'),
-           'interverrouillage.kicad_sch':(175.26,101.6,'4'),'interface_tomco.kicad_sch':(175.26,121.92,'5'),
+positions={'rms_measurement.kicad_sch':(175.26,60.96,'2'),'fast_detection.kicad_sch':(175.26,81.28,'3'),
+           'interlock.kicad_sch':(175.26,101.6,'4'),'interface_tomco.kicad_sch':(175.26,121.92,'5'),
            'monitoring_adc.kicad_sch':(17.78,162.56,'6')}
 for s in k.kids(main,'sheet'):
     f=str(k.prop(s,'Sheetfile')[2]);x,y,page=positions[f];a=k.get(s,'at');dx=x-float(a[1]);dy=y-float(a[2]);a[1:3]=[k.num(x),k.num(y)]
