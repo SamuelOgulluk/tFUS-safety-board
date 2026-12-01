@@ -1,4 +1,4 @@
-This is XeTeX, Version 3.141592653-2.6-0.999998 (TeX Live 2026) (preloaded format=xelatex 2026.10.2)  1 DEC 2026 15:35
+This is XeTeX, Version 3.141592653-2.6-0.999998 (TeX Live 2026) (preloaded format=xelatex 2026.10.2)  1 DEC 2026 15:40
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -1954,19 +1954,23 @@ File: figures/logos_footer.png Graphic file (type bmp)
  [114]
 File: figures/logos_footer.png Graphic file (type bmp)
 <figures/logos_footer.png>
- [115])
+ [115]) (./chapters/16b_fullboard.tex
 File: figures/logos_footer.png Graphic file (type bmp)
 <figures/logos_footer.png>
- [116]
+ [116])
 File: figures/logos_footer.png Graphic file (type bmp)
 <figures/logos_footer.png>
- [117
+ [117]
+File: figures/logos_footer.png Graphic file (type bmp)
+<figures/logos_footer.png>
+ [118
 
-] (./chapters/A_schematics.tex
+]
+(./chapters/A_schematics.tex
 Appendix A.
 File: figures/logos_footer.png Graphic file (type bmp)
 <figures/logos_footer.png>
-[118
+[119
 
 ]
 *geometry* verbose mode - [ newgeometry ] result:
@@ -2003,50 +2007,50 @@ File: figures/logos_footer.png Graphic file (type bmp)
 
 File: figures/schematic_sheets.pdf Graphic file (type pdf)
 <use figures/schematic_sheets.pdf, page 1>
- [119
+ [120
 
 
 
 ]
 File: figures/schematic_sheets.pdf Graphic file (type pdf)
 <use figures/schematic_sheets.pdf, page 2>
- [120
-
-]
-File: figures/schematic_sheets.pdf Graphic file (type pdf)
-<use figures/schematic_sheets.pdf, page 3>
  [121
 
 ]
 File: figures/schematic_sheets.pdf Graphic file (type pdf)
-<use figures/schematic_sheets.pdf, page 4>
+<use figures/schematic_sheets.pdf, page 3>
  [122
 
 ]
 File: figures/schematic_sheets.pdf Graphic file (type pdf)
-<use figures/schematic_sheets.pdf, page 5>
+<use figures/schematic_sheets.pdf, page 4>
  [123
 
 ]
 File: figures/schematic_sheets.pdf Graphic file (type pdf)
-<use figures/schematic_sheets.pdf, page 6>
+<use figures/schematic_sheets.pdf, page 5>
  [124
 
 ]
 File: figures/schematic_sheets.pdf Graphic file (type pdf)
-<use figures/schematic_sheets.pdf, page 7>
+<use figures/schematic_sheets.pdf, page 6>
  [125
 
 ]
 File: figures/schematic_sheets.pdf Graphic file (type pdf)
-<use figures/schematic_sheets.pdf, page 8>
+<use figures/schematic_sheets.pdf, page 7>
  [126
+
+]
+File: figures/schematic_sheets.pdf Graphic file (type pdf)
+<use figures/schematic_sheets.pdf, page 8>
+ [127
 
 ]) (./chapters/A_layers.tex
 Appendix B.
 File: figures/logos_footer.png Graphic file (type bmp)
 <figures/logos_footer.png>
-[127
+[128
 
 
 
@@ -2086,24 +2090,24 @@ File: figures/logos_footer.png Graphic file (type bmp)
 
 File: figures/layer4_FCu.pdf Graphic file (type pdf)
 <use figures/layer4_FCu.pdf>
- [128
+ [129
 
 
 
 ]
 File: figures/layer4_In1Cu.pdf Graphic file (type pdf)
 <use figures/layer4_In1Cu.pdf>
- [129
+ [130
 
 ]
 File: figures/layer4_In2Cu.pdf Graphic file (type pdf)
 <use figures/layer4_In2Cu.pdf>
- [130
+ [131
 
 ]
 File: figures/layer4_BCu.pdf Graphic file (type pdf)
 <use figures/layer4_BCu.pdf>
- [131
+ [132
 
 ]) (./chapters/A_bom.tex
 Appendix C.
@@ -2219,7 +2223,7 @@ Overfull \hbox (5.19455pt too wide) in paragraph at lines 405--405
 
 File: figures/logos_footer.png Graphic file (type bmp)
 <figures/logos_footer.png>
-[132
+[133
 
 
 
@@ -2227,23 +2231,20 @@ File: figures/logos_footer.png Graphic file (type bmp)
 ]
 File: figures/logos_footer.png Graphic file (type bmp)
 <figures/logos_footer.png>
- [133]
-File: figures/logos_footer.png Graphic file (type bmp)
-<figures/logos_footer.png>
  [134]
 File: figures/logos_footer.png Graphic file (type bmp)
 <figures/logos_footer.png>
  [135]
+File: figures/logos_footer.png Graphic file (type bmp)
+<figures/logos_footer.png>
+ [136]
 Overfull \hbox (3.39447pt too wide) in paragraph at lines 426--426
 []|\T1/lmr/m/n/9 SN74AHCT14DR|  
  []
 
 File: figures/logos_footer.png Graphic file (type bmp)
 <figures/logos_footer.png>
-[136]
-File: figures/logos_footer.png Graphic file (type bmp)
-<figures/logos_footer.png>
- [137]
+[137]
 File: figures/logos_footer.png Graphic file (type bmp)
 <figures/logos_footer.png>
  [138]
@@ -2252,10 +2253,13 @@ File: figures/logos_footer.png Graphic file (type bmp)
  [139]
 File: figures/logos_footer.png Graphic file (type bmp)
 <figures/logos_footer.png>
- [140])) (./chapters/A_connectors.tex
+ [140]
 File: figures/logos_footer.png Graphic file (type bmp)
 <figures/logos_footer.png>
- [141]
+ [141])) (./chapters/A_connectors.tex
+File: figures/logos_footer.png Graphic file (type bmp)
+<figures/logos_footer.png>
+ [142]
 Appendix D.
 (./tables/connectors.tex
 LaTeX Font Info:    External font `lmex10' loaded for size
@@ -2268,48 +2272,45 @@ t Ter-mi-nal-Block_MetzConnect_Type101_RT01602HBWC_1x02_P5.08mm_
 
 File: figures/logos_footer.png Graphic file (type bmp)
 <figures/logos_footer.png>
-[142
+[143
 
 ]
-File: figures/logos_footer.png Graphic file (type bmp)
-<figures/logos_footer.png>
- [143]
 File: figures/logos_footer.png Graphic file (type bmp)
 <figures/logos_footer.png>
  [144]
 File: figures/logos_footer.png Graphic file (type bmp)
 <figures/logos_footer.png>
- [145]) (./tables/testpoints.tex
+ [145]
 File: figures/logos_footer.png Graphic file (type bmp)
 <figures/logos_footer.png>
- [146])) (./chapters/A_ic.tex
+ [146]) (./tables/testpoints.tex
+File: figures/logos_footer.png Graphic file (type bmp)
+<figures/logos_footer.png>
+ [147])) (./chapters/A_ic.tex
 File: figures/logos_footer.png Graphic file (type bmp)
 <figures/logos_footer.png>
 
-[147]
+[148]
 Appendix E.
 (./tables/ic_pins.tex
 File: figures/logos_footer.png Graphic file (type bmp)
 <figures/logos_footer.png>
- [148
+ [149
 
 ]
 File: figures/logos_footer.png Graphic file (type bmp)
 <figures/logos_footer.png>
- [149])) (./chapters/A_nets.tex
+ [150])) (./chapters/A_nets.tex
 File: figures/logos_footer.png Graphic file (type bmp)
 <figures/logos_footer.png>
- [150]
+ [151]
 Appendix F.
 (./tables/nets.tex
 File: figures/logos_footer.png Graphic file (type bmp)
 <figures/logos_footer.png>
- [151
+ [152
 
 ]
-File: figures/logos_footer.png Graphic file (type bmp)
-<figures/logos_footer.png>
- [152]
 File: figures/logos_footer.png Graphic file (type bmp)
 <figures/logos_footer.png>
  [153]
@@ -2318,28 +2319,31 @@ File: figures/logos_footer.png Graphic file (type bmp)
  [154]
 File: figures/logos_footer.png Graphic file (type bmp)
 <figures/logos_footer.png>
- [155])) (./chapters/A_signals.tex
+ [155]
+File: figures/logos_footer.png Graphic file (type bmp)
+<figures/logos_footer.png>
+ [156])) (./chapters/A_signals.tex
 File: figures/logos_footer.png Graphic file (type bmp)
 <figures/logos_footer.png>
 
-[156]
+[157]
 Appendix G.
 File: figures/logos_footer.png Graphic file (type bmp)
 <figures/logos_footer.png>
-[157
+[158
 
 ]
 File: figures/logos_footer.png Graphic file (type bmp)
 <figures/logos_footer.png>
- [158]) (./chapters/A_glossary.tex
+ [159]) (./chapters/A_glossary.tex
 File: figures/logos_footer.png Graphic file (type bmp)
 <figures/logos_footer.png>
- [159]
+ [160]
 Appendix H.
 )
 File: figures/logos_footer.png Graphic file (type bmp)
 <figures/logos_footer.png>
- [160
+ [161
 
 ] (./main.aux)
  ***********
@@ -2347,15 +2351,15 @@ LaTeX2e <2026-06-01>
 L3 programming layer <2026-09-09>
  ***********
 Package rerunfilecheck Info: File `main.out' has not changed.
-(rerunfilecheck)             Checksum: 4D07273498599CD68C56DB2B125CE489;27075.
+(rerunfilecheck)             Checksum: 37EB20D701BE9DD3E6579F629D0A4318;27265.
  ) 
 Here is how much of TeX's memory you used:
- 35052 strings out of 467696
- 710617 string characters out of 5418464
- 1465855 words of memory out of 5000000
- 63377 multiletter control sequences out of 15000+600000
+ 35059 strings out of 467696
+ 710802 string characters out of 5418464
+ 1467106 words of memory out of 5000000
+ 63381 multiletter control sequences out of 15000+600000
  725114 words of font info for 108 fonts, out of 8000000 for 9000
  1348 hyphenation exceptions out of 8191
  106i,17n,108p,2402b,715s stack positions out of 10000i,1000n,20000p,200000b,200000s
 
-Output written on main.pdf (160 pages).
+Output written on main.pdf (161 pages).
