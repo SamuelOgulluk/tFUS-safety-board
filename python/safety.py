@@ -1,8 +1,10 @@
-"""FDA acoustic limits in free-field water, optionally derated, independent of the subject (mirror of safety_eval.m)."""
+"""FDA acoustic limits in free-field water, optionally derated, independent of the subject."""
 
 import json
 import math
 from pathlib import Path
+
+import safety_metrics
 
 ROOT = Path(__file__).resolve().parent.parent
 LIMITS_FILE = ROOT / "safety" / "fda_limits.json"
@@ -44,6 +46,10 @@ def load_transducers(path=TRANSDUCERS_FILE):
     return found
 
 
+def _finite(value):
+    return not isinstance(value, bool) and isinstance(value, (int, float)) and math.isfinite(value)
+
+
 def evaluate(protocol, limits):
     """Metrics, drive ceilings and verdict for one protocol in water."""
     rho = limits["medium"]["rho_kg_m3"]
@@ -51,57 +57,91 @@ def evaluate(protocol, limits):
     lim = limits["limits"]
     f = protocol["f0_mhz"]
     k = protocol["sensitivity_kpa_v"]
-    duty = protocol["prf_hz"] * protocol["pulse_ms"] / 1000
-    pressure = k * protocol["drive_v"] / 1000
-    factor = 10 ** (-limits.get("derating_db_cm_mhz", 0.3) * max(f, 0) * protocol.get("depth_cm", 0) / 20)
-    derated = pressure * factor
-    isppa = (derated * 1e6) ** 2 / (2 * rho * c) / 1e4
-    values = {
-        "mi": derated / math.sqrt(max(f, 1e-12)),
-        "isppa": isppa,
-        "ispta": isppa * duty * 1000,
-    }
-    pmax = {
-        "mi": lim["mi"]["max"] * math.sqrt(max(f, 0)),
-        "isppa": math.sqrt(lim["isppa"]["max"] * 1e4 * 2 * rho * c) / 1e6,
-        "ispta": math.sqrt(lim["ispta"]["max"] / 1000 * 1e4 * 2 * rho * c / duty) / 1e6 if duty > 0 else math.inf,
-    }
-    pmax = {key: value / factor for key, value in pmax.items()}
-    vmax = {key: pmax[key] * 1000 / k if k > 0 else math.inf for key in KEYS}
-    ratio = {key: values[key] / lim[key]["max"] for key in KEYS}
-    binding = min(KEYS, key=lambda key: vmax[key])
-    v_limit = vmax[binding]
-    v_threshold = v_limit * (1 - protocol["margin_pct"] / 100)
-    if math.isfinite(v_threshold):
-        v_threshold = math.floor(round(v_threshold * 100, 6)) / 100
+    drive = protocol["drive_v"]
+    prf = protocol["prf_hz"]
+    pulse = protocol["pulse_ms"]
+    duration = protocol["duration_s"]
+    depth = protocol.get("depth_cm", 0.0)
+    margin = protocol["margin_pct"]
+    alpha = limits.get("derating_db_cm_mhz", 0.3)
+
     errors = []
-    if f <= 0:
+    if not (_finite(rho) and rho > 0 and _finite(c) and c > 0):
+        errors.append("Medium density and speed of sound must be positive.")
+    if not (_finite(alpha) and alpha >= 0):
+        errors.append("Derating attenuation cannot be negative.")
+    for key in KEYS:
+        if not (_finite(lim[key]["max"]) and lim[key]["max"] > 0):
+            errors.append(f"FDA limit for {key} must be positive.")
+    if not (_finite(f) and f > 0):
         errors.append("f0 must be positive.")
-    if k <= 0:
+    if not (_finite(k) and k > 0):
         errors.append("Enter the pressure per volt measured with the hydrophone.")
-    if protocol["prf_hz"] <= 0 or protocol["pulse_ms"] <= 0:
+    if not (_finite(drive) and drive >= 0):
+        errors.append("Transducer voltage cannot be negative.")
+    duty = prf * pulse / 1000 if (_finite(prf) and _finite(pulse)) else math.nan
+    if not (_finite(prf) and prf > 0 and _finite(pulse) and pulse > 0):
         errors.append("PRF and pulse duration must be positive.")
     elif duty > 1:
         errors.append("The pulse is longer than the PRF period.")
-    if protocol["duration_s"] <= 0:
+    if not (_finite(duration) and duration > 0):
         errors.append("The sonication duration must be positive.")
-    if protocol.get("depth_cm", 0) < 0:
+    if not (_finite(depth) and depth >= 0):
         errors.append("The derating depth cannot be negative.")
-    if not 0 <= protocol["margin_pct"] < 100:
+    if not (_finite(margin) and 0 <= margin < 100):
         errors.append("The margin must be between 0 and 100 %.")
+
+    pressure = k * drive / 1000 if (_finite(k) and k >= 0 and _finite(drive) and drive >= 0) else math.nan
+    factor = (
+        10 ** (-alpha * f * depth / 20)
+        if (_finite(alpha) and alpha >= 0 and _finite(f) and f >= 0 and _finite(depth) and depth >= 0)
+        else math.nan
+    )
+    derated = pressure * factor if (_finite(pressure) and _finite(factor)) else math.nan
+
+    if not errors:
+        values = {
+            "mi": safety_metrics.mi(pressure, f, depth_cm=depth, alpha_db_cm_mhz=alpha),
+            "isppa": safety_metrics.isppa(pressure, rho, c, f0_mhz=f, depth_cm=depth, alpha_db_cm_mhz=alpha),
+            "ispta": safety_metrics.ispta(pressure, rho, c, prf, pulse, f0_mhz=f, depth_cm=depth, alpha_db_cm_mhz=alpha),
+        }
+        pmax = {
+            "mi": lim["mi"]["max"] * math.sqrt(f) / factor,
+            "isppa": math.sqrt(lim["isppa"]["max"] * 1e4 * 2 * rho * c) / 1e6 / factor,
+            "ispta": math.sqrt(lim["ispta"]["max"] / 1000 * 1e4 * 2 * rho * c / duty) / 1e6 / factor,
+        }
+        vmax = {key: pmax[key] * 1000 / k for key in KEYS}
+        ratio = {key: values[key] / lim[key]["max"] for key in KEYS}
+        binding = min(KEYS, key=lambda key: vmax[key])
+        v_limit = vmax[binding]
+        v_threshold = v_limit * (1 - margin / 100)
+        if math.isfinite(v_threshold):
+            v_threshold = math.floor(round(v_threshold * 100, 6)) / 100
+    else:
+        values = {key: math.nan for key in KEYS}
+        pmax = {key: math.nan for key in KEYS}
+        vmax = {key: math.nan for key in KEYS}
+        ratio = {key: math.nan for key in KEYS}
+        binding = KEYS[0]
+        v_limit = math.nan
+        v_threshold = math.nan
+
     failures = []
-    for key in KEYS:
-        if values[key] > lim[key]["max"]:
-            failures.append(f"{lim[key]['label']} {values[key]:.4g} exceeds {lim[key]['max']:.4g} {lim[key]['unit']}.")
-    if not errors and protocol["drive_v"] > v_threshold:
-        failures.append(f"Drive {protocol['drive_v']:.2f} V is above {v_threshold:.2f} V, where a FDA limit is exceeded.")
+    if not errors:
+        for key in KEYS:
+            if values[key] > lim[key]["max"]:
+                failures.append(f"{lim[key]['label']} {values[key]:.4g} exceeds {lim[key]['max']:.4g} {lim[key]['unit']}.")
+        if drive > v_threshold:
+            failures.append(f"Drive {drive:.2f} V is above {v_threshold:.2f} V, where a FDA limit is exceeded.")
+
+    pulses = round(prf * duration) if (_finite(prf) and prf >= 0 and _finite(duration) and duration >= 0) else 0
     return {
         "duty": duty,
         "pressure_mpa": pressure,
         "derated_mpa": derated,
         "derating": factor,
         **values,
-        "pulses": round(protocol["prf_hz"] * protocol["duration_s"]),
+        "pulses": pulses,
         "ratio": ratio,
         "pmax_mpa": pmax,
         "vmax": vmax,

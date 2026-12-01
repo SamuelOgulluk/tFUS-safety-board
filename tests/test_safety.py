@@ -1,9 +1,8 @@
-"""Independent check of the FDA limit computation: py tests/test_safety.py [--matlab]"""
+"""Independent check of the FDA limit computation: py -B tests/test_safety.py"""
 
 import json
 import math
 import random
-import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -11,6 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "python"))
 import safety
+import safety_metrics
 
 LIMITS = safety.load_limits()
 RHO = LIMITS["medium"]["rho_kg_m3"]
@@ -100,9 +100,55 @@ def test_derating():
     assert safety.evaluate(dict(p, depth_cm=-1), LIMITS)["errors"]
 
 
+def test_safety_metrics_direct():
+    # Exact hand-checked values in water (rho = 998 kg/m3, c = 1482 m/s, Z = 1,479,036 Pa*s/m)
+    assert close(safety_metrics.mi(1.0, 0.5), math.sqrt(2))
+    assert close(safety_metrics.mi(0.0, 0.5), 0.0)
+    expected_isppa = (1e6 ** 2) / (2 * 998 * 1482) / 1e4  # 33.80580325... W/cm^2
+    assert close(safety_metrics.isppa(1.0, 998, 1482), expected_isppa)
+    assert close(safety_metrics.isppa(0.0, 998, 1482), 0.0)
+    # 100 Hz * 1 ms -> duty = 0.1 -> ISPTA = ISPPA * 0.1 * 1000 mW/cm^2
+    assert close(safety_metrics.ispta(1.0, 998, 1482, 100, 1), expected_isppa * 100.0)
+    assert close(safety_metrics.ispta(1.0, 998, 1482, 0, 1), 0.0)
+    assert close(safety_metrics.ispta(1.0, 998, 1482, 100, 0), 0.0)
+    # 3 dB derating check: alpha = 0.3 dB/(cm*MHz), f0 = 1 MHz, z = 10 cm -> -3 dB
+    f_3db = 10 ** (-3 / 20)
+    assert close(safety_metrics.mi(1.0, 1.0, depth_cm=10.0), f_3db)
+    assert close(safety_metrics.isppa(1.0, 998, 1482, f0_mhz=1.0, depth_cm=10.0), expected_isppa * (10 ** (-3 / 10)))
+    assert close(safety_metrics.ispta(1.0, 998, 1482, 100, 1, f0_mhz=1.0, depth_cm=10.0),
+                 expected_isppa * (10 ** (-3 / 10)) * 100.0)
+    # Reject invalid, negative, non-finite, boolean, or inconsistent inputs
+    bad_calls = [
+        lambda: safety_metrics.mi(-0.1, 0.5),
+        lambda: safety_metrics.mi(1.0, 0.0),
+        lambda: safety_metrics.mi(1.0, -0.5),
+        lambda: safety_metrics.mi(1.0, 0.5, depth_cm=-1.0),
+        lambda: safety_metrics.mi(1.0, 0.5, alpha_db_cm_mhz=-0.3),
+        lambda: safety_metrics.mi(math.nan, 0.5),
+        lambda: safety_metrics.mi(math.inf, 0.5),
+        lambda: safety_metrics.mi(True, 0.5),
+        lambda: safety_metrics.isppa(-1.0, 998, 1482),
+        lambda: safety_metrics.isppa(1.0, 0, 1482),
+        lambda: safety_metrics.isppa(1.0, 998, 0),
+        lambda: safety_metrics.isppa(1.0, 998, 1482, depth_cm=3.0),  # missing f0_mhz when derating
+        lambda: safety_metrics.isppa(1.0, 998, 1482, f0_mhz=0.0, depth_cm=3.0),
+        lambda: safety_metrics.ispta(1.0, 998, 1482, -10, 1),
+        lambda: safety_metrics.ispta(1.0, 998, 1482, 10, -1),
+        lambda: safety_metrics.ispta(1.0, 998, 1482, 10, 101),  # duty > 1
+        lambda: safety_metrics.ispta(1.0, 998, 1482, math.nan, 1),
+    ]
+    for call in bad_calls:
+        try:
+            call()
+        except ValueError:
+            continue
+        raise AssertionError("expected ValueError")
+
+
 def test_errors():
-    bad = [dict(f0_mhz=0), dict(sensitivity_kpa_v=0), dict(prf_hz=0), dict(pulse_ms=0), dict(pulse_ms=200),
-           dict(duration_s=0), dict(margin_pct=100), dict(margin_pct=-1)]
+    bad = [dict(f0_mhz=0), dict(sensitivity_kpa_v=0), dict(drive_v=-1), dict(prf_hz=0), dict(pulse_ms=0),
+           dict(pulse_ms=200), dict(duration_s=0), dict(margin_pct=100), dict(margin_pct=-1),
+           dict(drive_v=math.nan), dict(f0_mhz=math.nan), dict(prf_hz=math.inf), dict(depth_cm=math.nan)]
     for change in bad:
         r = safety.evaluate(protocol(**change), LIMITS)
         assert r["errors"] and not r["ok"], change
@@ -131,29 +177,8 @@ def test_transducers():
         raise AssertionError(bad)
 
 
-def test_matlab():
-    rng = random.Random(2)
-    cases = [random_protocol(rng) for _ in range(200)] + [protocol()]
-    cases = [dict(p, depth_cm=rng.choice((0, rng.uniform(0, 10)))) for p in cases]
-    folder = Path(tempfile.mkdtemp())
-    (folder / "cases.json").write_text(json.dumps(cases))
-    script = (f"addpath('{ROOT / 'matlab'}'); lim = jsondecode(fileread('{safety.LIMITS_FILE}'));"
-              f"cases = jsondecode(fileread('{folder / 'cases.json'}')); out = cell(numel(cases), 1);"
-              "for i = 1:numel(cases), r = safety_eval(cases(i), lim);"
-              "out{i} = struct('v', [r.mi r.isppa r.ispta r.v_limit r.v_threshold], 'b', r.binding, 'ok', r.ok); end;"
-              f"fid = fopen('{folder / 'out.json'}', 'w'); fwrite(fid, jsonencode(out)); fclose(fid);")
-    subprocess.run(["matlab", "-batch", script], check=True)
-    results = json.loads((folder / "out.json").read_text())
-    for p, m in zip(cases, results):
-        r = safety.evaluate(p, LIMITS)
-        mine = [r["mi"], r["isppa"], r["ispta"], r["v_limit"], r["v_threshold"]]
-        assert all(close(a, b, 1e-12) for a, b in zip(mine, m["v"])), (p, mine, m["v"])
-        assert m["b"] == r["binding"] and m["ok"] == r["ok"], p
-    print(f"matlab: {len(cases)} protocols identical")
-
-
 if __name__ == "__main__":
-    tests = [test_file, test_hand_values, test_random, test_derating, test_errors, test_transducers] + ([test_matlab] if "--matlab" in sys.argv else [])
+    tests = [test_file, test_hand_values, test_safety_metrics_direct, test_random, test_derating, test_errors, test_transducers]
     for test in tests:
         test()
         print("ok", test.__name__)

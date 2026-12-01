@@ -1,4 +1,4 @@
-"""Single-screen tFUS safety console in Python (port of tfus_operator.m)."""
+"""Single-screen tFUS safety console in Python."""
 
 import json
 import math
@@ -21,11 +21,14 @@ import mbn
 import safety
 import timing
 from board_view import BoardPanel
+import calibration
+from calibration_view import CalibrationPanel
 import shot_dialog
 import signals
 from widgets import AMBER, COLORS, GREEN, PARAMS, RED, TONES, Dimension, Gauge, FlowLayout, ProportionalSplitter, UnitBox, card, fmt, font, label, mix, pair, repolish, tint
 
 FORMULAS = {"mi": "MI = p / sqrt(f0)", "isppa": "ISPPA = p² / (2 rho c)", "ispta": "ISPTA = ISPPA x duty cycle"}
+DERATED_FORMULAS = {"mi": "MI = p.3 / sqrt(f0)", "isppa": "ISPPA.3 = p.3² / (2 rho c)", "ispta": "ISPTA.3 = ISPPA.3 x duty cycle"}
 TIPS = {
     "Experiment": "Experiment design: ON blocks of pulsed sonication separated by OFF rests.",
     "Shape": "Planned drive envelope, shaped by the Tukey window.\nRed dashed: ± max voltage before a FDA limit is exceeded.\nBlue dashed: shape only, while the transducer voltage is 0 V.",
@@ -93,8 +96,13 @@ class Console(QMainWindow):
         footer = self.build_log()
         self.board = BoardPanel(self.board_scene, self.log)
         self.board.trigger_sink = self.on_mri_trigger
+        self.calibrations = calibration.Store()
+        self.calibrations_loaded = self.calibrations.load()
+        self.calibration = CalibrationPanel(self.calibrations, lambda: self.board.last,
+                                            lambda: self.board.last["profile_id"] if self.board.last else None, self.log)
+        self.board.status_sink = self.calibration.feed
         for page, name in ((self.build_safety(), "Console"), (self.build_mbn(), "Neuronavigation (MBN)"),
-                           (self.board, "Safety board (STM32)")):
+                           (self.board, "Safety board (STM32)"), (self.calibration, "Calibration")):
             self.tab_bar.addTab(name)
             self.tab_pages.addWidget(page)
         self.tab_bar.currentChanged.connect(self.show_page)
@@ -132,6 +140,13 @@ class Console(QMainWindow):
         self.show_page(self.tab_bar.currentIndex())
         self.console_split.setSizes([self.side.minimumWidth(), 10000])
         self.log(f"Console ready. {self.limits['source']}.")
+        done, total = self.calibrations.counts()
+        if self.calibrations_loaded:
+            self.log(f"Calibration file loaded: {done} of {total} steps passed.")
+        elif self.calibrations.error:
+            self.log(self.calibrations.error)
+        else:
+            self.log("No calibration file yet: the Calibration tab guides each bench calibration.")
         if transducer_error:
             self.log(f"{safety.TRANSDUCERS_FILE.name} unreadable ({transducer_error}): no transducer available.")
 
@@ -954,7 +969,7 @@ class Console(QMainWindow):
             lim = self.limits["limits"][key]
             ratio = r["ratio"][key]
             self.paint_readout(key, fmt(r[key]), self.level(ratio), ratio,
-                               f"{note}{FORMULAS[key].replace('p', 'p.3', 1) if derated else FORMULAS[key]}\n"
+                               f"{note}{(DERATED_FORMULAS if derated else FORMULAS)[key]}\n"
                                f"Limit {lim['max']:g} {lim['unit']}".rstrip() + ".\n"
                                f"Max transducer voltage for this limit: {r['vmax'][key]:.2f} V.")
 
@@ -1541,6 +1556,7 @@ class Console(QMainWindow):
             gauge.track = QColor(c["track"])
         self.style_plots()
         self.board.apply_theme(c)
+        self.calibration.apply_theme(c)
         self.recompute()
 
     def style_plots(self):

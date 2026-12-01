@@ -87,6 +87,7 @@ class BoardPanel(QWidget):
         self.record = None
         self.writer = None
         self.trigger_sink = None
+        self.status_sink = None
         row = QHBoxLayout(self)
         row.setContentsMargins(10, 10, 10, 10)
         row.setSpacing(10)
@@ -563,6 +564,8 @@ class BoardPanel(QWidget):
             self.watch_changes(previous, status)
         self.check_stop(status)
         self.manage_mains(status)
+        if self.status_sink is not None:
+            self.status_sink(status)
         valid = status["profile_usable"] != 0
         nan = math.nan
         values = [*(status["rms_w"] if valid else (nan, nan)), *(status["mean_w"] if valid else (nan, nan)),
