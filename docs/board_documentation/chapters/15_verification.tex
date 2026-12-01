@@ -19,23 +19,24 @@ Datasheets & The values of chapter~\ref{ch:sim} (section ``Datasheet values used
 \end{warning}
 
 \section{Limits}
-Each line states a property of the design that bounds its use. The measurements still to be made are in the bench to-do list (\texttt{docs/todo.pdf}).
+Limits of the design and their value. Measurements still to be made: \texttt{docs/todo.pdf}.
 
-\begin{longtable}{|r|L{3.4cm}|L{11.6cm}|}
-\hline \textbf{No.} & \textbf{Topic} & \textbf{Limit}\\ \hline\endhead
-1 & Fault-to-RF delay & Tomco gives 500~ns typical from GATE falling, with no maximum. In simulation the series switch opens 1.3~$\mu$s and the shunt closes 3.2~$\mu$s after a fault (section~\ref{sec:fullboard}); the delay is not measured.\\ \hline
-2 & Cut-off state feedback & Block C7 observes the gate voltages only: a shorted MOSFET or an absent dummy load (J23) is not detected.\\ \hline
-3 & Transducer stress & D4 (1.5KE200CA) clamps at 274~V; the simulated peaks are 270~V at the transducer node and 299~V on VDS in fault cases (MOSFET rating 600~V). R174 is rated 2~W, and the 100~W dummy load is below the Tomco peak (about 120~W).\\ \hline
-4 & Detection accuracy & The trip error is about $\pm$3 to $\pm$10\,\% (chapter~\ref{ch:sim}); directivity, phase and dynamic errors are not included, and the profile is provisional until calibration.\\ \hline
-5 & RF\_PRESENT hold time & The LTC6993-2 pulse lasts 9.98~$\mu$s: the idle check and the blue LED see RF only during a burst plus 10~$\mu$s. A longer hold needs a divider on the DIV pin.\\ \hline
-6 & Isolation at system level & The PCB clearances do not establish the isolation of the complete system (USB, coaxial grounds, chassis, Tomco, generator, 12~V source, contactor).\\ \hline
-7 & AQZ197 limits & The AQZ197 (U4) switches at most 0.5 times per second; turn-off takes up to 1~ms and turn-on up to 3~ms. Tomco does not give the SHUTDOWN response of the amplifier.\\ \hline
-8 & Watchdog and calibration CRC & The window watchdog detects a stall within 12.65~ms, which the dose reserve must cover. The calibration CRC protects the data only after start-up.\\ \hline
-9 & Firmware timing bound & The per-tick dose bound accepts up to 1500~$\mu$s of GATE time; the GATE capture does not see the real emission or the amplifier tail.\\ \hline
-10 & Contactor command & \texttt{PA\_POWER 0} removes the RF permissions first, then opens the contactor, which has no position feedback.\\ \hline
-11 & Exposure envelope & The production profiles are not qualified; frequency, acoustic field and temperature are not verified at system level. The complete chain is not qualified to ISO 14971, IEC 60601-1, IEC 60601-1-2 and IEC 62304.\\ \hline
-12 & Supply droop & U44 trips at 2.89 to 3.06~V; the STGAP2S drivers are specified from 3.1~V and go to a safe state (gate low) when VDD is lost, but their datasheet gives no VDD threshold.\\ \hline
-13 & Carrier frequency & Simulated from 200~kHz to 1~MHz with a matched network in place of the transducer (section~\ref{sec:fullboard}).\\ \hline
+\begin{longtable}{|r|L{3.3cm}|L{5.3cm}|L{6.4cm}|}
+\hline \textbf{No.} & \textbf{Topic} & \textbf{Limit} & \textbf{Value}\\ \hline\endhead
+1 & Fault-to-RF delay & Amplifier response to GATE, no maximum given & 500~ns typ. (Tomco); simulated cut: series open 1.3~$\mu$s, shunt closed 3.2~$\mu$s\\ \hline
+2 & Cut-off feedback & Only the gate voltages are observed & Shorted MOSFET and absent dummy load not detected\\ \hline
+3 & Voltage peaks & Transducer node and series switch & 270~V node, 299~V VDS (rating 600~V); D4 clamps at 274~V\\ \hline
+4 & Dummy load & Below the amplifier peak & 100~W load against about 120~W; R174 rated 2~W\\ \hline
+5 & Detection accuracy & Trip error, provisional until calibration & $\pm$3 to $\pm$10\,\%\\ \hline
+6 & RF\_PRESENT hold & Fixed pulse after a burst & 9.98~$\mu$s\\ \hline
+7 & System isolation & Not set by the PCB clearances & Not quantified\\ \hline
+8 & AQZ197 (U4) & Switching speed & 0.5 operations/s max; turn-off 1~ms max; turn-on 3~ms max\\ \hline
+9 & Watchdog & Stall detection time & 12.65~ms\\ \hline
+10 & Dose bound per tick & GATE time accepted & 1500~$\mu$s\\ \hline
+11 & Contactor & No position feedback & None\\ \hline
+12 & Supply droop & Drivers specified from 3.1~V & U44 trips at 2.89 to 3.06~V; no VDD threshold given\\ \hline
+13 & Carrier frequency & Simulated range, matched network for the transducer & 200~kHz to 1~MHz\\ \hline
+14 & Exposure profiles & Not qualified & ISO 14971, IEC 60601-1, 60601-1-2, 62304: not done\\ \hline
 \end{longtable}
 
 \section{Design limits}
