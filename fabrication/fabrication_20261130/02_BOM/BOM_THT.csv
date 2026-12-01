@@ -27,3 +27,4 @@
 26,U4,1,Panasonic,AQZ197,"PhotoMOS relay 1 Form A, 200 V / 5 A DC, SIL4 (Tomco interlock)",AQZ197 SIL4 24.5 x 4.5 mm,THT
 27,U80,1,TRACO Power,TSR 1-2465,"DC-DC converter module, 6.5 V output",Converter DCDC TRACO TSR0.5-24xx TSR0.5-24xxx THT,THT
 28,"U87, U90, U100",3,Murata,MEJ1S0512SC,"Isolated DC-DC converter 5 V to 12 V, 1 W",RECOM R05P2 SIP7,THT
+29,"R195, R196, R197",3,Vishay,MRS16000C1301FCT00,"Resistor 1.3 kohm 1 %, 0.4 W, axial 0204 (minimum load of the isolated supplies)",Axial DIN0204 L3.6mm D1.6mm P1.90mm Vertical,THT

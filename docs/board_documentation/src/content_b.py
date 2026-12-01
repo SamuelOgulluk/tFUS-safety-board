@@ -167,7 +167,7 @@ c('C2', r"Timing of the commands derived from Blanking: the dummy load closes at
          r"A resume delay of 3.4 $\mu$s would lower the simulated maximum VDS to 208.2 V without removing the dummy-transducer overvoltage; the circuit does not include it."))
 
 c('C3', r"Isolated driver of the series switch: STGAP2SCM (U86) powered by an isolated 5 V to 12 V DC-DC converter (U87).",
-  [r"U86: IN+ driven by U93, output through R175 (\Om{4.7}) to \net{SER\_G}; R176 (\kO{10}) pulls the gate to the source; R195 (\kO{3.3}, optional, not fitted) can load \net{SER\_VH} if the converter voltage is too high without load; D7 (18 V zener) protects the gate.",
+  [r"U86: IN+ driven by U93, output through R175 (\Om{4.7}) to \net{SER\_G}; R176 (\kO{10}) pulls the gate to the source; R195 (\kO{1.3}) loads \net{SER\_VH} with the minimum load of the converter; D7 (18 V zener) protects the gate.",
    r"U87 (Murata MEJ1S0512SC): 5 V $\rightarrow$ 12 V, 1 W, 83 mA; C174 (\uF{2.2}) + C175 (\nF{100}) on \net{SER\_VH}; C176 (\uF{4.7}) + C173 (\nF{100}) on the 5 V side.",
    r"U88 (TLP291): gate-state feedback; R177 (\kO{2.2}) on the LED, R178 (\kO{10}) pull-up of \net{SER\_ON\_FB\_N}."],
   eq=(r"I_{G,\,peak}\approx\frac{12\ \mathrm{V}}{R_{175}+R_{int}} \approx\frac{12}{4.7+2}\approx1.8\ \mathrm{A}",),
@@ -177,12 +177,12 @@ c('C3', r"Isolated driver of the series switch: STGAP2SCM (U86) powered by an is
          r"The isolated return is the common source of the MOSFETs: any connection of this node to ground outside the intended path creates a dangerous current path."))
 
 c('C4', r"Isolated driver of the damped shunt: same structure as C3 (U89, U90, U91).",
-  [r"U89 STGAP2SCM; U90 Murata MEJ1S0512SC; U91 TLP291; R179 (\Om{4.7}), R180 (\kO{10}), R181 (\kO{2.2}), R182 (\kO{10}), R196 (\kO{3.3}, optional, not fitted); D8 (18 V zener); C177--C180."],
+  [r"U89 STGAP2SCM; U90 Murata MEJ1S0512SC; U91 TLP291; R179 (\Om{4.7}), R180 (\kO{10}), R181 (\kO{2.2}), R182 (\kO{10}), R196 (\kO{1.3}, minimum load of the converter); D8 (18 V zener); C177--C180."],
   adj=(r"As C3.",), timing=(r"As C3.",), notes=(r"As C3.",))
 
 c('C5', r"Dummy load: closes immediately on Blanking so that the amplifier sees a load during the switching; switch (Q7/Q8) toward BNC J23, command U101 + R189/D12/C198, driver U99.",
   [r"U101 (74LVC1G14): \net{DUM\_CMD} = NOT \net{DUM\_N}; \net{DUM\_N} = Blanking filtered by R189 (\kO{1}) / C198 (\nF{3.3}); D12 gives fast closing and delayed opening.",
-   r"U99 (STGAP2SCM): drives \net{DUM\_G} through R187 (\Om{4.7}); R188 (\kO{10}) gate pull-down, R197 (\kO{3.3}, optional, not fitted) load, D11 (18 V zener), C197 (\nF{100}).",
+   r"U99 (STGAP2SCM): drives \net{DUM\_G} through R187 (\Om{4.7}); R188 (\kO{10}) gate pull-down, R197 (\kO{1.3}) converter minimum load, D11 (18 V zener), C197 (\nF{100}).",
    r"Q7, Q8 (IPA60R360P7): switch between \net{RF\_AMP\_IN} and \net{DUM\_LOAD} (J23)."],
   adj=(r"C198: opening delay at resume (\nF{3.3}).",),
   timing=(r"Closes at 82 ns after Blanking falls; opens at 1616 ns after it rises (simulation).",),

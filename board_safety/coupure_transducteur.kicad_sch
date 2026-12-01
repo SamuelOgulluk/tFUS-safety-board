@@ -11166,7 +11166,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp yes)
+		(dnp no)
 		(uuid "6c62454b-d402-4809-b7b1-7415be5cfa5d")
 		(property "Reference" "R196"
 			(at 266.7 104.14 0)
@@ -11179,7 +11179,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "3.3k"
+		(property "Value" "1.3k"
 			(at 266.7 106.68 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11245,7 +11245,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp yes)
+		(dnp no)
 		(uuid "6d8a89a7-ec2d-4b1e-853a-aa216882ca2b")
 		(property "Reference" "R197"
 			(at 195.58 265.43 0)
@@ -11258,7 +11258,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "3.3k"
+		(property "Value" "1.3k"
 			(at 195.58 267.97 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16904,7 +16904,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp yes)
+		(dnp no)
 		(uuid "daa2ed48-a6a5-46ef-b917-f6653bbd46d0")
 		(property "Reference" "R195"
 			(at 265.43 31.75 0)
@@ -16917,7 +16917,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "3.3k"
+		(property "Value" "1.3k"
 			(at 265.43 34.29 0)
 			(show_name no)
 			(do_not_autoplace no)

@@ -16,8 +16,8 @@ c79c577f5bc039af277f971b89fb757c *./01_Gerbers_and_drill/board_safety-PTH.drl
 6793ae0203d1345d621b1eef8d59211a *./01_Gerbers_and_drill/board_safety_netlist.ipc
 bfbdd7027db9a26af4376f0454bc4011 *./02_BOM/BOM_SMD.csv
 562f95486b961483f050fd215e8f03bc *./02_BOM/BOM_SMD.xlsx
-84061a0caf81e67de53a1df9edcd1b53 *./02_BOM/BOM_THT.csv
-0b90540807740a041c03218897e818ac *./02_BOM/DNP_optional_parts.csv
+ba114df6248117601604bb54586fb704 *./02_BOM/BOM_THT.csv
+7c9aadf58be8ecd933a1a7346951541e *./02_BOM/DNP_optional_parts.csv
 0cfdf6e10e98464ba2309979b85c4e5f *./03_Assembly/Assembly_drawing_top.pdf
 2fa8d4f7fa91d7401a287ea041991d60 *./03_Assembly/pick_and_place_SMD.csv
 18e8e43f53194b39d118235c9fc1f8d8 *./04_Documentation/3D_bottom.png
@@ -27,4 +27,4 @@ a4a8cfcf7f16b36f4446ecc462a3be2d *./04_Documentation/DRC_report.rpt
 8af4145f40cab2194be0203827fbcd3a *./04_Documentation/Layer2_inner_signals.pdf
 f94b18e74e769ae240a4c91ea7fd3ee8 *./04_Documentation/Layer3_supply_planes.pdf
 20cf6989aa5537fdbce4e9fc7aaeb36c *./04_Documentation/Layer4_GND_plane.pdf
-fb23760b873698d899e326a18ca58304 *./04_Documentation/Schematic_all_sheets.pdf
+e5e1ef24f170a3ebad014183fd1683b3 *./04_Documentation/Schematic_all_sheets.pdf

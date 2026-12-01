@@ -8,14 +8,14 @@ enum {
 
 /* Registres du DAC80504 utilises ici */
 enum {
-    DAC_REG_CONFIG = 2,         /* configuration generale (reference interne, gain)   */
-    DAC_REG_SYNC   = 3,         /* mode de synchronisation des sorties                */
-    DAC_REG_BROADCAST = 4,      /* diffusion : mise a zero avant programmation        */
+    DAC_REG_SYNC   = 2,         /* SYNC : mise a jour synchrone des sorties (LDAC)    */
+    DAC_REG_CONFIG = 3,         /* CONFIG : reference interne, alarmes, CRC           */
+    DAC_REG_GAIN   = 4,         /* GAIN : gain de sortie et diviseur de reference     */
     DAC_REG_DATA0  = 8          /* registres de donnees des voies 0 a 3 (8, 9, 10, 11) */
 };
 
 #define DAC_READ_FLAG        0x80u     /* bit 7 de l'octet de commande : lecture        */
-#define DAC_CONFIG_VALUE     0xFF0Fu   /* conserve les bits reserves, GAIN=0, ref interne */
+#define DAC_SYNC_VALUE       0xFF0Fu   /* SYNC : bits reserves conserves (reset FF00), synchro des 4 voies sur LDAC */
 #define DAC_SPI_MODE         1u        /* mode SPI du DAC (CPHA=1)                      */
 #define DAC_SPI_DIVIDER      8u        /* horloge SPI = horloge bus / 8                 */
 #define ADC_SPI_MODE         0u
@@ -121,22 +121,22 @@ static bool dac_prepare_bus(const fw_bus *bus)
 static bool dac_run_step(const fw_bus *bus, const dac_job *job, unsigned step)
 {
     if (step == STEP_WRITE_SYNC) {
-        return dac_write_register(bus, DAC_REG_SYNC, 0x0000);
+        return dac_write_register(bus, DAC_REG_CONFIG, 0x0000);
     }
     if (step == STEP_WRITE_BROADCAST) {
-        return dac_write_register(bus, DAC_REG_BROADCAST, 0x0000);
+        return dac_write_register(bus, DAC_REG_GAIN, 0x0000);
     }
     if (step == STEP_WRITE_CONFIG) {
-        return dac_write_register(bus, DAC_REG_CONFIG, DAC_CONFIG_VALUE);
+        return dac_write_register(bus, DAC_REG_SYNC, DAC_SYNC_VALUE);
     }
     if (step == STEP_VERIFY_SYNC) {
-        return dac_verify_register(bus, DAC_REG_SYNC, 0x0000);
+        return dac_verify_register(bus, DAC_REG_CONFIG, 0x0000);
     }
     if (step == STEP_VERIFY_BROADCAST) {
-        return dac_verify_register(bus, DAC_REG_BROADCAST, 0x0000);
+        return dac_verify_register(bus, DAC_REG_GAIN, 0x0000);
     }
     if (step == STEP_VERIFY_CONFIG) {
-        return dac_verify_register(bus, DAC_REG_CONFIG, DAC_CONFIG_VALUE);
+        return dac_verify_register(bus, DAC_REG_SYNC, DAC_SYNC_VALUE);
     }
 
     if (step >= STEP_WRITE_DATA0 && step < STEP_WRITE_DATA0 + 4) {

@@ -67,8 +67,25 @@ In the tolerance study with the datasheet Schmitt thresholds over 200\,000 rando
 The simulated voltage stress is given in chapter~\ref{ch:ch09_cutoff}.""",
     'C3': r"""R175 sets the gate switching speed and R177 the LED current of the feedback. The peak gate current is about $12~\mathrm{V}/(R_{175}+R_G+R_{ON})\approx 1.0$~A with the internal gate resistance of the IPA60R360P7 (6.2~$\Omega$) and the driver output resistance (1.1~$\Omega$); the gate charge is 13~nC. The driver delay is taken as 75~ns.
 
-The Murata converter output is unregulated (load regulation 4.5~\% typical, 7~\% maximum, between 10~\% and 100~\% load; no minimum load). This board loads it with only a few milliamperes (about 1.5~mA of driver current, plus about 5~mA in the feedback LED of U87 and U90 while their gate is on), i.e. 2 to 9~\% of its 83~mA rating, so the unloaded output of the 12~V version (MEJ1S0512SC) lies between about 11.4 and 14~V. That is inside the driver supply range (9.6--26~V), above its start-up threshold (9.6~V maximum) and far from the 18~V zener D7; the optional R195 does not change this. The isolated return is the common source of the MOSFETs: it must not be connected to ground outside the intended path.""",
+The Murata converter output is unregulated. The datasheet gives its specification for a load of at least 10~\% of the rated current (8.3~mA for the 83~mA MEJ1S0512SC); below that the output voltage rises, and it may reach about twice the nominal value under 5~\% load. The driver alone draws only a few milliamperes, so R195 (1.3~k$\Omega$, 1~\%, about 9~mA at 12~V, 0.11~W) is fitted as a minimum load: with the driver current the converter works at about 13~\% of its rating and the output stays near 12~V, well below the 18~V zener D7 and the 26~V limit of the driver supply. The isolated return is the common source of the MOSFETs: it must not be connected to ground outside the intended path.""",
     'C5': r"""C198 sets the opening delay at resume (3.3~nF). The dummy load closes 0.10--0.27~$\mu$s after \net{Blanking} falls and opens \DOrange{}~$\mu$s after it rises. It is rated 100~W while the Tomco amplifier can deliver about 120~W, so its dissipation depends on the duty cycle. The reservoir capacitors of its isolated supply (C194, C195) are about 13.6~mm from the driver U99, against 5--8~mm for the two other drivers, which gives a larger loop inductance.""",
     'C7': r"""The filter time constant is R185 $\times$ C189 = 221~$\mu$s (164 to 245~$\mu$s with tolerances), at least 45 times the longest cut-off sequence (3.7~$\mu$s), so a normal switch-over does not raise a fault. Both the on and off states of the series and shunt switches are checked after filtering; a lost supply is detected only if it prevents the expected state. The feedback observes the gate voltage: it does not prove that the drain--source path has opened, and the dummy load has no state feedback.""",
     'N1': r"""The LED current is $(5-1.2)/470\approx 8$~mA. The rising edge is delayed by 0.05--0.12~$\mu$s (nominal) and at most 3.5~$\mu$s (2.4~V high level, CTR 0.7); the falling edge is delayed by 5--26~$\mu$s, which has no consequence because only the rising edge is used. The firmware applies a 3.2~$\mu$s input filter and rejects edges closer than 200~$\mu$s. The input is TTL (0--5~V); above about 25~V the LED would exceed its 50~mA maximum. The isolation is functional only (optocoupler plus a copper-free zone under the MRI side), not a medical-grade isolation.""",
 })
+
+
+# S2: rail monitor, plain text and one table
+C['S2']['eq'] = []
+H['S2'] = r"""Four resistor dividers bring the 12~V, 6.5~V, 5~V and 3.3~V rails to analog inputs of the microcontroller. The monitor does not depend on the board's own regulators, so the firmware can tell which rail failed. Each divider is followed by a 100~nF capacitor that makes a low-pass filter, so the reading is slow and averaged, and it is taken in the idle time of the microcontroller."""
+X['S2'] = r"""The dividers are chosen so that every pin stays below 3.3~V as long as its rail is below the maximum given in the table. The firmware compares each reading with a window and raises the fault \mbox{\texttt{F\_RAIL}} after two consecutive readings outside it. The supply of the Nucleo is also measured (from VREFINT); the Nucleo is powered through its ST-LINK USB, with jumper JP5 on U5V, so that it survives the failure of a board rail.
+
+\begin{center}
+\begin{tabular}{|l|L{2.6cm}|r|r|L{2.6cm}|}
+\toprule \textbf{Rail} & \textbf{Divider} & \textbf{Ratio} & \textbf{Rail max.} & \textbf{Firmware window}\\\midrule
+12~V & R198 / R199 & 0.175 & 18.8~V & 9.0 to 14.5~V\\ \hline
+6.5~V & R200 / R201 & 0.3125 & 10.6~V & 6.0 to 7.0~V\\ \hline
+5~V & R202 / R203 & 0.5 & 6.6~V & 4.75 to 5.25~V\\ \hline
+3.3~V & R204 / R205 & 0.5 & 6.6~V & 3.0 to 3.55~V\\
+\bottomrule
+\end{tabular}
+\end{center}"""

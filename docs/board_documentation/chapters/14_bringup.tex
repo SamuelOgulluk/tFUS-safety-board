@@ -25,7 +25,7 @@ Useful test points: TP7 \net{ARMED}, TP9 \net{CLEAR\_N}, TP15 \net{OV\_TRIP}, TP
 \section{Step 2: isolated gate supplies (U87, U90, U100)}
 \begin{itemize}
 \item Use a differential probe or an isolated oscilloscope: the MOSFET sources float.
-\item Measure each converter output at rest, gates open: expected 11.4--14~V (MEJ1S0512SC, unregulated, almost unloaded), \textbf{never above 16~V}; a value above 16~V means the converter is not the 12~V model.
+\item Measure each converter output at rest, gates open: expected about 12~V, between 11 and 13~V, with the minimum-load resistors R195--R197 fitted (MEJ1S0512SC, unregulated); \textbf{never above 16~V}. A higher value means that the minimum load is missing or that the converter is not the 12~V model.
 \item Repeat while switching (Blanking toggling): gate-source spikes below 19~V.
 \end{itemize}
 
@@ -54,9 +54,7 @@ Useful test points: TP7 \net{ARMED}, TP9 \net{CLEAR\_N}, TP15 \net{OV\_TRIP}, TP
 \section{Step 5: fast detection (generator on J1/J2 through the coupler)}
 \begin{itemize}
 \item Cables: J1 = incident, J2 = reflected; test with a known signal on J1 only (read thresholds and RMS on J10/J11).
-\item Noise on \net{RF\_CMP} at rest: record the RMS value; the peaks stay below 50~mV.
-\item CW calibration per range, at 100, 10, 1 and 0.1~W: trip versus threshold; adjust the error term of the profile. For 1~W and 0.1~W, verify operation at 90\,\% of the threshold without trip.
-\item 50~$\mu$s pulses: compare the measured energy with a reference.
+\item Noise, calibration of each range and response to 50~$\mu$s pulses: see section~\ref{sec:calibrations}.
 \item Directivity leakage in the reflected channel at high incident power.
 \end{itemize}
 
@@ -67,3 +65,24 @@ Useful test points: TP7 \net{ARMED}, TP9 \net{CLEAR\_N}, TP15 \net{OV\_TRIP}, TP
 \item GUI / UART: protocol, heartbeat at 10~Hz without gaps; qualified profile loaded (the example profile is rejected by the production firmware).
 \item Record every measured value and compare with the simulations of chapters~\ref{ch:ch09_cutoff} and~\ref{ch:sim}.
 \end{itemize}
+
+\section{Calibrations}\label{sec:calibrations}
+The calibrations below are done once on the finished board, and again after any repair of the detection or measurement chain. Those that need RF use the 50~$\Omega$ dummy load and a calibrated power meter, never the transducer. The \emph{Calibration} tab of the console guides each of them, takes the readings of the board from the telemetry, computes the fits and checks the acceptance rule. Each saved step is written, with its date, its values and its verdict, to a calibration file that the console loads at every start.
+
+\begin{tabular}{|L{3.0cm}|L{5.6cm}|L{4.2cm}|}
+\toprule \textbf{Calibration} & \textbf{Procedure} & \textbf{Acceptance}\\\midrule
+J1 / J2 orientation & Inject a known CW signal on J1 only; compare the rise of the RMS outputs (J10, J11) and of the thresholds \net{V\_OV\_HI}, \net{V\_OV\_LO} (TP1, TP2). & J1 detector rises by more than 30~mV, J2 by less than a quarter of that.\\ \hline
+Comparator noise & Scope on the comparator inputs (R10 pad~2 for J1, TP29 for J2), RF off; record the RMS value and the peaks. & Peaks below 50~mV.\\ \hline
+RMS detector fit & CW at four or more powers per channel (for example 0.1, 1, 10 and 100~W); detector voltage against the meter. Fit $V_{RMS}=a\sqrt{P}+b$ (block M1). & $a>0$, $b\ge0$; the error includes one ADC step.\\ \hline
+Fast comparator trip & For each channel and range, CW at four or more powers: power at which the comparator trips for the programmed threshold. Gain bounds in V/$\sqrt{\mathrm{W}}$ (block D1). & Trip voltage increases with power; four powers in each of the four groups; at 90\,\% of the threshold there is no trip.\\ \hline
+RF-activity window & Set RV1 so that the window ($\pm29$ to $\pm86$~mV around 1.25~V) is just above the noise; read it through the DETECT message (\net{V\_DET\_HI\_MON}). & Margin of at least 10~mV over the noise peaks.\\ \hline
+50~$\mu$s pulses & Bursts of 50~$\mu$s at a known level; compare the energy reported by the board with a reference. & Error within 10\,\%.\\ \hline
+Rail readings & 5~V and 3.3~V read by the board against a multimeter. & Within 2\,\%.\\ \hline
+Threshold readback & High thresholds of J1 and J2 read back by the MCP3208 against a multimeter. & Within the 10~mV readback tolerance.\\ \hline
+Cut-off sequence & Scope on the gate-source voltages of the series and shunt switches, and on the output (chapter~\ref{ch:ch09_cutoff}). & Series opens before the shunt closes; peak drain-source below 80\,\% of 600~V.\\ \hline
+Transducer sensitivity & Hydrophone in a water tank: pressure per volt at the focus, at the operating frequency. & Positive value, recorded for the exposure limits.\\
+\bottomrule
+\end{tabular}
+
+\medskip
+The RMS and fast-comparator fits give the coefficients of the firmware profile. The console writes them to an unqualified profile candidate, which is compiled into the firmware in place of the example profile; the firmware itself reads no calibration from the console, and the production image rejects an unqualified profile.

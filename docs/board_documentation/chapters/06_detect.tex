@@ -78,13 +78,3 @@ Sensitive, J2 (gain 10.1) & 0.805~V/$\sqrt{\mathrm{W}}$ & about 1.6~mW & about 2
 
 \medskip
 The power error follows $\Delta P/P\approx2\,\Delta V/V$. The DAC step ($2.5\,\mathrm{V}/2^{16}\approx38$~$\mu$V, 17~$\mu$V at the threshold) is negligible. These figures use the coefficients of the example profile; they hold for the real board only after the calibration below, and they exclude the lower threshold, the coupler directivity, the carrier phase and dynamic errors.
-
-\section*{Calibration (bench)}
-\begin{enumerate}
-\item Inject a known CW signal on J1 only and read \net{V\_OV\_HI}/\net{V\_OV\_LO} (TP1, TP2) and the RMS outputs (J10, J11) to confirm that J1/J2 are not swapped.
-\item Measure the noise on the comparator inputs (R10 pad~2 for J1, TP29 for J2): record the RMS value; the peaks stay below 50~mV.
-\item For each of the two ranges, at several power levels (100, 10, 1 and 0.1~W), find the CW power that trips the comparator for a given DAC code; adjust the profile's error term.
-\item Set RV1 so that the RF-activity window ($\pm29$ to $\pm86$~mV around 1.25~V) is just above the noise; read the result through the DETECT message (\net{V\_DET\_HI\_MON}).
-\item Check the response to 50~$\mu$s pulses and compare the measured energy with a reference.
-\end{enumerate}
-

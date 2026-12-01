@@ -101,7 +101,7 @@ bool board_init(void){
  GPIOC->BSRR=(1u<<10)<<16;gpio_mode(GPIOC,10,1,2); /* PA_PWR_REQ : bas, pull-down */
  gpio_mode(GPIOA,4,1,2);gpio_mode(GPIOB,0,1,2);
  gpio_mode(GPIOB,4,0,2);gpio_mode(GPIOC,0,0,2);gpio_mode(GPIOC,1,0,2);
- gpio_mode(GPIOC,2,0,2);gpio_mode(GPIOC,3,0,2);gpio_mode(GPIOC,6,0,2);gpio_mode(GPIOA,8,0,2);
+ gpio_mode(GPIOC,2,0,0);gpio_mode(GPIOC,3,0,0);gpio_mode(GPIOC,6,0,0); /* OV_TRIP_MON, ARMED_MON, RF_PRESENT_MON: 47 kohm in series (R119, R125, R123); an internal pull-down (30-50 kohm) would divide the 3.3 V level to 1.3-1.7 V, below VIH */gpio_mode(GPIOA,8,0,2);
  gpio_mode(GPIOA,11,0,0);gpio_mode(GPIOA,12,0,0);gpio_mode(GPIOB,7,0,0);gpio_mode(GPIOC,11,0,0);gpio_mode(GPIOC,12,0,0);gpio_mode(GPIOD,2,0,0); /* conditions de CLEAR_N (R207-R211, R122) : entrees sans tirage, les sources ont leur propre rappel */
  if(!clock_init())return false;
  RCC->APB1ENR|=RCC_APB1ENR_TIM5EN;TIM5->PSC=79;TIM5->ARR=0xffffffffu;TIM5->EGR=TIM_EGR_UG;TIM5->CR1=TIM_CR1_CEN;

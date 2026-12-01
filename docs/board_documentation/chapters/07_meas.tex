@@ -30,10 +30,16 @@ CH7 & \net{ADC\_CH7} (+3.3~V / 2) & U29D via R47 & $V_{3.3V}=2V$ & TP24\\
 \bottomrule
 \end{tabular}
 
-\begin{figure}[H]\centering
-\includegraphics[width=.85\linewidth]{figures/plot_filters.pdf}
-\caption{Frequency response of the main RC filters of the board.}
-\end{figure}
+\medskip
+\begin{tabular}{|L{5.2cm}|L{2.2cm}|L{3.8cm}|r|}
+\toprule \textbf{Filter} & \textbf{Type} & \textbf{Components} & \textbf{$f_c=1/(2\pi RC)$}\\\midrule
+RF input & high-pass & 12.5~k$\Omega$, 100~nF & 127~Hz\\ \hline
+Threshold readback (R42/C68) & low-pass & 1~k$\Omega$, 100~nF & 1.6~kHz\\ \hline
+ADC input (R40/C66) & low-pass & 100~$\Omega$, 1~nF & 1.6~MHz\\ \hline
+\net{TRX\_CUT\_OK} (R185/C189) & low-pass & 47~k$\Omega$, 4.7~nF & 720~Hz\\ \hline
+Manual arm debounce (R124/C126) & low-pass & 22~k$\Omega$, 1~$\mu$F & 7.2~Hz\\
+\bottomrule
+\end{tabular}
 
 \section*{RMS-to-power law}
 The detector follows $V_{RMS}\approx a\sqrt{P}+b$ with calibration coefficients stored in the firmware profile. The coefficients are determined by calibrating the board against a power meter (the example profile uses $a=89.57$~mV/$\sqrt{\mathrm{W}}$ and $b=15.33$~mV). An RMS detector with a slow averaging filter underestimates short pulses: the firmware therefore bounds the average power with the instantaneous ceiling and the GATE duration.

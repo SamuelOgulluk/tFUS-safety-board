@@ -188,3 +188,34 @@ for ax, (n, a, b, th, key) in zip(axs, rows):
 axs[0].set_title('Limits (dashed, pink: eFuse spread) and simulated load (dark: emission, light: idle)', fontsize=8)
 axs[-1].set_xlabel('Current (A); the horizontal axis of the 12 V input differs')
 fig.tight_layout(); fig.savefig(OUT + 'plot_currents.pdf'); plt.close(fig)
+
+
+# 6. stop order on a logarithmic time axis
+_so = _R['series_open']
+so_lo, so_hi = _so['p001'] / 1000, _so['p999'] / 1000      # us
+steps = [('1  RF gated off', 'GATE AND gate (T1)', 0.05, 0.65, None, 'RF at 10 % after 0.5 µs, GATE fall 0.15 µs (typ.)', B),
+         ('2  Transducer isolated', 'series switch opens, shunt closes (C)', so_lo, so_hi, None, 'series open after %.2f to %.2f µs' % (so_lo, so_hi), G_),
+         ('3  Amplifier shutdown', 'PhotoMOS U4 (T2)', 50, 1000, 50, 'turn-off 0.05 ms typ., 1 ms max.', P),
+         ('4  Supply removed', 'PhotoMOS U106, contactor (S1)', 1e4, 1e5, None, 'after more than 10 ms, only if 5 V, watchdog or MCU request is lost', R)]
+fig, ax = plt.subplots(figsize=(7.0, 3.0))
+for i, (name, how, t0, t1, typ, note, col) in enumerate(steps):
+    y = len(steps) - 1 - i
+    if i == 0:
+        ax.plot([0.05, 0.65], [y, y], color=col, lw=7, solid_capstyle='butt')
+    else:
+        ax.plot([t0, t1], [y, y], color=col, lw=7, solid_capstyle='butt', alpha=.9)
+    if typ:
+        ax.plot([typ], [y], marker='|', color='black', ms=13, mew=2)
+    if i == 3:
+        ax.annotate('', xy=(1.5e5, y), xytext=(1e5, y), arrowprops=dict(arrowstyle='->', color=col, lw=1.2))
+    if i < 3:
+        ax.text(t0 * 0.8, y + .3, name + ': ' + how, fontsize=7.5, ha='left', va='bottom', color=col)
+        ax.text(t1 * 1.3, y - .12, note, fontsize=6.8, ha='left', va='center', color=K)
+    else:
+        ax.text(2.8e5, y + .3, name + ': ' + how, fontsize=7.5, ha='right', va='bottom', color=col)
+        ax.text(2.8e5, y - .3, 'after more than 10 ms; only if 5 V, the watchdog\nor the MCU contactor request is lost', fontsize=6.8, ha='right', va='top', color=K)
+ax.set_xscale('log'); ax.set_xlim(0.03, 3e5); ax.set_ylim(-1.0, 3.8); ax.set_yticks([])
+ax.set_xticks([0.1, 1, 10, 100, 1e3, 1e4, 1e5]); ax.set_xticklabels(['0.1 µs', '1 µs', '10 µs', '100 µs', '1 ms', '10 ms', '100 ms'])
+ax.grid(axis='y', visible=False); ax.spines['left'].set_visible(False)
+ax.set_xlabel('Time after the stop event (log scale)')
+fig.tight_layout(); fig.savefig(OUT + 'plot_stop_order.pdf'); plt.close(fig)
