@@ -39,7 +39,7 @@ I_{LED} \approx \frac{5\ \mathrm{V}-V_F}{R_{216}} \approx \frac{5-1.17}{301} \ap
 \includegraphics[page=7,trim=676.3 321.2 25.2 392.9,clip,width=0.960\linewidth,height=.32\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
 \caption{Block S1: schematic extract.}
 \end{figure}
-\noindent The AND gate U104 requires three conditions to close the amplifier mains contactor: the microcontroller request \net{PA\_PWR\_REQ}, \net{PWR5\_OK} and \net{WD\_OK}. Its output (test point TP35) drives the LED of the PhotoMOS U106 through R194; the PhotoMOS contact is wired out on the SMA J25 and is in series with the 12~V coil of an external 2-pole contactor (a flyback diode must be fitted across the coil). When the board is unpowered, in fault or when the request is removed, the contact opens and the contactor drops. No mains voltage enters the board.
+\noindent The AND gate U104 requires three conditions to close the amplifier mains contactor: the microcontroller request \net{PA\_PWR\_REQ}, \net{PWR5\_OK} and \net{WD\_OK}. Its output (test point TP35) drives the LED of the PhotoMOS U106 through R194; the PhotoMOS contact is wired out on the SMA J25 and is in series with the 12~V coil of an external 2-pole contactor (a flyback diode should be fitted across the coil terminals in the mains box). When the board is unpowered, in fault or when the request is removed, the contact opens and the contactor drops. No mains voltage enters the board.
 \begin{gather*}
 \mathrm{PA\_PWR\_CMD} = \mathrm{PA\_PWR\_REQ}\wedge\mathrm{PWR5\_OK}\wedge\mathrm{WD\_OK} \\
 I_{LED}\approx\frac{3.3-1.2}{270}\approx7.8\ \mathrm{mA}
