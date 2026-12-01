@@ -34,10 +34,9 @@ Each line states a property of the design that bounds its use, and the validatio
 9 & Firmware timing bound & The per-tick dose bound accepts up to 1500~$\mu$s of GATE time; the GATE capture does not see the real emission or the amplifier tail. & Test with tick jitter, offset DMA blocks, burst sequences and lost measurements.\\ \hline
 10 & Contactor command & \texttt{PA\_POWER 0} removes the RF permissions first, then opens the contactor. & Test the stop sequence and host disconnection in all states.\\ \hline
 11 & Exposure envelope & The production profiles are not qualified; frequency, acoustic field and temperature must be verified at system level. & Define the intended use and limits; qualify the complete chain per ISO 14971, IEC 60601-1, IEC 60601-1-2 and IEC 62304.\\ \hline
-12 & Supply droop & U44 trips at 2.89 to 3.06~V, but the gate drivers are specified from 3.1~V; the cut-off is not demonstrated below that voltage. & Record the cut-off during a slow fall of the 3.3~V rail; adjust R83/R84 if needed.\\ \hline
+12 & Supply droop & U44 trips at 2.89 to 3.06~V; the STGAP2S drivers are specified from 3.1~V and go to a safe state (gate low) when VDD is lost, but their datasheet gives no VDD threshold. & Record the cut-off during a slow fall of the 3.3~V rail; adjust R83/R84 if needed.\\ \hline
 13 & Cut-off simulation fidelity & The LTspice campaign uses 15~V ideal drivers and timing capacitors differing from the fitted ones; the ``transducer disconnected'' case keeps the transducer model. & Repeat with 12~V drivers, the fitted values and an open transducer port.\\ \hline
-14 & Continuous power on the series switch & At 100~W continuous, Q2 and Q3 dissipate about 1.5~W each and would exceed 125~\textdegree C without a heatsink; continuous 100~W is outside the supported use. & Measure the temperature of Q2, Q3, R174 and U7 at the highest average power; fit a heatsink for continuous operation.\\ \hline
-15 & Carrier frequency & The cut-off was simulated at 200, 400, 800~kHz and 1~MHz (64 cases). The switches never conduct together; the series drain-source voltage stays below 306~V (600~V rating) and the transducer node below 277~V. The energy in R174 is largest at 200~kHz (217~$\mu$J against 27~$\mu$J at 517~kHz). The detection chain was not simulated. & Measure the cut-off and the detection delay at 200~kHz and 1~MHz with a real transducer.\\ \hline
+14 & Carrier frequency & The cut-off was simulated at 200, 400, 800~kHz and 1~MHz (64 cases). The switches never conduct together; the series drain-source voltage stays below 306~V (600~V rating) and the transducer node below 277~V. The energy in R174 is largest at 200~kHz (217~$\mu$J against 27~$\mu$J at 517~kHz). The detection chain was not simulated. & Measure the cut-off and the detection delay at 200~kHz and 1~MHz with a real transducer.\\ \hline
 \end{longtable}
 
 \section{Design limits}
@@ -46,6 +45,7 @@ Each line states a property of the design that bounds its use, and the validatio
 \item Use one power input at a time: J29 (jack, through the POWER button) or J4 (screw terminal). Both feed the same net without isolating diodes: with two sources they are in parallel, and a source on J4 appears on the J29 jack when the button is closed. The button does not switch off J4.
 \item Never operate the cut-off stage without its timing network and its isolated drivers present.
 \item Use the dummy load, not the real transducer, for first tests.
+\item Do not run 100~W continuously: Q2 and Q3 then dissipate about 1.5~W each, which with the datasheet RthJA of 62~K/W gives about 118~\textdegree C at 25~\textdegree C ambient and 133~\textdegree C at 40~\textdegree C (maximum junction temperature 150~\textdegree C). Continuous use needs a heatsink.
 \item The cut-off delays are interlocked by design (series open before shunt closed); any change to C182, C184, C198 requires a new tolerance study and a new stress simulation.
 \item Do not use an example (synthetic) profile with a subject: the production firmware rejects it.
 \end{itemize}
