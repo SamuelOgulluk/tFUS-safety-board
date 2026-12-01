@@ -35,7 +35,7 @@ Each line states a property of the design that bounds its use, and the validatio
 10 & Contactor command & \texttt{PA\_POWER 0} removes the RF permissions first, then opens the contactor. & Test the stop sequence and host disconnection in all states.\\ \hline
 11 & Exposure envelope & The production profiles are not qualified; frequency, acoustic field and temperature must be verified at system level. & Define the intended use and limits; qualify the complete chain per ISO 14971, IEC 60601-1, IEC 60601-1-2 and IEC 62304.\\ \hline
 12 & Supply droop & U44 trips at 2.89 to 3.06~V; the STGAP2S drivers are specified from 3.1~V and go to a safe state (gate low) when VDD is lost, but their datasheet gives no VDD threshold. & Record the cut-off during a slow fall of the 3.3~V rail; adjust R83/R84 if needed.\\ \hline
-13 & Carrier frequency & The cut-off was simulated at 200, 400, 800~kHz and 1~MHz (64 cases). The switches never conduct together; the series drain-source voltage stays below 306~V (600~V rating) and the transducer node below 277~V. The energy in R174 is largest at 200~kHz (217~$\mu$J against 27~$\mu$J at 517~kHz). The full-board campaign (section~\ref{sec:fullboard}) adds the detection chain; the transducer is a matched network, not the real one. & Measure the cut-off and the detection delay at 200~kHz and 1~MHz with a real transducer.\\ \hline
+13 & Carrier frequency & Simulated from 200~kHz to 1~MHz with a matched network in place of the transducer (section~\ref{sec:fullboard}). & Measure the cut-off and the detection delay at 200~kHz and 1~MHz with a real transducer.\\ \hline
 \end{longtable}
 
 \section{Design limits}
