@@ -293,6 +293,11 @@ void fw_poll(fw_core *s,uint32_t now) {
  fw_invariant violation=fw_check_invariants(s);
  if(violation!=INV_OK){s->invariant_violation=(uint8_t)violation;fw_fault(s,F_INTEGRITY);return;}
  if(elapsed(now,s->last_adc_us)>1500u){fw_fault(s,F_ADC_STALE);return;}
+ /* RF presente sans aucune gate (entree ou sortie) : l'ampli ignore la gate. Le transducteur est deja isole par la carte ; ce defaut ouvre le contacteur secteur. */
+ if((s->inputs&I_RF_PRESENT)&&!(s->inputs&(I_GATE_IN|I_GATE_OUT))) {
+  if(!s->rf_stuck_tracking){s->rf_stuck_tracking=true;s->rf_stuck_since_us=now;}
+  else if(elapsed(now,s->rf_stuck_since_us)>=FW_RF_STUCK_US){fw_fault(s,F_RF_STUCK);return;}
+ } else s->rf_stuck_tracking=false;
  if(s->configured&&elapsed(now,s->last_monitor_us)>30000u){fw_fault(s,F_ADC_STALE);return;}
  if(s->configured&&(!s->heartbeat_seen||elapsed(now,s->last_host_us)>s->cfg.host_timeout_ms*1000u)){fw_fault(s,F_HOST_LOST);return;}
  if(s->state==FW_PREPARING&&!s->dac_busy&&elapsed(now,s->phase_us)>=30000u&&s->readback_good_frames>=2u) {

@@ -50,6 +50,9 @@ static int core_tests(void){
  init(true,0);cal.ispta_limit=120;fw_integrity_seal_calibration(&s);warm();c=configuration();c.ispta_max=120;c.long_average_w=100;c.short_average_w=100;c.duration_us=20000000;CHECK(prepare(&c));CHECK(fw_start(&s,0x12345678,tick));run_ms(11000,1000,0);if(s.state!=FW_FIRING)fprintf(stderr,"CW fault=%u means=%g,%g t=%u\n",s.faults,s.last_mean_w[0],s.last_mean_w[1],tick);CHECK(s.state==FW_FIRING);CHECK(s.last_mean_w[1]>=10.0f);CHECK(s.last_mean_w[1]<=11.01f);
  init(true,0);warm();fw_sample(&s,500,20);fw_tick_ms(&s,tick+1000,0,0);CHECK(s.long_uj>0);fw_stop(&s);history=s.long_uj;fw_sample(&s,500,20);fw_tick_ms(&s,tick+2000,0,0);CHECK(s.long_uj>history); /* include decay after stopping */
  init(true,0);warm();fw_inputs(&s,I_GATE_OUT);CHECK(s.faults&F_GATE);
+ /* RF_PRESENT sans gate (ampli qui ignore la gate) : defaut apres 2 ms, pas avant ; une RF de 0,5 ms (queue de gate) ne declenche rien */
+ init(true,0);warm();for(unsigned i=0;i<1;i++){tick+=500;s.last_adc_us=tick;fw_inputs(&s,bits()|I_RF_PRESENT);fw_poll(&s,tick);}CHECK(!(s.faults&F_RF_STUCK));tick+=500;s.last_adc_us=tick;fw_inputs(&s,bits());fw_poll(&s,tick);for(unsigned i=0;i<3;i++){tick+=1000;s.last_adc_us=tick;fw_inputs(&s,bits()|I_RF_PRESENT);fw_poll(&s,tick);}CHECK(!(s.faults&F_RF_STUCK));tick+=1000;s.last_adc_us=tick;fw_inputs(&s,bits()|I_RF_PRESENT);fw_poll(&s,tick);CHECK(!(s.faults&F_RF_STUCK));tick+=1000;s.last_adc_us=tick;fw_inputs(&s,bits()|I_RF_PRESENT);fw_poll(&s,tick);CHECK(s.faults&F_RF_STUCK&&s.state==FW_FAULT);
+
  init(true,0);warm();c=configuration();s.long_uj=100000000u;c.forward_peak_w=1;c.long_average_w=2;fw_heartbeat(&s,tick);CHECK(!fw_configure(&s,&c,1,tick)); /* prior exposure remains binding after reducing the peak */
  init(true,0xffff0000u);warm();c=configuration();CHECK(prepare(&c));CHECK(fw_start(&s,0x12345678,tick));CHECK(out);fw_stop(&s);
  /* detector self-check: stuck-high, stuck-low and blind fast path */

@@ -4,7 +4,7 @@ __pycache__/
 *.pyc
 .zig-cache/
 # anciennes sauvegardes manuelles : remplacees par l'historique git
-docs/archives/
+documentation/archives/
 # resultats de simulation bruts
 *.raw
 # fichiers temporaires KiCad

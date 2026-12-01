@@ -1,0 +1,51 @@
+\chapter{Verification scope and limitations}\label{ch:verif}
+
+\section{What has been verified}
+\begin{longtable}{|L{3.6cm}|L{11cm}|}
+\hline \textbf{Item} & \textbf{Result}\\ \hline\endhead
+Schematic and bill of materials & The electrical rule check reports no error; its only warnings concern the ground pins (GNDISO) of the three isolated gate drivers, which are floating grounds by design. Every symbol has a footprint and a part number (421 bill-of-material references); optional footprints (R217, C202, C203) and the unfitted diode D5 are not in the bill of materials.\\ \hline
+PCB & The design-rule check reports no error and no unconnected item, and the schematic and the PCB agree (parity check). The remaining warnings concern silkscreen overlaps and one stub track. Copper zones are refilled before every check.\\ \hline
+Cut-off sequence & Nominal LTspice simulation: no window with the transducer open-circuited while RF is present. Tolerance study with datasheet thresholds (chapter~\ref{ch:sim}): series open \SOrange{}~$\mu$s, shunt closed \SCrange{}~$\mu$s, smallest margin \GAPmc{}~ns (random draws) and \GAPcorner{}~ns (extreme corner); delays in section~\ref{sec:C2}.\\ \hline
+Worst-case cut-off & LTspice campaign at 120~W with a dummy transducer: up to 276.4~V on VDS and about 270~V at the transducer node; 299~V on VDS in the fault cases.\\ \hline
+Detection robustness & Noise at the comparator input 82~$\mu$V RMS (normal range) and 268~$\mu$V (sensitive range, gain 10.1); margin of at least 3~mV at 98\,\% of the threshold; a 100~mV, 20~ns pulse trips at 90\,\%.\\ \hline
+RMS chain & Behavioural LTspice model at 517~kHz with 50~$\mu$s bursts: about $-0.4$\,\% error on the last 5~$\mu$s after DC calibration; about 80.6\,\% of the pulse energy recovered by integrating the squared signal over 50~$\mu$s.\\ \hline
+MRI TR input & Rising-edge delay 0.05--0.12~$\mu$s typical, 3.5~$\mu$s worst case.\\ \hline
+Firmware & The Python client tests pass. The native C and integration tests are not run for this version (blocked by the host); an emulation of the binary stands in for them.\\ \hline
+Datasheets & The values of chapter~\ref{ch:sim} (section ``Datasheet values used'') come from the manufacturer datasheets.\\ \hline
+\end{longtable}
+
+\begin{warning}
+\textbf{Scope of validation.} The results above come from schematic review, datasheet analysis and simulation with behavioural models and assumptions (driver and MOSFET delay 60--130~ns, Schmitt thresholds from the datasheets, isolated supplies at 11.4--14~V). Physical validation follows the bench procedure of chapter~\ref{ch:bringup} and the bench to-do list (documentation/todo.pdf). The firmware profiles are not qualified; the exposure limits follow the FDA limits for diagnostic ultrasound, which does not make this device approved or cleared.
+\end{warning}
+
+\section{Limits}
+Limits of the design and their value. Measurements still to be made: \texttt{documentation/todo.pdf}.
+
+\begin{longtable}{|r|L{3.3cm}|L{5.3cm}|L{6.4cm}|}
+\hline \textbf{No.} & \textbf{Topic} & \textbf{Limit} & \textbf{Value}\\ \hline\endhead
+1 & Fault-to-RF delay & Amplifier response to GATE, no maximum given & 500~ns typ. (Tomco); simulated cut: series open 1.3~$\mu$s, shunt closed 3.2~$\mu$s\\ \hline
+2 & Cut-off feedback & Only the gate voltages are observed & Shorted MOSFET and absent dummy load not detected\\ \hline
+3 & Voltage peaks & Transducer node and series switch & 270~V node, 299~V VDS (rating 600~V); D4 clamps at 274~V\\ \hline
+4 & Dummy load & Below the amplifier peak & 100~W load against about 120~W; R174 rated 2~W\\ \hline
+5 & Detection accuracy & Trip error, provisional until calibration & $\pm$3 to $\pm$10\,\%\\ \hline
+6 & RF\_PRESENT hold & Fixed pulse after a burst & 9.98~$\mu$s\\ \hline
+7 & System isolation & Not set by the PCB clearances & Not quantified\\ \hline
+8 & AQZ197 (U4) & Switching speed & 0.5 operations/s max; turn-off 1~ms max; turn-on 3~ms max\\ \hline
+9 & Watchdog & Stall detection time & 12.65~ms\\ \hline
+10 & Dose bound per tick & GATE time accepted & 1500~$\mu$s\\ \hline
+11 & Contactor & No position feedback & None\\ \hline
+12 & Supply droop & Drivers specified from 3.1~V & U44 trips at 2.89 to 3.06~V; no VDD threshold given\\ \hline
+13 & Carrier frequency & Simulated range, matched network for the transducer & 200~kHz to 1~MHz\\ \hline
+14 & Exposure profiles & Not qualified & ISO 14971, IEC 60601-1, 60601-1-2, 62304: not done\\ \hline
+\end{longtable}
+
+\section{Design limits}
+\begin{itemize}
+\item Never exceed 15~V on the 12~V input (fuse rating 16~V).
+\item Use one power input at a time: J29 (jack, through the POWER button) or J4 (screw terminal). Both feed the same net without isolating diodes: with two sources they are in parallel, and a source on J4 appears on the J29 jack when the button is closed. The button does not switch off J4.
+\item Never operate the cut-off stage without its timing network and its isolated drivers present.
+\item Use the dummy load, not the real transducer, for first tests.
+\item Do not run 100~W continuously: Q2 and Q3 then dissipate about 1.5~W each, which with the datasheet RthJA of 62~K/W gives about 118~\textdegree C at 25~\textdegree C ambient and 133~\textdegree C at 40~\textdegree C (maximum junction temperature 150~\textdegree C). Continuous use needs a heatsink.
+\item The cut-off delays are interlocked by design (series open before shunt closed); any change to C182, C184, C198 requires a new tolerance study and a new stress simulation.
+\item Do not use an example (synthetic) profile with a subject: the production firmware rejects it.
+\end{itemize}

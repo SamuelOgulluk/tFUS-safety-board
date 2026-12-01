@@ -1,0 +1,67 @@
+\section{Full-board LTspice campaign}\label{sec:fullboard}
+\subsection{What was simulated}
+The whole schematic (463 references) was simulated in LTspice at four carrier frequencies, 200, 400, 800 and 1000~kHz, with seven fault scenarios per frequency: 28 runs in all. The board is connected to a model of its surroundings: the Tomco amplifier as a 50~$\Omega$ source with its GATE and SHUTDOWN inputs, the directional couplers to J1 and J2, a matched network standing in for the transducer, and the STM32 as scripted signals.
+
+\begin{tabular}{|L{3.0cm}|L{5.6cm}|L{5.6cm}|}
+\hline \textbf{} & \textbf{Included} & \textbf{Not included}\\ \hline
+Circuit & Every component of the schematic, with the fitted values; the 12~V isolated gate drivers & Vendor models exist only for the OPA810, TLV3501 and LTC6993; all other ICs are simple functional models\\ \hline
+Layout & Capacitance to the planes and coupling of the critical nets (135 capacitors); inductance and resistance of the six gate-driver loops & Parasitics of the other nets (the complete set of 1\,516 capacitors makes LTspice stall)\\ \hline
+Firmware & Scripted STM32 signals: configuration, ARM press, Out, watchdog kicks, DAC thresholds & The firmware itself; the ADCs\\ \hline
+Timing & Real eFuse ramps (about 25~ms to power good) & Supervisor delays shortened 100 times, watchdog window 1~ms, ARM debounce 50~nF instead of 1~$\mu$F\\ \hline
+\end{tabular}
+
+\subsection{Scenarios and results}
+All 28 runs behave as the design intends. In every run the series and shunt switches never conduct together (0~ns of overlap) and the RF path is never open while RF is present (0~ns).
+
+\begin{tabular}{|L{2.5cm}|L{4.3cm}|L{4.3cm}|L{3.3cm}|}
+\hline \textbf{Scenario} & \textbf{What is applied} & \textbf{Expected reaction} & \textbf{Result}\\ \hline
+Out removed & MCU lowers Out during a 60~W burst & Blanking falls, transducer cut off, amplifier stays armed & As expected\\ \hline
+Overpower & 130~W burst & Fast comparator trips, ARMED falls, SHUTDOWN & As expected\\ \hline
+Emergency stop & Stop loop opened during a burst & Blanking falls, SHUTDOWN, ARMED falls & As expected, slow (see below)\\ \hline
+12~V dip & 12~V down to 7~V for 1~ms & Same as emergency stop & As expected\\ \hline
+Transducer short & Short circuit during a burst & Comparator trips, cut-off, SHUTDOWN & As expected\\ \hline
+Transducer open & Open circuit during a burst & Same as short & As expected\\ \hline
+GATE ignored & Amplifier keeps emitting after Out falls & Transducer isolated; amplifier stopped by the firmware & Transducer isolated; amplifier not stopped by the board alone (point 1 below)\\ \hline
+\end{tabular}
+
+\subsection{How fast the board reacts}
+Figure~\ref{fig:fbtimes} gives the time from the event to each action. The bar is the slowest of the four carriers; the black line shows the spread when it exceeds 5\,\%. The carrier frequency has almost no influence.
+
+\begin{figure}[H]\centering
+\includegraphics[width=.96\linewidth]{figures/plot_fullboard_times.pdf}
+\caption{Time from the event to each action, full-board simulation (log scale). The dotted line marks 1~ms.}\label{fig:fbtimes}
+\end{figure}
+
+\begin{tabular}{|L{2.6cm}|L{2.0cm}|L{2.0cm}|L{2.0cm}|L{2.6cm}|L{3.1cm}|}
+\hline \textbf{Scenario} & \textbf{Blanking falls ($\mu$s)} & \textbf{Series open ($\mu$s)} & \textbf{Shunt closed ($\mu$s)} & \textbf{SHUTDOWN falls ($\mu$s)} & \textbf{RF at transducer off ($\mu$s)}\\ \hline
+Out removed & 0.05 & 1.3 & 3.2 & none & RFOFFNOM\\ \hline
+Overpower trip & 0.1 & 1.3 & 3.3 & 51 & RFOFFOVP\\ \hline
+Transducer short & 1.3--3.0 & 2.5--4.2 & 4.5--6.1 & 52--54 & RFOFFSHO\\ \hline
+Transducer open & 0.5--1.5 & 1.7--2.7 & 3.7--4.6 & 51--52 & RFOFFOPE\\ \hline
+12~V dip & 32 & 33 & 35 & 82 & RFOFFBRO\\ \hline
+Emergency stop & 821 & 822 & 824 & 872 & RFOFFEST\\ \hline
+GATE ignored & 0.05 & 1.3 & 3.2 & none & RFOFFIGN\\ \hline
+\end{tabular}
+
+\begin{keyfact}
+The transducer is isolated in 1 to 4~$\mu$s whenever the cause is detected by the fast logic (Out removed, overpower, short, open). The amplifier itself is switched off after about 51~$\mu$s through the SHUTDOWN relay U4 (AQZ197). The overpower trip comes 20.6 to 20.8~$\mu$s after the start of the burst, which is before the RF has built up at the transducer at 200 and 400~kHz.
+\end{keyfact}
+
+\subsection{Stress on the series switches}
+Figure~\ref{fig:fbvds} gives the largest drain-source voltage seen by one series MOSFET (IPA60R360P7, 600~V). The peak depends on where in the RF period the cut happens, which is why the same scenario gives different values at different carriers. The highest value, 269~V, occurs with the GATE ignored at 200~kHz, 45\,\% below the rating. The gate-source voltage stays between $-$0.7 and +14.5~V (series switch) and between $-$0.4 and +11.8~V (shunt switch). The shots are 60~W (130~W for overpower); the 120~W campaign of chapter~\ref{ch:verif} remains the reference for the stress limits.
+
+\begin{figure}[H]\centering
+\includegraphics[width=.96\linewidth]{figures/plot_fullboard_vds.pdf}
+\caption{Peak drain-source voltage of a series MOSFET for each scenario and carrier.}\label{fig:fbvds}
+\end{figure}
+
+\subsection{Points that need a decision}
+\begin{tabular}{|c|L{4.2cm}|L{5.6cm}|L{3.6cm}|}
+\hline \textbf{No.} & \textbf{Observation} & \textbf{Consequence} & \textbf{Action}\\ \hline
+1 & GATE ignored: ARMED stays high and SHUTDOWN is not raised in the 4.5~ms simulated & The transducer is isolated but the amplifier keeps emitting into the dummy load J23 until the firmware stops it & Confirm the firmware reaction (RF\_PRESENT with Out low); check the continuous rating of the dummy load\\ \hline
+2 & Emergency stop takes 821~$\mu$s to blank & Bounded by the STOP\_N chain delay & Check against the stopping-time requirement\\ \hline
+3 & Start-up delays are accelerated in the simulation & Power-up order is validated, not the real delays & Measure on the first board (chapter~\ref{ch:bringup})\\ \hline
+\end{tabular}
+
+Results: \texttt{hardware/simulation/ltspice/carte\_integrale\_20261130/results\_integrale.csv}.
+

@@ -118,6 +118,7 @@ Issus de la simulation du binaire (`simulation/README_simulation.md`). Le code a
 | 20 | `F_INTEGRITY` | invariant d'état violé (`fw_check_invariants`), limites ou seuils altérés depuis la configuration (CRC scellé), calibration altérée en flash |
 | 21 | `F_FLOW` | une étape obligatoire de la boucle n'a pas été exécutée pendant une période de 4 ms du watchdog |
 | 22 | `F_RESET` | démarrage après un reset du watchdog, logiciel ou basse consommation : la carte démarre en défaut, CLEAR obligatoire |
+| 23 | `F_RF_STUCK` | RF_PRESENT sans gate (entrée ni sortie) pendant 2 ms : l'ampli ignore la gate ; le défaut ouvre le contacteur secteur (PA_PWR_REQ) |
 
 - Les invariants (par exemple « Out actif implique état FIRING ») sont vérifiés à chaque tour dans `fw_poll()`. Les contrôles de CRC se font toutes les 10 ms et juste avant chaque tir (`fw_start`).
 - Le watchdog externe n'est servi que si le déroulement est complet (module `flow_monitor`), en plus des conditions précédentes.

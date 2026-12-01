@@ -58,7 +58,7 @@ void app_init(fw_app *a,fw_core *s,bool (*send)(void *,const uint8_t *,unsigned)
 static void pa_set(fw_app *a,bool on){if(on&&!a->pa_req)a->pa_on_us=a->now(a->user);a->pa_req=on;if(a->pa_power)a->pa_power(a->user,on);}
 void app_set_pa_power(fw_app *a,void (*f)(void *,bool)){a->pa_power=f;a->pa_req=false;if(f)f(a->user,false);}
 /* Demande retiree des qu'un arret d'urgence ou une perte du PC est verrouille : le RF est deja coupe (gate, SHUTDOWN), le contacteur s'ouvre ensuite. */
-void app_pa_poll(fw_app *a){if(a->pa_req&&(a->core->faults&(F_STOP|F_HOST_LOST)))pa_set(a,false);}
+void app_pa_poll(fw_app *a){if(a->pa_req&&(a->core->faults&(F_STOP|F_HOST_LOST|F_RF_STUCK)))pa_set(a,false);}
 static void reject(fw_app *a,uint8_t cmd){if(a->core->configured)fw_fault(a->core,F_PROTOCOL);reply(a,cmd,false);}
 void app_command(void *user,uint8_t cmd,uint32_t seq,uint32_t sid,const uint8_t *p,uint16_t n){
  fw_app *a=user;fw_core *s=a->core;uint32_t now=a->now(a->user);

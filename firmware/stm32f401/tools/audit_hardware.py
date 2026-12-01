@@ -1,11 +1,11 @@
 """Export live KiCad sources and verify the complete firmware/ADC interface."""
 from pathlib import Path
 import xml.etree.ElementTree as E,json,hashlib,csv,sys,subprocess,os,shutil,re
-R=Path(__file__).resolve().parents[1];ROOT=R.parents[1];O=ROOT/'docs/output/firmware_20261102';O.mkdir(exist_ok=True)
+R=Path(__file__).resolve().parents[1];ROOT=R.parents[1];O=ROOT/'documentation/output/firmware_20261102';O.mkdir(exist_ok=True)
 cli=os.environ.get('KICAD_CLI') or shutil.which('kicad-cli') or 'C:/Program Files/KiCad/10.0/bin/kicad-cli.exe'
 for args in [ ['sch','export','netlist','--format','kicadxml','-o',str(O/'netlist.xml')],
               ['sch','erc','--format','json','--units','mm','--exit-code-violations','-o',str(O/'erc.json')] ]:
- p=subprocess.run([cli,*args,str(ROOT/'board_safety/board_safety.kicad_sch')],cwd=ROOT)
+ p=subprocess.run([cli,*args,str(ROOT/'hardware/board_safety/board_safety.kicad_sch')],cwd=ROOT)
  # ERC return code 5 means violations; inspect each one below, never ignore them wholesale.
  if p.returncode and not (args[:2]==['sch','erc'] and p.returncode==5):p.check_returncode()
 X=E.parse(O/'netlist.xml');pn={(p.get('ref'),p.get('pin')):n.get('name') for n in X.findall('./nets/net') for p in n.findall('node')}
@@ -41,8 +41,8 @@ for top,low,pin,op,rail in [('R48','R49','10','8','+5V'),('R50','R51','12','14',
  assert pn['U29',op]==inputs[6 if rail=='+5V' else 7]
 assert pn['U28','15']=='ADC_REF_3V' and pn['U28','16']=='+3.3V'
 # Prove the hardware delta is exactly the three intended power-net merges.
-sys.path.insert(0,str(ROOT/'tools'));import kicad_edit as k
-A=ROOT/'docs/archives/before_firmware_corrections_20261102';before=json.loads((A/'hardware_hashes.json').read_text())
+sys.path.insert(0,str(ROOT/'hardware/tools'));import kicad_edit as k
+A=ROOT/'documentation/archives/before_firmware_corrections_20261102';before=json.loads((A/'hardware_hashes.json').read_text())
 checks={name:hashlib.sha256((ROOT/'board_safety'/name).read_bytes()).hexdigest()==h for name,h in before.items()}
 # The 20261102 hardware delta is provable only while the sources still match that baseline. After the 20261103 audit
 # fixes (range readback inverter U82, overvoltage zeners, WSON supervisors...) the interface is re-asserted directly above
@@ -50,7 +50,7 @@ checks={name:hashlib.sha256((ROOT/'board_safety'/name).read_bytes()).hexdigest()
 provenance='checked against 20261102 baseline'
 if all(ok for name,ok in checks.items() if name!='interverrouillage.kicad_sch'):
   assert all(ok for name,ok in checks.items() if name!='interverrouillage.kicad_sch'),checks
-  old=k.parse((A/'interverrouillage.kicad_sch').read_text(encoding='utf8'));new=k.parse((ROOT/'board_safety/interverrouillage.kicad_sch').read_text(encoding='utf8'))
+  old=k.parse((A/'interverrouillage.kicad_sch').read_text(encoding='utf8'));new=k.parse((ROOT/'hardware/board_safety/interverrouillage.kicad_sch').read_text(encoding='utf8'))
   def byuuid(root):return {k.get(n,'uuid')[1]:n for n in root if isinstance(n,list) and k.get(n,'uuid')}
   a,b=byuuid(old),byuuid(new);assert all(b.get(uid)==v for uid,v in a.items()),'Existing drawing item changed'
   added=[v for uid,v in b.items() if uid not in a];assert len(added)==3 and all(k.get(v,'lib_id')[1]=='power:+3.3V' for v in added)
@@ -59,7 +59,7 @@ if all(ok for name,ok in checks.items() if name!='interverrouillage.kicad_sch'):
   merge=[p for p in previous if ('U63','5') in p or ('U64','5') in p or ('U65','5') in p or ('U29','4') in p]
   assert len(merge)==4;expected.difference_update(merge);expected.add(frozenset().union(*merge));assert partitions(O/'netlist.xml')==expected,'Unexpected electrical change'
 else:
-  provenance='superseded: sources changed after 20261102 (see docs/audit_avant_routage_20261103.md); interface asserted directly'
+  provenance='superseded: sources changed after 20261102 (see documentation/audit_avant_routage_20261103.md); interface asserted directly'
 erc=json.loads((O/'erc.json').read_text());issues=[v for sheet in erc['sheets'] for v in sheet['violations']]
 expected_isolated={'U86':('SER_SRC','U87'),'U89':('SHT_SRC','U90'),'U99':('DUM_SRC','U100')}
 accepted=[]

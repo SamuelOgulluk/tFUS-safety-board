@@ -1,0 +1,23 @@
+\section{Tolerance analysis}\label{sec:tolerance}
+\subsection{Method}
+A Monte-Carlo analysis draws 200\,000 random boards for each case. Every resistor, capacitor, reference, threshold and delay is drawn uniformly inside the tolerance band of its actual part number, which is more demanding than a Gaussian draw. A second calculation, the \emph{corner}, takes every parameter at its unfavourable extreme at the same time. The equations are those of chapters~\ref{ch:ch04_power} to~\ref{ch:ch10_mcu}. The timing model reproduces the nominal LTspice cut-off within 2\,\% (series open 1115~ns against 1136~ns; shunt close 1600~ns against 1606~ns).
+
+\begin{warning}
+This study is analytical (Python), not a transient LTspice run. Its results hold only under the assumptions of the table below and do not replace the bench measurements of chapter~\ref{ch:bringup}.
+\end{warning}
+
+\begin{longtable}{|L{4.0cm}|L{10.4cm}|}
+\hline \textbf{Item} & \textbf{Assumption}\\ \hline
+Resistors & 0.1\,\% (Yageo RT0603, Bourns CRT0603-BY); 1\,\% (Yageo RC0603, AC0603, Vishay CRCW)\\ \hline
+Capacitors & C0G $\pm$5\,\%; X7R $-$25 / +10\,\% (tolerance, temperature, DC bias); 1~$\mu$F X7R $-$35 / +10\,\%\\ \hline
+References & REF3025, REF3030: $\pm$0.2\,\%, drift ignored\\ \hline
+Supervisors & TPS3808G01 $\pm$2\,\%; TPS3702 $\pm$0.9\,\%; TPS3700 $\pm$1\,\%\\ \hline
+eFuses TPS25963x & Overvoltage lockout 1.17 to 1.22~V; current limit $\pm$9\,\%\\ \hline
+Schmitt triggers & 74LVC1G17 and 74LVC1G14: minimum and maximum thresholds of the datasheet, interpolated at 3.3~V (VT$+$ 1.6 to 2.1~V, VT$-$ 1.0 to 1.4~V)\\ \hline
+Logic supply & 3.3~V $\pm$5\,\%\\ \hline
+Gate drivers and MOSFET & STGAP2S propagation 50 to 90~ns (datasheet) plus 10 to 40~ns for the MOSFET gate (assumption); independent for each switch\\ \hline
+Fast diodes D6, D12 & Discharge 40 to 140~ns (LTspice nominal 98 and 82~ns)\\ \hline
+Comparators and DAC & TLV3502 offset $\pm$6.5~mV and hysteresis 6~mV ($\pm$9.5~mV in total); DAC80504 error $\pm$2.5~mV\\ \hline
+Regulators & U80 $\pm$3\,\%; U7 feedback 1.228 to 1.252~V; MIC5239-3.3 $\pm$2\,\% over temperature; ADC reference corrected by VREFINT ($\pm$0.5\,\%)\\ \hline
+\end{longtable}
+

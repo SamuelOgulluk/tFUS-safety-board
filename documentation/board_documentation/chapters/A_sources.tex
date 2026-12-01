@@ -1,0 +1,14 @@
+\chapter{Sources}\label{app:sources}
+
+\section*{Where the information comes from}
+\begin{tabular}{|L{4.6cm}|L{10cm}|}
+\toprule \textbf{Content} & \textbf{Source in the project}\\\midrule
+Schematic, PCB, rules & \texttt{board\_safety/} (KiCad 10)\\ \hline
+Bill of materials & \texttt{fabrication/achats/BOM\_board\_all\_2026-11-24.csv}, \texttt{BOM\_SMD\_*.csv}, \texttt{BOM\_THT\_*.csv}\\ \hline
+Fabrication package & \texttt{fabrication/} (Gerbers, drill, placement, DRC report)\\ \hline
+Enclosure & \texttt{hardware/boitier/} (generator \texttt{outils/build\_boitier.mjs}, STL files, \texttt{README\_boitier.md})\\ \hline
+Firmware & \texttt{firmware/stm32f401/} (\texttt{README.md}, \texttt{PROTOCOL.md}, \texttt{pinmap.csv}, \texttt{include/safety\_core.h})\\ \hline
+Simulations & \texttt{documentation/simulation\_*.md} and \texttt{hardware/simulation/ltspice/}\\ \hline
+Design notes & \texttt{documentation/} (architecture, protection J1/J2, TR input, rail monitor, contactor channel, 4-layer stack-up, coefficients, bench checklist)\\
+\bottomrule
+\end{tabular}

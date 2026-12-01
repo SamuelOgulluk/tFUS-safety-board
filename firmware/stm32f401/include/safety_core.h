@@ -3,6 +3,7 @@
 #include <stdint.h>
 #include <stdbool.h>
 #define FW_HISTORY_MS 10000u
+#define FW_RF_STUCK_US 2000u /* RF_PRESENT sans gate : l'ampli retombe en 0,5 us apres la gate (Tomco) ; 2 ms laisse une marge large */
 #define FW_ADC_PAIRS_PER_BLOCK 100u
 #define FW_SAMPLE_US 5u
 #define FW_HOST_TIMEOUT_US 250000u
@@ -21,7 +22,8 @@ enum {
  F_STACK=1u<<19,     /* garde de pile ecrasee : debordement de pile detecte                          */
  F_INTEGRITY=1u<<20, /* donnees critiques ou calibration alterees, ou invariant d'etat viole         */
  F_FLOW=1u<<21,      /* une etape obligatoire de la boucle principale n'a pas ete executee à temps    */
- F_RESET=1u<<22      /* demarrage apres une reinitialisation non commandee (watchdog, logiciel, ...) */
+ F_RESET=1u<<22,     /* demarrage apres une reinitialisation non commandee (watchdog, logiciel, ...) */
+ F_RF_STUCK=1u<<23   /* RF_PRESENT sans aucune gate depuis plus de FW_RF_STUCK_US : l'ampli ignore la gate, le contacteur secteur est ouvert */
 };
 enum { I_ARMED=1u, I_OV=2u, I_RF_PRESENT=4u, I_GATE_IN=8u,
        I_GATE_OUT=16u, I_RANGE1=32u, I_RANGE2=64u,
@@ -63,7 +65,7 @@ typedef struct {
 } fw_io;
 typedef struct {
  fw_state state;
- uint32_t faults, now_us, boot_us, quiet_since_us, last_host_us;
+ uint32_t faults, now_us, boot_us, quiet_since_us, last_host_us, rf_stuck_since_us;
  uint32_t last_adc_us, last_monitor_us, phase_us, shot_start_us;
  uint32_t monitor_generation, checked_generation, config_digest;
  uint32_t history_index, history_ticks, short_window_ms;
@@ -89,7 +91,7 @@ typedef struct {
  bool crit_sealed;
  uint8_t invariant_violation;
  float k_mv,inv_a[2]; /* constantes precalculees : mV par code ; 1/pente RMS (evite deux divisions par echantillon) */
- bool allow_bench, configured, monitor_ok, heartbeat_seen, quiet_tracking, profile_valid, history_uncertain;
+ bool allow_bench, configured, monitor_ok, heartbeat_seen, quiet_tracking, rf_stuck_tracking, profile_valid, history_uncertain;
  uint8_t readback_good_frames;
  fw_calibration const *cal;
  fw_config cfg;
