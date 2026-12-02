@@ -1,8 +1,8 @@
-(footprint "TerminalBlock_Phoenix_MKDS-1-2-3.81_Horizontal_EntreePlusY"
+(footprint "TerminalBlock_Phoenix_MKDS-1-2-3.81_Horizontal_InputPlusY"
 	(version 20260206)
 	(generator "kicad-footprint-generator")
 	(layer "F.Cu")
-	(descr "Phoenix MKDS 1/2-3,81 (1727010), bornier a vis horizontal, entree de fil du cote +y (variante retournee de la bibliotheque KiCad). Pas 3,81 mm, 2 pastilles.")
+	(descr "Phoenix MKDS 1/2-3,81 (1727010), horizontal screw terminal block, wire entry on the +y side (flipped variant of the KiCad library). Pitch 3.81 mm, 2 pads.")
 	(tags "THT Terminal Block Phoenix MKDS-1-2-3.81 pitch 3.81mm size 7.61x7.3mm drill 1.1mm pad 2mm")
 	(property "Reference" "REF**"
 		(at 1.905 4.82 0)
@@ -14,7 +14,7 @@
 			)
 		)
 	)
-	(property "Value" "TerminalBlock_Phoenix_MKDS-1-2-3.81_Horizontal_EntreePlusY"
+	(property "Value" "TerminalBlock_Phoenix_MKDS-1-2-3.81_Horizontal_InputPlusY"
 		(at 1.905 -4.72 0)
 		(layer "F.Fab")
 		(effects

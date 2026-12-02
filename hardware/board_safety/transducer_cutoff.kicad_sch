@@ -6770,7 +6770,7 @@
 				)
 			)
 		)
-		(property "Role" "Reservoir grille serie"
+		(property "Role" "Series gate reservoir"
 			(at 241.3 33.02 0)
 			(hide yes)
 			(show_name no)
@@ -7233,7 +7233,7 @@
 				)
 			)
 		)
-		(property "Role" "Pilote de grille isole derivation"
+		(property "Role" "Isolated gate driver, shunt"
 			(at 165.1 134.62 0)
 			(hide yes)
 			(show_name no)
@@ -7655,7 +7655,7 @@
 				)
 			)
 		)
-		(property "Role" "RF_AMPLI_IN : entree RF depuis la sortie de l ampli (100 W)"
+		(property "Role" "RF_AMPLI_IN: RF input from the amplifier output (100 W)"
 			(at 318.77 49.53 0)
 			(hide yes)
 			(show_name no)
@@ -8014,7 +8014,7 @@
 				)
 			)
 		)
-		(property "Role" "Delai de fermeture serie"
+		(property "Role" "Series closing delay"
 			(at 39.37 55.88 90)
 			(hide yes)
 			(show_name no)
@@ -8348,7 +8348,7 @@
 				)
 			)
 		)
-		(property "Role" "Courant LED retour d etat derivation"
+		(property "Role" "Shunt state feedback LED current"
 			(at 199.39 142.24 90)
 			(hide yes)
 			(show_name no)
@@ -8719,7 +8719,7 @@
 				)
 			)
 		)
-		(property "Role" "Alimentation isolee derivation : VOUT- relie a la source des MOSFET"
+		(property "Role" "Isolated shunt supply: VOUT- tied to the MOSFET source"
 			(at 224.79 105.41 0)
 			(hide yes)
 			(show_name no)
@@ -8993,7 +8993,7 @@
 				)
 			)
 		)
-		(property "Role" "Delai de fermeture derivation (a regler au banc)"
+		(property "Role" "Shunt closing delay (to be tuned on the bench)"
 			(at 93.98 135.89 0)
 			(hide yes)
 			(show_name no)
@@ -9085,7 +9085,7 @@
 				)
 			)
 		)
-		(property "Role" "Tampon commande serie"
+		(property "Role" "Series command buffer"
 			(at 76.2 55.88 0)
 			(hide yes)
 			(show_name no)
@@ -9417,7 +9417,7 @@
 				)
 			)
 		)
-		(property "Role" "Interrupteur serie B : drain cote transducteur, source commune"
+		(property "Role" "Series switch B: drain on the transducer side, common source"
 			(at 354.33 54.61 0)
 			(hide yes)
 			(show_name no)
@@ -9534,7 +9534,7 @@
 				)
 			)
 		)
-		(property "Role" "Reservoir grille derivation"
+		(property "Role" "Shunt gate reservoir"
 			(at 242.57 105.41 0)
 			(hide yes)
 			(show_name no)
@@ -9635,7 +9635,7 @@
 				)
 			)
 		)
-		(property "Role" "Resistance de grille commune serie (CLAMP directement sur la grille)"
+		(property "Role" "Series common gate resistor (CLAMP directly on the gate)"
 			(at 184.15 55.88 90)
 			(hide yes)
 			(show_name no)
@@ -10035,7 +10035,7 @@
 				)
 			)
 		)
-		(property "Role" "Entree DC-DC serie"
+		(property "Role" "Series DC-DC input"
 			(at 205.74 33.02 0)
 			(hide yes)
 			(show_name no)
@@ -10138,7 +10138,7 @@
 				)
 			)
 		)
-		(property "Role" "Sortie TRX_CUT_OK vers U74"
+		(property "Role" "TRX_CUT_OK output to U74"
 			(at 151.13 217.17 0)
 			(hide yes)
 			(show_name no)
@@ -10239,7 +10239,7 @@
 				)
 			)
 		)
-		(property "Role" "Regroupement des deux controles (ET)"
+		(property "Role" "Combination of the two checks (AND)"
 			(at 102.87 217.17 0)
 			(hide yes)
 			(show_name no)
@@ -11800,7 +11800,7 @@
 				)
 			)
 		)
-		(property "Role" "Courant LED retour d etat serie"
+		(property "Role" "Series state feedback LED current"
 			(at 199.39 66.04 90)
 			(hide yes)
 			(show_name no)
@@ -12147,7 +12147,7 @@
 				)
 			)
 		)
-		(property "Role" "Alimentation isolee serie : VOUT- relie a la source des MOSFET"
+		(property "Role" "Isolated series supply: VOUT- tied to the MOSFET source"
 			(at 224.79 33.02 0)
 			(hide yes)
 			(show_name no)
@@ -12421,7 +12421,7 @@
 				)
 			)
 		)
-		(property "Role" "Rappel grille a l ouverture serie"
+		(property "Role" "Series gate pull-down on opening"
 			(at 190.5 69.85 0)
 			(hide yes)
 			(show_name no)
@@ -12511,7 +12511,7 @@
 				)
 			)
 		)
-		(property "Role" "Retour d etat de la grille serie"
+		(property "Role" "Series gate state feedback"
 			(at 215.9 68.58 0)
 			(hide yes)
 			(show_name no)
@@ -13227,7 +13227,7 @@
 				)
 			)
 		)
-		(property "Role" "Rappel haut retour derivation"
+		(property "Role" "Shunt feedback pull-up"
 			(at 228.6 138.43 0)
 			(hide yes)
 			(show_name no)
@@ -13523,7 +13523,7 @@
 				)
 			)
 		)
-		(property "Role" "Retour d etat de la grille derivation"
+		(property "Role" "Shunt gate state feedback"
 			(at 215.9 144.78 0)
 			(hide yes)
 			(show_name no)
@@ -13619,7 +13619,7 @@
 				)
 			)
 		)
-		(property "Role" "Decharge rapide du delai derivation"
+		(property "Role" "Fast discharge of the shunt delay"
 			(at 80.01 119.38 0)
 			(hide yes)
 			(show_name no)
@@ -13890,7 +13890,7 @@
 				)
 			)
 		)
-		(property "Role" "Derivation B : drain a GND, source commune"
+		(property "Role" "Shunt B: drain to GND, common source"
 			(at 334.01 92.71 0)
 			(hide yes)
 			(show_name no)
@@ -14007,7 +14007,7 @@
 				)
 			)
 		)
-		(property "Role" "Rappel grille a l ouverture derivation"
+		(property "Role" "Shunt gate pull-down on opening"
 			(at 190.5 146.05 0)
 			(hide yes)
 			(show_name no)
@@ -14097,7 +14097,7 @@
 				)
 			)
 		)
-		(property "Role" "Resistance de grille commune derivation (CLAMP directement sur la grille)"
+		(property "Role" "Shunt common gate resistor (CLAMP directly on the gate)"
 			(at 184.15 132.08 90)
 			(hide yes)
 			(show_name no)
@@ -14269,7 +14269,7 @@
 				)
 			)
 		)
-		(property "Role" "Interrupteur serie A : drain cote ampli, source commune"
+		(property "Role" "Series switch A: drain on the amplifier side, common source"
 			(at 339.09 54.61 0)
 			(hide yes)
 			(show_name no)
@@ -14473,7 +14473,7 @@
 				)
 			)
 		)
-		(property "Role" "Resistance d amortissement de la derivation : ajuster au banc selon le reseau LC"
+		(property "Role" "Shunt damping resistor: tune on the bench according to the LC network"
 			(at 360.68 87.63 270)
 			(hide yes)
 			(show_name no)
@@ -14565,7 +14565,7 @@
 				)
 			)
 		)
-		(property "Role" "Entree DC-DC derivation"
+		(property "Role" "Shunt DC-DC input"
 			(at 207.01 105.41 0)
 			(hide yes)
 			(show_name no)
@@ -14822,7 +14822,7 @@
 				)
 			)
 		)
-		(property "Role" "Delai de fermeture derivation"
+		(property "Role" "Shunt closing delay"
 			(at 80.01 132.08 90)
 			(hide yes)
 			(show_name no)
@@ -14914,7 +14914,7 @@
 				)
 			)
 		)
-		(property "Role" "Delai de fermeture serie (a regler au banc)"
+		(property "Role" "Series closing delay (to be tuned on the bench)"
 			(at 53.34 59.69 0)
 			(hide yes)
 			(show_name no)
@@ -15184,7 +15184,7 @@
 				)
 			)
 		)
-		(property "Role" "Decharge rapide du delai serie"
+		(property "Role" "Fast discharge of the series delay"
 			(at 39.37 43.18 0)
 			(hide yes)
 			(show_name no)
@@ -15515,7 +15515,7 @@
 				)
 			)
 		)
-		(property "Role" "Tampon commande derivation"
+		(property "Role" "Shunt command buffer"
 			(at 116.84 132.08 0)
 			(hide yes)
 			(show_name no)
@@ -15849,7 +15849,7 @@
 				)
 			)
 		)
-		(property "Description" "Zener 18 V, 500 mW : protege la grille contre les pointes (grille max 20 V)"
+		(property "Description" "Zener 18 V, 500 mW: protects the gate against spikes (gate max 20 V)"
 			(at 337.82 80.01 0)
 			(hide yes)
 			(show_name no)
@@ -15860,7 +15860,7 @@
 				)
 			)
 		)
-		(property "Role" "Protection grille-source des interrupteurs derivation Q4/Q5"
+		(property "Role" "Gate-source protection of the shunt switches Q4/Q5"
 			(at 337.82 80.01 0)
 			(hide yes)
 			(show_name no)
@@ -18381,7 +18381,7 @@
 				)
 			)
 		)
-		(property "Role" "Rappel haut retour serie"
+		(property "Role" "Series feedback pull-up"
 			(at 228.6 62.23 0)
 			(hide yes)
 			(show_name no)
@@ -18473,7 +18473,7 @@
 				)
 			)
 		)
-		(property "Role" "Pilote de grille isole serie"
+		(property "Role" "Isolated gate driver, series"
 			(at 165.1 58.42 0)
 			(hide yes)
 			(show_name no)
@@ -18823,7 +18823,7 @@
 				)
 			)
 		)
-		(property "Role" "TRX_OUT : sortie vers relais coaxial externe puis reseau LC et transducteur"
+		(property "Role" "TRX_OUT: output to the external coaxial relay, then LC network and transducer"
 			(at 394.97 49.53 0)
 			(hide yes)
 			(show_name no)
@@ -18937,7 +18937,7 @@
 				)
 			)
 		)
-		(property "Role" "Derivation A : drain cote amortisseur, source commune"
+		(property "Role" "Shunt A: drain on the damping side, common source"
 			(at 349.25 92.71 0)
 			(hide yes)
 			(show_name no)
@@ -19388,7 +19388,7 @@
 				)
 			)
 		)
-		(property "Description" "Zener 18 V, 500 mW : protege la grille contre les pointes (grille max 20 V)"
+		(property "Description" "Zener 18 V, 500 mW: protects the gate against spikes (gate max 20 V)"
 			(at 342.9 39.37 0)
 			(hide yes)
 			(show_name no)
@@ -19399,7 +19399,7 @@
 				)
 			)
 		)
-		(property "Role" "Protection grille-source des interrupteurs serie Q2/Q3"
+		(property "Role" "Gate-source protection of the series switches Q2/Q3"
 			(at 342.9 39.37 0)
 			(hide yes)
 			(show_name no)

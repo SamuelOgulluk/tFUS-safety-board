@@ -1402,7 +1402,7 @@
 			(ref "D9")
 			(value "SMBJ15A")
 			(footprint "Diode_SMD:D_SMB")
-			(description "TVS 15 V sur l entree 12 V (cathode cote +12V_F)")
+			(description "TVS 15 V on the 12 V input (cathode on the +12V_F side)")
 			(fields
 				(field
 					(name "Footprint") "Diode_SMD:D_SMB")
@@ -1410,7 +1410,7 @@
 					(name "Datasheet")
 				)
 				(field
-					(name "Description") "TVS 15 V sur l entree 12 V (cathode cote +12V_F)")
+					(name "Description") "TVS 15 V on the 12 V input (cathode on the +12V_F side)")
 			)
 			(libsource
 				(lib "Device")
@@ -1456,7 +1456,7 @@
 			(ref "D10")
 			(value "BZT52C15")
 			(footprint "Diode_SMD:D_SOD-123")
-			(description "Zener 15 V grille-source de Q6 (limite Vgs a -15 V, grille max 20 V)")
+			(description "Zener 15 V gate-source of Q6 (limits Vgs to -15 V, gate max 20 V)")
 			(fields
 				(field
 					(name "Footprint") "Diode_SMD:D_SOD-123")
@@ -1464,7 +1464,7 @@
 					(name "Datasheet")
 				)
 				(field
-					(name "Description") "Zener 15 V grille-source de Q6 (limite Vgs a -15 V, grille max 20 V)")
+					(name "Description") "Zener 15 V gate-source of Q6 (limits Vgs to -15 V, gate max 20 V)")
 			)
 			(libsource
 				(lib "Device")
@@ -1510,7 +1510,7 @@
 			(ref "F1")
 			(value "1A PTC")
 			(footprint "Fuse:Fuse_1206_3216Metric")
-			(description "Fusible rearmable 1 A (maintien) en entree 12 V")
+			(description "Resettable fuse 1 A (hold) on the 12 V input")
 			(fields
 				(field
 					(name "Footprint") "Fuse:Fuse_1206_3216Metric")
@@ -1518,7 +1518,7 @@
 					(name "Datasheet")
 				)
 				(field
-					(name "Description") "Fusible rearmable 1 A (maintien) en entree 12 V")
+					(name "Description") "Resettable fuse 1 A (hold) on the 12 V input")
 			)
 			(libsource
 				(lib "Device")
@@ -1912,7 +1912,7 @@
 			(ref "Q6")
 			(value "DMP3099L")
 			(footprint "Package_TO_SOT_SMD:SOT-23")
-			(description "Anti-inversion de polarite : drain cote entree, source cote carte")
+			(description "Reverse polarity protection: drain on the input side, source on the board side")
 			(fields
 				(field
 					(name "Footprint") "Package_TO_SOT_SMD:SOT-23")
@@ -1920,7 +1920,7 @@
 					(name "Datasheet")
 				)
 				(field
-					(name "Description") "Anti-inversion de polarite : drain cote entree, source cote carte")
+					(name "Description") "Reverse polarity protection: drain on the input side, source on the board side")
 			)
 			(libsource
 				(lib "Transistor_FET")
@@ -2883,7 +2883,7 @@
 			(ref "R186")
 			(value "100k")
 			(footprint "Resistor_SMD:R_0603_1608Metric")
-			(description "Rappel de grille de Q6")
+			(description "Gate pull-down of Q6")
 			(fields
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -2891,7 +2891,7 @@
 					(name "Datasheet")
 				)
 				(field
-					(name "Description") "Rappel de grille de Q6")
+					(name "Description") "Gate pull-down of Q6")
 			)
 			(libsource
 				(lib "Device")
@@ -8121,7 +8121,7 @@
 			(ref "C191")
 			(value "100nF")
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
-			(description "Decouplage local de U76 (OU des sorties de comparateurs)")
+			(description "Local decoupling of U76 (OR of the comparator outputs)")
 			(fields
 				(field
 					(name "Tolerance") "10% X7R 50V")
@@ -8131,7 +8131,7 @@
 					(name "Datasheet")
 				)
 				(field
-					(name "Description") "Decouplage local de U76 (OU des sorties de comparateurs)")
+					(name "Description") "Local decoupling of U76 (OR of the comparator outputs)")
 			)
 			(libsource
 				(lib "Device")
@@ -14763,10 +14763,10 @@
 		(comp
 			(ref "J18")
 			(value "EMERGENCY STOP CH1")
-			(footprint "Safety:TerminalBlock_Phoenix_MKDS-1-2-3.81_Horizontal_EntreePlusY")
+			(footprint "Safety:TerminalBlock_Phoenix_MKDS-1-2-3.81_Horizontal_InputPlusY")
 			(fields
 				(field
-					(name "Footprint") "Safety:TerminalBlock_Phoenix_MKDS-1-2-3.81_Horizontal_EntreePlusY")
+					(name "Footprint") "Safety:TerminalBlock_Phoenix_MKDS-1-2-3.81_Horizontal_InputPlusY")
 				(field
 					(name "Datasheet")
 				)
@@ -19326,10 +19326,10 @@
 		(comp
 			(ref "J19")
 			(value "EMERGENCY STOP CH2")
-			(footprint "Safety:TerminalBlock_Phoenix_MKDS-1-2-3.81_Horizontal_EntreePlusY")
+			(footprint "Safety:TerminalBlock_Phoenix_MKDS-1-2-3.81_Horizontal_InputPlusY")
 			(fields
 				(field
-					(name "Footprint") "Safety:TerminalBlock_Phoenix_MKDS-1-2-3.81_Horizontal_EntreePlusY")
+					(name "Footprint") "Safety:TerminalBlock_Phoenix_MKDS-1-2-3.81_Horizontal_InputPlusY")
 				(field
 					(name "Datasheet")
 				)
@@ -25065,7 +25065,7 @@
 			(footprint "LED_THT:LED_D5.0mm")
 			(fields
 				(field
-					(name "Role") "Voyant rouge : defaut / carte pas prete")
+					(name "Role") "Red indicator: fault / board not ready")
 				(field
 					(name "Footprint") "LED_THT:LED_D5.0mm")
 				(field
@@ -25082,7 +25082,7 @@
 			)
 			(property
 				(name "Role")
-				(value "Voyant rouge : defaut / carte pas prete")
+				(value "Red indicator: fault / board not ready")
 			)
 			(property
 				(name "Sheetname")
@@ -25848,7 +25848,7 @@
 			(footprint "Connector_Amphenol:Amphenol_M8S-03PMMR-SF8001")
 			(fields
 				(field
-					(name "Role") "Embase M8 : arret d urgence externe (en serie dans la boucle)")
+					(name "Role") "M8 socket: external emergency stop (in series in the loop)")
 				(field
 					(name "Footprint") "Connector_Amphenol:Amphenol_M8S-03PMMR-SF8001")
 				(field
@@ -25865,7 +25865,7 @@
 			)
 			(property
 				(name "Role")
-				(value "Embase M8 : arret d urgence externe (en serie dans la boucle)")
+				(value "M8 socket: external emergency stop (in series in the loop)")
 			)
 			(property
 				(name "Sheetname")
@@ -25911,7 +25911,7 @@
 			(footprint "Connector_Amphenol:Amphenol_M8S-03PMMR-SF8001")
 			(fields
 				(field
-					(name "Role") "Embase M8 : arret d urgence externe (en serie dans la boucle)")
+					(name "Role") "M8 socket: external emergency stop (in series in the loop)")
 				(field
 					(name "Footprint") "Connector_Amphenol:Amphenol_M8S-03PMMR-SF8001")
 				(field
@@ -25928,7 +25928,7 @@
 			)
 			(property
 				(name "Role")
-				(value "Embase M8 : arret d urgence externe (en serie dans la boucle)")
+				(value "M8 socket: external emergency stop (in series in the loop)")
 			)
 			(property
 				(name "Sheetname")
@@ -26037,7 +26037,7 @@
 			(footprint "Connector_JST:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical")
 			(fields
 				(field
-					(name "Role") "Prise debranchable : bouton STOP du couvercle (en parallele sur SW1)")
+					(name "Role") "Unpluggable socket: STOP button of the lid (in parallel with SW1)")
 				(field
 					(name "Footprint") "Connector_JST:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical")
 				(field
@@ -26054,7 +26054,7 @@
 			)
 			(property
 				(name "Role")
-				(value "Prise debranchable : bouton STOP du couvercle (en parallele sur SW1)")
+				(value "Unpluggable socket: STOP button of the lid (in parallel with SW1)")
 			)
 			(property
 				(name "Sheetname")
@@ -26097,7 +26097,7 @@
 			(footprint "Connector_JST:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical")
 			(fields
 				(field
-					(name "Role") "Prise debranchable : bouton ARM du couvercle (en parallele sur SW2)")
+					(name "Role") "Unpluggable socket: ARM button of the lid (in parallel with SW2)")
 				(field
 					(name "Footprint") "Connector_JST:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical")
 				(field
@@ -26114,7 +26114,7 @@
 			)
 			(property
 				(name "Role")
-				(value "Prise debranchable : bouton ARM du couvercle (en parallele sur SW2)")
+				(value "Unpluggable socket: ARM button of the lid (in parallel with SW2)")
 			)
 			(property
 				(name "Sheetname")
@@ -26157,7 +26157,7 @@
 			(footprint "Connector_JST:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical")
 			(fields
 				(field
-					(name "Role") "Prise debranchable : bouton marche du couvercle (en serie entre le jack et la carte)")
+					(name "Role") "Unpluggable socket: power button of the lid (in series between the jack and the board)")
 				(field
 					(name "Footprint") "Connector_JST:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical")
 				(field
@@ -26174,7 +26174,7 @@
 			)
 			(property
 				(name "Role")
-				(value "Prise debranchable : bouton marche du couvercle (en serie entre le jack et la carte)")
+				(value "Unpluggable socket: power button of the lid (in series between the jack and the board)")
 			)
 			(property
 				(name "Sheetname")
@@ -27994,7 +27994,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "Role") "Reservoir grille serie")
+					(name "Role") "Series gate reservoir")
 				(field
 					(name "Tolerance") "10% X7R")
 				(field
@@ -28013,7 +28013,7 @@
 			)
 			(property
 				(name "Role")
-				(value "Reservoir grille serie")
+				(value "Series gate reservoir")
 			)
 			(property
 				(name "Tolerance")
@@ -28126,7 +28126,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "Role") "Entree DC-DC serie")
+					(name "Role") "Series DC-DC input")
 				(field
 					(name "Tolerance") "10% X7R")
 				(field
@@ -28145,7 +28145,7 @@
 			)
 			(property
 				(name "Role")
-				(value "Entree DC-DC serie")
+				(value "Series DC-DC input")
 			)
 			(property
 				(name "Tolerance")
@@ -28258,7 +28258,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "Role") "Reservoir grille derivation")
+					(name "Role") "Shunt gate reservoir")
 				(field
 					(name "Tolerance") "10% X7R")
 				(field
@@ -28277,7 +28277,7 @@
 			)
 			(property
 				(name "Role")
-				(value "Reservoir grille derivation")
+				(value "Shunt gate reservoir")
 			)
 			(property
 				(name "Tolerance")
@@ -28390,7 +28390,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "Role") "Entree DC-DC derivation")
+					(name "Role") "Shunt DC-DC input")
 				(field
 					(name "Tolerance") "10% X7R")
 				(field
@@ -28409,7 +28409,7 @@
 			)
 			(property
 				(name "Role")
-				(value "Entree DC-DC derivation")
+				(value "Shunt DC-DC input")
 			)
 			(property
 				(name "Tolerance")
@@ -28522,7 +28522,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "Role") "Delai de fermeture serie (a regler au banc)")
+					(name "Role") "Series closing delay (to be tuned on the bench)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -28539,7 +28539,7 @@
 			)
 			(property
 				(name "Role")
-				(value "Delai de fermeture serie (a regler au banc)")
+				(value "Series closing delay (to be tuned on the bench)")
 			)
 			(property
 				(name "Sheetname")
@@ -28648,7 +28648,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "Role") "Delai de fermeture derivation (a regler au banc)")
+					(name "Role") "Shunt closing delay (to be tuned on the bench)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -28665,7 +28665,7 @@
 			)
 			(property
 				(name "Role")
-				(value "Delai de fermeture derivation (a regler au banc)")
+				(value "Shunt closing delay (to be tuned on the bench)")
 			)
 			(property
 				(name "Sheetname")
@@ -29494,7 +29494,7 @@
 			(footprint "Diode_THT:D_DO-35_SOD27_P2.54mm_Vertical_CathodeUp")
 			(fields
 				(field
-					(name "Role") "Decharge rapide du delai serie")
+					(name "Role") "Fast discharge of the series delay")
 				(field
 					(name "Footprint") "Diode_THT:D_DO-35_SOD27_P2.54mm_Vertical_CathodeUp")
 				(field
@@ -29511,7 +29511,7 @@
 			)
 			(property
 				(name "Role")
-				(value "Decharge rapide du delai serie")
+				(value "Fast discharge of the series delay")
 			)
 			(property
 				(name "Sheetname")
@@ -29557,7 +29557,7 @@
 			(footprint "Diode_SMD:D_SOD-323")
 			(fields
 				(field
-					(name "Role") "Decharge rapide du delai derivation")
+					(name "Role") "Fast discharge of the shunt delay")
 				(field
 					(name "Footprint") "Diode_SMD:D_SOD-323")
 				(field
@@ -29574,7 +29574,7 @@
 			)
 			(property
 				(name "Role")
-				(value "Decharge rapide du delai derivation")
+				(value "Fast discharge of the shunt delay")
 			)
 			(property
 				(name "Sheetname")
@@ -29615,10 +29615,10 @@
 			(ref "D7")
 			(value "BZT52C18")
 			(footprint "Diode_SMD:D_SOD-123")
-			(description "Zener 18 V, 500 mW : protege la grille contre les pointes (grille max 20 V)")
+			(description "Zener 18 V, 500 mW: protects the gate against spikes (gate max 20 V)")
 			(fields
 				(field
-					(name "Role") "Protection grille-source des interrupteurs serie Q2/Q3")
+					(name "Role") "Gate-source protection of the series switches Q2/Q3")
 				(field
 					(name "MPN") "BZT52C18")
 				(field
@@ -29627,7 +29627,7 @@
 					(name "Datasheet")
 				)
 				(field
-					(name "Description") "Zener 18 V, 500 mW : protege la grille contre les pointes (grille max 20 V)")
+					(name "Description") "Zener 18 V, 500 mW: protects the gate against spikes (gate max 20 V)")
 			)
 			(libsource
 				(lib "Device")
@@ -29636,7 +29636,7 @@
 			)
 			(property
 				(name "Role")
-				(value "Protection grille-source des interrupteurs serie Q2/Q3")
+				(value "Gate-source protection of the series switches Q2/Q3")
 			)
 			(property
 				(name "MPN")
@@ -29681,10 +29681,10 @@
 			(ref "D8")
 			(value "BZT52C18")
 			(footprint "Diode_SMD:D_SOD-123")
-			(description "Zener 18 V, 500 mW : protege la grille contre les pointes (grille max 20 V)")
+			(description "Zener 18 V, 500 mW: protects the gate against spikes (gate max 20 V)")
 			(fields
 				(field
-					(name "Role") "Protection grille-source des interrupteurs derivation Q4/Q5")
+					(name "Role") "Gate-source protection of the shunt switches Q4/Q5")
 				(field
 					(name "MPN") "BZT52C18")
 				(field
@@ -29693,7 +29693,7 @@
 					(name "Datasheet")
 				)
 				(field
-					(name "Description") "Zener 18 V, 500 mW : protege la grille contre les pointes (grille max 20 V)")
+					(name "Description") "Zener 18 V, 500 mW: protects the gate against spikes (gate max 20 V)")
 			)
 			(libsource
 				(lib "Device")
@@ -29702,7 +29702,7 @@
 			)
 			(property
 				(name "Role")
-				(value "Protection grille-source des interrupteurs derivation Q4/Q5")
+				(value "Gate-source protection of the shunt switches Q4/Q5")
 			)
 			(property
 				(name "MPN")
@@ -29857,7 +29857,7 @@
 			(footprint "Connector_Coaxial:BNC_Amphenol_B6252HB-NPP3G-50_Horizontal")
 			(fields
 				(field
-					(name "Role") "RF_AMPLI_IN : entree RF depuis la sortie de l ampli (100 W)")
+					(name "Role") "RF_AMPLI_IN: RF input from the amplifier output (100 W)")
 				(field
 					(name "MPN") "B6252HB-NPP3G-50")
 				(field
@@ -29878,7 +29878,7 @@
 			)
 			(property
 				(name "Role")
-				(value "RF_AMPLI_IN : entree RF depuis la sortie de l ampli (100 W)")
+				(value "RF_AMPLI_IN: RF input from the amplifier output (100 W)")
 			)
 			(property
 				(name "MPN")
@@ -29929,7 +29929,7 @@
 			(footprint "Connector_Coaxial:BNC_Amphenol_B6252HB-NPP3G-50_Horizontal")
 			(fields
 				(field
-					(name "Role") "TRX_OUT : sortie vers relais coaxial externe puis reseau LC et transducteur")
+					(name "Role") "TRX_OUT: output to the external coaxial relay, then LC network and transducer")
 				(field
 					(name "MPN") "B6252HB-NPP3G-50")
 				(field
@@ -29950,7 +29950,7 @@
 			)
 			(property
 				(name "Role")
-				(value "TRX_OUT : sortie vers relais coaxial externe puis reseau LC et transducteur")
+				(value "TRX_OUT: output to the external coaxial relay, then LC network and transducer")
 			)
 			(property
 				(name "MPN")
@@ -30055,7 +30055,7 @@
 			(footprint "Safety:TO-220F-3_Vertical_Staggered_HV")
 			(fields
 				(field
-					(name "Role") "Interrupteur serie A : drain cote ampli, source commune")
+					(name "Role") "Series switch A: drain on the amplifier side, common source")
 				(field
 					(name "MPN") "IPA60R360P7")
 				(field
@@ -30076,7 +30076,7 @@
 			)
 			(property
 				(name "Role")
-				(value "Interrupteur serie A : drain cote ampli, source commune")
+				(value "Series switch A: drain on the amplifier side, common source")
 			)
 			(property
 				(name "MPN")
@@ -30126,7 +30126,7 @@
 			(footprint "Safety:TO-220F-3_Vertical_Staggered_HV")
 			(fields
 				(field
-					(name "Role") "Interrupteur serie B : drain cote transducteur, source commune")
+					(name "Role") "Series switch B: drain on the transducer side, common source")
 				(field
 					(name "MPN") "IPA60R360P7")
 				(field
@@ -30147,7 +30147,7 @@
 			)
 			(property
 				(name "Role")
-				(value "Interrupteur serie B : drain cote transducteur, source commune")
+				(value "Series switch B: drain on the transducer side, common source")
 			)
 			(property
 				(name "MPN")
@@ -30197,7 +30197,7 @@
 			(footprint "Safety:TO-220F-3_Vertical_Staggered_HV")
 			(fields
 				(field
-					(name "Role") "Derivation A : drain cote amortisseur, source commune")
+					(name "Role") "Shunt A: drain on the damping side, common source")
 				(field
 					(name "MPN") "IPA60R360P7")
 				(field
@@ -30218,7 +30218,7 @@
 			)
 			(property
 				(name "Role")
-				(value "Derivation A : drain cote amortisseur, source commune")
+				(value "Shunt A: drain on the damping side, common source")
 			)
 			(property
 				(name "MPN")
@@ -30268,7 +30268,7 @@
 			(footprint "Safety:TO-220F-3_Vertical_Staggered_HV")
 			(fields
 				(field
-					(name "Role") "Derivation B : drain a GND, source commune")
+					(name "Role") "Shunt B: drain to GND, common source")
 				(field
 					(name "MPN") "IPA60R360P7")
 				(field
@@ -30289,7 +30289,7 @@
 			)
 			(property
 				(name "Role")
-				(value "Derivation B : drain a GND, source commune")
+				(value "Shunt B: drain to GND, common source")
 			)
 			(property
 				(name "MPN")
@@ -30445,7 +30445,7 @@
 			(footprint "Resistor_THT:R_Axial_DIN0414_L11.9mm_D4.5mm_P15.24mm_Horizontal")
 			(fields
 				(field
-					(name "Role") "Resistance d amortissement de la derivation : ajuster au banc selon le reseau LC")
+					(name "Role") "Shunt damping resistor: tune on the bench according to the LC network")
 				(field
 					(name "Footprint") "Resistor_THT:R_Axial_DIN0414_L11.9mm_D4.5mm_P15.24mm_Horizontal")
 				(field
@@ -30462,7 +30462,7 @@
 			)
 			(property
 				(name "Role")
-				(value "Resistance d amortissement de la derivation : ajuster au banc selon le reseau LC")
+				(value "Shunt damping resistor: tune on the bench according to the LC network")
 			)
 			(property
 				(name "Sheetname")
@@ -30505,7 +30505,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "Role") "Resistance de grille commune serie (CLAMP directement sur la grille)")
+					(name "Role") "Series common gate resistor (CLAMP directly on the gate)")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -30522,7 +30522,7 @@
 			)
 			(property
 				(name "Role")
-				(value "Resistance de grille commune serie (CLAMP directement sur la grille)")
+				(value "Series common gate resistor (CLAMP directly on the gate)")
 			)
 			(property
 				(name "Sheetname")
@@ -30565,7 +30565,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "Role") "Rappel grille a l ouverture serie")
+					(name "Role") "Series gate pull-down on opening")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -30582,7 +30582,7 @@
 			)
 			(property
 				(name "Role")
-				(value "Rappel grille a l ouverture serie")
+				(value "Series gate pull-down on opening")
 			)
 			(property
 				(name "Sheetname")
@@ -30625,7 +30625,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "Role") "Courant LED retour d etat serie")
+					(name "Role") "Series state feedback LED current")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -30642,7 +30642,7 @@
 			)
 			(property
 				(name "Role")
-				(value "Courant LED retour d etat serie")
+				(value "Series state feedback LED current")
 			)
 			(property
 				(name "Sheetname")
@@ -30685,7 +30685,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "Role") "Rappel haut retour serie")
+					(name "Role") "Series feedback pull-up")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -30702,7 +30702,7 @@
 			)
 			(property
 				(name "Role")
-				(value "Rappel haut retour serie")
+				(value "Series feedback pull-up")
 			)
 			(property
 				(name "Sheetname")
@@ -30745,7 +30745,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "Role") "Resistance de grille commune derivation (CLAMP directement sur la grille)")
+					(name "Role") "Shunt common gate resistor (CLAMP directly on the gate)")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -30762,7 +30762,7 @@
 			)
 			(property
 				(name "Role")
-				(value "Resistance de grille commune derivation (CLAMP directement sur la grille)")
+				(value "Shunt common gate resistor (CLAMP directly on the gate)")
 			)
 			(property
 				(name "Sheetname")
@@ -30805,7 +30805,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "Role") "Rappel grille a l ouverture derivation")
+					(name "Role") "Shunt gate pull-down on opening")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -30822,7 +30822,7 @@
 			)
 			(property
 				(name "Role")
-				(value "Rappel grille a l ouverture derivation")
+				(value "Shunt gate pull-down on opening")
 			)
 			(property
 				(name "Sheetname")
@@ -30865,7 +30865,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "Role") "Courant LED retour d etat derivation")
+					(name "Role") "Shunt state feedback LED current")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -30882,7 +30882,7 @@
 			)
 			(property
 				(name "Role")
-				(value "Courant LED retour d etat derivation")
+				(value "Shunt state feedback LED current")
 			)
 			(property
 				(name "Sheetname")
@@ -30925,7 +30925,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "Role") "Rappel haut retour derivation")
+					(name "Role") "Shunt feedback pull-up")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -30942,7 +30942,7 @@
 			)
 			(property
 				(name "Role")
-				(value "Rappel haut retour derivation")
+				(value "Shunt feedback pull-up")
 			)
 			(property
 				(name "Sheetname")
@@ -30985,7 +30985,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "Role") "Delai de fermeture serie")
+					(name "Role") "Series closing delay")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -31002,7 +31002,7 @@
 			)
 			(property
 				(name "Role")
-				(value "Delai de fermeture serie")
+				(value "Series closing delay")
 			)
 			(property
 				(name "Sheetname")
@@ -31045,7 +31045,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "Role") "Delai de fermeture derivation")
+					(name "Role") "Shunt closing delay")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -31062,7 +31062,7 @@
 			)
 			(property
 				(name "Role")
-				(value "Delai de fermeture derivation")
+				(value "Shunt closing delay")
 			)
 			(property
 				(name "Sheetname")
@@ -31660,7 +31660,7 @@
 			(footprint "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm")
 			(fields
 				(field
-					(name "Role") "Pilote de grille isole serie")
+					(name "Role") "Isolated gate driver, series")
 				(field
 					(name "Footprint") "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm")
 				(field
@@ -31677,7 +31677,7 @@
 			)
 			(property
 				(name "Role")
-				(value "Pilote de grille isole serie")
+				(value "Isolated gate driver, series")
 			)
 			(property
 				(name "Sheetname")
@@ -31738,7 +31738,7 @@
 			(footprint "Safety:RECOM_R05P2_SIP7")
 			(fields
 				(field
-					(name "Role") "Alimentation isolee serie : VOUT- relie a la source des MOSFET")
+					(name "Role") "Isolated series supply: VOUT- tied to the MOSFET source")
 				(field
 					(name "MPN") "MEJ1S0512SC")
 				(field
@@ -31759,7 +31759,7 @@
 			)
 			(property
 				(name "Role")
-				(value "Alimentation isolee serie : VOUT- relie a la source des MOSFET")
+				(value "Isolated series supply: VOUT- tied to the MOSFET source")
 			)
 			(property
 				(name "MPN")
@@ -31808,7 +31808,7 @@
 			(footprint "Package_SO:SOIC-4_4.55x2.6mm_P1.27mm")
 			(fields
 				(field
-					(name "Role") "Retour d etat de la grille serie")
+					(name "Role") "Series gate state feedback")
 				(field
 					(name "Footprint") "Package_SO:SOIC-4_4.55x2.6mm_P1.27mm")
 				(field
@@ -31825,7 +31825,7 @@
 			)
 			(property
 				(name "Role")
-				(value "Retour d etat de la grille serie")
+				(value "Series gate state feedback")
 			)
 			(property
 				(name "Sheetname")
@@ -31874,7 +31874,7 @@
 			(footprint "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm")
 			(fields
 				(field
-					(name "Role") "Pilote de grille isole derivation")
+					(name "Role") "Isolated gate driver, shunt")
 				(field
 					(name "Footprint") "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm")
 				(field
@@ -31891,7 +31891,7 @@
 			)
 			(property
 				(name "Role")
-				(value "Pilote de grille isole derivation")
+				(value "Isolated gate driver, shunt")
 			)
 			(property
 				(name "Sheetname")
@@ -31952,7 +31952,7 @@
 			(footprint "Safety:RECOM_R05P2_SIP7")
 			(fields
 				(field
-					(name "Role") "Alimentation isolee derivation : VOUT- relie a la source des MOSFET")
+					(name "Role") "Isolated shunt supply: VOUT- tied to the MOSFET source")
 				(field
 					(name "MPN") "MEJ1S0512SC")
 				(field
@@ -31973,7 +31973,7 @@
 			)
 			(property
 				(name "Role")
-				(value "Alimentation isolee derivation : VOUT- relie a la source des MOSFET")
+				(value "Isolated shunt supply: VOUT- tied to the MOSFET source")
 			)
 			(property
 				(name "MPN")
@@ -32022,7 +32022,7 @@
 			(footprint "Package_SO:SOIC-4_4.55x2.6mm_P1.27mm")
 			(fields
 				(field
-					(name "Role") "Retour d etat de la grille derivation")
+					(name "Role") "Shunt gate state feedback")
 				(field
 					(name "Footprint") "Package_SO:SOIC-4_4.55x2.6mm_P1.27mm")
 				(field
@@ -32039,7 +32039,7 @@
 			)
 			(property
 				(name "Role")
-				(value "Retour d etat de la grille derivation")
+				(value "Shunt gate state feedback")
 			)
 			(property
 				(name "Sheetname")
@@ -32157,7 +32157,7 @@
 			(footprint "Package_TO_SOT_SMD:SOT-23-5")
 			(fields
 				(field
-					(name "Role") "Tampon commande serie")
+					(name "Role") "Series command buffer")
 				(field
 					(name "Footprint") "Package_TO_SOT_SMD:SOT-23-5")
 				(field
@@ -32174,7 +32174,7 @@
 			)
 			(property
 				(name "Role")
-				(value "Tampon commande serie")
+				(value "Series command buffer")
 			)
 			(property
 				(name "Sheetname")
@@ -32226,7 +32226,7 @@
 			(footprint "Package_TO_SOT_SMD:SOT-23-5")
 			(fields
 				(field
-					(name "Role") "Tampon commande derivation")
+					(name "Role") "Shunt command buffer")
 				(field
 					(name "Footprint") "Package_TO_SOT_SMD:SOT-23-5")
 				(field
@@ -32243,7 +32243,7 @@
 			)
 			(property
 				(name "Role")
-				(value "Tampon commande derivation")
+				(value "Shunt command buffer")
 			)
 			(property
 				(name "Sheetname")
@@ -32433,7 +32433,7 @@
 			(footprint "Package_TO_SOT_SMD:SOT-23-5")
 			(fields
 				(field
-					(name "Role") "Regroupement des deux controles (ET)")
+					(name "Role") "Combination of the two checks (AND)")
 				(field
 					(name "Footprint") "Package_TO_SOT_SMD:SOT-23-5")
 				(field
@@ -32450,7 +32450,7 @@
 			)
 			(property
 				(name "Role")
-				(value "Regroupement des deux controles (ET)")
+				(value "Combination of the two checks (AND)")
 			)
 			(property
 				(name "Sheetname")
@@ -32502,7 +32502,7 @@
 			(footprint "Package_TO_SOT_SMD:SOT-23-5")
 			(fields
 				(field
-					(name "Role") "Sortie TRX_CUT_OK vers U74")
+					(name "Role") "TRX_CUT_OK output to U74")
 				(field
 					(name "Footprint") "Package_TO_SOT_SMD:SOT-23-5")
 				(field
@@ -32519,7 +32519,7 @@
 			)
 			(property
 				(name "Role")
-				(value "Sortie TRX_CUT_OK vers U74")
+				(value "TRX_CUT_OK output to U74")
 			)
 			(property
 				(name "Sheetname")

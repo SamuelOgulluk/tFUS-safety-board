@@ -25,6 +25,7 @@ PDF files in this folder. Family datasheets cover several BOM references. The fi
 | Vishay_BAT54WS, Vishay_BZT52C, Vishay_CRCW0603 | D3, D7/D8/D11/D10, R148 |
 | Toshiba_TLP291 | U88, U91, … (optocouplers) |
 | Panasonic_AQZ19 (AQZ19x series), Panasonic_AQY212GS | U4, U106 |
+| Panasonic_EEU-FC (FC and FC-A series) | C168, C170, C172 (EEUFC1C470H) |
 | Littelfuse_1206L_PTC | F1 |
 | Kingbright_L-7113SEC-J3, Kingbright_L-53LYD | D15, D16 |
 | Omron_B3F, JST_XH, CUI_PJ-102AH, Bourns_3296, Bourns_CRT | SW2, J30, J29, RV1, R12… (CRT0603) |
@@ -55,5 +56,5 @@ PDF files in this folder. Family datasheets cover several BOM references. The fi
 | Phoenix 1727010 (J18) | https://www.phoenixcontact.com/us/products/1727010/pdf |
 | Murata GRM31CR71E106KA12L, GRM1885C1H… (C0G), GRM188R61E225KA12D | https://www.murata.com (Product search, full part number) |
 | KEMET C0603 C0G (C182, C184), C0805C334K5RACTU (C5) | https://www.kemet.com (search by part number) |
-| Panasonic EEU-FC1C470 (C168, C170, C172) | https://www.arrow.com/en/products/eeu-fc1c470/panasonic |
+| Panasonic EEUFC1C470H (C168, C170, C172) | https://www.newark.com/panasonic/eeufc1c470h/cap-alu-elec-47uf-16v-radial/dp/39AM8708 |
 | Pro Signal PSG91878 (D17) | https://www.farnell.com (search for PSG91878) |

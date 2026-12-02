@@ -18914,7 +18914,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Safety:TerminalBlock_Phoenix_MKDS-1-2-3.81_Horizontal_EntreePlusY"
+		(property "Footprint" "Safety:TerminalBlock_Phoenix_MKDS-1-2-3.81_Horizontal_InputPlusY"
 			(at 129.54 119.38 0)
 			(hide yes)
 			(show_name no)

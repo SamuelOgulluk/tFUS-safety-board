@@ -11669,7 +11669,7 @@
 				)
 			)
 		)
-		(property "Role" "Prise debranchable : bouton STOP du couvercle (en parallele sur SW1)"
+		(property "Role" "Unpluggable socket: STOP button of the lid (in parallel with SW1)"
 			(at 327.66 203.2 0)
 			(hide yes)
 			(show_name no)
@@ -12174,7 +12174,7 @@
 				)
 			)
 		)
-		(property "Role" "Prise debranchable : bouton ARM du couvercle (en parallele sur SW2)"
+		(property "Role" "Unpluggable socket: ARM button of the lid (in parallel with SW2)"
 			(at 327.66 220.98 0)
 			(hide yes)
 			(show_name no)
@@ -13342,7 +13342,7 @@
 				)
 			)
 		)
-		(property "Role" "Embase M8 : arret d urgence externe (en serie dans la boucle)"
+		(property "Role" "M8 socket: external emergency stop (in series in the loop)"
 			(at 312.42 104.14 0)
 			(hide yes)
 			(show_name no)
@@ -13788,7 +13788,7 @@
 				)
 			)
 		)
-		(property "Role" "Embase M8 : arret d urgence externe (en serie dans la boucle)"
+		(property "Role" "M8 socket: external emergency stop (in series in the loop)"
 			(at 278.13 104.14 0)
 			(hide yes)
 			(show_name no)
@@ -14834,7 +14834,7 @@
 				)
 			)
 		)
-		(property "Role" "Voyant rouge : defaut / carte pas prete"
+		(property "Role" "Red indicator: fault / board not ready"
 			(at 106.68 234.95 0)
 			(hide yes)
 			(show_name no)
@@ -15916,7 +15916,7 @@
 				)
 			)
 		)
-		(property "Role" "Prise debranchable : bouton marche du couvercle (en serie entre le jack et la carte)"
+		(property "Role" "Unpluggable socket: power button of the lid (in series between the jack and the board)"
 			(at 327.66 238.76 0)
 			(hide yes)
 			(show_name no)

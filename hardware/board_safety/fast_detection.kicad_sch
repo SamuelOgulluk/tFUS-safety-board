@@ -16339,7 +16339,7 @@
 				)
 			)
 		)
-		(property "Description" "Decouplage local de U76 (OU des sorties de comparateurs)"
+		(property "Description" "Local decoupling of U76 (OR of the comparator outputs)"
 			(at 66.04 312.42 0)
 			(hide yes)
 			(show_name no)
