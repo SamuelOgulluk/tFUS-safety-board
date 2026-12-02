@@ -12,7 +12,7 @@ The 12~V window (block L4) and the rail monitor (block S2) read the rails; the f
 \begin{tabular}{|L{1.5cm}|L{2.7cm}|L{2.5cm}|L{4.0cm}|L{4.6cm}|}
 \toprule \textbf{Rail} & \textbf{Source} & \textbf{Nominal / limit} & \textbf{Protection} & \textbf{Main consumers}\\\midrule
 +12 V & J4 or J29 via J32; F1, Q6 & 12 V; 15 V max & PTC, 15 V TVS, reverse protection; window UV 9.9 V, OV 14.3 V & U80 (all other rails derive from it) and the external contactor coil (through F2, R218, U106 and J25)\\ \hline
-+6.5 V & U80 & 6.5 V; 1 A module & eFuse U83, OVLO 7.19 V, $I_{LIM}\approx0.45$ A & U7 (5 V LDO), U1 (3.3 V LDO)\\ \hline
++6.5 V & U80 & 6.5 V; 1 A module & eFuse U83, OVLO 7.19 V, $I_{LIM}\approx0.60$ A & U7 (5 V LDO), U1 (3.3 V LDO)\\ \hline
 +5 V & U7 + U84 & 5.00 V; $I_{LIM}\approx0.51$ A & eFuse U84, OVLO 5.28 V; window 4.80--5.18 V; U18 at 4.46 V & ADL5511 (2), OPA810 (2), TLV3502 (3), REF3025/3030, isolated converters (3), LEDs, AHCT gates, DAC80504 analog supply, TMUX1136, LED of the PhotoMOS U4\\ \hline
 +3.3 V & U1 + U85 & 3.30 V; $I_{LIM}\approx0.25$ A & eFuse U85, OVLO 3.66 V; U44 at 2.97 V & Logic, supervisors, DAC (logic side), ADC, driver logic sides, pull-ups\\
 \bottomrule
@@ -23,7 +23,7 @@ All three eFuses share the same fault bus \net{STOP\_N}. \net{STOP\_N} is read b
 \end{remember}
 
 \begin{warning}
-The step-down module U80 is rated 1~A and feeds both linear regulators. The sum of all board currents plus the inrush of the three isolated converters is measured with a current-limited supply (chapter~\ref{ch:bringup}). The eFuse limit of the 6.5~V rail is 0.45~A nominal (0.41 to 0.50~A with the tolerances), well below the module rating.
+The step-down module U80 is rated 1~A and feeds both linear regulators. The sum of all board currents plus the inrush of the three isolated converters is measured with a current-limited supply (chapter~\ref{ch:bringup}). The eFuse limit of the 6.5~V rail is 0.60~A nominal (0.54 to 0.66~A with the tolerances), below the module rating.
 \end{warning}
 
 \section*{Power-up and inrush}
@@ -59,7 +59,7 @@ The loads of each rail are summed from the supply currents of the components and
 \begin{tabular}{|L{3.0cm}|L{3.7cm}|L{3.7cm}|L{3.6cm}|}
 \hline \textbf{Rail} & \textbf{Idle} & \textbf{Emission} & \textbf{Limit}\\ \hline
 +12~V input & 0.211 (0.183--0.249) & 0.241 (0.212--0.285) & PTC: hold 1.1\\ \hline
-+6.5~V (U83, U80) & 0.353 (0.310--0.414) & 0.405 (0.358--0.474) & 0.41--0.50; module 1\\ \hline
++6.5~V (U83, U80) & 0.353 (0.310--0.414) & 0.405 (0.358--0.474) & 0.54--0.66; module 1\\ \hline
 +5~V (U84) & 0.346 (0.301--0.405) & 0.388 (0.340--0.455) & 0.46--0.56\\ \hline
 +3.3~V (U85) & 0.005 (0.004--0.007) & 0.014 (0.013--0.019) & 0.22--0.27\\ \hline
 \end{tabular}
@@ -69,6 +69,6 @@ With the contactor closed, its coil adds about 0.17~A to the +12~V input (throug
 
 The three isolated converters (MEJ1S0512SC, 1~W), each with its 1.3~k$\Omega$ minimum load (R195 to R197), take about 0.25~A of the 5~V rail (0.21 to 0.31~A). Their input power is read on the efficiency curve of the family datasheet and extrapolated to light load (0.25~W each without load, 0.18 to 0.33~W); no no-load current is specified for them. Some small supply currents are engineering assumptions. Inrush and start-up currents are not simulated.
 
-\begin{warning}In emission the 6.5~V rail draws 0.41~A nominal (0.36 to 0.47~A), while the limit of the eFuse U83 lies between 0.41 and 0.50~A: the load exceeds the limit in about 12\,\% of the random draws. The estimate rests mainly on the assumed no-load input power of the converters. The actual currents are read at power-up (chapter~\ref{ch:bringup}). Fitting R217 raises the limit of U83 to 0.54--0.66~A, below the 1~A rating of the module U80.\end{warning}
+In emission the 6.5~V rail draws 0.41~A nominal (0.36 to 0.47~A); the limit of the eFuse U83, set by R167 and R217 in parallel, lies between 0.54 and 0.66~A, below the 1~A rating of the module U80. The load estimate rests mainly on the assumed no-load input power of the converters; the actual currents are read at power-up (chapter~\ref{ch:bringup}).
 
 

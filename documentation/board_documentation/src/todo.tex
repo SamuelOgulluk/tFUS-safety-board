@@ -126,7 +126,7 @@ RF Safety board (STM32F401 / Tomco). List of the measurements that produce coeff
 \todo Contactor box & Fit the diode across terminals A1/A2 (cathode on the + side). Measure the coil voltage; short the J25 cable once and check that F2 trips and that U106 survives. Measure the inrush current and the amplifier input current with a wattmeter. Note the make of the 10~A time-delay fuse. Wire one pole on the line, one on the neutral. & Inrush $\leq$ 25~A (115~V) / 40~A (230~V) announced by Tomco; continuous current $\leq$ 7.5~A; fuse identified; poles wired.\\
 \todo Contactor command & PA\_POWER 0 (RF cut first, then contactor) and loss of the PC link, in all states. & Order respected; contactor open on link loss.\\
 \todo Firmware faults & Inject clock, ADC, DMA, RAM and start-up faults; tick jitter, shifted DMA blocks, bursts, lost measurements. & Watchdog active within 12.65~ms; dose bound per tick (1,500~\textmu s of GATE) respected.\\
-\todo 6.5~V budget & Measure inrush, continuous current, drops and brown-out on the 6.5~V rail (eFuse U83: limit 0.41 to 0.50~A; R217 raises it to 0.54--0.66~A). & Real load below the limit; R217 fitted only if the eFuse trips.\\
+\todo 6.5~V budget & Measure inrush, continuous current, drops and brown-out on the 6.5~V rail (eFuse U83: limit 0.54 to 0.66~A with R167 and R217). & Real load below the limit.\\
 \todo 3.3~V stability (U1) & Measure the MIC5239 output at power-up and under load (C6: about 7~\textmu F worst case for 3.3~\textmu F required). & Stable output, no oscillation.\\
 \todo Cut-off stage temperature & Measure Q2, Q3, R174 and U7 at the highest average power used. & Below 125~\textdegree C; 100~W continuous without heat sink out of use.\\
 \end{items}

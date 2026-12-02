@@ -18424,7 +18424,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp yes)
+		(dnp no)
 		(uuid "6c8fc874-9741-4aa1-a65c-c5027c6b7744")
 		(property "Reference" "R217"
 			(at 356.87 74.93 0)

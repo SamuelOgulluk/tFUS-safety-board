@@ -112,3 +112,4 @@
 111,F2,1,Littelfuse,1206L025/24YR,"Resettable PTC fuse 0.25 A hold, 0.55 A trip, 24 V (switched 12 V of J25)",1206,SMD
 112,R218,1,Yageo,RC2512FK-074R7L,"Resistor 4.7 ohm 1 %, 1 W, 2512 (current limit of the switched 12 V of J25)",2512,SMD
 113,"R151, R153",2,Yageo,RT0603BRB0710KL,"Resistor 10 kohm 0.1 %, 10 ppm/C, thin film 0603",0603,SMD
+114,R217,1,Yageo,RC0603FR-076K19L,"Resistor 6.19 kohm 1 %, thick film 0603",0603,SMD

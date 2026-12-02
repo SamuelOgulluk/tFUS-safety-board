@@ -13,7 +13,7 @@ The schematic (463 symbols, without the J25 feed F2 and R218) was simulated in L
 
 \begin{tabular}{|L{3.0cm}|L{5.6cm}|L{5.6cm}|}
 \hline \textbf{} & \textbf{Included} & \textbf{Not included}\\ \hline
-Circuit & Every component of the schematic except F2 and R218 (J25 feed), with the fitted values except C6 (4.7~$\mu$F simulated, 10~$\mu$F fitted); the 12~V isolated gate drivers & Vendor models exist only for the OPA810, the TLV3501 (used for the dual TLV3502) and the LTC6993; all other ICs are simple functional models\\ \hline
+Circuit & Every component of the schematic except F2 and R218 (J25 feed), with the fitted values except C6 (4.7~$\mu$F simulated, 10~$\mu$F fitted) and the U83 current limit (0.45~A simulated, without R217); the 12~V isolated gate drivers & Vendor models exist only for the OPA810, the TLV3501 (used for the dual TLV3502) and the LTC6993; all other ICs are simple functional models\\ \hline
 Layout & Capacitance to the planes and coupling of the critical nets (135 capacitors); inductance and resistance of the six gate-driver loops & Parasitics of the other nets (the complete set of 1\,516 capacitors makes LTspice stall)\\ \hline
 Firmware & Scripted STM32 signals: configuration, ARM press, Out, watchdog kicks, DAC thresholds & The firmware itself; the ADCs\\ \hline
 Timing & Real eFuse ramps (about 25~ms to power good) & Supervisor delays shortened 100 times, watchdog window 1~ms, ARM debounce 50~nF instead of 1~$\mu$F\\ \hline
@@ -191,13 +191,13 @@ The AQZ197 input current meets the 10 to 30~mA recommended operating range of th
 
 \begin{tabular}{|>{\raggedright\arraybackslash}p{6.00cm}|>{\raggedright\arraybackslash}p{4.05cm}|>{\raggedright\arraybackslash}p{4.05cm}|}
 \hline \textbf{eFuse} & \textbf{Minimum (A)} & \textbf{Maximum (A)} \\ \hline
-U83 +6.5 V & 0.41 & 0.50 \\ \hline
+U83 +6.5 V & 0.54 & 0.66 \\ \hline
 U84 +5 V & 0.46 & 0.56 \\ \hline
 U85 +3.3 V & 0.22 & 0.27 \\ \hline
 \end{tabular}
 
 
-The TRX\_CUT\_OK filter keeps a ratio of at least 44 against the longest cut-off step (3.7~$\mu$s), so no false fault is raised during a normal cut-off. With the minimum TTL high level (2.4~V) the TR input LED still carries 2--3~mA, enough to drive the optocoupler. The 6.5~V eFuse limit (0.41 to 0.50~A) stays below the 1~A rating of the module U80.
+The TRX\_CUT\_OK filter keeps a ratio of at least 44 against the longest cut-off step (3.7~$\mu$s), so no false fault is raised during a normal cut-off. With the minimum TTL high level (2.4~V) the TR input LED still carries 2--3~mA, enough to drive the optocoupler. The 6.5~V eFuse limit (0.54 to 0.66~A) stays below the 1~A rating of the module U80.
 
 \subsection{Watchdog}
 The firmware kicks every 4~ms (clock error 1\,\%). The TPS3430 window is 2.22 to 9.35~ms: margin to the early limit 1.74~ms, to the late limit 5.31~ms. A missed kick is detected within 12.65~ms.
@@ -228,7 +228,7 @@ ARM pressed during a fault & 0 & 0 & 0 \\ \hline
 1 & Series-open to shunt-close margin: \GAPmc{}~ns (random draws), \GAPcorner{}~ns (extreme corner) & Order of the cut-off holds under the stated assumptions\\ \hline
 2 & 5~V window margins: 56~mV (overvoltage U64), 61~mV (eFuse U84 lockout) & No nuisance trip expected\\ \hline
 3 & Fast trip error about $\pm$3\,\% (high power) to $\pm$10\,\% (low power) & Profile margins must cover it\\ \hline
-4 & 6.5~V eFuse limit 0.41--0.50~A, module rated 1~A & The estimated load in emission (0.41~A nominal, chapter~\ref{ch:ch04_power}) is close to this limit and about 12\,\% of the draws exceed it; the optional R217 raises the limit\\ \hline
+4 & 6.5~V eFuse limit 0.54--0.66~A, module rated 1~A & The estimated load in emission (0.41~A nominal, 0.47~A at most, chapter~\ref{ch:ch04_power}) stays below the limit\\ \hline
 5 & Decision chain: no single missing condition lets Blanking go high (4096 cases) & Model of the logic consistent with the stated equations\\ \hline
 6 & Rail monitor, watchdog, filters, LED and relay currents: positive margins & No issue found\\ \hline
 \end{tabular}

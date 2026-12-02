@@ -30,14 +30,14 @@ c('P2', r"Step-down module (TRACO TSR 1-2465) from 12 V to 6.5 V. It reduces the
          r"The three isolated DC-DC converters (U87, U90, U100) are fed from +5 V: their inrush adds to the capacitor inrush."))
 
 c('P3', r"Protects \net{+6V5}: U83 (TPS259630) limits current and cuts the output on overvoltage (OVLO). Its fault output \net{FLT} is wired to \net{STOP\_N}.",
-  [r"U83: OVLO set by R165 (\kO{49.9}) / R166 (\kO{10}); current limit set by R167 (\kO{2.05}) on pin ILM, with an optional footprint R217 in parallel; ramp-up slope set by C167 (\nF{33}) on dV/dT.",
+  [r"U83: OVLO set by R165 (\kO{49.9}) / R166 (\kO{10}); current limit set by R167 (\kO{2.05}) in parallel with R217 (\kO{6.19}) on pin ILM; ramp-up slope set by C167 (\nF{33}) on dV/dT.",
    r"C168 (\uF{47}, 16 V) on the output."],
   eq=(r"V_{OVLO} = 1.2\,\mathrm{V}\times\frac{R_{165}+R_{166}}{R_{166}} = 1.2\times\frac{59.9}{10} = 7.19\ \mathrm{V}",
-      r"I_{LIM} \approx \frac{903}{R_{167}[\Omega]} + 0.0112 = \frac{903}{2050} + 0.0112 = 0.45\ \mathrm{A}\quad\text{(matches the TPS2596 datasheet table: 0.247 A at 3.83 k}\Omega\text{, 0.125 A at 7.87 k}\Omega\text{; tolerance }\pm9\,\%\text{)}"),
-  adj=(r"R167: current limit. R165/R166: overvoltage threshold. C167: output ramp time.",),
+      r"I_{LIM} \approx \frac{903}{R_{167}\parallel R_{217}\,[\Omega]} + 0.0112 = \frac{903}{1540} + 0.0112 = 0.60\ \mathrm{A}\quad\text{(matches the TPS2596 datasheet table: 0.247 A at 3.83 k}\Omega\text{, 0.125 A at 7.87 k}\Omega\text{; tolerance }\pm9\,\%\text{)}"),
+  adj=(r"R167 and R217: current limit. R165/R166: overvoltage threshold. C167: output ramp time.",),
   timing=(r"Output ramp time is set by C167 (dV/dT table of the datasheet). The inrush of the downstream capacitors, including C168, is limited by this slope.",),
   notes=(r"FLT pulls \net{STOP\_N} low on a fault; \net{STOP\_N} does not drive the eFuse enables. A pure undervoltage or current limitation does not assert FLT.",
-         r"With the tolerances the limit is 0.41 to 0.50 A, below the 1 A rating of U80. If the board trips at start-up or in normal operation, fit R217 (\kO{6.19}, 0603) in parallel with R167: the equivalent \kO{1.54} restores a limit of 0.54 to 0.66 A.",
+         r"R167 and R217 in parallel give \kO{1.54}: with the tolerances the limit is 0.54 to 0.66 A, below the 1 A rating of U80.",
          r"First bench check: start-up waveform of +6.5 V (no overshoot, no restart cycling)."))
 
 c('P4', r"5 V linear regulator (TPS7A2601) fed from the 6.5 V rail.",

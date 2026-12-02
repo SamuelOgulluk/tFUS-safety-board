@@ -163,7 +163,7 @@ print('plots ok')
 # 7. current limits per rail
 rows = [
     ('+12 V input', 0, 2.6, [(1.1, 'PTC hold 1.1', K), (2.2, 'PTC trip 2.2', R)], None),
-    ('+6.5 V rail', 0, 1.1, [(0.45, 'eFuse U83 0.45', R), (1.0, 'U80 rating 1.0', K)], 'U83 +6.5 V'),
+    ('+6.5 V rail', 0, 1.1, [(0.60, 'eFuse U83 0.60', R), (1.0, 'U80 rating 1.0', K)], 'U83 +6.5 V'),
     ('+5 V rail', 0, 1.1, [(0.51, 'eFuse U84 0.51', R)], 'U84 +5 V'),
     ('+3.3 V rail', 0, 1.1, [(0.25, 'eFuse U85 0.25', R), (0.5, 'U1 rating 0.5', K)], 'U85 +3.3 V'),
 ]

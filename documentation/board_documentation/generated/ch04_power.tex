@@ -33,12 +33,12 @@
 \includegraphics[page=1,trim=785.8 578.3 86.5 107.1,clip,width=0.936\linewidth,height=.32\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
 \caption{Block P3: schematic extract.}
 \end{figure}
-\noindent U83 is an electronic fuse on the 6.5~V rail. It cuts the output if the voltage exceeds 7.19~V (threshold set by the divider R165/R166), limits the current (R167 sets the limit at 0.41 to 0.50~A, below the rating of the 12~V module) and ramps the output up slowly (C167) so the downstream capacitors do not draw a large inrush. When it trips, its fault output pulls the common stop line \net{STOP\_N} low. C168 smooths the output.
+\noindent U83 is an electronic fuse on the 6.5~V rail. It cuts the output if the voltage exceeds 7.19~V (threshold set by the divider R165/R166), limits the current (R167 and R217 set the limit at 0.54 to 0.66~A, below the rating of the 12~V module) and ramps the output up slowly (C167) so the downstream capacitors do not draw a large inrush. When it trips, its fault output pulls the common stop line \net{STOP\_N} low. C168 smooths the output.
 \begin{gather*}
 V_{OVLO} = 1.2\,\mathrm{V}\times\frac{R_{165}+R_{166}}{R_{166}} = 1.2\times\frac{59.9}{10} = 7.19\ \mathrm{V} \\
-I_{LIM} \approx \frac{903}{R_{167}[\Omega]} + 0.0112 = \frac{903}{2050} + 0.0112 = 0.45\ \mathrm{A}
+I_{LIM} \approx \frac{903}{R_{167}\parallel R_{217}\,[\Omega]} + 0.0112 = \frac{903}{1540} + 0.0112 = 0.60\ \mathrm{A}
 \end{gather*}
-\par\noindent The overvoltage threshold is set by the divider R165/R166 and the current limit by R167; the output ramp time is set by C167, which also limits the inrush into the downstream capacitors. With component tolerances the current limit lies between 0.41 and 0.50~A, below the 1~A rating of the module U80, which the eFuse therefore protects. The simulated load of the rail in emission is 0.41~A nominal (0.36 to 0.47~A), close to this limit (current budget of this chapter); if the eFuse trips in normal operation, fitting R217 (6.19~k$\Omega$, 0603) in parallel with R167 restores a limit of 0.54 to 0.66~A, still below the module rating. The fault output pulls \net{STOP\_N} low on an overvoltage (OVLO) or on a thermal shutdown, for example after a sustained short circuit, but not while the device simply limits the current.
+\par\noindent The overvoltage threshold is set by the divider R165/R166 and the current limit by R167 in parallel with R217; the output ramp time is set by C167, which also limits the inrush into the downstream capacitors. With component tolerances the current limit lies between 0.54 and 0.66~A, below the 1~A rating of the module U80, which the eFuse therefore protects. The simulated load of the rail in emission is 0.41~A nominal (0.36 to 0.47~A), below this limit (current budget of this chapter). The fault output pulls \net{STOP\_N} low on an overvoltage (OVLO) or on a thermal shutdown, for example after a sustained short circuit, but not while the device simply limits the current.
 \Needspace{7\baselineskip}
 \par\smallskip\noindent\textbf{Components.}\nopagebreak
 \input{tables/parts_P3.tex}
