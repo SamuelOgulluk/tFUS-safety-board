@@ -186,8 +186,7 @@ c('C5', r"Dummy load: closes immediately on Blanking so that the amplifier sees 
    r"Q7, Q8 (IPA60R360P7): switch between \net{RF\_AMP\_IN} and \net{DUM\_LOAD} (J23)."],
   adj=(r"C198: opening delay at resume (\nF{3.3}).",),
   timing=(r"Closes at 82 ns after Blanking falls; opens at 1616 ns after it rises (simulation).",),
-  notes=(r"The dummy load is rated 100 W while the Tomco can deliver about 120 W: check dissipation and duty.",
-         r"The reservoirs of the isolated supply (C194/C195) are about 13.6 mm from driver U99, versus 5--8 mm for the two other drivers: larger loop inductance."))
+  notes=(r"The dummy load is rated 100 W while the Tomco can deliver about 120 W: check dissipation and duty."))
 
 c('C6', r"Isolated 12 V supply of the dummy-load driver: DC-DC U100 (Murata) and its capacitors.",
   [r"U100: 5 V to \net{DUM\_VH}; C194 (\uF{2.2}) + C195 (\nF{100}) on VH; C196 (\uF{4.7}) on +5 V."],

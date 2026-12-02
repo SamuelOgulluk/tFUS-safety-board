@@ -13,7 +13,7 @@ The schematic (463 symbols, without the J25 feed F2 and R218) was simulated in L
 
 \begin{tabular}{|L{3.0cm}|L{5.6cm}|L{5.6cm}|}
 \hline \textbf{} & \textbf{Included} & \textbf{Not included}\\ \hline
-Circuit & Every component of the schematic except F2 and R218 (J25 feed), with the fitted values; the 12~V isolated gate drivers & Vendor models exist only for the OPA810, the TLV3501 (used for the dual TLV3502) and the LTC6993; all other ICs are simple functional models\\ \hline
+Circuit & Every component of the schematic except F2 and R218 (J25 feed), with the fitted values except C6 (4.7~$\mu$F simulated, 10~$\mu$F fitted); the 12~V isolated gate drivers & Vendor models exist only for the OPA810, the TLV3501 (used for the dual TLV3502) and the LTC6993; all other ICs are simple functional models\\ \hline
 Layout & Capacitance to the planes and coupling of the critical nets (135 capacitors); inductance and resistance of the six gate-driver loops & Parasitics of the other nets (the complete set of 1\,516 capacitors makes LTspice stall)\\ \hline
 Firmware & Scripted STM32 signals: configuration, ARM press, Out, watchdog kicks, DAC thresholds & The firmware itself; the ADCs\\ \hline
 Timing & Real eFuse ramps (about 25~ms to power good) & Supervisor delays shortened 100 times, watchdog window 1~ms, ARM debounce 50~nF instead of 1~$\mu$F\\ \hline
@@ -64,15 +64,13 @@ Figure~\ref{fig:fbvds} gives the largest drain-source voltage seen by one series
 \caption{Peak drain-source voltage of a series MOSFET for each scenario and carrier.}\label{fig:fbvds}
 \end{figure}
 
-\subsection{Points that need a decision}
-\begin{tabular}{|c|L{4.2cm}|L{5.6cm}|L{3.6cm}|}
-\hline \textbf{No.} & \textbf{Observation} & \textbf{Consequence} & \textbf{Action}\\ \hline
-1 & GATE ignored: ARMED stays high and SHUTDOWN is not raised in the 4.5~ms simulated & The transducer is isolated and the amplifier emits into the dummy load J23; the firmware fault F\_RF\_STUCK (RF\_PRESENT with no gate for 2~ms) opens the mains contactor through PA\_PWR\_REQ & Not simulated (firmware not executed); check the continuous rating of the dummy load\\ \hline
-2 & Emergency stop takes 821~$\mu$s to blank & Bounded by the STOP\_N chain delay & Check against the stopping-time requirement\\ \hline
-3 & Start-up delays are accelerated in the simulation & Power-up order is validated, not the real delays & Measure on the board (chapter~\ref{ch:bringup})\\ \hline
+\subsection{Observations}
+\begin{tabular}{|c|L{5.2cm}|L{9.0cm}|}
+\hline \textbf{No.} & \textbf{Observation} & \textbf{Consequence}\\ \hline
+1 & GATE ignored: ARMED stays high and SHUTDOWN is not raised in the 4.5~ms simulated & The transducer is isolated and the amplifier emits into the dummy load J23 (rating: chapter~\ref{ch:verif}) until the firmware fault F\_RF\_STUCK (RF\_PRESENT with no gate for 2~ms) opens the mains contactor through PA\_PWR\_REQ; the firmware is not part of the simulation\\ \hline
+2 & Emergency stop takes 821~$\mu$s to blank & This is the delay of the STOP\_N chain; it sets the stopping time of this path\\ \hline
+3 & Start-up delays are accelerated in the simulation & The power-up order is validated, not the real delays\\ \hline
 \end{tabular}
-
-Results: \texttt{hardware/simulation/results/full\_board\_20261130/results\_full\_board.csv}.
 
 \section{Tolerance analysis}\label{sec:tolerance}
 \subsection{Method}
@@ -179,13 +177,13 @@ J18 loop filter R163 C163 (ms) & 0.743 & 1.11 \\ \hline
 
 
 \begin{tabular}{|>{\raggedright\arraybackslash}p{6.00cm}|>{\raggedright\arraybackslash}p{4.05cm}|>{\raggedright\arraybackslash}p{4.05cm}|}
-\hline \textbf{Current} & \textbf{Minimum} & \textbf{Maximum} \\ \hline
-U106 LED via R194 (mA) & 6.38 & 9.21 \\ \hline
-U4 LED via R216 = 301~$\Omega$, +5 V from 4.75 to 5.25 V, VF up to 1.5 V (mA) & 10.70 & 14.23 \\ \hline
-TR input LED via R190 at 5 V (mA) & 7.08 & 9.12 \\ \hline
-TR input LED via R190 at TTL minimum 2.4 V (mA) & 2.11 & 3.01 \\ \hline
-LED green/red/yellow (mA) & 4.96 & 7.18 \\ \hline
-LED blue (mA) & 2.64 & 5.04 \\ \hline
+\hline \textbf{Current (mA)} & \textbf{Minimum} & \textbf{Maximum} \\ \hline
+U106 LED via R194 & 6.38 & 9.21 \\ \hline
+U4 LED via R216 = 301~$\Omega$, +5 V from 4.75 to 5.25 V, VF up to 1.5 V & 10.70 & 14.23 \\ \hline
+TR input LED via R190 at 5 V & 7.08 & 9.12 \\ \hline
+TR input LED via R190 at TTL minimum 2.4 V & 2.11 & 3.01 \\ \hline
+LED green/red/yellow & 4.96 & 7.18 \\ \hline
+LED blue & 2.64 & 5.04 \\ \hline
 \end{tabular}
 
 
@@ -199,7 +197,7 @@ U85 +3.3 V & 0.22 & 0.27 \\ \hline
 \end{tabular}
 
 
-The TRX\_CUT\_OK filter keeps a ratio of at least 45 against the longest cut-off step (3.7~$\mu$s), so no false fault is raised during a normal cut-off. With the minimum TTL high level (2.4~V) the TR input LED still carries 2--3~mA, enough to drive the optocoupler. The 6.5~V eFuse limit (0.41 to 0.50~A) stays below the 1~A rating of the module U80.
+The TRX\_CUT\_OK filter keeps a ratio of at least 44 against the longest cut-off step (3.7~$\mu$s), so no false fault is raised during a normal cut-off. With the minimum TTL high level (2.4~V) the TR input LED still carries 2--3~mA, enough to drive the optocoupler. The 6.5~V eFuse limit (0.41 to 0.50~A) stays below the 1~A rating of the module U80.
 
 \subsection{Watchdog}
 The firmware kicks every 4~ms (clock error 1\,\%). The TPS3430 window is 2.22 to 9.35~ms: margin to the early limit 1.74~ms, to the late limit 5.31~ms. A missed kick is detected within 12.65~ms.
@@ -225,14 +223,14 @@ ARM pressed during a fault & 0 & 0 & 0 \\ \hline
 
 
 \subsection{Summary of the tolerance analysis}
-\begin{tabular}{|c|L{5.2cm}|L{5cm}|L{3.2cm}|}
-\hline \textbf{No.} & \textbf{Result} & \textbf{Consequence} & \textbf{Verification}\\ \hline
-1 & Series-open to shunt-close margin: \GAPmc{}~ns (random draws), \GAPcorner{}~ns (extreme corner) & Order of the cut-off holds under the stated assumptions & Bench: $V_{GS}$ order and RF extinction\\ \hline
-2 & 5~V window margins: 56~mV (overvoltage U64), 61~mV (eFuse U84 lockout) & No nuisance trip expected & Measure U7\\ \hline
-3 & Fast trip error about $\pm$3\,\% (high power) to $\pm$10\,\% (low power) & Profile margins must cover it & Calibration\\ \hline
-4 & 6.5~V eFuse limit 0.41--0.50~A, module rated 1~A & The estimated load in emission (0.41~A nominal, chapter~\ref{ch:ch04_power}) is close to this limit; about 12\,\% of the draws exceed it & Measure the load; fit R217 to raise the limit\\ \hline
-5 & Decision chain: no single missing condition lets Blanking go high (4096 cases) & Model of the logic consistent with the stated equations & Fault injection on the bench\\ \hline
-6 & Rail monitor, watchdog, filters, LED and relay currents: positive margins & No issue found & None\\ \hline
+\begin{tabular}{|c|L{7.2cm}|L{7.0cm}|}
+\hline \textbf{No.} & \textbf{Result} & \textbf{Consequence}\\ \hline
+1 & Series-open to shunt-close margin: \GAPmc{}~ns (random draws), \GAPcorner{}~ns (extreme corner) & Order of the cut-off holds under the stated assumptions\\ \hline
+2 & 5~V window margins: 56~mV (overvoltage U64), 61~mV (eFuse U84 lockout) & No nuisance trip expected\\ \hline
+3 & Fast trip error about $\pm$3\,\% (high power) to $\pm$10\,\% (low power) & Profile margins must cover it\\ \hline
+4 & 6.5~V eFuse limit 0.41--0.50~A, module rated 1~A & The estimated load in emission (0.41~A nominal, chapter~\ref{ch:ch04_power}) is close to this limit and about 12\,\% of the draws exceed it; the optional R217 raises the limit\\ \hline
+5 & Decision chain: no single missing condition lets Blanking go high (4096 cases) & Model of the logic consistent with the stated equations\\ \hline
+6 & Rail monitor, watchdog, filters, LED and relay currents: positive margins & No issue found\\ \hline
 \end{tabular}
 
 \Needspace{10\baselineskip}

@@ -86,12 +86,12 @@ S.circle(hx, hz, 9.7 * k3)
 S.dim_h(lx, hx, ly, ly - 9, "175 from the inside face of the inlet end")
 S.dim_v(ly, hz, hx, hx + 12, "55")
 S.text(lx + 57, ly + H * k3 + 8, "Front long wall (1:2): dia 9.7 (*) for the BNC jack 031-221-RFX", 9, True, "c")
-S.text(225, 129, "(*) Hole size and 3.5 mm wall: to confirm on the Amphenol drawing.", 8.5)
+S.text(225, 129, "(*) Hole size and 3.5 mm wall: not from the Amphenol drawing.", 8.5)
 S.text(225, 120, "Steel panel 1554VAPL: DIN rail centred, along the width,", 8.5)
 S.text(225, 115, "two screws on the rail centre line, 50 apart (drill after marking).", 8.5)
 
 # ---- sheet 4: plates
-S.start("Snap-in plates and cutting template (3D printed)", "1:1", N, "Thickness 1.6 (plates), 3 (template). PETG or ABS. Windows marked (*) are not verified: test the real part in a plate before drilling the box.")
+S.start("Snap-in plates and cutting template (3D printed)", "1:1", N, "Thickness 1.6 (plates), 3 (template). PETG or ABS. (*) not from a manufacturer drawing: the printed plate is the gauge, tried on the part before drilling.")
 for i, (name, ww, wh, lw, lh) in enumerate((("Outlet plate NEMA", 26.2, 47, "26.2", "47 (*)"), ("Inlet plate C14", 28, 48, "28 (*)", "48 (*)"), ("Cutting template", 40, 60, "40", "60"))):
     cx, cz = 70 + i * 135, 160
     S.rect(cx - 35, cz - 45, 70, 90, 1.0)

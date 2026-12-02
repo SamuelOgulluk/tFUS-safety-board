@@ -132,7 +132,8 @@ class View:
 class Sheet:
     def __init__(self, path, project):
         self.c = canvas.Canvas(str(path), pagesize=landscape(A3))
-        self.c.setTitle(project)
+        self.c.setTitle("tFUS Safety Board – " + project.replace("RF Safety Board enclosure", "Board enclosure"))
+        self.c.setAuthor("S. Ogulluk")
         self.project = project
         self.n = 0
 

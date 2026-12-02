@@ -1,14 +1,14 @@
-> Révision matérielle actuelle (3 novembre) : la Nucleo est désormais montée sur J14/J15 ; J5 est un accès de service non monté. Les noms des signaux MCU restent identiques. Le pont RMS vaut 4,99 kΩ / 20 kΩ (gain 0,80032), et les calibrations doivent être établies pour cette révision. Voir [le guide actuel](../../output/guide_actuel/index.html) et [le brochage des supports](../../docs/support_nucleo_brochage.csv). Les comptes rendus et l’audit matériel strict du 30 octobre/2 novembre décrivent leur révision antérieure ; ils ne constituent pas une validation de ces modifications.
-
 # Firmware de la carte de sécurité — STM32F401RE
 
-Application C pour NUCLEO-F401RE, compilée en ARM Cortex-M4 avec FPU. Elle remplace le fragment historique de monitoring. Le 2 novembre 2026, seuls trois symboles +3,3 V ont été ajoutés à la feuille sécurité pour alimenter U63/U64/U65 ; les éléments existants et le PCB restent inchangés. Aucun microcontrôleur n’a été flashé et aucune émission RF n’a été commandée.
+Application C pour NUCLEO-F401RE, compilée en ARM Cortex-M4 avec FPU.
 
 ## Où commencer
 
-Les images sont dans `build/production/circuit_safety.elf` et `.bin`. La version de banc est dans `build/bench/`. La variante `build/production_uart1/` utilise TX/RX de J5 au lieu du port virtuel ST-LINK. Le raccordement utilise J5 ; l’ancienne feuille support_nucleo n’est pas dans la hiérarchie active, et le CSV historique J14/J15 ne fait pas foi. Le brochage détaillé est dans `pinmap.csv` ; le bilan des vérifications est dans `build/verification.json`.
+La Nucleo s’enfiche sur la carte de sécurité par J14 (CN7) et J15 (CN10) ; J5 donne accès aux mêmes signaux pour une carte microcontrôleur séparée (ne jamais brancher les deux pilotes en même temps). Le brochage est dans `pinmap.csv` et dans la documentation de la carte (chapitre « MCU interface and monitoring »).
 
-**La version de production refuse la configuration avec le profil d’exemple.** Les coefficients réels du coupleur, des détecteurs, du transducteur et des délais de coupure ne sont pas encore mesurés. Le profil fourni est explicitement synthétique ; il ne permet aucune conclusion médicale. La version de banc accepte ce profil uniquement pour caractériser le système sur une charge et des signaux de test.
+La compilation produit les images `circuit_safety.elf` et `.bin` dans `build/production/`, la version de banc dans `build/bench/` et la variante USART1 (TX/RX de J5 au lieu du port virtuel ST-LINK) dans `build/production_uart1/`.
+
+**La version de production refuse la configuration avec le profil d’exemple.** Les coefficients réels du coupleur, des détecteurs, du transducteur et des délais de coupure doivent venir de mesures. Le profil fourni est explicitement synthétique ; il ne permet aucune conclusion médicale. La version de banc accepte ce profil uniquement pour caractériser le système sur une charge et des signaux de test.
 
 ## Fonctionnement
 
@@ -50,7 +50,7 @@ Le cœur fonctionne à 80 MHz à partir du MCO 8 MHz du ST-LINK en HSE bypass. L
 
 Par défaut : USART2 sur PA2/PA3, 115 200 bauds, 8N1, via le port virtuel USB du ST-LINK de la Nucleo, avec ses ponts série par défaut. L’autre image utilise USART1 sur PA9/PA10 et J5/9–10. Ce sont des niveaux logiques 3,3 V ; un connecteur DB9 ne garantit pas une interface RS-232 compatible.
 
-L’adaptateur Python est `tools/safety_client.py`. Son thread de réception ne produit aucun heartbeat. La vraie boucle de supervision de la GUI doit appeler `renew()` régulièrement ; un thread indépendant qui continuerait pendant un blocage de la GUI annulerait cette protection. L’adaptateur et le protocole sont fournis, mais les boutons de la GUI voisine n’ont pas été modifiés dans cette tâche.
+L’adaptateur Python est `tools/safety_client.py`. Son thread de réception ne produit aucun heartbeat. La vraie boucle de supervision de la GUI doit appeler `renew()` régulièrement ; un thread indépendant qui continuerait pendant un blocage de la GUI annulerait cette protection. La console `software/GUI_tfus` parle le même protocole (`python/board.py`).
 
 Installer `tools/requirements.txt` avec le Python utilisé par la GUI. Pour consulter une carte, sans démarrer de tir :
 
@@ -65,7 +65,7 @@ Le numéro de port est à remplacer. Le programme ne démarre un tir qu’avec u
 Depuis le dossier du projet, avec Python 3 :
 
 ```powershell
-python tools/setup_firmware_toolchain.py
+python hardware/tools/setup_firmware_toolchain.py
 python firmware/stm32f401/build.py
 python firmware/stm32f401/build.py --bench
 python firmware/stm32f401/run_checks.py
@@ -75,42 +75,35 @@ Le compilateur portable Zig 0.14.1 est téléchargé depuis le site officiel et 
 
 Pour intégrer des mesures réelles, copier le JSON d’exemple et remplacer tous les coefficients. `--profile chemin.json` génère l’objet de calibration en lecture seule dans l’image. Un profil marqué qualifié exige tous les enregistrements de qualification ; ces déclarations ne remplacent pas les mesures et la revue. La fréquence du tir doit correspondre exactement au profil dans cette première version. Une table multifréquence pourra être ajoutée en logiciel, sans nouvelle broche.
 
-Les tests du cœur C, des pilotes SPI et du protocole ont passé, dont 100 000 octets aléatoires dans le parseur. Après ajout d’un cas de régression supplémentaire, Windows a bloqué les nouveaux exécutables (erreur 4551). Le dernier cas et les sept scénarios Python ↔ serveur C restent donc non exécutés sur cette machine. Les onze tests Python indépendants passent, y compris l’ordre des huit voies de diagnostic. `build/verification.json` distingue ces résultats. Le contrôle d’application Windows n’a pas été désactivé ; lancer en administrateur n’est pas présenté comme une solution à ce blocage.
+`run_checks.py` enchaîne les trois compilations, les tests C natifs, les tests Python, l’intégration Python ↔ serveur C et les audits de ressources et d’interface matérielle ; le bilan est écrit dans `build/check_results.json`. Les compilations, les 12 tests Python de l’adaptateur et les deux audits passent. **Les tests C natifs et l’intégration ne sont pas validés** : le contrôle d’application Windows de cette machine bloque les exécutables (erreur 4551). Il n’a pas été désactivé ; lancer en administrateur ne résout pas ce blocage.
 
-## Ce qui reste avant de fabriquer ou d’émettre
+## Limites
 
-Le F401RE dispose des broches, ADC, timers, SPI, RAM et flash nécessaires aux fonctions développées. Le binaire utilise environ 22 ko de flash et 42 ko de RAM statique, avec 8 ko réservés pour la pile et environ 47 ko supplémentaires libres. Ce constat ne prouve pas les délais sur la carte.
-
-Les trois anomalies d’alimentation U63/U64/U65 ont été corrigées : VDD et les découplages associés rejoignent le +3,3 V. L’ERC du 2 novembre ne rapporte aucune erreur ni avertissement. L’audit exporte désormais les schémas courants et vérifie leurs chemins ADC réels. Le choix du F401RE n’impose pas d’ajout de composant pour exécuter ce logiciel, mais les calibrations, la thermique des alimentations, les séquences d’alimentation, la directivité du coupleur, les voies de coupure et les pannes analogiques demandent des essais réels. Voir `ACCEPTATION_BANC.md` et le bilan de compatibilité dans `docs/firmware_compatibilite_hardware_20261102.md` à la racine du projet.
+L’image occupe environ 24 ko de flash et 43 ko de RAM statique ; il reste environ 46 ko de RAM après une pile de 8 ko. Cela ne prouve pas les délais sur la carte : les calibrations, la thermique des alimentations, les séquences d’alimentation, la directivité du coupleur, les voies de coupure et les pannes analogiques relèvent d’essais sur banc (`ACCEPTANCE_BENCH.md`). Les canaux analogiques sont décrits dans [PROTOCOL.md](PROTOCOL.md#canaux-analogiques-effectivement-câblés).
 
 Le firmware n’atteste pas une tolérance à toutes les pannes uniques, une absence de bugs ou une conformité médicale. Il ne détecte pas à lui seul un commutateur analogique bloqué, un câble de prélèvement débranché, ni une calibration erronée mais déclarée valide. La protection rapide reste matérielle ; la présence d’un heartbeat correct ne prouve pas qu’un logiciel arbitrairement erroné calcule juste.
-
-## Corrections du 2 novembre 2026
-
-L’horodatage est relu après la récupération d’un bloc DMA : une interruption survenue après l’heure mémorisée en début de boucle ne peut plus provoquer une fausse alarme par soustraction non signée. La capture TIM4 ne lit que les CCR signalés, contrôle le dépassement après lecture et ne ré-efface plus CCxIF après les lectures CCR ; un front ultérieur reste donc en attente. Après dépassement, les permissions sont retirées, le niveau GATE est resynchronisé et l’historique est déclaré incertain. Le changement de mode SPI désactive explicitement SPI2 avant de modifier CPHA.
-
-Les trois variantes ont été recompilées après ces corrections. Le cœur C n’a pas changé depuis ses derniers tests réussis ; les modifications des pilotes STM32 restent à exécuter et à mesurer sur cible. Les nouveaux tests C PC restent bloqués par Windows (4551). L’adaptateur PC fournit aussi les noms des huit codes ADC, sans modifier le format binaire du protocole. Les canaux exacts sont décrits dans [PROTOCOL.md](PROTOCOL.md#canaux-analogiques-effectivement-câblés).
 
 ## Entrée TR de l’IRM (PB6)
 
 Le signal TR de l’IRM (TTL 0–5 V) arrive sur le BNC J24, traverse l’optocoupleur U102 (isolation galvanique) puis l’inverseur U103, et atteint PB6 (J15, broche 18) configurée en capture TIM4_CH1, front montant, filtre d’entrée de 3,2 µs. Chaque front accepté (intervalle ≥ 200 µs) est horodaté sur la même base de temps que GATE et envoyé au PC par un message 0x83 (voir PROTOCOL.md). Cette voie est purement informative : elle n’intervient jamais dans une décision de sécurité. L’optocoupleur ajoute au front un retard et une gigue de quelques microsecondes à quelques dizaines de microsecondes (non mesurés).
 
-## Délai de stabilisation du contacteur de l'ampli (24 novembre 2026)
+## Délai de stabilisation du contacteur de l'ampli
 
-`START` (déblocage de la gate) est refusé tant que `PA_PWR_REQ` n'est pas actif depuis 2 s (`FW_PA_SETTLE_US`, dans `include/app.h`) : séquence conseillée par Tomco (secteur, puis alimentation interne, puis déblocage) et appel de courant à la mise sous tension (25 A à 115 V, 40 A à 230 V). Le refus est une réponse d'erreur, pas un défaut. Le bit 256 du statut (`I_PA_READY`, client Python : `pa_power_ready`) indique que le délai est écoulé. Sans sortie `PA_PWR_REQ` enregistrée, aucune attente. Vérifié : compilation des trois variantes, 12 tests Python. Le nouveau cas C du fichier `tests/test_firmware.c` compile mais n'a pas tourné (Windows bloque l'exécutable, erreur 4551, comme les cas précédents). Sauvegarde avant : `docs/archives/avant_delai_pa_20261124/`.
+`START` (déblocage de la gate) est refusé tant que `PA_PWR_REQ` n'est pas actif depuis 2 s (`FW_PA_SETTLE_US`, dans `include/app.h`) : séquence conseillée par Tomco (secteur, puis alimentation interne, puis déblocage) et appel de courant à la mise sous tension (25 A à 115 V, 40 A à 230 V). Le refus est une réponse d'erreur, pas un défaut. Le bit 256 du statut (`I_PA_READY`, client Python : `pa_power_ready`) indique que le délai est écoulé. Sans sortie `PA_PWR_REQ` enregistrée, aucune attente.
 
-## Protections logicielles et correctifs de charge (24 novembre 2026)
+## Protections logicielles et charge de calcul
 
-Issus de la simulation du binaire (`simulation/README_simulation.md`). Le code ajouté est volontairement découpé en petites fonctions commentées.
+La simulation du binaire est décrite dans `simulation/README_simulation.md`.
 
 **Charge et démarrage**
-- Les flottants utilisent désormais l'unité matérielle (`-mcpu=cortex_m4+vfp4d16sp` dans `build.py`). Avant, le compilateur les émulait par logiciel et une boucle de traitement ADC prenait 2,75 ms pour 0,5 ms de budget.
+- Les flottants utilisent l'unité matérielle (`-mcpu=cortex_m4+vfp4d16sp` dans `build.py`) ; émulés par logiciel, ils dépasseraient le budget de 0,5 ms du traitement ADC.
+- Après la récupération d'un bloc DMA, l'horodatage est relu. Un dépassement de capture TIM4 retire les permissions, resynchronise le niveau GATE et déclare l'historique incertain.
 - `fw_sample_block()` traite un bloc de 100 paires sans division par échantillon.
-- L'ADC ne démarre qu'après `fw_init()` (`board_sampling_start()`) : plus de défaut au démarrage.
+- L'ADC ne démarre qu'après `fw_init()` (`board_sampling_start()`).
 - Les rapports TR ne sont émis que s'il reste 256 octets dans le tampon d'émission (1 Ko) : une rafale de TR ne prive plus le statut de sa place.
 - La programmation du DAC se fait par étapes (`dac80504_job_step()`, une étape de moins de 30 µs par tour de boucle) au lieu d'un bloc de 550 µs. `fw_configure()` rend la main aussitôt, `fw_dac_service()` termine la programmation ; un échec ou un dépassement de 20 ms lève `F_DAC`.
 
-**Protections ajoutées (nouveaux bits de défaut dans `safety_core.h`)**
+**Bits de défaut de supervision interne (`safety_core.h`)**
 
 | Bit | Défaut | Détecte |
 |---|---|---|
@@ -123,7 +116,5 @@ Issus de la simulation du binaire (`simulation/README_simulation.md`). Le code a
 - Les invariants (par exemple « Out actif implique état FIRING ») sont vérifiés à chaque tour dans `fw_poll()`. Les contrôles de CRC se font toutes les 10 ms et juste avant chaque tir (`fw_start`).
 - Le watchdog externe n'est servi que si le déroulement est complet (module `flow_monitor`), en plus des conditions précédentes.
 - Le CRC32 utilise une table de 16 entrées (`crc32.c`) : quatre fois plus rapide, résultat identique (`123456789` donne `0xCBF43926`).
-
-**Vérifications** : 100 423 assertions natives (dont celles de `tests/test_monitors.c`), fuzz structuré de 20 millions de pas avec les invariants du produit contrôlés après chaque pas, et simulation du binaire (voir `simulation/`).
 
 **Hors périmètre** : CRC de l'image flash complète (demande une étape de build qui l'écrit dans l'image), MPU, redondance des sorties.

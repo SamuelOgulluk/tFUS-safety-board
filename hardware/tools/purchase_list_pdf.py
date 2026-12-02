@@ -178,7 +178,7 @@ def main():
         c.drawString(46, 24, "tFUS RF safety board - non-SMD purchases")
         c.drawRightString(A4[0] - 46, 24, f"page {d.page}")
 
-    doc = SimpleDocTemplate(str(OUT), pagesize=A4, leftMargin=46, rightMargin=46, topMargin=40, bottomMargin=42, title="tFUS RF safety board - purchase list", author="Samuel Ogulluk")
+    doc = SimpleDocTemplate(str(OUT), pagesize=A4, leftMargin=46, rightMargin=46, topMargin=40, bottomMargin=42, title="tFUS Safety Board – Purchase list", author="S. Ogulluk")
     doc.build(story, onFirstPage=foot, onLaterPages=foot)
     print(f"{OUT.name}: {n} items, {len(rows)} lines, total {money(total)}")
 

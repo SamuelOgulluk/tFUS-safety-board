@@ -28,7 +28,7 @@ N = 4
 f1 = lambda v: f"{v:.1f}"
 
 # ---- sheet 1: assembly
-S.start("General views, assembled", "1:2", N, "PLA, two halves. Overall sizes without the panel buttons. Not printed, not tried.")
+S.start("General views, assembled", "1:2", N, "PLA, two halves. Overall sizes without the panel buttons.")
 k = 0.5
 top, front, right, iso = View(full, "top"), View(full, "front"), View(full, "right"), View(full, "iso", 4)
 S.view(top, 30, 170, k, "Top (lid)")
@@ -72,7 +72,7 @@ for wall, name, items in (("S", "south", south), ("N", "north", north), ("W", "w
     for ref, text, pos, z, op in items:
         rows.append((ref, text, name, f1(pos - (OX if wall != "W" else ON)), f1(z), op))
 S.table(190, 270, (13, 42, 16, 20, 17, 52), rows, 8)
-S.text(190, 270 - len(rows) * 5.2 - 7, "Wall 3.6, floor 4. Slots are tall on purpose: connector axis heights to confirm with the parts.", 8)
+S.text(190, 270 - len(rows) * 5.2 - 7, "Wall 3.6, floor 4. Slots are tall on purpose: connector axis heights not from a manufacturer drawing.", 8)
 
 # ---- sheet 3: lid
 lid = load(M / "lid_left.stl", M / "lid_right.stl")

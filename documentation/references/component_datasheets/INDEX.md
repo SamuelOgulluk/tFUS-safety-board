@@ -1,5 +1,7 @@
 # Datasheets of the board components
 
+File names are `Manufacturer_Part.pdf`; each PDF title reads `Manufacturer — Part — description`.
+
 PDF files in this folder. Family datasheets cover several BOM references. The files come from the manufacturer websites or, when the site blocks automatic download, from a copy hosted by a distributor (Farnell, TTI, etc.): check the revision before relying on it for a critical value.
 
 ## Downloaded
@@ -35,18 +37,20 @@ PDF files in this folder. Family datasheets cover several BOM references. The fi
 
 | File | Board components |
 |---|---|
-| ltc6993-6993-1-6993-2-6993-3-6993-4 (1) | U46 (LTC6993-2) |
-| DS_1-5ke200ca | D4 (1.5KE200CA) |
-| phoenix-contact-1715721-en | J4 (MKDS 1,5/2-5,08) |
-| 19949979-amphenol-132289-ds, B6252HB-NPP3G-50 (1) | J1/J2… (SMA 132289), J6… (BNC B6252HB) |
-| 8P-03PMMS-SF7001-1518024 (1) | M8 panel socket (SHUTDOWN), Amphenol LTW drawing |
-| 61300211121, 61300311121, 61300611121, 61301011121, 61302021121, 61303221121, 430476085716 | Wurth: J10/J11, J13, J16, J20, J9, J5, SW1 |
-| RT0603BRD0710KL, AC0603FRE0710KL | Yageo RT0603 and AC0603 resistors |
-| 17396661-murata-grm188r61c475kaajd-ds | C6 and Murata GRM188 X5R/X7R capacitors |
-| mlcc_commercial_general_en | C series capacitors (C0603…C2012, TDK) |
-| 2918162 | R174 (Multicomp Pro MCPMR02, 4.7 Ω 2 W) |
-| L-7113ZGCK(Ver.11B) | D14 (Kingbright L-7113ZGCK) |
-| mrs16m25 | R195–R197 (Vishay MRS16) |
+| ADI_LTC6993 | U46 (LTC6993-2) |
+| ST_1.5KE | D4 (1.5KE200CA) |
+| PhoenixContact_1715721 | J4 (MKDS 1,5/2-5,08) |
+| Amphenol_132289, Amphenol_B6252HB-NPP3G-50 | J1/J2… (SMA 132289), J6… (BNC B6252HB) |
+| AmphenolLTW_8P-03PMMS-SF7001 | M8 panel socket (SHUTDOWN), Amphenol LTW drawing |
+| Wurth_61300211121, Wurth_61300311121, Wurth_61300611121, Wurth_61301011121, Wurth_61302021121, Wurth_61303221121, Wurth_430476085716 | Wurth: J10/J11, J13, J16, J20, J9, J5, SW1 |
+| Yageo_RT0603BRD0710KL, Yageo_AC0603FRE0710KL | Yageo RT0603 and AC0603 resistors |
+| Murata_GRM188R61C475KAAJD | C6 and Murata GRM188 X5R/X7R capacitors |
+| TDK_C_series_MLCC | C series capacitors (C0603…C2012, TDK) |
+| Multicomp_MCPMR02 | R174 (Multicomp Pro MCPMR02, 4.7 Ω 2 W) |
+| PhoenixContact_1711725 | Phoenix MKDS 3 terminal block 1711725 |
+| Vishay_1.5KE | 1.5KE TVS family (Vishay) |
+| Kingbright_L-7113ZGCK | D14 (Kingbright L-7113ZGCK) |
+| Vishay_MRS16_MRS25 | R195–R197 (Vishay MRS16) |
 
 ## Still missing
 

@@ -24,7 +24,7 @@ D17 blue (RF) & \net{RF\_PRESENT} = 1 & RF is detected on the sensed lines\\
 \end{tabular}
 \medskip
 
-The LEDs are driven by hardware (U107) and need no firmware. With the board unpowered no LED is lit. The red LED is lit whenever the green one is not; it may stay lit after power-up until the supervisors release.
+The LEDs are driven by hardware (U107) and need no firmware. With the board unpowered no LED is lit. The red LED is lit whenever the green one is not; after power-up it stays lit until the board is configured (\net{CONFIG\_OK}).
 
 \section*{Emergency-stop wiring}
 The emergency stop opens two independent normally-closed loops: the first stops the board itself (\net{STOP\_N}), the second cuts the amplifier SHUTDOWN line. Each loop also passes through an M8 socket that takes an external e-stop button or a loop-back plug.

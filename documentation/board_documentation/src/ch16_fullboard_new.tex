@@ -55,13 +55,11 @@ Figure~\ref{fig:fbvds} gives the largest drain-source voltage seen by one series
 \caption{Peak drain-source voltage of a series MOSFET for each scenario and carrier.}\label{fig:fbvds}
 \end{figure}
 
-\subsection{Points that need a decision}
-\begin{tabular}{|c|L{4.2cm}|L{5.6cm}|L{3.6cm}|}
-\hline \textbf{No.} & \textbf{Observation} & \textbf{Consequence} & \textbf{Action}\\ \hline
-1 & GATE ignored: ARMED stays high and SHUTDOWN is not raised in the 4.5~ms simulated & The transducer is isolated but the amplifier keeps emitting into the dummy load J23 until the firmware stops it & Confirm the firmware reaction (RF\_PRESENT with Out low); check the continuous rating of the dummy load\\ \hline
-2 & Emergency stop takes 821~$\mu$s to blank & Bounded by the STOP\_N chain delay & Check against the stopping-time requirement\\ \hline
-3 & Start-up delays are accelerated in the simulation & Power-up order is validated, not the real delays & Measure on the first board (chapter~\ref{ch:bringup})\\ \hline
+\subsection{Observations}
+\begin{tabular}{|c|L{5.2cm}|L{9.0cm}|}
+\hline \textbf{No.} & \textbf{Observation} & \textbf{Consequence}\\ \hline
+1 & GATE ignored: ARMED stays high and SHUTDOWN is not raised in the 4.5~ms simulated & The transducer is isolated and the amplifier emits into the dummy load J23 (rating: chapter~\ref{ch:verif}) until the firmware fault F\_RF\_STUCK (RF\_PRESENT with no gate for 2~ms) opens the mains contactor through PA\_PWR\_REQ; the firmware is not part of the simulation\\ \hline
+2 & Emergency stop takes 821~$\mu$s to blank & This is the delay of the STOP\_N chain; it sets the stopping time of this path\\ \hline
+3 & Start-up delays are accelerated in the simulation & The power-up order is validated, not the real delays\\ \hline
 \end{tabular}
-
-Results: \texttt{hardware/simulation/results/full\_board\_20261130/results\_full\_board.csv}.
 

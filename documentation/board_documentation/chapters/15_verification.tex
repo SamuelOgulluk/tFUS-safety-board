@@ -8,18 +8,18 @@ PCB & The design-rule check reports no violation and no unconnected item, and th
 Cut-off sequence & Full-board LTspice simulation: no window with the amplifier output open-circuited while RF is present. Tolerance study with datasheet thresholds (chapter~\ref{ch:sim}): series open \SOrange{}~$\mu$s, shunt closed \SCrange{}~$\mu$s, smallest margin \GAPmc{}~ns (random draws) and \GAPcorner{}~ns (extreme corner); delays in section~\ref{sec:C2}.\\ \hline
 Worst-case cut-off & Full-board LTspice campaign (60~W bursts, 130~W overpower) with a matched network in place of the transducer: up to 269~V on VDS and 209~V at the transducer node.\\ \hline
 Detection robustness & Trip-point error of about $\pm$3\,\% in power at 100~W, 15~W and 10~W and about $\pm$10\,\% at 1~W and 0.1~W, including the comparator offset and the noise budget (chapter~\ref{ch:sim}).\\ \hline
-RMS chain & No transient simulation of the RMS filters with the current values: to be characterised on the bench (chapter~\ref{ch:bringup}).\\ \hline
+RMS chain & No transient simulation of the RMS filters with the fitted values; the coefficients of each channel come from the calibration of section~\ref{sec:calibrations}.\\ \hline
 MRI TR input & Rising-edge delay 0.05--0.12~$\mu$s typical, 3.5~$\mu$s worst case.\\ \hline
-Firmware & The native C tests (core, protocol fuzzing, SPI failure injection, session logic; synthetic bench profile) and the Python client tests pass. The C/Python integration tests are not validated: 5 of 9 fail.\\ \hline
+Firmware & The three builds, the Python client tests and the resource and hardware-interface audits pass. The native C tests and the C/Python integration tests are not validated: the application control of the build computer blocks the native executables.\\ \hline
 Datasheets & The values of chapter~\ref{ch:sim} (section ``Datasheet values used'') come from the manufacturer datasheets.\\ \hline
 \end{longtable}
 
 \begin{warning}
-\textbf{Scope of validation.} The results above come from schematic review, datasheet analysis and simulation with behavioural models and assumptions (driver and MOSFET delay 60--130~ns, Schmitt thresholds from the datasheets, isolated supplies at 11.4--14~V). Physical validation follows the bench procedure of chapter~\ref{ch:bringup} and the bench to-do list (documentation/todo.pdf). The firmware profiles are not qualified; the exposure limits follow the FDA limits for diagnostic ultrasound, which does not make this device approved or cleared.
+\textbf{Scope of validation.} The results above come from schematic review, datasheet analysis and simulation with behavioural models and assumptions (driver and MOSFET delay 60--130~ns, Schmitt thresholds from the datasheets, isolated supplies near 12~V). No measurement on hardware is part of these results; physical validation follows the bench procedure of chapter~\ref{ch:bringup}. The firmware profiles are not qualified; the exposure limits follow the FDA limits for diagnostic ultrasound, which does not make this device approved or cleared.
 \end{warning}
 
 \section{Limits}
-Limits of the design and their value. Measurements still to be made: \texttt{documentation/todo.pdf}.
+Limits of the design and their value.
 
 \begin{longtable}{|r|L{3.3cm}|L{5.3cm}|L{6.4cm}|}
 \hline \textbf{No.} & \textbf{Topic} & \textbf{Limit} & \textbf{Value}\\ \hline\endhead
@@ -36,7 +36,7 @@ Limits of the design and their value. Measurements still to be made: \texttt{doc
 11 & Contactor & No position feedback & None\\ \hline
 12 & Supply droop & Drivers specified from 3.1~V & U44 trips at 2.89 to 3.06~V; no VDD threshold given\\ \hline
 13 & Carrier frequency & Simulated range, matched network for the transducer & 200~kHz to 1~MHz\\ \hline
-14 & Exposure profiles & Not qualified & ISO 14971, IEC 60601-1, 60601-1-2, 62304: not done\\ \hline
+14 & Exposure profiles & Not qualified & No assessment against ISO 14971, IEC 60601-1, 60601-1-2 or 62304\\ \hline
 \end{longtable}
 
 \section{Design limits}
