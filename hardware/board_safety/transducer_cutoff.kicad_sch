@@ -3993,7 +3993,7 @@
 			(embedded_fonts no)
 		)
 	)
-	(text "OPTIONAL MINIMUM LOAD (DNP)"
+	(text "MINIMUM CONVERTER LOAD"
 		(exclude_from_sim no)
 		(at 272.034 105.664 0)
 		(effects
@@ -4015,7 +4015,7 @@
 		)
 		(uuid "3a3f4369-f4eb-4572-9ac1-bf1567d6e1da")
 	)
-	(text "OPTIONAL MINIMUM LOAD (DNP)"
+	(text "MINIMUM CONVERTER LOAD"
 		(exclude_from_sim no)
 		(at 270.764 33.528 0)
 		(effects
@@ -4026,7 +4026,7 @@
 		)
 		(uuid "5931146d-9fd8-4d01-9b4d-a892496ea43d")
 	)
-	(text "OPTIONAL MINIMUM LOAD (DNP)"
+	(text "MINIMUM CONVERTER LOAD"
 		(exclude_from_sim no)
 		(at 201.676 266.954 0)
 		(effects
