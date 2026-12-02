@@ -1,7 +1,7 @@
 {
   "components": 463,
   "sheets": 8,
-  "source_sha256": "aa8d72ac47a66e5aedbbd6afad61fc715f73a8550f84725e43febca8da5e79e0",
+  "source_sha256": "04a18676f39494743f51ddfa348e386d939df2fbb85fdcde3eb49ebe10a62918",
   "schematics": {
     "board_safety.kicad_sch": "83c183e9532bc1ab083213c0c8b9086fe824e02bc165dab43107f9ec9b00b1dd",
     "transducer_cutoff.kicad_sch": "dda19e3b22b1af6076e9ecfa5ee114443b494de980fc5a6c292818b826eea8a4",

@@ -1,3 +1,0 @@
-.\simulation\ltspice\tests\thread_check.cir(7): syntax error
-.options numthreads=1
-        ^^^^^^^^^^^^^

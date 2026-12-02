@@ -62,7 +62,8 @@ load('PhotoMOS U106 LED (contactor requested)', '3V3', T(0, 0, 0), T(7.2, 7.8, 8
 # No no-load input current is given: P0 is the dominant uncertainty.
 P0 = T(0.18, 0.25, 0.33)          # W per converter, EST from the curve
 KP = T(1.05, 1.10, 1.18)
-VISO = T(11.4, 12.7, 14.0)
+VISO = T(11.4, 12.3, 13.0)          # with the minimum load below the converter stays at 10 % load or more
+RMIN = T(1287, 1300, 1313)          # R195, R196, R197: minimum load on each isolated output, ohm (NET, 1 %)
 IVH = T(1.0, 1.3, 1.8)            # STGAP2S isolated side, mA (DS 1.3 typ / 1.8 max)
 ILED = 4.9                        # feedback LED while the gate is high, mA (NET, R177/R181 2.2 k)
 IPD = 1.2                         # gate pull-down while the gate is high, mA (NET, 10 k)
@@ -83,7 +84,7 @@ def simulate(state, typical=False):
     p0, kp, viso = draw(P0, typical), draw(KP, typical), draw(VISO, typical)   # same part, same curve: correlated
     conv = np.zeros(N)
     for sw, high in GATES[state].items():
-        iout = draw(IVH, typical) + (IPD + (ILED if sw != 'dummy' else 0)) * high
+        iout = draw(IVH, typical) + (IPD + (ILED if sw != 'dummy' else 0)) * high + 1000 * viso / draw(RMIN, typical)
         pin = p0 + kp * viso * iout / 1000
         conv = conv + 1000 * pin / 5.0
     i5 = rails['5V'] + conv

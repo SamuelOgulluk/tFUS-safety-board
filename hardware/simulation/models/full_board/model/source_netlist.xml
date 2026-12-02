@@ -587,11 +587,11 @@
     <comp ref="D9">
       <value>SMBJ15A</value>
       <footprint>Diode_SMD:D_SMB</footprint>
-      <description>TVS 15 V sur l entree 12 V (cathode cote +12V_F)</description>
+      <description>TVS 15 V on the 12 V input (cathode on the +12V_F side)</description>
       <fields>
         <field name="Footprint">Diode_SMD:D_SMB</field>
         <field name="Datasheet"/>
-        <field name="Description">TVS 15 V sur l entree 12 V (cathode cote +12V_F)</field>
+        <field name="Description">TVS 15 V on the 12 V input (cathode on the +12V_F side)</field>
       </fields>
       <libsource lib="Device" part="D_Zener" description="Zener diode"/>
       <property name="Sheetname" value="board_safety"/>
@@ -612,11 +612,11 @@
     <comp ref="D10">
       <value>BZT52C15</value>
       <footprint>Diode_SMD:D_SOD-123</footprint>
-      <description>Zener 15 V grille-source de Q6 (limite Vgs a -15 V, grille max 20 V)</description>
+      <description>Zener 15 V gate-source of Q6 (limits Vgs to -15 V, gate max 20 V)</description>
       <fields>
         <field name="Footprint">Diode_SMD:D_SOD-123</field>
         <field name="Datasheet"/>
-        <field name="Description">Zener 15 V grille-source de Q6 (limite Vgs a -15 V, grille max 20 V)</field>
+        <field name="Description">Zener 15 V gate-source of Q6 (limits Vgs to -15 V, gate max 20 V)</field>
       </fields>
       <libsource lib="Device" part="D_Zener" description="Zener diode"/>
       <property name="Sheetname" value="board_safety"/>
@@ -637,11 +637,11 @@
     <comp ref="F1">
       <value>1A PTC</value>
       <footprint>Fuse:Fuse_1206_3216Metric</footprint>
-      <description>Fusible rearmable 1 A (maintien) en entree 12 V</description>
+      <description>Resettable fuse 1 A (hold) on the 12 V input</description>
       <fields>
         <field name="Footprint">Fuse:Fuse_1206_3216Metric</field>
         <field name="Datasheet"/>
-        <field name="Description">Fusible rearmable 1 A (maintien) en entree 12 V</field>
+        <field name="Description">Resettable fuse 1 A (hold) on the 12 V input</field>
       </fields>
       <libsource lib="Device" part="Fuse" description="Fuse"/>
       <property name="Sheetname" value="board_safety"/>
@@ -797,11 +797,11 @@
     <comp ref="Q6">
       <value>DMP3099L</value>
       <footprint>Package_TO_SOT_SMD:SOT-23</footprint>
-      <description>Anti-inversion de polarite : drain cote entree, source cote carte</description>
+      <description>Reverse polarity protection: drain on the input side, source on the board side</description>
       <fields>
         <field name="Footprint">Package_TO_SOT_SMD:SOT-23</field>
         <field name="Datasheet"/>
-        <field name="Description">Anti-inversion de polarite : drain cote entree, source cote carte</field>
+        <field name="Description">Reverse polarity protection: drain on the input side, source on the board side</field>
       </fields>
       <libsource lib="Transistor_FET" part="Q_PMOS_GSD" description="P-MOSFET transistor, gate/source/drain"/>
       <property name="Sheetname" value="board_safety"/>
@@ -1213,11 +1213,11 @@
     <comp ref="R186">
       <value>100k</value>
       <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
-      <description>Rappel de grille de Q6</description>
+      <description>Gate pull-down of Q6</description>
       <fields>
         <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
         <field name="Datasheet"/>
-        <field name="Description">Rappel de grille de Q6</field>
+        <field name="Description">Gate pull-down of Q6</field>
       </fields>
       <libsource lib="Device" part="R" description="Resistor"/>
       <property name="Sheetname" value="board_safety"/>
@@ -3409,12 +3409,12 @@
     <comp ref="C191">
       <value>100nF</value>
       <footprint>Capacitor_SMD:C_0603_1608Metric</footprint>
-      <description>Decouplage local de U76 (OU des sorties de comparateurs)</description>
+      <description>Local decoupling of U76 (OR of the comparator outputs)</description>
       <fields>
         <field name="Tolerance">10% X7R 50V</field>
         <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
         <field name="Datasheet"/>
-        <field name="Description">Decouplage local de U76 (OU des sorties de comparateurs)</field>
+        <field name="Description">Local decoupling of U76 (OR of the comparator outputs)</field>
       </fields>
       <libsource lib="Device" part="C" description="Unpolarized capacitor"/>
       <property name="Tolerance" value="10% X7R 50V"/>
@@ -6213,9 +6213,9 @@
     </comp>
     <comp ref="J18">
       <value>EMERGENCY STOP CH1</value>
-      <footprint>Safety:TerminalBlock_Phoenix_MKDS-1-2-3.81_Horizontal_EntreePlusY</footprint>
+      <footprint>Safety:TerminalBlock_Phoenix_MKDS-1-2-3.81_Horizontal_InputPlusY</footprint>
       <fields>
-        <field name="Footprint">Safety:TerminalBlock_Phoenix_MKDS-1-2-3.81_Horizontal_EntreePlusY</field>
+        <field name="Footprint">Safety:TerminalBlock_Phoenix_MKDS-1-2-3.81_Horizontal_InputPlusY</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
@@ -8123,9 +8123,9 @@
     </comp>
     <comp ref="J19">
       <value>EMERGENCY STOP CH2</value>
-      <footprint>Safety:TerminalBlock_Phoenix_MKDS-1-2-3.81_Horizontal_EntreePlusY</footprint>
+      <footprint>Safety:TerminalBlock_Phoenix_MKDS-1-2-3.81_Horizontal_InputPlusY</footprint>
       <fields>
-        <field name="Footprint">Safety:TerminalBlock_Phoenix_MKDS-1-2-3.81_Horizontal_EntreePlusY</field>
+        <field name="Footprint">Safety:TerminalBlock_Phoenix_MKDS-1-2-3.81_Horizontal_InputPlusY</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
@@ -10455,13 +10455,13 @@
       <value>RED</value>
       <footprint>LED_THT:LED_D5.0mm</footprint>
       <fields>
-        <field name="Role">Voyant rouge : defaut / carte pas prete</field>
+        <field name="Role">Red indicator: fault / board not ready</field>
         <field name="Footprint">LED_THT:LED_D5.0mm</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
       <libsource lib="Device" part="LED" description="Light emitting diode"/>
-      <property name="Role" value="Voyant rouge : defaut / carte pas prete"/>
+      <property name="Role" value="Red indicator: fault / board not ready"/>
       <property name="Sheetname" value="NUCLEO F401RE SUPPORT"/>
       <property name="Sheetfile" value="support_nucleo.kicad_sch"/>
       <property name="ki_keywords" value="LED diode"/>
@@ -10779,13 +10779,13 @@
       <value>M8_ESTOP_EXT1</value>
       <footprint>Connector_Amphenol:Amphenol_M8S-03PMMR-SF8001</footprint>
       <fields>
-        <field name="Role">Embase M8 : arret d urgence externe (en serie dans la boucle)</field>
+        <field name="Role">M8 socket: external emergency stop (in series in the loop)</field>
         <field name="Footprint">Connector_Amphenol:Amphenol_M8S-03PMMR-SF8001</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
       <libsource lib="Connector_Generic" part="Conn_01x03" description="Generic connector, single row, 01x03, script generated (kicad-library-utils/schlib/autogen/connector/)"/>
-      <property name="Role" value="Embase M8 : arret d urgence externe (en serie dans la boucle)"/>
+      <property name="Role" value="M8 socket: external emergency stop (in series in the loop)"/>
       <property name="Sheetname" value="NUCLEO F401RE SUPPORT"/>
       <property name="Sheetfile" value="support_nucleo.kicad_sch"/>
       <property name="ki_keywords" value="connector"/>
@@ -10806,13 +10806,13 @@
       <value>M8_ESTOP_EXT2</value>
       <footprint>Connector_Amphenol:Amphenol_M8S-03PMMR-SF8001</footprint>
       <fields>
-        <field name="Role">Embase M8 : arret d urgence externe (en serie dans la boucle)</field>
+        <field name="Role">M8 socket: external emergency stop (in series in the loop)</field>
         <field name="Footprint">Connector_Amphenol:Amphenol_M8S-03PMMR-SF8001</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
       <libsource lib="Connector_Generic" part="Conn_01x03" description="Generic connector, single row, 01x03, script generated (kicad-library-utils/schlib/autogen/connector/)"/>
-      <property name="Role" value="Embase M8 : arret d urgence externe (en serie dans la boucle)"/>
+      <property name="Role" value="M8 socket: external emergency stop (in series in the loop)"/>
       <property name="Sheetname" value="NUCLEO F401RE SUPPORT"/>
       <property name="Sheetfile" value="support_nucleo.kicad_sch"/>
       <property name="ki_keywords" value="connector"/>
@@ -10860,13 +10860,13 @@
       <value>STOP_BTN</value>
       <footprint>Connector_JST:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical</footprint>
       <fields>
-        <field name="Role">Prise debranchable : bouton STOP du couvercle (en parallele sur SW1)</field>
+        <field name="Role">Unpluggable socket: STOP button of the lid (in parallel with SW1)</field>
         <field name="Footprint">Connector_JST:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
       <libsource lib="Connector_Generic" part="Conn_01x02" description="Generic connector, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)"/>
-      <property name="Role" value="Prise debranchable : bouton STOP du couvercle (en parallele sur SW1)"/>
+      <property name="Role" value="Unpluggable socket: STOP button of the lid (in parallel with SW1)"/>
       <property name="Sheetname" value="NUCLEO F401RE SUPPORT"/>
       <property name="Sheetfile" value="support_nucleo.kicad_sch"/>
       <property name="ki_keywords" value="connector"/>
@@ -10886,13 +10886,13 @@
       <value>ARM_BTN</value>
       <footprint>Connector_JST:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical</footprint>
       <fields>
-        <field name="Role">Prise debranchable : bouton ARM du couvercle (en parallele sur SW2)</field>
+        <field name="Role">Unpluggable socket: ARM button of the lid (in parallel with SW2)</field>
         <field name="Footprint">Connector_JST:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
       <libsource lib="Connector_Generic" part="Conn_01x02" description="Generic connector, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)"/>
-      <property name="Role" value="Prise debranchable : bouton ARM du couvercle (en parallele sur SW2)"/>
+      <property name="Role" value="Unpluggable socket: ARM button of the lid (in parallel with SW2)"/>
       <property name="Sheetname" value="NUCLEO F401RE SUPPORT"/>
       <property name="Sheetfile" value="support_nucleo.kicad_sch"/>
       <property name="ki_keywords" value="connector"/>
@@ -10912,13 +10912,13 @@
       <value>PWR_BTN</value>
       <footprint>Connector_JST:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical</footprint>
       <fields>
-        <field name="Role">Prise debranchable : bouton marche du couvercle (en serie entre le jack et la carte)</field>
+        <field name="Role">Unpluggable socket: power button of the lid (in series between the jack and the board)</field>
         <field name="Footprint">Connector_JST:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
       <libsource lib="Connector_Generic" part="Conn_01x02" description="Generic connector, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)"/>
-      <property name="Role" value="Prise debranchable : bouton marche du couvercle (en serie entre le jack et la carte)"/>
+      <property name="Role" value="Unpluggable socket: power button of the lid (in series between the jack and the board)"/>
       <property name="Sheetname" value="NUCLEO F401RE SUPPORT"/>
       <property name="Sheetfile" value="support_nucleo.kicad_sch"/>
       <property name="ki_keywords" value="connector"/>
@@ -11723,14 +11723,14 @@
       <value>2.2uF</value>
       <footprint>Capacitor_SMD:C_0603_1608Metric</footprint>
       <fields>
-        <field name="Role">Reservoir grille serie</field>
+        <field name="Role">Series gate reservoir</field>
         <field name="Tolerance">10% X7R</field>
         <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
       <libsource lib="Device" part="C" description="Unpolarized capacitor"/>
-      <property name="Role" value="Reservoir grille serie"/>
+      <property name="Role" value="Series gate reservoir"/>
       <property name="Tolerance" value="10% X7R"/>
       <property name="Sheetname" value="TRANSDUCER CUT-OFF"/>
       <property name="Sheetfile" value="coupure_transducteur.kicad_sch"/>
@@ -11779,14 +11779,14 @@
       <value>4.7uF</value>
       <footprint>Capacitor_SMD:C_0603_1608Metric</footprint>
       <fields>
-        <field name="Role">Entree DC-DC serie</field>
+        <field name="Role">Series DC-DC input</field>
         <field name="Tolerance">10% X7R</field>
         <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
       <libsource lib="Device" part="C" description="Unpolarized capacitor"/>
-      <property name="Role" value="Entree DC-DC serie"/>
+      <property name="Role" value="Series DC-DC input"/>
       <property name="Tolerance" value="10% X7R"/>
       <property name="Sheetname" value="TRANSDUCER CUT-OFF"/>
       <property name="Sheetfile" value="coupure_transducteur.kicad_sch"/>
@@ -11835,14 +11835,14 @@
       <value>2.2uF</value>
       <footprint>Capacitor_SMD:C_0603_1608Metric</footprint>
       <fields>
-        <field name="Role">Reservoir grille derivation</field>
+        <field name="Role">Shunt gate reservoir</field>
         <field name="Tolerance">10% X7R</field>
         <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
       <libsource lib="Device" part="C" description="Unpolarized capacitor"/>
-      <property name="Role" value="Reservoir grille derivation"/>
+      <property name="Role" value="Shunt gate reservoir"/>
       <property name="Tolerance" value="10% X7R"/>
       <property name="Sheetname" value="TRANSDUCER CUT-OFF"/>
       <property name="Sheetfile" value="coupure_transducteur.kicad_sch"/>
@@ -11891,14 +11891,14 @@
       <value>4.7uF</value>
       <footprint>Capacitor_SMD:C_0603_1608Metric</footprint>
       <fields>
-        <field name="Role">Entree DC-DC derivation</field>
+        <field name="Role">Shunt DC-DC input</field>
         <field name="Tolerance">10% X7R</field>
         <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
       <libsource lib="Device" part="C" description="Unpolarized capacitor"/>
-      <property name="Role" value="Entree DC-DC derivation"/>
+      <property name="Role" value="Shunt DC-DC input"/>
       <property name="Tolerance" value="10% X7R"/>
       <property name="Sheetname" value="TRANSDUCER CUT-OFF"/>
       <property name="Sheetfile" value="coupure_transducteur.kicad_sch"/>
@@ -11947,13 +11947,13 @@
       <value>1.2nF</value>
       <footprint>Capacitor_SMD:C_0603_1608Metric</footprint>
       <fields>
-        <field name="Role">Delai de fermeture serie (a regler au banc)</field>
+        <field name="Role">Series closing delay (a regler au banc)</field>
         <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
       <libsource lib="Device" part="C" description="Unpolarized capacitor"/>
-      <property name="Role" value="Delai de fermeture serie (a regler au banc)"/>
+      <property name="Role" value="Series closing delay (a regler au banc)"/>
       <property name="Sheetname" value="TRANSDUCER CUT-OFF"/>
       <property name="Sheetfile" value="coupure_transducteur.kicad_sch"/>
       <property name="ki_keywords" value="cap capacitor"/>
@@ -12001,13 +12001,13 @@
       <value>3.3nF</value>
       <footprint>Capacitor_SMD:C_0603_1608Metric</footprint>
       <fields>
-        <field name="Role">Delai de fermeture derivation (a regler au banc)</field>
+        <field name="Role">Shunt closing delay (a regler au banc)</field>
         <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
       <libsource lib="Device" part="C" description="Unpolarized capacitor"/>
-      <property name="Role" value="Delai de fermeture derivation (a regler au banc)"/>
+      <property name="Role" value="Shunt closing delay (a regler au banc)"/>
       <property name="Sheetname" value="TRANSDUCER CUT-OFF"/>
       <property name="Sheetfile" value="coupure_transducteur.kicad_sch"/>
       <property name="ki_keywords" value="cap capacitor"/>
@@ -12373,13 +12373,13 @@
       <value>BAT46</value>
       <footprint>Diode_THT:D_DO-35_SOD27_P2.54mm_Vertical_CathodeUp</footprint>
       <fields>
-        <field name="Role">Decharge rapide du delai serie</field>
+        <field name="Role">Fast discharge of the series delay</field>
         <field name="Footprint">Diode_THT:D_DO-35_SOD27_P2.54mm_Vertical_CathodeUp</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
       <libsource lib="Device" part="D_Schottky" description="Schottky diode"/>
-      <property name="Role" value="Decharge rapide du delai serie"/>
+      <property name="Role" value="Fast discharge of the series delay"/>
       <property name="Sheetname" value="TRANSDUCER CUT-OFF"/>
       <property name="Sheetfile" value="coupure_transducteur.kicad_sch"/>
       <property name="dnp"/>
@@ -12400,13 +12400,13 @@
       <value>BAT54</value>
       <footprint>Diode_SMD:D_SOD-323</footprint>
       <fields>
-        <field name="Role">Decharge rapide du delai derivation</field>
+        <field name="Role">Fast discharge of the shunt delay</field>
         <field name="Footprint">Diode_SMD:D_SOD-323</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
       <libsource lib="Device" part="D_Schottky" description="Schottky diode"/>
-      <property name="Role" value="Decharge rapide du delai derivation"/>
+      <property name="Role" value="Fast discharge of the shunt delay"/>
       <property name="Sheetname" value="TRANSDUCER CUT-OFF"/>
       <property name="Sheetfile" value="coupure_transducteur.kicad_sch"/>
       <property name="ki_keywords" value="diode Schottky"/>
@@ -12425,16 +12425,16 @@
     <comp ref="D7">
       <value>BZT52C18</value>
       <footprint>Diode_SMD:D_SOD-123</footprint>
-      <description>Zener 18 V, 500 mW : protege la grille contre les pointes (grille max 20 V)</description>
+      <description>Zener 18 V, 500 mW: protects the gate against spikes (gate max 20 V)</description>
       <fields>
-        <field name="Role">Protection grille-source des interrupteurs serie Q2/Q3</field>
+        <field name="Role">Gate-source protection of the series switches Q2/Q3</field>
         <field name="MPN">BZT52C18</field>
         <field name="Footprint">Diode_SMD:D_SOD-123</field>
         <field name="Datasheet"/>
-        <field name="Description">Zener 18 V, 500 mW : protege la grille contre les pointes (grille max 20 V)</field>
+        <field name="Description">Zener 18 V, 500 mW: protects the gate against spikes (gate max 20 V)</field>
       </fields>
       <libsource lib="Device" part="D_Zener" description="Zener diode"/>
-      <property name="Role" value="Protection grille-source des interrupteurs serie Q2/Q3"/>
+      <property name="Role" value="Gate-source protection of the series switches Q2/Q3"/>
       <property name="MPN" value="BZT52C18"/>
       <property name="Sheetname" value="TRANSDUCER CUT-OFF"/>
       <property name="Sheetfile" value="coupure_transducteur.kicad_sch"/>
@@ -12454,16 +12454,16 @@
     <comp ref="D8">
       <value>BZT52C18</value>
       <footprint>Diode_SMD:D_SOD-123</footprint>
-      <description>Zener 18 V, 500 mW : protege la grille contre les pointes (grille max 20 V)</description>
+      <description>Zener 18 V, 500 mW: protects the gate against spikes (gate max 20 V)</description>
       <fields>
-        <field name="Role">Protection grille-source des interrupteurs derivation Q4/Q5</field>
+        <field name="Role">Gate-source protection of the shunt switches Q4/Q5</field>
         <field name="MPN">BZT52C18</field>
         <field name="Footprint">Diode_SMD:D_SOD-123</field>
         <field name="Datasheet"/>
-        <field name="Description">Zener 18 V, 500 mW : protege la grille contre les pointes (grille max 20 V)</field>
+        <field name="Description">Zener 18 V, 500 mW: protects the gate against spikes (gate max 20 V)</field>
       </fields>
       <libsource lib="Device" part="D_Zener" description="Zener diode"/>
-      <property name="Role" value="Protection grille-source des interrupteurs derivation Q4/Q5"/>
+      <property name="Role" value="Gate-source protection of the shunt switches Q4/Q5"/>
       <property name="MPN" value="BZT52C18"/>
       <property name="Sheetname" value="TRANSDUCER CUT-OFF"/>
       <property name="Sheetfile" value="coupure_transducteur.kicad_sch"/>
@@ -12534,7 +12534,7 @@
       <value>Conn_Coaxial</value>
       <footprint>Connector_Coaxial:BNC_Amphenol_B6252HB-NPP3G-50_Horizontal</footprint>
       <fields>
-        <field name="Role">RF_AMPLI_IN : entree RF depuis la sortie de l ampli (100 W)</field>
+        <field name="Role">RF_AMPLI_IN: RF input from the amplifier output (100 W)</field>
         <field name="MPN">B6252HB-NPP3G-50</field>
         <field name="Manufacturer">Amphenol RF</field>
         <field name="Footprint">Connector_Coaxial:BNC_Amphenol_B6252HB-NPP3G-50_Horizontal</field>
@@ -12542,7 +12542,7 @@
         <field name="Description"/>
       </fields>
       <libsource lib="Connector" part="Conn_Coaxial" description="coaxial connector (BNC, SMA, SMB, SMC, Cinch/RCA, LEMO, ...)"/>
-      <property name="Role" value="RF_AMPLI_IN : entree RF depuis la sortie de l ampli (100 W)"/>
+      <property name="Role" value="RF_AMPLI_IN: RF input from the amplifier output (100 W)"/>
       <property name="MPN" value="B6252HB-NPP3G-50"/>
       <property name="Manufacturer" value="Amphenol RF"/>
       <property name="Sheetname" value="TRANSDUCER CUT-OFF"/>
@@ -12564,7 +12564,7 @@
       <value>Conn_Coaxial</value>
       <footprint>Connector_Coaxial:BNC_Amphenol_B6252HB-NPP3G-50_Horizontal</footprint>
       <fields>
-        <field name="Role">TRX_OUT : sortie vers relais coaxial externe puis reseau LC et transducteur</field>
+        <field name="Role">TRX_OUT: output to the external coaxial relay, then LC network and transducer</field>
         <field name="MPN">B6252HB-NPP3G-50</field>
         <field name="Manufacturer">Amphenol RF</field>
         <field name="Footprint">Connector_Coaxial:BNC_Amphenol_B6252HB-NPP3G-50_Horizontal</field>
@@ -12572,7 +12572,7 @@
         <field name="Description"/>
       </fields>
       <libsource lib="Connector" part="Conn_Coaxial" description="coaxial connector (BNC, SMA, SMB, SMC, Cinch/RCA, LEMO, ...)"/>
-      <property name="Role" value="TRX_OUT : sortie vers relais coaxial externe puis reseau LC et transducteur"/>
+      <property name="Role" value="TRX_OUT: output to the external coaxial relay, then LC network and transducer"/>
       <property name="MPN" value="B6252HB-NPP3G-50"/>
       <property name="Manufacturer" value="Amphenol RF"/>
       <property name="Sheetname" value="TRANSDUCER CUT-OFF"/>
@@ -12619,7 +12619,7 @@
       <value>IPA60R360P7</value>
       <footprint>Safety:TO-220F-3_Vertical_Staggered_HV</footprint>
       <fields>
-        <field name="Role">Interrupteur serie A : drain cote ampli, source commune</field>
+        <field name="Role">Series switch A: drain on the amplifier side, common source</field>
         <field name="MPN">IPA60R360P7</field>
         <field name="Manufacturer">Infineon</field>
         <field name="Footprint">Safety:TO-220F-3_Vertical_Staggered_HV</field>
@@ -12627,7 +12627,7 @@
         <field name="Description"/>
       </fields>
       <libsource lib="Transistor_FET" part="Q_NMOS_GDS" description="N-MOSFET transistor, gate/drain/source"/>
-      <property name="Role" value="Interrupteur serie A : drain cote ampli, source commune"/>
+      <property name="Role" value="Series switch A: drain on the amplifier side, common source"/>
       <property name="MPN" value="IPA60R360P7"/>
       <property name="Manufacturer" value="Infineon"/>
       <property name="Sheetname" value="TRANSDUCER CUT-OFF"/>
@@ -12649,7 +12649,7 @@
       <value>IPA60R360P7</value>
       <footprint>Safety:TO-220F-3_Vertical_Staggered_HV</footprint>
       <fields>
-        <field name="Role">Interrupteur serie B : drain cote transducteur, source commune</field>
+        <field name="Role">Series switch B: drain on the transducer side, common source</field>
         <field name="MPN">IPA60R360P7</field>
         <field name="Manufacturer">Infineon</field>
         <field name="Footprint">Safety:TO-220F-3_Vertical_Staggered_HV</field>
@@ -12657,7 +12657,7 @@
         <field name="Description"/>
       </fields>
       <libsource lib="Transistor_FET" part="Q_NMOS_GDS" description="N-MOSFET transistor, gate/drain/source"/>
-      <property name="Role" value="Interrupteur serie B : drain cote transducteur, source commune"/>
+      <property name="Role" value="Series switch B: drain on the transducer side, common source"/>
       <property name="MPN" value="IPA60R360P7"/>
       <property name="Manufacturer" value="Infineon"/>
       <property name="Sheetname" value="TRANSDUCER CUT-OFF"/>
@@ -12679,7 +12679,7 @@
       <value>IPA60R360P7</value>
       <footprint>Safety:TO-220F-3_Vertical_Staggered_HV</footprint>
       <fields>
-        <field name="Role">Derivation A : drain cote amortisseur, source commune</field>
+        <field name="Role">Shunt A: drain on the damping side, common source</field>
         <field name="MPN">IPA60R360P7</field>
         <field name="Manufacturer">Infineon</field>
         <field name="Footprint">Safety:TO-220F-3_Vertical_Staggered_HV</field>
@@ -12687,7 +12687,7 @@
         <field name="Description"/>
       </fields>
       <libsource lib="Transistor_FET" part="Q_NMOS_GDS" description="N-MOSFET transistor, gate/drain/source"/>
-      <property name="Role" value="Derivation A : drain cote amortisseur, source commune"/>
+      <property name="Role" value="Shunt A: drain on the damping side, common source"/>
       <property name="MPN" value="IPA60R360P7"/>
       <property name="Manufacturer" value="Infineon"/>
       <property name="Sheetname" value="TRANSDUCER CUT-OFF"/>
@@ -12709,7 +12709,7 @@
       <value>IPA60R360P7</value>
       <footprint>Safety:TO-220F-3_Vertical_Staggered_HV</footprint>
       <fields>
-        <field name="Role">Derivation B : drain a GND, source commune</field>
+        <field name="Role">Shunt B: drain to GND, common source</field>
         <field name="MPN">IPA60R360P7</field>
         <field name="Manufacturer">Infineon</field>
         <field name="Footprint">Safety:TO-220F-3_Vertical_Staggered_HV</field>
@@ -12717,7 +12717,7 @@
         <field name="Description"/>
       </fields>
       <libsource lib="Transistor_FET" part="Q_NMOS_GDS" description="N-MOSFET transistor, gate/drain/source"/>
-      <property name="Role" value="Derivation B : drain a GND, source commune"/>
+      <property name="Role" value="Shunt B: drain to GND, common source"/>
       <property name="MPN" value="IPA60R360P7"/>
       <property name="Manufacturer" value="Infineon"/>
       <property name="Sheetname" value="TRANSDUCER CUT-OFF"/>
@@ -12789,13 +12789,13 @@
       <value>4.7R 2W 5%</value>
       <footprint>Resistor_THT:R_Axial_DIN0414_L11.9mm_D4.5mm_P15.24mm_Horizontal</footprint>
       <fields>
-        <field name="Role">Resistance d amortissement de la derivation : ajuster au banc selon le reseau LC</field>
+        <field name="Role">Shunt damping resistor: tune on the bench according to the LC network</field>
         <field name="Footprint">Resistor_THT:R_Axial_DIN0414_L11.9mm_D4.5mm_P15.24mm_Horizontal</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
       <libsource lib="Device" part="R" description="Resistor"/>
-      <property name="Role" value="Resistance d amortissement de la derivation : ajuster au banc selon le reseau LC"/>
+      <property name="Role" value="Shunt damping resistor: tune on the bench according to the LC network"/>
       <property name="Sheetname" value="TRANSDUCER CUT-OFF"/>
       <property name="Sheetfile" value="coupure_transducteur.kicad_sch"/>
       <property name="ki_keywords" value="R res resistor"/>
@@ -12815,13 +12815,13 @@
       <value>4.7</value>
       <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
       <fields>
-        <field name="Role">Resistance de grille commune serie (CLAMP directement sur la grille)</field>
+        <field name="Role">Series common gate resistor (CLAMP directly on the gate)</field>
         <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
       <libsource lib="Device" part="R" description="Resistor"/>
-      <property name="Role" value="Resistance de grille commune serie (CLAMP directement sur la grille)"/>
+      <property name="Role" value="Series common gate resistor (CLAMP directly on the gate)"/>
       <property name="Sheetname" value="TRANSDUCER CUT-OFF"/>
       <property name="Sheetfile" value="coupure_transducteur.kicad_sch"/>
       <property name="ki_keywords" value="R res resistor"/>
@@ -12841,13 +12841,13 @@
       <value>10k</value>
       <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
       <fields>
-        <field name="Role">Rappel grille a l ouverture serie</field>
+        <field name="Role">Series gate pull-down on opening</field>
         <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
       <libsource lib="Device" part="R" description="Resistor"/>
-      <property name="Role" value="Rappel grille a l ouverture serie"/>
+      <property name="Role" value="Series gate pull-down on opening"/>
       <property name="Sheetname" value="TRANSDUCER CUT-OFF"/>
       <property name="Sheetfile" value="coupure_transducteur.kicad_sch"/>
       <property name="ki_keywords" value="R res resistor"/>
@@ -12867,13 +12867,13 @@
       <value>2.2k</value>
       <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
       <fields>
-        <field name="Role">Courant LED retour d etat serie</field>
+        <field name="Role">Series state feedback LED current</field>
         <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
       <libsource lib="Device" part="R" description="Resistor"/>
-      <property name="Role" value="Courant LED retour d etat serie"/>
+      <property name="Role" value="Series state feedback LED current"/>
       <property name="Sheetname" value="TRANSDUCER CUT-OFF"/>
       <property name="Sheetfile" value="coupure_transducteur.kicad_sch"/>
       <property name="ki_keywords" value="R res resistor"/>
@@ -12893,13 +12893,13 @@
       <value>10k</value>
       <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
       <fields>
-        <field name="Role">Rappel haut retour serie</field>
+        <field name="Role">Series feedback pull-up</field>
         <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
       <libsource lib="Device" part="R" description="Resistor"/>
-      <property name="Role" value="Rappel haut retour serie"/>
+      <property name="Role" value="Series feedback pull-up"/>
       <property name="Sheetname" value="TRANSDUCER CUT-OFF"/>
       <property name="Sheetfile" value="coupure_transducteur.kicad_sch"/>
       <property name="ki_keywords" value="R res resistor"/>
@@ -12919,13 +12919,13 @@
       <value>4.7</value>
       <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
       <fields>
-        <field name="Role">Resistance de grille commune derivation (CLAMP directement sur la grille)</field>
+        <field name="Role">Shunt common gate resistor (CLAMP directly on the gate)</field>
         <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
       <libsource lib="Device" part="R" description="Resistor"/>
-      <property name="Role" value="Resistance de grille commune derivation (CLAMP directement sur la grille)"/>
+      <property name="Role" value="Shunt common gate resistor (CLAMP directly on the gate)"/>
       <property name="Sheetname" value="TRANSDUCER CUT-OFF"/>
       <property name="Sheetfile" value="coupure_transducteur.kicad_sch"/>
       <property name="ki_keywords" value="R res resistor"/>
@@ -12945,13 +12945,13 @@
       <value>10k</value>
       <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
       <fields>
-        <field name="Role">Rappel grille a l ouverture derivation</field>
+        <field name="Role">Shunt gate pull-down on opening</field>
         <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
       <libsource lib="Device" part="R" description="Resistor"/>
-      <property name="Role" value="Rappel grille a l ouverture derivation"/>
+      <property name="Role" value="Shunt gate pull-down on opening"/>
       <property name="Sheetname" value="TRANSDUCER CUT-OFF"/>
       <property name="Sheetfile" value="coupure_transducteur.kicad_sch"/>
       <property name="ki_keywords" value="R res resistor"/>
@@ -12971,13 +12971,13 @@
       <value>2.2k</value>
       <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
       <fields>
-        <field name="Role">Courant LED retour d etat derivation</field>
+        <field name="Role">Shunt state feedback LED current</field>
         <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
       <libsource lib="Device" part="R" description="Resistor"/>
-      <property name="Role" value="Courant LED retour d etat derivation"/>
+      <property name="Role" value="Shunt state feedback LED current"/>
       <property name="Sheetname" value="TRANSDUCER CUT-OFF"/>
       <property name="Sheetfile" value="coupure_transducteur.kicad_sch"/>
       <property name="ki_keywords" value="R res resistor"/>
@@ -12997,13 +12997,13 @@
       <value>10k</value>
       <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
       <fields>
-        <field name="Role">Rappel haut retour derivation</field>
+        <field name="Role">Shunt feedback pull-up</field>
         <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
       <libsource lib="Device" part="R" description="Resistor"/>
-      <property name="Role" value="Rappel haut retour derivation"/>
+      <property name="Role" value="Shunt feedback pull-up"/>
       <property name="Sheetname" value="TRANSDUCER CUT-OFF"/>
       <property name="Sheetfile" value="coupure_transducteur.kicad_sch"/>
       <property name="ki_keywords" value="R res resistor"/>
@@ -13023,13 +13023,13 @@
       <value>1k</value>
       <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
       <fields>
-        <field name="Role">Delai de fermeture serie</field>
+        <field name="Role">Series closing delay</field>
         <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
       <libsource lib="Device" part="R" description="Resistor"/>
-      <property name="Role" value="Delai de fermeture serie"/>
+      <property name="Role" value="Series closing delay"/>
       <property name="Sheetname" value="TRANSDUCER CUT-OFF"/>
       <property name="Sheetfile" value="coupure_transducteur.kicad_sch"/>
       <property name="ki_keywords" value="R res resistor"/>
@@ -13049,13 +13049,13 @@
       <value>1k</value>
       <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
       <fields>
-        <field name="Role">Delai de fermeture derivation</field>
+        <field name="Role">Shunt closing delay</field>
         <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
       <libsource lib="Device" part="R" description="Resistor"/>
-      <property name="Role" value="Delai de fermeture derivation"/>
+      <property name="Role" value="Shunt closing delay"/>
       <property name="Sheetname" value="TRANSDUCER CUT-OFF"/>
       <property name="Sheetfile" value="coupure_transducteur.kicad_sch"/>
       <property name="ki_keywords" value="R res resistor"/>
@@ -13323,13 +13323,13 @@
       <value>STGAP2SCM</value>
       <footprint>Package_SO:SOIC-8_3.9x4.9mm_P1.27mm</footprint>
       <fields>
-        <field name="Role">Pilote de grille isole serie</field>
+        <field name="Role">Isolated gate driver, series</field>
         <field name="Footprint">Package_SO:SOIC-8_3.9x4.9mm_P1.27mm</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
       <libsource lib="Driver_FET" part="STGAP2SCM" description="Galvanically isolated 4 A single gate driver, Single Output, Miller Clamp, SOIC-8"/>
-      <property name="Role" value="Pilote de grille isole serie"/>
+      <property name="Role" value="Isolated gate driver, series"/>
       <property name="Sheetname" value="TRANSDUCER CUT-OFF"/>
       <property name="Sheetfile" value="coupure_transducteur.kicad_sch"/>
       <property name="ki_keywords" value="isolated fet driver"/>
@@ -13355,7 +13355,7 @@
       <value>MEJ1S0512SC</value>
       <footprint>Safety:RECOM_R05P2_SIP7</footprint>
       <fields>
-        <field name="Role">Alimentation isolee serie : VOUT- relie a la source des MOSFET</field>
+        <field name="Role">Isolated series supply: VOUT- tied to the MOSFET source</field>
         <field name="MPN">MEJ1S0512SC</field>
         <field name="Manufacturer">Murata</field>
         <field name="Footprint">Safety:RECOM_R05P2_SIP7</field>
@@ -13363,7 +13363,7 @@
         <field name="Description"/>
       </fields>
       <libsource lib="Safety" part="DCDC_ISO" description="Murata MEJ1S0512SC : DC-DC isole 1 W, 5 V vers 12 V (non regule), SIP7, 5,2 kVDC, protection court-circuit 48 h"/>
-      <property name="Role" value="Alimentation isolee serie : VOUT- relie a la source des MOSFET"/>
+      <property name="Role" value="Isolated series supply: VOUT- tied to the MOSFET source"/>
       <property name="MPN" value="MEJ1S0512SC"/>
       <property name="Manufacturer" value="Murata"/>
       <property name="Sheetname" value="TRANSDUCER CUT-OFF"/>
@@ -13385,13 +13385,13 @@
       <value>TLP291</value>
       <footprint>Package_SO:SOIC-4_4.55x2.6mm_P1.27mm</footprint>
       <fields>
-        <field name="Role">Retour d etat de la grille serie</field>
+        <field name="Role">Series gate state feedback</field>
         <field name="Footprint">Package_SO:SOIC-4_4.55x2.6mm_P1.27mm</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
       <libsource lib="Isolator" part="TLP291" description="DC Optocoupler, Vce 80V, CTR 50-100%, SOP4"/>
-      <property name="Role" value="Retour d etat de la grille serie"/>
+      <property name="Role" value="Series gate state feedback"/>
       <property name="Sheetname" value="TRANSDUCER CUT-OFF"/>
       <property name="Sheetfile" value="coupure_transducteur.kicad_sch"/>
       <property name="ki_keywords" value="NPN DC Optocoupler"/>
@@ -13413,13 +13413,13 @@
       <value>STGAP2SCM</value>
       <footprint>Package_SO:SOIC-8_3.9x4.9mm_P1.27mm</footprint>
       <fields>
-        <field name="Role">Pilote de grille isole derivation</field>
+        <field name="Role">Isolated gate driver, shunt</field>
         <field name="Footprint">Package_SO:SOIC-8_3.9x4.9mm_P1.27mm</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
       <libsource lib="Driver_FET" part="STGAP2SCM" description="Galvanically isolated 4 A single gate driver, Single Output, Miller Clamp, SOIC-8"/>
-      <property name="Role" value="Pilote de grille isole derivation"/>
+      <property name="Role" value="Isolated gate driver, shunt"/>
       <property name="Sheetname" value="TRANSDUCER CUT-OFF"/>
       <property name="Sheetfile" value="coupure_transducteur.kicad_sch"/>
       <property name="ki_keywords" value="isolated fet driver"/>
@@ -13445,7 +13445,7 @@
       <value>MEJ1S0512SC</value>
       <footprint>Safety:RECOM_R05P2_SIP7</footprint>
       <fields>
-        <field name="Role">Alimentation isolee derivation : VOUT- relie a la source des MOSFET</field>
+        <field name="Role">Isolated shunt supply: VOUT- tied to the MOSFET source</field>
         <field name="MPN">MEJ1S0512SC</field>
         <field name="Manufacturer">Murata</field>
         <field name="Footprint">Safety:RECOM_R05P2_SIP7</field>
@@ -13453,7 +13453,7 @@
         <field name="Description"/>
       </fields>
       <libsource lib="Safety" part="DCDC_ISO" description="Murata MEJ1S0512SC : DC-DC isole 1 W, 5 V vers 12 V (non regule), SIP7, 5,2 kVDC, protection court-circuit 48 h"/>
-      <property name="Role" value="Alimentation isolee derivation : VOUT- relie a la source des MOSFET"/>
+      <property name="Role" value="Isolated shunt supply: VOUT- tied to the MOSFET source"/>
       <property name="MPN" value="MEJ1S0512SC"/>
       <property name="Manufacturer" value="Murata"/>
       <property name="Sheetname" value="TRANSDUCER CUT-OFF"/>
@@ -13475,13 +13475,13 @@
       <value>TLP291</value>
       <footprint>Package_SO:SOIC-4_4.55x2.6mm_P1.27mm</footprint>
       <fields>
-        <field name="Role">Retour d etat de la grille derivation</field>
+        <field name="Role">Shunt gate state feedback</field>
         <field name="Footprint">Package_SO:SOIC-4_4.55x2.6mm_P1.27mm</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
       <libsource lib="Isolator" part="TLP291" description="DC Optocoupler, Vce 80V, CTR 50-100%, SOP4"/>
-      <property name="Role" value="Retour d etat de la grille derivation"/>
+      <property name="Role" value="Shunt gate state feedback"/>
       <property name="Sheetname" value="TRANSDUCER CUT-OFF"/>
       <property name="Sheetfile" value="coupure_transducteur.kicad_sch"/>
       <property name="ki_keywords" value="NPN DC Optocoupler"/>
@@ -13532,13 +13532,13 @@
       <value>74LVC1G17</value>
       <footprint>Package_TO_SOT_SMD:SOT-23-5</footprint>
       <fields>
-        <field name="Role">Tampon commande serie</field>
+        <field name="Role">Series command buffer</field>
         <field name="Footprint">Package_TO_SOT_SMD:SOT-23-5</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
       <libsource lib="74xGxx" part="74LVC1G17" description="Single Schmitt Buffer Gate, Low-Voltage CMOS"/>
-      <property name="Role" value="Tampon commande serie"/>
+      <property name="Role" value="Series command buffer"/>
       <property name="Sheetname" value="TRANSDUCER CUT-OFF"/>
       <property name="Sheetfile" value="coupure_transducteur.kicad_sch"/>
       <property name="ki_keywords" value="Single Gate Buff Schmitt LVC CMOS"/>
@@ -13561,13 +13561,13 @@
       <value>74LVC1G17</value>
       <footprint>Package_TO_SOT_SMD:SOT-23-5</footprint>
       <fields>
-        <field name="Role">Tampon commande derivation</field>
+        <field name="Role">Shunt command buffer</field>
         <field name="Footprint">Package_TO_SOT_SMD:SOT-23-5</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
       <libsource lib="74xGxx" part="74LVC1G17" description="Single Schmitt Buffer Gate, Low-Voltage CMOS"/>
-      <property name="Role" value="Tampon commande derivation"/>
+      <property name="Role" value="Shunt command buffer"/>
       <property name="Sheetname" value="TRANSDUCER CUT-OFF"/>
       <property name="Sheetfile" value="coupure_transducteur.kicad_sch"/>
       <property name="ki_keywords" value="Single Gate Buff Schmitt LVC CMOS"/>
@@ -13652,13 +13652,13 @@
       <value>74LVC1G08</value>
       <footprint>Package_TO_SOT_SMD:SOT-23-5</footprint>
       <fields>
-        <field name="Role">Regroupement des deux controles (ET)</field>
+        <field name="Role">Combination of the two checks (AND)</field>
         <field name="Footprint">Package_TO_SOT_SMD:SOT-23-5</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
       <libsource lib="74xGxx" part="74LVC1G08" description="Single AND Gate, Low-Voltage CMOS"/>
-      <property name="Role" value="Regroupement des deux controles (ET)"/>
+      <property name="Role" value="Combination of the two checks (AND)"/>
       <property name="Sheetname" value="TRANSDUCER CUT-OFF"/>
       <property name="Sheetfile" value="coupure_transducteur.kicad_sch"/>
       <property name="ki_keywords" value="Single Gate AND LVC CMOS"/>
@@ -13681,13 +13681,13 @@
       <value>74LVC1G17</value>
       <footprint>Package_TO_SOT_SMD:SOT-23-5</footprint>
       <fields>
-        <field name="Role">Sortie TRX_CUT_OK vers U74</field>
+        <field name="Role">TRX_CUT_OK output to U74</field>
         <field name="Footprint">Package_TO_SOT_SMD:SOT-23-5</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
       <libsource lib="74xGxx" part="74LVC1G17" description="Single Schmitt Buffer Gate, Low-Voltage CMOS"/>
-      <property name="Role" value="Sortie TRX_CUT_OK vers U74"/>
+      <property name="Role" value="TRX_CUT_OK output to U74"/>
       <property name="Sheetname" value="TRANSDUCER CUT-OFF"/>
       <property name="Sheetfile" value="coupure_transducteur.kicad_sch"/>
       <property name="ki_keywords" value="Single Gate Buff Schmitt LVC CMOS"/>

@@ -1,3 +1,0 @@
-.\simulation\ltspice\tests\thread_max.cir(7): syntax error
-.options maxthreads=1
-        ^^^^^^^^^^^^^
