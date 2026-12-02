@@ -9113,7 +9113,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_THT:CP_Radial_D5.0mm_P2.00mm"
+		(property "Footprint" "Capacitor_THT:CP_Radial_D5.0mm_P2.50mm"
 			(at 363.22 128.27 0)
 			(hide yes)
 			(show_name no)
@@ -9144,7 +9144,7 @@
 				)
 			)
 		)
-		(property "Role" "Panasonic EEU-FC1C470, 47uF 16V 20%, D5mm L11mm pitch2mm"
+		(property "Role" "Panasonic EEUFC1C470H, 47uF 16V 20%, D5mm L11mm pitch2.5mm"
 			(at 363.22 128.27 0)
 			(hide yes)
 			(show_name no)
@@ -11379,7 +11379,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_THT:CP_Radial_D5.0mm_P2.00mm"
+		(property "Footprint" "Capacitor_THT:CP_Radial_D5.0mm_P2.50mm"
 			(at 363.22 63.5 0)
 			(hide yes)
 			(show_name no)
@@ -11410,7 +11410,7 @@
 				)
 			)
 		)
-		(property "Role" "Panasonic EEU-FC1C470, 47uF 16V 20%, D5mm L11mm pitch2mm"
+		(property "Role" "Panasonic EEUFC1C470H, 47uF 16V 20%, D5mm L11mm pitch2.5mm"
 			(at 363.22 63.5 0)
 			(hide yes)
 			(show_name no)
@@ -17650,7 +17650,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_THT:CP_Radial_D5.0mm_P2.00mm"
+		(property "Footprint" "Capacitor_THT:CP_Radial_D5.0mm_P2.50mm"
 			(at 363.22 193.04 0)
 			(hide yes)
 			(show_name no)
@@ -17681,7 +17681,7 @@
 				)
 			)
 		)
-		(property "Role" "Panasonic EEU-FC1C470, 47uF 16V 20%, D5mm L11mm pitch2mm"
+		(property "Role" "Panasonic EEUFC1C470H, 47uF 16V 20%, D5mm L11mm pitch2.5mm"
 			(at 363.22 193.04 0)
 			(hide yes)
 			(show_name no)

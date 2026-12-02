@@ -1101,12 +1101,12 @@
 		(comp
 			(ref "C168")
 			(value "47uF 16V")
-			(footprint "Capacitor_THT:CP_Radial_D5.0mm_P2.00mm")
+			(footprint "Capacitor_THT:CP_Radial_D5.0mm_P2.50mm")
 			(fields
 				(field
-					(name "Role") "Panasonic EEU-FC1C470, 47uF 16V 20%, D5mm L11mm pitch2mm")
+					(name "Role") "Panasonic EEUFC1C470H, 47uF 16V 20%, D5mm L11mm pitch2.5mm")
 				(field
-					(name "Footprint") "Capacitor_THT:CP_Radial_D5.0mm_P2.00mm")
+					(name "Footprint") "Capacitor_THT:CP_Radial_D5.0mm_P2.50mm")
 				(field
 					(name "Datasheet")
 				)
@@ -1121,7 +1121,7 @@
 			)
 			(property
 				(name "Role")
-				(value "Panasonic EEU-FC1C470, 47uF 16V 20%, D5mm L11mm pitch2mm")
+				(value "Panasonic EEUFC1C470H, 47uF 16V 20%, D5mm L11mm pitch2.5mm")
 			)
 			(property
 				(name "Sheetname")
@@ -1221,12 +1221,12 @@
 		(comp
 			(ref "C170")
 			(value "47uF 16V")
-			(footprint "Capacitor_THT:CP_Radial_D5.0mm_P2.00mm")
+			(footprint "Capacitor_THT:CP_Radial_D5.0mm_P2.50mm")
 			(fields
 				(field
-					(name "Role") "Panasonic EEU-FC1C470, 47uF 16V 20%, D5mm L11mm pitch2mm")
+					(name "Role") "Panasonic EEUFC1C470H, 47uF 16V 20%, D5mm L11mm pitch2.5mm")
 				(field
-					(name "Footprint") "Capacitor_THT:CP_Radial_D5.0mm_P2.00mm")
+					(name "Footprint") "Capacitor_THT:CP_Radial_D5.0mm_P2.50mm")
 				(field
 					(name "Datasheet")
 				)
@@ -1241,7 +1241,7 @@
 			)
 			(property
 				(name "Role")
-				(value "Panasonic EEU-FC1C470, 47uF 16V 20%, D5mm L11mm pitch2mm")
+				(value "Panasonic EEUFC1C470H, 47uF 16V 20%, D5mm L11mm pitch2.5mm")
 			)
 			(property
 				(name "Sheetname")
@@ -1341,12 +1341,12 @@
 		(comp
 			(ref "C172")
 			(value "47uF 16V")
-			(footprint "Capacitor_THT:CP_Radial_D5.0mm_P2.00mm")
+			(footprint "Capacitor_THT:CP_Radial_D5.0mm_P2.50mm")
 			(fields
 				(field
-					(name "Role") "Panasonic EEU-FC1C470, 47uF 16V 20%, D5mm L11mm pitch2mm")
+					(name "Role") "Panasonic EEUFC1C470H, 47uF 16V 20%, D5mm L11mm pitch2.5mm")
 				(field
-					(name "Footprint") "Capacitor_THT:CP_Radial_D5.0mm_P2.00mm")
+					(name "Footprint") "Capacitor_THT:CP_Radial_D5.0mm_P2.50mm")
 				(field
 					(name "Datasheet")
 				)
@@ -1361,7 +1361,7 @@
 			)
 			(property
 				(name "Role")
-				(value "Panasonic EEU-FC1C470, 47uF 16V 20%, D5mm L11mm pitch2mm")
+				(value "Panasonic EEUFC1C470H, 47uF 16V 20%, D5mm L11mm pitch2.5mm")
 			)
 			(property
 				(name "Sheetname")

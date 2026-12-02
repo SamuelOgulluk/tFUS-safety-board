@@ -1,5 +1,5 @@
 ﻿Item,Reference designators,Qty,Manufacturer,Manufacturer part number,Description,Package,Type
-1,"C168, C170, C172",3,Panasonic,EEU-FC1C470,"Aluminium electrolytic capacitor 47 uF 16 V, radial",CP Radial D5.0mm P2.00mm,THT
+1,"C168, C170, C172",3,Panasonic,EEUFC1C470H,"Aluminium electrolytic capacitor 47 uF 16 V, radial",CP Radial D5.0mm P2.50mm,THT
 2,D4,1,Littelfuse,1.5KE200CA,"TVS diode 171 V standoff, bidirectional, 1500 W",DO-201AD P15.24mm Horizontal,THT
 3,D14,1,Kingbright,L-7113ZGCK,"LED 5 mm green, through-hole (OK)",LED D5.0mm,THT
 4,D15,1,Kingbright,L-7113SEC-J3,"LED 5 mm red, through-hole (FAULT)",LED D5.0mm,THT
