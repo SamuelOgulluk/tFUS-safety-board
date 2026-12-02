@@ -23,3 +23,6 @@ _sauvegardes/
 *.o
 firmware/stm32f401/build/tests/
 firmware/stm32f401/build/hardware_audit_work/
+
+# local settings of the Codex tool
+.codex/
