@@ -18,3 +18,8 @@ _autosave-*
 node_modules/
 # large manual backups (zip)
 _sauvegardes/
+
+# firmware: objects, host test executables and audit work files (rebuildable)
+*.o
+firmware/stm32f401/build/tests/
+firmware/stm32f401/build/hardware_audit_work/

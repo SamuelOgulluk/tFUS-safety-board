@@ -1,92 +1,86 @@
 /*
- * Boucle principale du firmware de la carte de securite.
+ * Boucle principale du firmware de la carte de securite STM32F401RE.
  *
- * Architecture : une boucle sans fin (pas de systeme d'exploitation temps reel) et
- * quelques interruptions courtes. Les interruptions ne font que couper les sorties
- * ou memoriser un evenement ; toute decision est prise ici, dans la boucle.
+ * Architecture : boucle bare-metal sans RTOS, couplee a quelques interruptions
+ * courtes (TIM4, TIM5, EXTI2/3, DMA2, USART). Les interruptions ne font que
+ * couper les sorties ou memoriser un evenement ; toute decision logique est
+ * prise de facon deterministe ici, dans l'ordre fixe des 11 services :
  *
- * Chaque tour de boucle enchaine des « services », chacun court et sans attente
- * longue. L'ordre ci-dessous est important : il va de l'acquisition des entrees
- * vers les decisions, puis vers les sorties et la telemetrie.
- *
- *    1. evenements materiels (interruptions)     7. liaison avec le PC
- *    2. entrees de la carte                      8. coeur de securite (etat, DAC, sorties)
- *    3. bloc de mesures RF de l'ADC rapide       9. controles d'integrite
- *    4. tick d'une milliseconde                 10. watchdog
- *    5. surveillance par l'ADC externe          11. telemetrie vers le PC
- *    6. mesure des alimentations
+ *    1. Evenements materiels (interruptions)     7. Liaison serie PC + TR IRM
+ *    2. Entrees numeriques & conditions          8. Coeur de securite (etat, DAC)
+ *    3. Bloc de mesures RF (ADC rapide DMA)      9. Controles d'integrite & pile
+ *    4. Tick d'une milliseconde (dose)          10. Watchdogs (externe + IWDG)
+ *    5. Surveillance externe (MCP3208)          11. Telemetrie vers le PC
+ *    6. Mesure des alimentations (ADC1 MCU)
  */
-#include "board.h"
+
 #include "app.h"
-#include "wire.h"
+#include "board.h"
 #include "flow_monitor.h"
 #include "integrity.h"
+#include "wire.h"
 
 #ifndef FW_ALLOW_BENCH
 #define FW_ALLOW_BENCH 0
 #endif
 
-/* ------------------------------------------------------------------------ */
-/* Durees et limites (microsecondes sauf indication contraire)               */
-/* ------------------------------------------------------------------------ */
+/* ============================================================================
+ * 1. Cadences, budgets temps reel et constantes de boucle
+ * ============================================================================ */
 
-/* Un bloc de l'ADC rapide doit etre traite moins de 600 us apres sa fin (budget normal : 500 us). */
-#define ADC_BLOCK_MAX_LATENCY_US      600u
+/* Un demi-tampon ADC rapide (500 us) doit etre traite en moins de 600 us. */
+#define ADC_BLOCK_MAX_LATENCY_US     600u
 
-/* Tick d'une milliseconde : periode, retard tolerable, et temps de GATE maximal plausible par tick. */
+/* Tick d'une milliseconde : periode, retard maximal et gate maximale plausible. */
 #define TICK_PERIOD_US               1000u
 #define TICK_MAX_DELAY_US            1500u
 #define GATE_MAX_PER_TICK_US         1500u
 
-/* Une voie de l'ADC externe est lue par milliseconde ; les huit voies forment une serie complete. */
+/* ADC externe MCP3208 : 1 voie / ms -> 8 ms pour une serie complete. */
 #define MONITOR_PERIOD_US            1000u
-#define MONITOR_CHANNELS                8u
+#define MONITOR_CHANNELS             8u
 
-/* Alimentations : une lecture par seconde, jamais pendant un tir. */
-#define RAILS_PERIOD_US           1000000u
+/* Mesure des 4 rails + V_DET_HI par le MCU : 1 Hz, jamais pendant un tir. */
+#define RAILS_PERIOD_US              1000000u
 
-/* Watchdog externe : un front toutes les 4 ms, si les mesures sont fraiches (moins de 1,5 ms). */
+/* Watchdog externe : 1 front toutes les 4 ms si mesures fraiches (< 1,5 ms). */
 #define WATCHDOG_PERIOD_US           4000u
 #define WATCHDOG_FRESH_MAX_US        1500u
 
-/* Controles d'integrite : toutes les 10 ms. */
-#define INTEGRITY_PERIOD_US         10000u
+/* Controles d'integrite memoire (garde de pile + CRC) : toutes les 10 ms. */
+#define INTEGRITY_PERIOD_US          10000u
 
-/* Telemetrie : statut a 10 Hz ; conditions au plus toutes les 50 ms si l'une change. */
-#define STATUS_PERIOD_US           100000u
-#define CONDITIONS_MIN_INTERVAL_US  50000u
-#define SLOW_REPORT_EVERY_N_STATUS     10u     /* rails et seuil de detection : 1 Hz */
+/* Telemetrie : statut a 10 Hz ; conditions <= 20 Hz ; rails/detect a 1 Hz. */
+#define STATUS_PERIOD_US             100000u
+#define CONDITIONS_MIN_INTERVAL_US   50000u
+#define SLOW_REPORT_EVERY_N_STATUS   10u
 
-/* Travail maximal par tour de boucle, pour que chaque tour reste court. */
-#define UART_BYTES_PER_PASS            32u
-#define TR_REPORTS_PER_PASS             4u
-#define TR_REPORT_MIN_FREE_TX_BYTES   256u     /* sans cette place, on n'emet pas de rapport TR */
+/* Travail maximal par tour de boucle (garantit une latence bornee). */
+#define UART_BYTES_PER_PASS          32u
+#define TR_REPORTS_PER_PASS          4u
+#define TR_REPORT_MIN_FREE_TX_BYTES  256u
 
-/* ------------------------------------------------------------------------ */
-/* Surveillance du deroulement : une etape = un bit                          */
-/* ------------------------------------------------------------------------ */
+/* ============================================================================
+ * 2. Surveillance du deroulement (program flow) et etat de boucle
+ * ============================================================================ */
 
 enum {
-    STAGE_INPUTS  = 1u << 0,    /* lecture des entrees                         */
-    STAGE_ADC     = 1u << 1,    /* traitement d'un bloc de l'ADC rapide        */
-    STAGE_TICK    = 1u << 2,    /* tick d'une milliseconde                     */
-    STAGE_MONITOR = 1u << 3,    /* lecture d'une voie de l'ADC externe         */
-    STAGE_HOST    = 1u << 4,    /* service de la liaison avec le PC            */
-    STAGE_CORE    = 1u << 5,    /* evaluation de l'etat par le coeur           */
+    STAGE_INPUTS    = 1u << 0, /* Lecture des entrees numeriques          */
+    STAGE_ADC       = 1u << 1, /* Traitement bloc ADC rapide              */
+    STAGE_TICK      = 1u << 2, /* Tick d'une milliseconde                 */
+    STAGE_MONITOR   = 1u << 3, /* Lecture d'une voie MCP3208              */
+    STAGE_HOST      = 1u << 4, /* Service liaison serie PC                */
+    STAGE_CORE      = 1u << 5, /* Evaluation de l'etat du coeur           */
 
-    STAGES_REQUIRED = STAGE_INPUTS | STAGE_ADC | STAGE_TICK | STAGE_MONITOR | STAGE_HOST | STAGE_CORE
+    STAGES_REQUIRED = STAGE_INPUTS | STAGE_ADC | STAGE_TICK
+                    | STAGE_MONITOR | STAGE_HOST | STAGE_CORE
 };
-
-/* ------------------------------------------------------------------------ */
-/* Etat du programme                                                         */
-/* ------------------------------------------------------------------------ */
 
 static fw_core core;
 static fw_app app;
 static wire_parser parser;
 static flow_monitor flow;
 
-/* Echeances et memoires de la boucle. */
 typedef struct {
     uint32_t last_tick_us;
     uint32_t last_monitor_us;
@@ -96,22 +90,22 @@ typedef struct {
     uint32_t last_status_us;
     uint32_t last_conditions_us;
 
-    uint64_t last_gate_total_us;        /* temps de GATE cumule au dernier tick         */
-    uint32_t last_gate_edges;           /* fronts de GATE cumules au dernier tick       */
+    uint64_t last_gate_total_us;
+    uint32_t last_gate_edges;
 
     uint16_t monitor_values[MONITOR_CHANNELS];
-    unsigned monitor_channel;           /* prochaine voie a lire                        */
+    unsigned monitor_channel;
 
-    uint32_t last_condition_changes;    /* pour emettre CONDITIONS quand l'une change   */
-    uint32_t last_protocol_errors;      /* pour detecter une nouvelle erreur de trame   */
-    unsigned status_count;              /* compte les statuts emis (rapports lents)     */
+    uint32_t last_condition_changes;
+    uint32_t last_protocol_errors;
+    unsigned status_count;
 } loop_state;
 
 static loop_state loop;
 
-/* ------------------------------------------------------------------------ */
-/* Fonctions de rappel pour l'application (liaison avec le PC)               */
-/* ------------------------------------------------------------------------ */
+/* ============================================================================
+ * 3. Adaptateurs de rappels pour `fw_app`
+ * ============================================================================ */
 
 static bool send_to_host(void *user, const uint8_t *data, unsigned length)
 {
@@ -143,50 +137,41 @@ static void set_pa_power(void *user, bool on)
     board_pa_power(on);
 }
 
-/* ------------------------------------------------------------------------ */
-/* Demarrage                                                                 */
-/* ------------------------------------------------------------------------ */
+/* ============================================================================
+ * 4. Sequence de demarrage
+ * ============================================================================ */
 
 static void startup(void)
 {
-    /* La garde de pile est posee en tout premier : elle doit exister avant tout appel profond. */
+    /* La garde de pile est armee en tout premier, avant tout appel profond. */
     board_stack_guard_arm();
 
     if (!board_init()) {
         board_emergency(F_INTERNAL);
         for (;;) {
-            /* Initialisation impossible (horloge) : sorties coupees, on attend le watchdog. */
+            /* Horloge ou IWDG impossible : sorties coupees, attente reset. */
         }
     }
 
-    const fw_io io = { board_outputs, board_ranges, board_dac_start, board_dac_step, 0 };
-    uint32_t now = board_now_us();
+    const fw_io io = { board_outputs, board_ranges, board_dac_start, board_dac_step, NULL };
+    uint32_t now   = board_now_us();
 
     fw_init(&core, &fw_profile, &io, FW_ALLOW_BENCH != 0, now);
-
-    app_init(&app, &core, send_to_host, read_clock, set_shot_duration, clear_hardware_faults, 0);
+    app_init(&app, &core, send_to_host, read_clock, set_shot_duration, clear_hardware_faults, NULL);
     app_set_pa_power(&app, set_pa_power);
     wire_init(&parser, app_command, &app);
     flow_init(&flow, STAGES_REQUIRED);
 
-    /*
-     * Redemarrage non commande (le watchdog a coupe un programme bloque, par
-     * exemple) : on demarre en defaut. L'operateur doit acquitter par CLEAR avant
-     * toute nouvelle configuration.
-     */
+    /* Redemarrage non commande (IWDG, reset logiciel...) -> defaut F_RESET a acquitter. */
     if (board_take_unexpected_reset()) {
         fw_fault(&core, F_RESET);
     }
 
-    /*
-     * L'acquisition de l'ADC rapide ne demarre qu'ici, une fois l'initialisation
-     * terminee : fw_init() dure plusieurs millisecondes, et un bloc non consomme a
-     * temps serait compte comme un depassement.
-     */
+    /* L'acquisition ADC rapide ne demarre qu'apres fw_init() pour eviter un faux overrun. */
     board_sampling_start();
 
     now = board_now_us();
-    core.last_adc_us = now;
+    core.last_adc_us        = now;
     loop.last_tick_us       = now;
     loop.last_monitor_us    = now;
     loop.last_rails_us      = now;
@@ -196,46 +181,32 @@ static void startup(void)
     loop.last_conditions_us = now;
 }
 
-/* ------------------------------------------------------------------------ */
-/* Service 1 : evenements materiels                                          */
-/* ------------------------------------------------------------------------ */
+/* ============================================================================
+ * 5. Services de la boucle principale (1 a 11)
+ * ============================================================================ */
 
-/*
- * Les interruptions ont deja coupe les sorties si necessaire. Ici, on aligne l'etat
- * logiciel sur ce qui s'est passe : fin de tir par echeance, ou defaut materiel.
- */
+/* Service 1 : aligne l'etat logiciel sur les coupures materielles (TIM5 / EXTI / DMA). */
 static void service_hardware_events(void)
 {
     if (board_deadline_stopped()) {
         fw_stop(&core);
     }
 
-    uint32_t faults = board_take_faults();
-    if (faults & ~core.faults) {
+    const uint32_t faults = board_take_faults();
+    if ((faults & ~core.faults) != 0u) {
         fw_fault(&core, faults);
     }
 }
 
-/* ------------------------------------------------------------------------ */
-/* Service 2 : entrees de la carte                                           */
-/* ------------------------------------------------------------------------ */
-
+/* Service 2 : lit les entrees de securite et les recopies de CLEAR_N. */
 static void service_inputs(void)
 {
     fw_inputs(&core, board_inputs());
     fw_conditions(&core, board_conditions(), board_now_us());
-
     flow_checkpoint(&flow, STAGE_INPUTS);
 }
 
-/* ------------------------------------------------------------------------ */
-/* Service 3 : bloc de mesures RF (ADC rapide)                               */
-/* ------------------------------------------------------------------------ */
-
-/*
- * Le DMA remplit deux demi-tampons de 100 paires (500 us chacun). Quand un demi-tampon
- * est plein, on integre ses 100 paires, puis on le rend au DMA.
- */
+/* Service 3 : integre un demi-tampon DMA (100 paires / 500 us) de l'ADC rapide. */
 static void service_adc_block(void)
 {
     unsigned half;
@@ -243,9 +214,7 @@ static void service_adc_block(void)
     uint32_t stamp_us;
 
     if (board_adc_block(&half, &pairs, &stamp_us)) {
-        /* Le DMA a pu interrompre apres la lecture de l'horloge : on la relit. */
-        uint32_t latency_us = board_now_us() - stamp_us;
-
+        const uint32_t latency_us = board_now_us() - stamp_us;
         if (latency_us > ADC_BLOCK_MAX_LATENCY_US) {
             fw_fault(&core, F_TIMING);
         }
@@ -255,31 +224,26 @@ static void service_adc_block(void)
         board_adc_done(half);
     }
 
-    /* Le point de passage est franchi a chaque passage ; la fraicheur est controlee par fw_poll(). */
     flow_checkpoint(&flow, STAGE_ADC);
 }
 
-/* ------------------------------------------------------------------------ */
-/* Service 4 : tick d'une milliseconde                                       */
-/* ------------------------------------------------------------------------ */
-
-/* Releve le temps de GATE ecoule depuis le dernier tick, et verifie qu'il est plausible. */
+/* Service 4 : tick d'une milliseconde (temps de GATE et comptabilisation de dose). */
 static void service_millisecond_tick(void)
 {
-    uint32_t now = board_now_us();
+    const uint32_t now = board_now_us();
 
-    if (now - loop.last_tick_us >= TICK_PERIOD_US) {
-        if (now - loop.last_tick_us > TICK_MAX_DELAY_US) {
-            fw_fault(&core, F_TIMING);      /* la boucle a pris du retard */
+    if ((now - loop.last_tick_us) >= TICK_PERIOD_US) {
+        if ((now - loop.last_tick_us) > TICK_MAX_DELAY_US) {
+            fw_fault(&core, F_TIMING);
         }
 
         uint64_t gate_total_us;
         uint32_t gate_edges;
         board_gate_snapshot(&gate_total_us, &gate_edges);
 
-        uint64_t gate_delta_us = gate_total_us - loop.last_gate_total_us;
+        const uint64_t gate_delta_us = gate_total_us - loop.last_gate_total_us;
         if (gate_delta_us > GATE_MAX_PER_TICK_US) {
-            fw_fault(&core, F_TIMING);      /* plus de temps de GATE que de temps ecoule */
+            fw_fault(&core, F_TIMING);
         }
 
         fw_tick_ms(&core, now, (uint32_t)gate_delta_us, gate_edges - loop.last_gate_edges);
@@ -292,87 +256,64 @@ static void service_millisecond_tick(void)
     flow_checkpoint(&flow, STAGE_TICK);
 }
 
-/* ------------------------------------------------------------------------ */
-/* Service 5 : surveillance par l'ADC externe (MCP3208)                      */
-/* ------------------------------------------------------------------------ */
-
-/*
- * Une seule voie par passage : on ne bloque jamais sur une serie complete de huit
- * voies. Quand les huit sont lues, le coeur les verifie.
- */
+/* Service 5 : lit une voie MCP3208 par milliseconde ; verifie la serie toutes les 8 ms. */
 static void service_adc_monitor(void)
 {
-    uint32_t now = board_now_us();
+    const uint32_t now = board_now_us();
 
-    if (now - loop.last_monitor_us >= MONITOR_PERIOD_US) {
+    if ((now - loop.last_monitor_us) >= MONITOR_PERIOD_US) {
         loop.last_monitor_us = now;
 
         uint16_t *value = &loop.monitor_values[loop.monitor_channel];
-
         if (mcp3208_read(board_bus(), loop.monitor_channel, value)) {
             loop.monitor_channel++;
             if (loop.monitor_channel == MONITOR_CHANNELS) {
                 fw_monitor(&core, loop.monitor_values, board_now_us());
-                loop.monitor_channel = 0;
+                loop.monitor_channel = 0u;
             }
         } else {
-            fw_fault(&core, F_DAC);         /* le bus SPI ne repond pas */
+            fw_fault(&core, F_DAC);
         }
     }
 
     flow_checkpoint(&flow, STAGE_MONITOR);
 }
 
-/* ------------------------------------------------------------------------ */
-/* Service 6 : mesure des alimentations par le MCU                           */
-/* ------------------------------------------------------------------------ */
-
-/* Independante des regulateurs de la carte. Bloque environ 100 us : jamais pendant un tir. */
+/* Service 6 : mesure MCU des 4 rails + V_DET_HI (1 Hz, uniquement hors tir). */
 static void service_rails(void)
 {
-    uint32_t now = board_now_us();
-    bool shot_in_progress = (core.state == FW_FIRING) || core.output.out;
+    const uint32_t now         = board_now_us();
+    const bool shot_in_progress = (core.state == FW_FIRING) || core.output.out;
 
-    if (now - loop.last_rails_us < RAILS_PERIOD_US || shot_in_progress) {
+    if ((now - loop.last_rails_us) < RAILS_PERIOD_US || shot_in_progress) {
         return;
     }
     loop.last_rails_us = now;
 
     uint16_t rails[4];
-    uint16_t detector_raw, vref_raw, vref_cal;
+    uint16_t detector_raw;
+    uint16_t vref_raw;
+    uint16_t vref_cal;
 
     if (board_rails_read(rails, &detector_raw, &vref_raw, &vref_cal)) {
-        uint32_t read_at = board_now_us();
-
+        const uint32_t read_at = board_now_us();
         fw_rails(&core, rails, vref_raw, vref_cal, read_at);
         fw_vdet(&core, detector_raw, read_at);
     }
 }
 
-/* ------------------------------------------------------------------------ */
-/* Service 7 : liaison avec le PC                                            */
-/* ------------------------------------------------------------------------ */
-
-/* Octets recus : passes au decodeur de trames, par petits paquets. */
-static void service_host_bytes(void)
+/* Service 7 : reception UART, rapports TR IRM (meilleur effort) et erreurs protocole. */
+static void service_host_link(void)
 {
     uint8_t byte;
-
-    for (unsigned n = 0; n < UART_BYTES_PER_PASS && board_uart_pop(&byte); n++) {
+    for (unsigned n = 0u; n < UART_BYTES_PER_PASS && board_uart_pop(&byte); n++) {
         wire_feed(&parser, byte, board_now_us());
     }
-}
 
-/*
- * Rapports du declencheur IRM (TR). Information de surveillance seulement : on ne
- * les emet que s'il reste de la place dans le tampon d'emission, pour qu'une rafale
- * de TR ne prive jamais le statut de sa place. Les rapports non emis sont comptes.
- */
-static void service_tr_reports(void)
-{
-    uint32_t index, stamp_us, interval_us;
-
-    for (unsigned n = 0; n < TR_REPORTS_PER_PASS; n++) {
+    uint32_t index;
+    uint32_t stamp_us;
+    uint32_t interval_us;
+    for (unsigned n = 0u; n < TR_REPORTS_PER_PASS; n++) {
         if (board_uart_free() < TR_REPORT_MIN_FREE_TX_BYTES) {
             break;
         }
@@ -380,49 +321,34 @@ static void service_tr_reports(void)
             break;
         }
 
-        uint32_t rejected, dropped;
+        uint32_t rejected;
+        uint32_t dropped;
         board_tr_counts(&rejected, &dropped);
         app_tr(&app, index, stamp_us, interval_us, rejected, dropped);
     }
-}
 
-/* Une trame invalide pendant une configuration active est un defaut de protocole. */
-static void service_protocol_errors(void)
-{
     if (parser.errors != loop.last_protocol_errors) {
         loop.last_protocol_errors = parser.errors;
-
         if (core.configured) {
             fw_fault(&core, F_PROTOCOL);
         }
     }
-}
-
-static void service_host_link(void)
-{
-    service_host_bytes();
-    service_tr_reports();
-    service_protocol_errors();
 
     flow_checkpoint(&flow, STAGE_HOST);
 }
 
-/* ------------------------------------------------------------------------ */
-/* Service 8 : coeur de securite                                             */
-/* ------------------------------------------------------------------------ */
-
+/* Service 8 : avance la programmation DAC, evalue le coeur et relit les sorties physiques. */
 static void service_core(void)
 {
-    uint32_t now = board_now_us();
+    const uint32_t now = board_now_us();
 
-    fw_dac_service(&core, now);     /* une etape de programmation des seuils, s'il y en a une en cours */
-    fw_poll(&core, now);            /* transitions d'etat, delais, perte du PC, invariants */
-    app_pa_poll(&app);              /* retire la demande d'alimentation de l'ampli en cas de defaut grave */
+    fw_dac_service(&core, now);
+    fw_poll(&core, now);
+    app_pa_poll(&app);
 
-    /* Relecture des sorties physiques : elles doivent correspondre a ce que le coeur a decide. */
     if (!board_outputs_match(&core.output)) {
         if (board_deadline_stopped()) {
-            fw_stop(&core);         /* difference due a la fin de tir : normal */
+            fw_stop(&core);
         } else {
             fw_fault(&core, F_INTERNAL);
         }
@@ -431,15 +357,12 @@ static void service_core(void)
     flow_checkpoint(&flow, STAGE_CORE);
 }
 
-/* ------------------------------------------------------------------------ */
-/* Service 9 : controles d'integrite                                         */
-/* ------------------------------------------------------------------------ */
-
+/* Service 9 : verifie la garde de pile et les CRC32 (donnees critiques + calibration). */
 static void service_integrity(void)
 {
-    uint32_t now = board_now_us();
+    const uint32_t now = board_now_us();
 
-    if (now - loop.last_integrity_us < INTEGRITY_PERIOD_US) {
+    if ((now - loop.last_integrity_us) < INTEGRITY_PERIOD_US) {
         return;
     }
     loop.last_integrity_us = now;
@@ -452,87 +375,66 @@ static void service_integrity(void)
     }
 }
 
-/* ------------------------------------------------------------------------ */
-/* Service 10 : watchdog                                                     */
-/* ------------------------------------------------------------------------ */
-
-/*
- * Le watchdog externe recoit un front descendant toutes les 4 ms, UNIQUEMENT si
- *   - le deroulement est complet : toutes les etapes obligatoires ont ete franchies,
- *   - les mesures sont fraiches,
- *   - aucun defaut n'est verrouille.
- * Aucune interruption ne peut le maintenir en vie a la place de la boucle.
- *
- * En defaut, seul le watchdog interne (IWDG) est servi : la carte reste allumee et
- * affiche son defaut, mais le watchdog externe, lui, coupe l'amplificateur.
- */
+/* Service 10 : sert le watchdog externe (toutes les 4 ms) si tout est sain et frais. */
 static void service_watchdog(void)
 {
-    uint32_t now = board_now_us();
+    const uint32_t now = board_now_us();
 
-    if (now - loop.last_watchdog_us < WATCHDOG_PERIOD_US) {
+    if ((now - loop.last_watchdog_us) < WATCHDOG_PERIOD_US) {
         return;
     }
     loop.last_watchdog_us = now;
 
-    /* Deroulement : chaque etape obligatoire est-elle passee depuis la derniere echeance ? */
     if (!flow_period_complete(&flow)) {
         fw_fault(&core, F_FLOW);
     }
 
-    /* Mesures fraiches : ADC rapide et tick d'une milliseconde recents. */
-    bool measurements_fresh = (now - core.last_adc_us  < WATCHDOG_FRESH_MAX_US)
-                           && (now - loop.last_tick_us < WATCHDOG_FRESH_MAX_US);
-
+    const bool measurements_fresh = ((now - core.last_adc_us) < WATCHDOG_FRESH_MAX_US)
+                                 && ((now - loop.last_tick_us) < WATCHDOG_FRESH_MAX_US);
     if (!measurements_fresh) {
-        return;     /* aucun watchdog servi : l'IWDG finira par reinitialiser le MCU */
+        return; /* Aucun watchdog servi : l'IWDG reinitialisera le MCU. */
     }
 
-    bool all_clear = (core.state != FW_FAULT) && (board_take_faults() == 0);
-
+    const bool all_clear = (core.state != FW_FAULT) && (board_take_faults() == 0u);
     if (all_clear) {
-        board_watchdog_service();           /* front sur le watchdog externe, et service de l'IWDG */
+        board_watchdog_service();
     } else {
-        board_internal_watchdog_service();  /* defaut : seul l'IWDG est servi */
+        /* En defaut : seul l'IWDG tourne (le PC lit l'etat), le watchdog externe coupe l'ampli. */
+        board_internal_watchdog_service();
     }
 }
 
-/* ------------------------------------------------------------------------ */
-/* Service 11 : telemetrie                                                   */
-/* ------------------------------------------------------------------------ */
-
+/* Service 11 : emet la telemetrie periodique (statut 10 Hz, conditions, rails/detect 1 Hz). */
 static void service_telemetry(void)
 {
-    uint32_t now = board_now_us();
+    const uint32_t now = board_now_us();
 
-    /* Une condition a change : message immediat, mais au plus un toutes les 50 ms (liaison lente). */
     if (core.cond_changes != loop.last_condition_changes
-        && now - loop.last_conditions_us >= CONDITIONS_MIN_INTERVAL_US) {
+        && (now - loop.last_conditions_us) >= CONDITIONS_MIN_INTERVAL_US) {
         app_conditions(&app);
-        loop.last_conditions_us      = now;
-        loop.last_condition_changes  = core.cond_changes;
+        loop.last_conditions_us     = now;
+        loop.last_condition_changes = core.cond_changes;
     }
 
-    if (now - loop.last_status_us >= STATUS_PERIOD_US) {
+    if ((now - loop.last_status_us) >= STATUS_PERIOD_US) {
         app_status(&app);
         app_conditions(&app);
         loop.last_conditions_us     = now;
         loop.last_condition_changes = core.cond_changes;
         loop.last_status_us         = now;
 
-        /* Alimentations et seuil de detection : une fois sur dix, soit 1 Hz. */
         loop.status_count++;
         if (loop.status_count >= SLOW_REPORT_EVERY_N_STATUS) {
-            loop.status_count = 0;
+            loop.status_count = 0u;
             app_rails(&app);
             app_detect(&app);
         }
     }
 }
 
-/* ------------------------------------------------------------------------ */
-/* Programme principal                                                       */
-/* ------------------------------------------------------------------------ */
+/* ============================================================================
+ * 6. Point d'entree
+ * ============================================================================ */
 
 int main(void)
 {

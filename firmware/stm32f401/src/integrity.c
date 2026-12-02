@@ -1,38 +1,48 @@
+/*
+ * Controles d'integrite du coeur de securite (invariants + scellement CRC32).
+ *
+ * Voir `integrity.h` pour le detail des trois protections independantes.
+ */
+
 #include "integrity.h"
-#include "crc32.h"
-#include "fw_memory.h"
 
 #include <stddef.h>
+#include "crc32.h"
+#include "fw_math.h"
+#include "fw_memory.h"
 
-/* ------------------------------------------------------------------------ */
-/* Aide : un nombre flottant est-il fini et strictement positif ?            */
-/* ------------------------------------------------------------------------ */
+/* ============================================================================
+ * 1. Constantes de controle IEEE-754 et bornes d'invariants
+ * ============================================================================ */
 
-/*
- * Un flottant IEEE-754 est « fini » quand ses bits d'exposant ne sont pas tous
- * a 1 (sinon c'est l'infini ou « pas un nombre »). Les bits sont lus par une
- * union pour ne pas dependre des options de calcul flottant du compilateur.
- */
+#define IEEE754_SIGN_MASK       0x80000000u /* Bit de signe d'un float binary32 */
+#define SHORT_WINDOW_MIN_MS     1u
+#define SHORT_WINDOW_MAX_MS     1000u
+
+/* ============================================================================
+ * 2. Fonctions auxiliaires
+ * ============================================================================ */
+
+/* Retourne vrai si `x` est fini et strictement positif (independant des options -ffast-math). */
 static bool is_finite_positive(float x)
 {
-    union { float f; uint32_t u; } v = { x };
-    bool finite   = (v.u & 0x7F800000u) != 0x7F800000u;
-    bool positive = (v.u & 0x80000000u) == 0 && x > 0.0f;
+    union {
+        float f;
+        uint32_t u;
+    } bits = { x };
 
+    const bool finite   = (bits.u & FW_IEEE754_EXP_MASK) != FW_IEEE754_EXP_MASK;
+    const bool positive = ((bits.u & IEEE754_SIGN_MASK) == 0u) && (x > 0.0f);
     return finite && positive;
 }
 
-/* ------------------------------------------------------------------------ */
-/* 1. Invariants d'etat                                                      */
-/* ------------------------------------------------------------------------ */
-
-/* Etats dans lesquels CONFIG_VALID peut etre actif : ATTENTE_ACQUITTEMENT, PRET, TIR. */
+/* Etats dans lesquels `CONFIG_VALID` est autorise a etre actif. */
 static bool state_allows_config_valid(fw_state state)
 {
-    return state == FW_WAIT_ACK || state == FW_READY || state == FW_FIRING;
+    return (state == FW_WAIT_ACK) || (state == FW_READY) || (state == FW_FIRING);
 }
 
-/* Les limites de puissance n'ont de sens que si une configuration est active. */
+/* Verifie que toutes les limites de puissance actives sont finies et > 0. */
 static bool limits_are_valid(const fw_core *core)
 {
     return is_finite_positive(core->output.peak_w[0])
@@ -40,6 +50,10 @@ static bool limits_are_valid(const fw_core *core)
         && is_finite_positive(core->output.short_limit_w)
         && is_finite_positive(core->output.long_limit_w);
 }
+
+/* ============================================================================
+ * 3. Invariants d'etat
+ * ============================================================================ */
 
 fw_invariant fw_check_invariants(const fw_core *core)
 {
@@ -50,7 +64,7 @@ fw_invariant fw_check_invariants(const fw_core *core)
         return INV_STATE_OUT_OF_RANGE;
     }
 
-    /* Regle fondamentale : la sortie qui autorise la RF n'existe que pendant un tir. */
+    /* Regle fondamentale : la sortie Out n'est autorisee que pendant un tir valide. */
     if (out && core->state != FW_FIRING) {
         return INV_OUT_WITHOUT_FIRING;
     }
@@ -61,22 +75,23 @@ fw_invariant fw_check_invariants(const fw_core *core)
         return INV_CONFIG_VALID_WRONG_STATE;
     }
 
-    /* L'etat de defaut est un etat sur : rien d'actif, et au moins un bit de defaut. */
+    /* L'etat FAULT impose des sorties coupees, aucune config active et au moins un bit de defaut. */
     if (core->state == FW_FAULT) {
         if (out || config_valid || core->configured) {
             return INV_FAULT_STATE_NOT_SAFE;
         }
-        if (core->faults == 0) {
+        if (core->faults == 0u) {
             return INV_FAULT_WITHOUT_FLAGS;
         }
-    } else if (core->faults != 0) {
+    } else if (core->faults != 0u) {
         return INV_FLAGS_WITHOUT_FAULT_STATE;
     }
 
     if (core->history_index >= FW_HISTORY_MS) {
         return INV_HISTORY_INDEX;
     }
-    if (core->short_window_ms < 1 || core->short_window_ms > 1000) {
+    if (core->short_window_ms < SHORT_WINDOW_MIN_MS
+        || core->short_window_ms > SHORT_WINDOW_MAX_MS) {
         return INV_SHORT_WINDOW;
     }
     if (core->dac_busy && core->state != FW_PREPARING) {
@@ -89,33 +104,32 @@ fw_invariant fw_check_invariants(const fw_core *core)
     return INV_OK;
 }
 
-/* ------------------------------------------------------------------------ */
-/* 2. Scellement des donnees critiques                                       */
-/* ------------------------------------------------------------------------ */
+/* ============================================================================
+ * 4. Scellement CRC32 des donnees critiques en RAM
+ * ============================================================================ */
 
 /*
- * Copie des donnees qui ne changent plus tant que la configuration est active.
- * Les champs qui varient (sortie Out, historique, mesures) en sont exclus, sinon
- * le CRC changerait a chaque milliseconde.
+ * Instantane deterministe des donnees immuables tant que la configuration est
+ * active (exclut les sorties et mesures qui varient a chaque milliseconde).
  */
 typedef struct {
-    fw_config configuration;    /* ce que le PC a demande                      */
-    uint32_t  digest;           /* identifiant de la configuration             */
+    fw_config configuration; /* Consigne recue du PC                           */
+    uint32_t  digest;        /* Empreinte CRC32 de la commande CMD_CONFIG      */
     uint32_t  short_window_ms;
-    uint8_t   ranges;           /* gammes de mesure choisies                   */
-    uint8_t   padding[3];       /* remplissage explicite, toujours a zero      */
-    uint16_t  dac[4];           /* codes des seuils                            */
-    float     threshold_v[4];   /* tensions de seuil correspondantes           */
-    float     peak_w[2];        /* plafonds de puissance instantanee           */
-    float     short_limit_w;
-    float     long_limit_w;
+    uint8_t   ranges;        /* Gammes de mesure selectionnees                 */
+    uint8_t   padding[3];    /* Rembourrage explicite toujours a zero          */
+    uint16_t  dac[4];        /* Codes DAC80504 programmes                      */
+    float     threshold_v[4];/* Tensions de seuil correspondantes [V]          */
+    float     peak_w[2];     /* Plafonds de puissance crete [W]                */
+    float     short_limit_w; /* Plafond moyenne courte [W]                     */
+    float     long_limit_w;  /* Plafond moyenne longue 10 s [W]                */
 } critical_data;
 
-static uint32_t critical_crc(const fw_core *core)
+static uint32_t compute_critical_crc(const fw_core *core)
 {
     critical_data data;
 
-    /* Mise a zero complete : les octets de remplissage doivent etre deterministes. */
+    /* Mise a zero complete pour garantir le determinisme des octets de rembourrage. */
     memset(&data, 0, sizeof(data));
 
     data.configuration   = core->cfg;
@@ -124,11 +138,12 @@ static uint32_t critical_crc(const fw_core *core)
     data.ranges          = core->output.ranges;
     data.short_limit_w   = core->output.short_limit_w;
     data.long_limit_w    = core->output.long_limit_w;
-    for (unsigned i = 0; i < 4; i++) {
+
+    for (unsigned i = 0u; i < 4u; i++) {
         data.dac[i]         = core->output.dac[i];
         data.threshold_v[i] = core->output.threshold_v[i];
     }
-    for (unsigned i = 0; i < 2; i++) {
+    for (unsigned i = 0u; i < 2u; i++) {
         data.peak_w[i] = core->output.peak_w[i];
     }
 
@@ -137,34 +152,33 @@ static uint32_t critical_crc(const fw_core *core)
 
 void fw_integrity_seal(fw_core *core)
 {
-    core->crit_crc    = critical_crc(core);
+    core->crit_crc    = compute_critical_crc(core);
     core->crit_sealed = true;
 }
 
 bool fw_integrity_verify_critical(const fw_core *core)
 {
-    /* Seule une configuration acceptee est scellee ; sinon il n'y a rien a verifier. */
     if (!core->crit_sealed || !core->configured) {
         return true;
     }
-    return critical_crc(core) == core->crit_crc;
+    return compute_critical_crc(core) == core->crit_crc;
 }
 
-/* ------------------------------------------------------------------------ */
-/* 3. CRC de la calibration (en flash)                                       */
-/* ------------------------------------------------------------------------ */
+/* ============================================================================
+ * 5. Verification CRC32 de la calibration en flash
+ * ============================================================================ */
 
-static uint32_t calibration_crc(const fw_core *core)
+static uint32_t compute_calibration_crc(const fw_core *core)
 {
     return fw_crc32((const uint8_t *)core->cal, sizeof(*core->cal));
 }
 
 void fw_integrity_seal_calibration(fw_core *core)
 {
-    core->cal_crc = calibration_crc(core);
+    core->cal_crc = compute_calibration_crc(core);
 }
 
 bool fw_integrity_verify_calibration(const fw_core *core)
 {
-    return calibration_crc(core) == core->cal_crc;
+    return compute_calibration_crc(core) == core->cal_crc;
 }

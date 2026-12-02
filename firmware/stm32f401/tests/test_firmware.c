@@ -51,7 +51,13 @@ static int core_tests(void){
  init(true,0);warm();fw_sample(&s,500,20);fw_tick_ms(&s,tick+1000,0,0);CHECK(s.long_uj>0);fw_stop(&s);history=s.long_uj;fw_sample(&s,500,20);fw_tick_ms(&s,tick+2000,0,0);CHECK(s.long_uj>history); /* include decay after stopping */
  init(true,0);warm();fw_inputs(&s,I_GATE_OUT);CHECK(s.faults&F_GATE);
  /* RF_PRESENT sans gate (ampli qui ignore la gate) : defaut apres 2 ms, pas avant ; une RF de 0,5 ms (queue de gate) ne declenche rien */
- init(true,0);warm();for(unsigned i=0;i<1;i++){tick+=500;s.last_adc_us=tick;fw_inputs(&s,bits()|I_RF_PRESENT);fw_poll(&s,tick);}CHECK(!(s.faults&F_RF_STUCK));tick+=500;s.last_adc_us=tick;fw_inputs(&s,bits());fw_poll(&s,tick);for(unsigned i=0;i<3;i++){tick+=1000;s.last_adc_us=tick;fw_inputs(&s,bits()|I_RF_PRESENT);fw_poll(&s,tick);}CHECK(!(s.faults&F_RF_STUCK));tick+=1000;s.last_adc_us=tick;fw_inputs(&s,bits()|I_RF_PRESENT);fw_poll(&s,tick);CHECK(!(s.faults&F_RF_STUCK));tick+=1000;s.last_adc_us=tick;fw_inputs(&s,bits()|I_RF_PRESENT);fw_poll(&s,tick);CHECK(s.faults&F_RF_STUCK&&s.state==FW_FAULT);
+ init(true,0);warm();
+ tick+=500;s.last_adc_us=tick;fw_inputs(&s,bits()|I_RF_PRESENT);fw_poll(&s,tick);CHECK(!(s.faults&F_RF_STUCK));
+ tick+=500;s.last_adc_us=tick;fw_inputs(&s,bits());fw_poll(&s,tick);
+ tick+=1000;s.last_adc_us=tick;fw_inputs(&s,bits()|I_RF_PRESENT);fw_poll(&s,tick);CHECK(!(s.faults&F_RF_STUCK)); /* t=0 : debut de suivi */
+ tick+=1000;s.last_adc_us=tick;fw_inputs(&s,bits()|I_RF_PRESENT);fw_poll(&s,tick);CHECK(!(s.faults&F_RF_STUCK)); /* t=1 ms < 2 ms */
+ tick+=999;s.last_adc_us=tick;fw_inputs(&s,bits()|I_RF_PRESENT);fw_poll(&s,tick);CHECK(!(s.faults&F_RF_STUCK));  /* t=1,999 ms < 2 ms */
+ tick+=1;s.last_adc_us=tick;fw_inputs(&s,bits()|I_RF_PRESENT);fw_poll(&s,tick);CHECK((s.faults&F_RF_STUCK)&&s.state==FW_FAULT); /* t=2 ms : defaut */
 
  init(true,0);warm();c=configuration();s.long_uj=100000000u;c.forward_peak_w=1;c.long_average_w=2;fw_heartbeat(&s,tick);CHECK(!fw_configure(&s,&c,1,tick)); /* prior exposure remains binding after reducing the peak */
  init(true,0xffff0000u);warm();c=configuration();CHECK(prepare(&c));CHECK(fw_start(&s,0x12345678,tick));CHECK(out);fw_stop(&s);

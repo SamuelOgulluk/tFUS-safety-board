@@ -1,10 +1,73 @@
+/*
+ * Primitives memoire freestanding (sans libc) et points d'entree ARM EABI.
+ *
+ * Le compilateur (clang/zig) emet des appels aux symboles `__aeabi_memcpy*`,
+ * `__aeabi_memclr*` et `__aeabi_memset` pour les copies/initialisations de
+ * structures en mode freestanding.
+ */
+
 #include "fw_memory.h"
-void *memcpy(void *d,const void *s,size_t n){unsigned char *a=d;const unsigned char *b=s;for(size_t i=0;i<n;i++)a[i]=b[i];return d;}
-void *memset(void *d,int v,size_t n){unsigned char *a=d;for(size_t i=0;i<n;i++)a[i]=(unsigned char)v;return d;}
-void __aeabi_memcpy(void *d,const void *s,size_t n){memcpy(d,s,n);}
-void __aeabi_memcpy4(void *d,const void *s,size_t n){memcpy(d,s,n);}
-void __aeabi_memcpy8(void *d,const void *s,size_t n){memcpy(d,s,n);}
-void __aeabi_memclr(void *d,size_t n){memset(d,0,n);}
-void __aeabi_memclr4(void *d,size_t n){memset(d,0,n);}
-void __aeabi_memclr8(void *d,size_t n){memset(d,0,n);}
-void __aeabi_memset(void *d,size_t n,int c){memset(d,c,n);}
+
+/* ============================================================================
+ * 1. Primitives C standard
+ * ============================================================================ */
+
+void *memcpy(void *dst, const void *src, size_t count)
+{
+    unsigned char *out       = (unsigned char *)dst;
+    const unsigned char *in  = (const unsigned char *)src;
+
+    for (size_t i = 0u; i < count; i++) {
+        out[i] = in[i];
+    }
+    return dst;
+}
+
+void *memset(void *dst, int value, size_t count)
+{
+    unsigned char *out = (unsigned char *)dst;
+
+    for (size_t i = 0u; i < count; i++) {
+        out[i] = (unsigned char)value;
+    }
+    return dst;
+}
+
+/* ============================================================================
+ * 2. Alias ARM EABI (ABI Cortex-M4)
+ * ============================================================================ */
+
+void __aeabi_memcpy(void *dst, const void *src, size_t count)
+{
+    memcpy(dst, src, count);
+}
+
+void __aeabi_memcpy4(void *dst, const void *src, size_t count)
+{
+    memcpy(dst, src, count);
+}
+
+void __aeabi_memcpy8(void *dst, const void *src, size_t count)
+{
+    memcpy(dst, src, count);
+}
+
+void __aeabi_memclr(void *dst, size_t count)
+{
+    memset(dst, 0, count);
+}
+
+void __aeabi_memclr4(void *dst, size_t count)
+{
+    memset(dst, 0, count);
+}
+
+void __aeabi_memclr8(void *dst, size_t count)
+{
+    memset(dst, 0, count);
+}
+
+void __aeabi_memset(void *dst, size_t count, int value)
+{
+    memset(dst, value, count);
+}
