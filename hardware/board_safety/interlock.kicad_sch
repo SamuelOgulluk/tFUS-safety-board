@@ -27403,7 +27403,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "YAGEO"
+		(property "Manufacturer" "TE Connectivity"
 			(at 344.17 43.18 0)
 			(hide yes)
 			(show_name no)
@@ -27414,7 +27414,7 @@
 				)
 			)
 		)
-		(property "MPN" "RT0603BRD07348KL"
+		(property "MPN" "RN73C1J348KBTD"
 			(at 344.17 43.18 0)
 			(hide yes)
 			(show_name no)
@@ -30622,7 +30622,7 @@
 				)
 			)
 		)
-		(property "Tolerance" "10% X7R"
+		(property "Tolerance" "5% C0G"
 			(at 234.95 73.66 0)
 			(hide yes)
 			(show_name no)
@@ -32254,7 +32254,7 @@
 				)
 			)
 		)
-		(property "Tolerance" "10% X7R"
+		(property "Tolerance" "5% C0G"
 			(at 234.95 39.37 0)
 			(hide yes)
 			(show_name no)

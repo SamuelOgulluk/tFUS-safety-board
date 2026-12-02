@@ -12,6 +12,12 @@
 | `purchasing/purchase_prices.csv`, `purchase_notes.json` | source of the purchase list |
 | `purchasing/BOM_*.csv`, `DNP_optional_parts.csv` | source of the BOMs of the package and of the documentation |
 
+## Ordering
+
+Board: 4 layers, 248.0 x 115.8 mm, 1.6 mm. The pick-and-place file covers the top-side surface-mount parts only.
+The 53 through-hole parts, including the end-launch SMA connectors J1/J2, are fitted by hand. The parts of the
+not-fitted list apply to both assembly steps. Bench acceptance: [`ACCEPTANCE_BENCH.md`](../firmware/stm32f401/ACCEPTANCE_BENCH.md).
+
 The package is generated: do not edit `fabrication/` by hand. From the root of the project, KiCad closed:
 
 ```

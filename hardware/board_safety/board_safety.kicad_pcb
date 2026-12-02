@@ -17492,7 +17492,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "YAGEO"
+		(property "Manufacturer" "TE Connectivity"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -17505,7 +17505,7 @@
 				)
 			)
 		)
-		(property "MPN" "RT0603BRD07348KL"
+		(property "MPN" "RN73C1J348KBTD"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -57308,7 +57308,7 @@
 				)
 			)
 		)
-		(property "Tolerance" "10% X7R"
+		(property "Tolerance" "5% C0G"
 			(at 0 0 90)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -102771,7 +102771,7 @@
 				)
 			)
 		)
-		(property "Tolerance" "10% X7R"
+		(property "Tolerance" "5% C0G"
 			(at 0 0 90)
 			(unlocked yes)
 			(layer "F.Fab")

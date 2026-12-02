@@ -13512,7 +13512,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "Tolerance") "10% X7R")
+					(name "Tolerance") "5% C0G")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -13529,7 +13529,7 @@
 			)
 			(property
 				(name "Tolerance")
-				(value "10% X7R")
+				(value "5% C0G")
 			)
 			(property
 				(name "Sheetname")
@@ -13698,7 +13698,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "Tolerance") "10% X7R")
+					(name "Tolerance") "5% C0G")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -13715,7 +13715,7 @@
 			)
 			(property
 				(name "Tolerance")
-				(value "10% X7R")
+				(value "5% C0G")
 			)
 			(property
 				(name "Sheetname")
@@ -16984,9 +16984,9 @@
 				(field
 					(name "TCR_requirement") "<=10 ppm/K; total operating tolerance <=0.2% must be qualified")
 				(field
-					(name "Manufacturer") "YAGEO")
+					(name "Manufacturer") "TE Connectivity")
 				(field
-					(name "MPN") "RT0603BRD07348KL")
+					(name "MPN") "RN73C1J348KBTD")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -17011,11 +17011,11 @@
 			)
 			(property
 				(name "Manufacturer")
-				(value "YAGEO")
+				(value "TE Connectivity")
 			)
 			(property
 				(name "MPN")
-				(value "RT0603BRD07348KL")
+				(value "RN73C1J348KBTD")
 			)
 			(property
 				(name "Sheetname")

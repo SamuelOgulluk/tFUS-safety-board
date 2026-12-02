@@ -6,11 +6,14 @@ K="/c/Program Files/KiCad/10.0/bin/kicad-cli.exe"
 PCB=hardware/board_safety/board_safety.kicad_pcb
 SCH=hardware/board_safety/board_safety.kicad_sch
 O=fabrication/fabrication
+DRC_REPORT=$(mktemp)
+trap 'rm -f "$DRC_REPORT"' EXIT
+"$K" pcb drc --schematic-parity --refill-zones --severity-all --exit-code-violations --format report -o "$DRC_REPORT" $PCB > /dev/null
 rm -rf $O
 G=$O/01_Gerbers_and_drill
 D=$O/04_Documentation
 mkdir -p $G $O/02_BOM $O/03_Assembly $D
-"$K" pcb drc --schematic-parity --refill-zones --severity-all --format report -o $D/DRC_report.rpt $PCB > /dev/null
+cp "$DRC_REPORT" $D/DRC_report.rpt
 "$K" pcb export gerbers --check-zones --layers F.Cu,In1.Cu,In2.Cu,B.Cu,F.Paste,F.Silkscreen,B.Silkscreen,F.Mask,B.Mask,Edge.Cuts -o $G/ $PCB > /dev/null
 "$K" pcb export drill --format excellon --drill-origin absolute --excellon-units mm --excellon-separate-th --generate-map --map-format pdf -o $G/ $PCB > /dev/null
 "$K" pcb export ipcd356 -o $G/board_safety_netlist.ipc $PCB > /dev/null

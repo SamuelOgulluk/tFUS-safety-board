@@ -13,8 +13,8 @@
 12,"C52, C167, C169, C171",4,KEMET,C0603C333K5RACTU,Capacitor 33 nF 50 V X7R 10 % 0603,0603,SMD
 13,"C105, C108",2,KEMET,C0603C103K5RACTU,Capacitor 10 nF 50 V X7R 10 % 0603,0603,SMD
 14,C165,1,Murata,GRM1885C1H220JA01D,Capacitor 22 pF 50 V C0G 5 % 0603,0603,SMD
-15,"C174, C178, C194",3,Murata,GRM188R61E225KA12D,Capacitor 2.2 uF 25 V X5R 10 % 0603,0603,SMD
-16,"C176, C180, C196",3,Murata,GRM188R61A475KAAJD,Capacitor 4.7 uF 10 V X5R 10 % 0603,0603,SMD
+15,"C174, C178, C194",3,Murata,GRM188Z71E225KE43D,Capacitor 2.2 uF 25 V X7R 10 % 0603,0603,SMD
+16,"C176, C180, C196",3,Murata,GRM188Z71A475KE15D,Capacitor 4.7 uF 10 V X7R 10 % 0603,0603,SMD
 17,C182,1,KEMET,C0603C122J5GACTU,Capacitor 1.2 nF 50 V C0G 5 % 0603,0603,SMD
 18,"C184, C198",2,KEMET,C0603C332J5GACTU,Capacitor 3.3 nF 50 V C0G 5 % 0603,0603,SMD
 19,"C208, C209",2,Yageo,CC0603KRX7R9BB104,Capacitor 100 nF 50 V X7R 0603,0603,SMD
@@ -30,39 +30,39 @@
 29,"R3, R4, R5, R52, R56, R57, R163, R176, R178, R180, R182, R188, R199, R201, R202, R203, R204, R205",18,Yageo,AC0603FR-0710KL,"Resistor 10 kohm 1 %, thick film 0603",0603,SMD
 30,"R6, R7",2,Yageo,RC1206FR-0775RL,"Resistor 75 ohm 1 %, thick film 1206",1206,SMD
 31,"R8, R9",2,Yageo,RT0603BRD0720KL,"Resistor 20 kohm 0.1 %, 25 ppm/C, thin film 0603",0603,SMD
-32,"R10, R62",2,Yageo,RC0603FR-07560RL,"Resistor 560 ohm 1 %, thick film 0603",0603,SMD
+32,"R10, R62",2,Yageo,RT0603BRD07560RL,"Resistor 560 ohm 0.1 %, 25 ppm/C, thin film 0603",0603,SMD
 33,"R11, R60",2,Yageo,RT0603BRD072K49L,"Resistor 2.49 kohm 0.1 %, 25 ppm/C, thin film 0603",0603,SMD
-34,"R12, R13, R14, R20, R21, R25, R27, R28, R29, R30, R31, R32, R34, R36, R37, R38, R48, R49, R50, R51, R61, R80, R81, R82, R84, R86, R87, R105, R113, R151, R153, R160, R161, R166, R169, R172",36,Bourns,CRT0603-BY-1002ELF,"Resistor 10 kohm 0.1 %, 25 ppm/C, thin film 0603",0603,SMD
+34,"R12, R13, R14, R20, R21, R25, R27, R28, R29, R30, R31, R32, R34, R36, R37, R38, R48, R49, R50, R51, R61, R80, R81, R82, R84, R86, R87, R105, R113, R160, R161, R166, R169, R172",34,Bourns,CRT0603-BY-1002ELF,"Resistor 10 kohm 0.1 %, 25 ppm/C, thin film 0603",0603,SMD
 35,"R15, R16, R17, R18, R154",5,Yageo,RT0603BRD072KL,"Resistor 2 kohm 0.1 %, 25 ppm/C, thin film 0603",0603,SMD
 36,"R19, R158, R159",3,Yageo,RT0603BRD07100KL,"Resistor 100 kohm 0.1 %, 25 ppm/C, thin film 0603",0603,SMD
 37,R33,1,Yageo,RT0603BRD07100RL,"Resistor 100 ohm 0.1 %, 25 ppm/C, thin film 0603",0603,SMD
 38,R35,1,Yageo,RT0603BRD0733RL,"Resistor 33 ohm 0.1 %, 25 ppm/C, thin film 0603",0603,SMD
-39,"R39, R136, R137, R147, R149, R155, R157",7,Yageo,RT0603BRD071KL,"Resistor 1 kohm 0.1 %, 25 ppm/C, thin film 0603",0603,SMD
+39,"R39, R136, R137, R147, R149, R155, R157, R78",8,Yageo,RT0603BRD071KL,"Resistor 1 kohm 0.1 %, 25 ppm/C, thin film 0603",0603,SMD
 40,"R40, R41, R53",3,Yageo,RC0603FR-07100RL,"Resistor 100 ohm 1 %, thick film 0603",0603,SMD
-41,"R42, R43, R44, R45, R46, R47, R54, R55, R78, R162, R183, R184, R189",13,Yageo,RC0603FR-071KL,"Resistor 1 kohm 1 %, thick film 0603",0603,SMD
+41,"R42, R43, R44, R45, R46, R47, R54, R55, R162, R183, R184, R189",12,Yageo,RC0603FR-071KL,"Resistor 1 kohm 1 %, thick film 0603",0603,SMD
 42,"R58, R59, R186, R192",4,Yageo,RC0603FR-07100KL,"Resistor 100 kohm 1 %, thick film 0603",0603,SMD
-43,R77,1,Yageo,RC0603FR-07237RL,"Resistor 237 ohm 1 %, thick film 0603",0603,SMD
-44,R83,1,Yageo,RC0603FR-0763K4L,"Resistor 63.4 kohm 1 %, thick film 0603",0603,SMD
-45,R85,1,Yageo,RC0603FR-0748K7L,"Resistor 48.7 kohm 1 %, thick film 0603",0603,SMD
+43,R77,1,Yageo,RT0603BRD07237RL,"Resistor 237 ohm 0.1 %, 25 ppm/C, thin film 0603",0603,SMD
+44,R83,1,Yageo,RT0603BRD0763K4L,"Resistor 63.4 kohm 0.1 %, 25 ppm/C, thin film 0603",0603,SMD
+45,R85,1,Yageo,RT0603BRD0748K7L,"Resistor 48.7 kohm 0.1 %, 25 ppm/C, thin film 0603",0603,SMD
 46,R88,1,Yageo,RT0603BRD07499KL,"Resistor 499 kohm 0.1 %, 25 ppm/C, thin film 0603",0603,SMD
 47,"R109, R112, R114, R117",4,Yageo,RT0603BRD071K78L,"Resistor 1.78 kohm 0.1 %, 25 ppm/C, thin film 0603",0603,SMD
 48,"R110, R111, R115, R116",4,Yageo,RT0603BRD0730K1L,"Resistor 30.1 kohm 0.1 %, 25 ppm/C, thin film 0603",0603,SMD
 49,"R118, R119, R122, R123, R125, R127",6,Yageo,RT0603BRD0747KL,"Resistor 47 kohm 0.1 %, 25 ppm/C, thin film 0603",0603,SMD
 50,R124,1,Yageo,RT0603BRD0722KL,"Resistor 22 kohm 0.1 %, 25 ppm/C, thin film 0603",0603,SMD
-51,R138,1,Yageo,RT0603BRD0730K9L,"Resistor 30.9 kohm 0.1 %, 25 ppm/C, thin film 0603",0603,SMD
-52,R139,1,Yageo,RT0603BRD0710K2L,"Resistor 10.2 kohm 0.1 %, 25 ppm/C, thin film 0603",0603,SMD
-53,R146,1,Yageo,RC0603FR-07487RL,"Resistor 487 ohm 1 %, thick film 0603",0603,SMD
-54,R148,1,Vishay,CRCW0603536RFKEA,"Resistor 536 ohm 1 %, thick film 0603",0603,SMD
-55,R150,1,Yageo,RC0603FR-07237KL,"Resistor 237 kohm 1 %, thick film 0603",0603,SMD
-56,R152,1,Yageo,RC0603FR-07348KL,"Resistor 348 kohm 1 %, thick film 0603",0603,SMD
+51,R138,1,Panasonic,ERA-3ARB3092V,"Resistor 30.9 kohm 0.1 %, 10 ppm/C, thin film 0603",0603,SMD
+52,R139,1,Panasonic,ERA-3ARB1022V,"Resistor 10.2 kohm 0.1 %, 10 ppm/C, thin film 0603",0603,SMD
+53,R146,1,Yageo,RT0603BRD07487RL,"Resistor 487 ohm 0.1 %, 25 ppm/C, thin film 0603",0603,SMD
+54,R148,1,Yageo,RT0603BRD07536RL,"Resistor 536 ohm 0.1 %, 25 ppm/C, thin film 0603",0603,SMD
+55,R150,1,TE Connectivity,RN73C1J237KBTD,"Resistor 237 kohm 0.1 %, 10 ppm/C, thin film 0603",0603,SMD
+56,R152,1,TE Connectivity,RN73C1J348KBTD,"Resistor 348 kohm 0.1 %, 10 ppm/C, thin film 0603",0603,SMD
 57,R156,1,Yageo,RT0603BRD079K09L,"Resistor 9.09 kohm 0.1 %, 25 ppm/C, thin film 0603",0603,SMD
 58,"R164, R185, R198, R207, R208, R209, R210, R211",8,Yageo,RC0603FR-0747KL,"Resistor 47 kohm 1 %, thick film 0603",0603,SMD
-59,R165,1,Yageo,RC0603FR-0749K9L,"Resistor 49.9 kohm 1 %, thick film 0603",0603,SMD
-60,R167,1,Yageo,RC0603FR-072K05L,"Resistor 2.05 kohm 1 %, thick film 0603",0603,SMD
-61,R168,1,Yageo,RC0603FR-0734KL,"Resistor 34 kohm 1 %, thick film 0603",0603,SMD
-62,R170,1,Yageo,RC0603FR-071K82L,"Resistor 1.82 kohm 1 %, thick film 0603",0603,SMD
-63,R171,1,Yageo,RC0603FR-0720K5L,"Resistor 20.5 kohm 1 %, thick film 0603",0603,SMD
-64,R173,1,Yageo,RC0603FR-073K83L,"Resistor 3.83 kohm 1 %, thick film 0603",0603,SMD
+59,R165,1,Yageo,RT0603BRD0749K9L,"Resistor 49.9 kohm 0.1 %, 25 ppm/C, thin film 0603",0603,SMD
+60,R167,1,Yageo,RT0603BRD072K05L,"Resistor 2.05 kohm 0.1 %, 25 ppm/C, thin film 0603",0603,SMD
+61,R168,1,Yageo,RT0603BRD0734KL,"Resistor 34 kohm 0.1 %, 25 ppm/C, thin film 0603",0603,SMD
+62,R170,1,Yageo,RT0603BRD071K82L,"Resistor 1.82 kohm 0.1 %, 25 ppm/C, thin film 0603",0603,SMD
+63,R171,1,Yageo,RT0603BRD0720K5L,"Resistor 20.5 kohm 0.1 %, 25 ppm/C, thin film 0603",0603,SMD
+64,R173,1,Yageo,RT0603BRD073K83L,"Resistor 3.83 kohm 0.1 %, 25 ppm/C, thin film 0603",0603,SMD
 65,"R175, R179, R187",3,Yageo,RC0603FR-074R7L,"Resistor 4.7 ohm 1 %, thick film 0603",0603,SMD
 66,"R177, R181, R191",3,Yageo,RC0603FR-072K2L,"Resistor 2.2 kohm 1 %, thick film 0603",0603,SMD
 67,"R190, R212, R213, R214, R215",5,Yageo,RC0603FR-07470RL,"Resistor 470 ohm 1 %, thick film 0603",0603,SMD
@@ -111,3 +111,4 @@
 110,U107,1,Texas Instruments,SN74AHCT14DR,"Hex inverting Schmitt-trigger, SOIC-14",SOIC-14,SMD
 111,F2,1,Littelfuse,1206L025/24YR,"Resettable PTC fuse 0.25 A hold, 0.55 A trip, 24 V (switched 12 V of J25)",1206,SMD
 112,R218,1,Yageo,RC2512FK-074R7L,"Resistor 4.7 ohm 1 %, 1 W, 2512 (current limit of the switched 12 V of J25)",2512,SMD
+113,"R151, R153",2,Yageo,RT0603BRB0710KL,"Resistor 10 kohm 0.1 %, 10 ppm/C, thin film 0603",0603,SMD
