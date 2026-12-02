@@ -1,0 +1,6 @@
+{
+  "name": "contactor-box",
+  "private": true,
+  "type": "module",
+  "dependencies": { "manifold-3d": "^3.0.0" }
+}

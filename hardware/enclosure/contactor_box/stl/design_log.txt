@@ -1,0 +1,8 @@
+clash contactor/outlet 0.0 mm3, contactor/inlet 0.0, inlet/outlet 0.0
+posts/parts clash 0.0 mm3
+contactor top 75 mm, lid underside 92 mm, headroom 17.0 mm
+contactor to west/east inner wall: 30.0 / 30.0 mm
+base.stl: 157.2 x 117.2 x 96.0 mm, 330 g solid PLA
+lid.stl: 157.2 x 117.2 x 8.5 mm, 110 g solid PLA
+preview_without_lid.stl: 169.6 x 117.2 x 96.0 mm, 644 g solid PLA
+preview_full.stl: 169.6 x 117.2 x 100.5 mm, 755 g solid PLA
