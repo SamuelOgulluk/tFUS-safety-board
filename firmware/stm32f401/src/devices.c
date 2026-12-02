@@ -124,7 +124,7 @@ static bool dac_run_step(const fw_bus *bus, const dac_job *job, unsigned step)
         return dac_write_register(bus, DAC_REG_CONFIG, 0x0000);
     }
     if (step == STEP_WRITE_BROADCAST) {
-        return dac_write_register(bus, DAC_REG_GAIN, 0x0000);
+        return dac_write_register(bus, DAC_REG_GAIN, 0x010F);
     }
     if (step == STEP_WRITE_CONFIG) {
         return dac_write_register(bus, DAC_REG_SYNC, DAC_SYNC_VALUE);
@@ -133,7 +133,7 @@ static bool dac_run_step(const fw_bus *bus, const dac_job *job, unsigned step)
         return dac_verify_register(bus, DAC_REG_CONFIG, 0x0000);
     }
     if (step == STEP_VERIFY_BROADCAST) {
-        return dac_verify_register(bus, DAC_REG_GAIN, 0x0000);
+        return dac_verify_register(bus, DAC_REG_GAIN, 0x010F);
     }
     if (step == STEP_VERIFY_CONFIG) {
         return dac_verify_register(bus, DAC_REG_SYNC, DAC_SYNC_VALUE);

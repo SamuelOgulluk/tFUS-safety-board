@@ -83,7 +83,7 @@ static void select_bus(void *u,unsigned d,bool active){mockbus *b=u;b->dev=d;b->
 static void ldac_bus(void *u,bool h){((mockbus *)u)->ldac=h;}
 static void delay_bus(void *u,uint32_t t){(void)u;(void)t;}
 static int device_tests(void){
- fw_bus b={prep,transfer,select_bus,ldac_bus,delay_bus,&m};uint16_t codes[4]={100,20000,30000,60000};memset(&m,0,sizeof(m));CHECK(dac80504_program(&b,codes));CHECK(m.mode==1&&m.div==8&&!m.active&&m.ldac);CHECK(m.regs[3]==0);CHECK(m.regs[4]==0);CHECK(m.regs[2]==0xff0f);for(unsigned i=0;i<4;i++)CHECK(m.regs[8+i]==codes[i]);
+ fw_bus b={prep,transfer,select_bus,ldac_bus,delay_bus,&m};uint16_t codes[4]={100,20000,30000,60000};memset(&m,0,sizeof(m));CHECK(dac80504_program(&b,codes));CHECK(m.mode==1&&m.div==8&&!m.active&&m.ldac);CHECK(m.regs[3]==0);CHECK(m.regs[4]==0x010F);CHECK(m.regs[2]==0xff0f);for(unsigned i=0;i<4;i++)CHECK(m.regs[8+i]==codes[i]);
  for(unsigned fail=1;fail<=21;fail++){memset(&m,0,sizeof(m));m.fail_frame=(int)fail;CHECK(!dac80504_program(&b,codes));CHECK(!m.active);}
  for(unsigned ch=0;ch<8;ch++){memset(&m,0,sizeof(m));uint16_t value=0;CHECK(mcp3208_read(&b,ch,&value));CHECK(value==0xabc);CHECK(m.mode==0&&m.div==64&&m.frames==2);CHECK(m.last_tx[0]==(6u|(ch>>2)));CHECK(m.last_tx[1]==((ch&3u)<<6));}
  uint16_t value;CHECK(!mcp3208_read(&b,8,&value));return 0;
