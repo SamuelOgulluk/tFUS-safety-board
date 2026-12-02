@@ -5,8 +5,8 @@
 (rule "BNC_pin_spacing"
   (condition "A.Type == 'Pad' && B.Type == 'Pad' && ((A.insideCourtyard('J21') && B.insideCourtyard('J21')) || (A.insideCourtyard('J22') && B.insideCourtyard('J22')) || (A.insideCourtyard('J23') && B.insideCourtyard('J23')))")
   (constraint clearance (min 0.9mm)))
-(rule "SMA_edge_launch_J1_J2_J25"
-  (condition "A.memberOfFootprint('J1') || A.memberOfFootprint('J2') || A.memberOfFootprint('J25') || B.memberOfFootprint('J1') || B.memberOfFootprint('J2') || B.memberOfFootprint('J25')")
+(rule "SMA_edge_launch_J1_J2"
+  (condition "A.memberOfFootprint('J1') || A.memberOfFootprint('J2') || B.memberOfFootprint('J1') || B.memberOfFootprint('J2')")
   (constraint edge_clearance (min -0.2mm)))
 (rule "MRI_isolation"
   (condition "(A.NetName == 'MRI_SIG' || A.NetName == 'MRI_GND' || A.NetName == 'TR_LED_A') && !(B.NetName == 'MRI_SIG' || B.NetName == 'MRI_GND' || B.NetName == 'TR_LED_A')")

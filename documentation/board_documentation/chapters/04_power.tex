@@ -11,7 +11,7 @@ The 12~V window (block L4) and the rail monitor (block S2) read the rails; the f
 \section*{Rails summary}
 \begin{tabular}{|L{1.5cm}|L{2.7cm}|L{2.5cm}|L{4.0cm}|L{4.6cm}|}
 \toprule \textbf{Rail} & \textbf{Source} & \textbf{Nominal / limit} & \textbf{Protection} & \textbf{Main consumers}\\\midrule
-+12 V & J4 or J29 via J32; F1, Q6 & 12 V; 15 V max & PTC, 15 V TVS, reverse protection; window UV 9.9 V, OV 14.3 V & U80 only (all other rails derive from it); contactor coil (external, through F2, R218, U106 and J25)\\ \hline
++12 V & J4 or J29 via J32; F1, Q6 & 12 V; 15 V max & PTC, 15 V TVS, reverse protection; window UV 9.9 V, OV 14.3 V & U80 (all other rails derive from it) and the external contactor coil (through F2, R218, U106 and J25)\\ \hline
 +6.5 V & U80 & 6.5 V; 1 A module & eFuse U83, OVLO 7.19 V, $I_{LIM}\approx0.45$ A & U7 (5 V LDO), U1 (3.3 V LDO)\\ \hline
 +5 V & U7 + U84 & 5.00 V; $I_{LIM}\approx0.51$ A & eFuse U84, OVLO 5.28 V; window 4.80--5.18 V; U18 at 4.46 V & ADL5511 (2), OPA810 (2), TLV3502 (3), REF3025/3030, isolated converters (3), LEDs, AHCT gates, DAC80504 analog supply, TMUX1136, LED of the PhotoMOS U4\\ \hline
 +3.3 V & U1 + U85 & 3.30 V; $I_{LIM}\approx0.25$ A & eFuse U85, OVLO 3.66 V; U44 at 2.97 V & Logic, supervisors, DAC (logic side), ADC, driver logic sides, pull-ups\\

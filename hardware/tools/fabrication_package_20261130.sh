@@ -15,8 +15,8 @@ mkdir -p $G $O/02_BOM $O/03_Assembly $D
 "$K" pcb export drill --format excellon --drill-origin absolute --excellon-units mm --excellon-separate-th --generate-map --map-format pdf -o $G/ $PCB > /dev/null
 "$K" pcb export ipcd356 -o $G/board_safety_netlist.ipc $PCB > /dev/null
 "$K" pcb export pos --format csv --units mm --side front --smd-only --exclude-dnp -o $O/03_Assembly/pos_raw.csv $PCB > /dev/null
-cp fabrication/purchasing/BOM_SMD_2026-11-24.csv $O/02_BOM/BOM_SMD.csv
-cp fabrication/purchasing/BOM_THT_2026-11-24.csv $O/02_BOM/BOM_THT.csv
+cp fabrication/purchasing/BOM_SMD.csv $O/02_BOM/BOM_SMD.csv
+cp fabrication/purchasing/BOM_THT.csv $O/02_BOM/BOM_THT.csv
 # Pieces non montees : source maintenue a la main (le dossier du paquet est supprime au debut du script).
 cp fabrication/purchasing/DNP_optional_parts.csv $O/02_BOM/DNP_optional_parts.csv
 for l in "F.Cu:Layer1_top_copper" "In1.Cu:Layer2_inner_signals" "In2.Cu:Layer3_supply_planes" "B.Cu:Layer4_GND_plane"; do
@@ -32,6 +32,9 @@ import openpyxl
 O = 'fabrication/fabrication/'
 raw = O + '03_Assembly/pos_raw.csv'
 rows = list(csv.DictReader(open(raw, encoding='utf8')))
+smd = {x.strip() for r in csv.DictReader(open(O + '02_BOM/BOM_SMD.csv', encoding='utf-8-sig'), delimiter=',') for x in r['Reference designators'].split(',')}
+rows = [r for r in rows if r['Ref'] in smd]
+assert len(rows) == len(smd), sorted(smd - {r['Ref'] for r in rows})
 with open(O + '03_Assembly/pick_and_place_SMD.csv', 'w', encoding='utf8', newline='') as f:
     w = csv.writer(f)
     w.writerow(['Designator', 'Val', 'Package', 'Mid X', 'Mid Y', 'Rotation', 'Layer'])

@@ -9,7 +9,6 @@ os.makedirs(OUT, exist_ok=True)
 nl = json.load(open(ROOT + 'src/net.json', encoding='utf8'))
 C, N = nl['comps'], nl['nets']
 ACH = 'fabrication/purchasing/'
-DATE = '2026-11-24'
 
 
 def esc(s):
@@ -54,11 +53,11 @@ def unit(v):
 
 # --- BOM data (global list: ref ; value ; footprint ; mpn ; manufacturer ; type ; dnp)
 B = {}
-with open(ACH + 'BOM_board_all_%s.csv' % DATE, encoding='utf-8-sig') as f:
+with open(ACH + 'BOM_board_all.csv', encoding='utf-8-sig') as f:
     for row in csv.DictReader(f, delimiter=';'):
         B[row['Refs']] = row
 DESC = {}
-for fn in ('BOM_SMD_%s.csv' % DATE, 'BOM_THT_%s.csv' % DATE):
+for fn in ('BOM_SMD.csv', 'BOM_THT.csv'):
     with open(ACH + fn, encoding='utf-8-sig') as f:
         for row in csv.DictReader(f):
             for r in row['Reference designators'].split(', '):

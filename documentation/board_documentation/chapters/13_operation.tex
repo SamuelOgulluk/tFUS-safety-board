@@ -26,7 +26,7 @@ Missing M8 plug & Loop open & Same as the emergency stop of the corresponding ch
 Rail fault & \net{STOP\_N} (eFuse FLT) or \net{HW\_SUPPLY\_OK} & Arming impossible, Blanking low\\ \hline
 PC link lost & Firmware fault & \net{Out} and the contactor request removed; the board falls back to safe\\ \hline
 Comparator trip & \net{OV\_TRIP} raised, \net{ARMED} cleared & \net{OV\_OK} low, \net{CLEAR\_N} low; reset needs removal of the cause and a new arming\\ \hline
-Power loss & -- & All safety outputs open: GATE low, relay U4 and contactor contact open\\
+Power loss & -- & All safety outputs open: GATE low, relay U4 and U106 open, J25 not fed (contactor open)\\
 \bottomrule
 \end{tabular}
 

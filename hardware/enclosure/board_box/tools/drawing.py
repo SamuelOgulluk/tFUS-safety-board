@@ -28,7 +28,7 @@ N = 4
 f1 = lambda v: f"{v:.1f}"
 
 # ---- sheet 1: assembly
-S.start("General views, assembled", "1:2", N, "PLA, two halves. Overall sizes without the panel buttons. Not printed yet.")
+S.start("General views, assembled", "1:2", N, "PLA, two halves. Overall sizes without the panel buttons. Not printed, not tried.")
 k = 0.5
 top, front, right, iso = View(full, "top"), View(full, "front"), View(full, "right"), View(full, "iso", 4)
 S.view(top, 30, 170, k, "Top (lid)")

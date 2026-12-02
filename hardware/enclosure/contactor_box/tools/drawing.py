@@ -24,7 +24,7 @@ top, front, side = View(closed, "top"), View(closed, "front"), View(closed, "rig
 S.view(top, 30, 180, k, "Top")
 S.view(front, 30, 85, k, "Front (coil BNC side)")
 S.view(side, 180, 85, k, "Right (outlet end)")
-S.view(View(get("box", "lid", *INSIDE), "iso", 4), 270, 150, 0.5, "Isometric")
+S.view(View(get("box", "lid", *INSIDE), "iso", 4), 262, 135, 0.5, "Isometric")
 S.dim_h(30 + (top.w - 240) / 2 * k, 30 + (top.w + 240) / 2 * k, 180, 173, "240")
 S.dim_v(180 + (top.h - 160) / 2 * k, 180 + (top.h + 160) / 2 * k, 30, 22, "160")
 S.dim_v(85, 85 + 120 * k, 30, 22, "120")

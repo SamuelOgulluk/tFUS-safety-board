@@ -8,7 +8,7 @@ Copper layers & 4 (F.Cu, In1.Cu, In2.Cu, B.Cu), thickness 1.6~mm\\ \hline
 Vias & Through vias only (no blind or buried vias); default via 0.6~mm pad / 0.3~mm drill\\ \hline
 Minimum track / clearance & 0.2~mm / 0.2~mm (default); 1.25~mm clearance rule on high-voltage nets of the cut-off stage\\ \hline
 Components & 423 bill-of-material references (370 SMD, 53 through-hole); 3 M2 and 8 M3 mounting holes\\ \hline
-Netlist & 311 nets (Appendix~\ref{app:nets})\\ \hline
+Netlist & 312 nets (Appendix~\ref{app:nets})\\ \hline
 Design & KiCad 10 project: root schematic sheet and seven sub-sheets, 4-layer PCB\\ \hline
 Signature (silkscreen) & ``tFUS safety Board / REV 1.0 -- 2026 / Designed by S.\ Ogulluk / Martinos Center''\\
 \bottomrule
@@ -47,7 +47,7 @@ Figures~\ref{fig:l1}--\ref{fig:l4} give the copper layers (vector graphics: zoom
 
 \section{Layout rules applied}
 \begin{itemize}
-\item \textbf{RF paths.} The RF tracks are not impedance-controlled: \net{RF\_AMP\_IN} runs about 52~mm in 0.9--1.0~mm tracks on In1.Cu and \net{DUM\_LOAD} about 32~mm in 1.0~mm tracks on F.Cu, with a short narrow neck at pin~1 of the BNC connectors to keep 1.25~mm to the ground pin; the BNC pin spacing exception is a design rule (\texttt{BNC\_pin\_spacing}). The edge-launch SMA connectors J1 and J2 are allowed copper at the board edge (rule \texttt{SMA\_edge\_launch\_J1\_J2\_J25}).
+\item \textbf{RF paths.} The RF tracks are not impedance-controlled: \net{RF\_AMP\_IN} runs about 52~mm in 0.9--1.0~mm tracks on In1.Cu and \net{DUM\_LOAD} about 32~mm in 1.0~mm tracks on F.Cu, with a short narrow neck at pin~1 of the BNC connectors to keep 1.25~mm to the ground pin; the BNC pin spacing exception is a design rule (\texttt{BNC\_pin\_spacing}). The edge-launch SMA connectors J1 and J2 are allowed copper at the board edge (rule \texttt{SMA\_edge\_launch\_J1\_J2}).
 \item \textbf{Comparator inputs.} The buffer outputs \net{RF\_CMP} and \net{RF2\_CMP} are the most sensitive nodes (a 100~mV, 20~ns pulse trips at 90\,\% of the threshold). They are sensitive to adjacent switching signals; each has an optional (not fitted) 10~pF footprint, C202 and C203, for filtering if the measured noise requires it.
 \item \textbf{High-voltage nets} of the cut-off stage keep $\geq$1.25~mm clearance. The isolated converters U87, U90, U100 have 5.2~kVDC isolation; the layout recommendation is to keep the area under them free of tracks.
 \item \textbf{MRI isolation.} The TR input J24 (\net{MRI\_SIG}, \net{MRI\_GND}) has no copper connection to the board GND: it crosses to the logic through the optocoupler U102, with a copper-free zone under the MRI side. The isolation is functional only.

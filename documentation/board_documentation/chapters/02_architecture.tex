@@ -60,7 +60,7 @@ PC link lost & Firmware heartbeat & Fault; \net{Out} and contactor request remov
 Operator emergency & STOP button, e-stop loops 1 and 2 & \net{STOP\_N} low; SHUTDOWN opened & L1, L5, T2, S5\\ \hline
 Cut-off stage failure & Gate-state feedback & \net{TRX\_CUT\_OK} low, arming impossible & C7\\ \hline
 Transducer overvoltage at cut-off & TVS, timed sequence & TVS D4 clamps at 274~V (5.5~A) & C1, C2\\ \hline
-Amplifier left energised & Mains contactor & Contact opens when the board is unpowered, when 5~V or the watchdog fails, or when the MCU request is removed (not by disarming) & S1\\
+Amplifier left energised & Mains contactor & J25 loses its 12~V and the contactor drops when the board is unpowered, when 5~V or the watchdog fails, or when the MCU request is removed (not by disarming) & S1\\
 \bottomrule
 \end{tabular}
 

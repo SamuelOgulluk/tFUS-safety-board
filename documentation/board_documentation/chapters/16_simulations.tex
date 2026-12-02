@@ -9,11 +9,11 @@ Tolerance analysis (section~\ref{sec:tolerance}) & Do the margins survive compon
 
 \section{Full-board LTspice campaign}\label{sec:fullboard}
 \subsection{What was simulated}
-The whole schematic (463 references) was simulated in LTspice at four carrier frequencies, 200, 400, 800 and 1000~kHz, with seven fault scenarios per frequency: 28 runs in all. The board is connected to a model of its surroundings: the Tomco amplifier as a 50~$\Omega$ source with its GATE and SHUTDOWN inputs, the directional couplers to J1 and J2, a matched network standing in for the transducer, and the STM32 as scripted signals.
+The schematic (463 symbols, without the J25 feed F2 and R218) was simulated in LTspice at four carrier frequencies, 200, 400, 800 and 1000~kHz, with seven fault scenarios per frequency: 28 runs in all. The board is connected to a model of its surroundings: the Tomco amplifier as a 50~$\Omega$ source with its GATE and SHUTDOWN inputs, the directional couplers to J1 and J2, a matched network standing in for the transducer, and the STM32 as scripted signals.
 
 \begin{tabular}{|L{3.0cm}|L{5.6cm}|L{5.6cm}|}
 \hline \textbf{} & \textbf{Included} & \textbf{Not included}\\ \hline
-Circuit & Every component of the schematic, with the fitted values; the 12~V isolated gate drivers & Vendor models exist only for the OPA810, the TLV3501 (used for the dual TLV3502) and the LTC6993; all other ICs are simple functional models\\ \hline
+Circuit & Every component of the schematic except F2 and R218 (J25 feed), with the fitted values; the 12~V isolated gate drivers & Vendor models exist only for the OPA810, the TLV3501 (used for the dual TLV3502) and the LTC6993; all other ICs are simple functional models\\ \hline
 Layout & Capacitance to the planes and coupling of the critical nets (135 capacitors); inductance and resistance of the six gate-driver loops & Parasitics of the other nets (the complete set of 1\,516 capacitors makes LTspice stall)\\ \hline
 Firmware & Scripted STM32 signals: configuration, ARM press, Out, watchdog kicks, DAC thresholds & The firmware itself; the ADCs\\ \hline
 Timing & Real eFuse ramps (about 25~ms to power good) & Supervisor delays shortened 100 times, watchdog window 1~ms, ARM debounce 50~nF instead of 1~$\mu$F\\ \hline

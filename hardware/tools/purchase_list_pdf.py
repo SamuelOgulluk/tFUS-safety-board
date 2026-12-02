@@ -1,10 +1,10 @@
 """Builds the purchase list PDF from the CSV of prices and the notes of each part.
 
 Inputs  (fabrication/purchasing/):
-  purchase_prices_2026-11-24.csv   one line per part: supplier code, quantity, unit price, link
+  purchase_prices.csv   one line per part: supplier code, quantity, unit price, link
   purchase_notes.json              where each part goes, wiring, role, notes (by_page for the first parts, by_item for the later ones)
 Output:
-  fabrication/purchasing/Purchase_list_non-SMD_2026-11-24.pdf
+  fabrication/purchasing/Purchase_list_non-SMD.pdf
 
 Usage from the project root:  python hardware/tools/purchase_list_pdf.py
 """
@@ -21,9 +21,9 @@ from reportlab.platypus import KeepTogether, PageBreak, Paragraph, SimpleDocTemp
 
 ROOT = Path(__file__).resolve().parents[2]
 DIR = ROOT / "fabrication" / "purchasing"
-CSV = DIR / "purchase_prices_2026-11-24.csv"
+CSV = DIR / "purchase_prices.csv"
 NOTES = DIR / "purchase_notes.json"
-OUT = DIR / "Purchase_list_non-SMD_2026-11-24.pdf"
+OUT = DIR / "Purchase_list_non-SMD.pdf"
 
 pdfmetrics.registerFont(TTFont("Arial", "C:/Windows/Fonts/arial.ttf"))
 pdfmetrics.registerFont(TTFont("Arial-Bold", "C:/Windows/Fonts/arialbd.ttf"))
@@ -137,9 +137,9 @@ def main():
     story = [
         Paragraph("tFUS RF safety board - purchase list (non-SMD parts)", title),
         Paragraph(
-            "Prices are unit prices in US dollars at the order quantity, read on the supplier pages (Mouser, Newark and the other suppliers named on each line) between 2026-11-24 and 2026-12-01. "
+            "Prices are unit prices in US dollars at the order quantity, read on the supplier pages (Mouser, Newark and the other suppliers named on each line) between 2026-11-24 and 2026-12-02. "
             "Excluding tax, shipping, duties, SMD parts and PCBs. Quantity = parts on the board plus spares. not priced items are listed at $0. "
-            "One page block per part with its supplier link; the same lines, with the links, are in purchase_prices_2026-11-24.csv.",
+            "One page block per part with its supplier link; the same lines, with the links, are in purchase_prices.csv.",
             intro,
         ),
     ]
