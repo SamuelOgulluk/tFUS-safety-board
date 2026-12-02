@@ -1,0 +1,18 @@
+{
+  "name": "H-104MR-08",
+  "f0_mhz": 0.5,
+  "kpa_per_v": 65,
+  "kpa_per_v_measured": false,
+  "focal_mm": 63.2,
+  "aperture_mm": 64,
+  "source": [
+    "Manufacturer: Sonic Concepts H-104 (H-104MR is its MR-compatible version),",
+    "H-series 64 mm datasheet Rev. B and single-element selection guide (sonicconcepts.com):",
+    "0.5 MHz, radius of curvature 63.2 mm, aperture 64 mm, no central opening, area 34.55 cm2,",
+    "efficiency 85 % min with the supplied 50 ohm matching network, pressure focal gain 18.22,",
+    "9.90 MPa at 400 W electrical, i.e. 200 V peak into 50 ohm: 49.5 kPa/V;",
+    "-6 dB focus 3.0 x 21.4 mm.",
+    "Measured in the literature on an H104MR: 0.97 MPa at 2.2 W (Dove Press IJN,",
+    "FUS hyperthermia), i.e. 65 kPa/V at the matching network input; this higher value is kept."
+  ]
+}

@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+
+# sorties generees par l'interface
+protocols/
+reports/
+
+# depot git separe (clone de github.com/bastpg/tFUS_neuronavigation)
+vendor/tFUS_neuronavigation/

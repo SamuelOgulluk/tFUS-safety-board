@@ -1,4 +1,0 @@
-[submodule "software/GUI_tfus"]
-	path = software/GUI_tfus
-	url = https://github.com/SamuelOgulluk/tFUS-safety-board.git
-	branch = gui-tfus
