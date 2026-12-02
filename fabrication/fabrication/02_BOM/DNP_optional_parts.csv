@@ -1,4 +1,4 @@
-Designator,Value,Package,Suggested part (not ordered),Reason
-D5,BAT46,DO-35 axial (vertical),Schottky diode BAT46 (DO-35),Fast turn-off of the series switch: not fitted
-"C202, C203",10 pF C0G 50 V,Ceramic disc 2.5 mm pitch (through-hole),Any 10 pF C0G/NP0 disc capacitor 50 V,Optional shunt filter on RF_CMP / RF2_CMP: fit only after bench noise measurement
-R217,6.19 kohm 1 %,0603,Yageo RC0603FR-076K19L,Optional parallel resistor of R167: restores the 0.54-0.66 A limit of the 6.5 V eFuse (fit only if U83 trips in normal operation)
+Designator,Value,Package,Part ordered,Reason
+D5,BAT43,DO-35 axial (vertical),Vishay BAT43-TAP (Mouser 78-BAT43-TAP); the BAT46 DO-35 is no longer available,Fast opening of the series switch: not fitted
+"C202, C203",10 pF C0G 50 V,Disc 2.5 mm pitch (through-hole),Vishay / Sprague 1C10C0G100J050B (Mouser 75-1C10C0G100J050B),Optional shunt filter on RF_CMP / RF2_CMP: fit only after bench noise measurement
+R217,6.19 kohm 1 %,0603,Yageo RC0603FR-076K19L (Mouser 603-RC0603FR-076K19L),Optional parallel resistor of R167: restores the 0.54-0.66 A limit of the 6.5 V eFuse (fit only if U83 trips in normal operation)
