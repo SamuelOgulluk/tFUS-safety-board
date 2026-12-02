@@ -4,7 +4,7 @@
 3,"C3, C4",2,Murata,GRM1885C1H101JA01D,Capacitor 100 pF 50 V C0G 5 % 0603,0603,SMD
 4,C5,1,KEMET,C0805C334K5RACTU,Capacitor 330 nF 50 V X7R 10 % 0805,0805,SMD
 5,C12,1,TDK,C2012X7R1H225K125AC,Capacitor 2.2 uF 50 V X7R 0805,0805,SMD
-6,C13,1,KEMET,C2012X7R1C475K125AB,Capacitor 4.7 uF 16 V X7R 0805,0805,SMD
+6,C13,1,TDK,C2012X7R1C475K125AB,Capacitor 4.7 uF 16 V X7R 0805,0805,SMD
 7,"C19, C21, C47, C48, C49, C50, C51, C66, C67, C91, C92, C103, C106",13,Murata,GRM1885C1H102JA01D,Capacitor 1 nF 50 V C0G 5 % 0603,0603,SMD
 8,"C22, C23",2,KEMET,C0603C223J5RACTU,Capacitor 22 nF 50 V X7R 5 % 0603,0603,SMD
 9,"C24, C27",2,KEMET,C0603C822J5RACTU,Capacitor 8.2 nF 50 V X7R 5 % 0603,0603,SMD
@@ -107,5 +107,7 @@
 106,"U95, U96",2,Texas Instruments,SN74LVC1G86DBVR,Single 2-input XOR gate,SOT-23-5,SMD
 107,U97,1,Texas Instruments,SN74LVC1G08DBVR,Single 2-input AND gate,SOT-23-5,SMD
 108,U104,1,Texas Instruments,SN74LVC1G11DBVR,Single 3-input AND gate (PA_PWR_REQ and PWR5_OK and WD_OK),SOT-23-6,SMD
-109,U106,1,Panasonic,AQY212GSZ,"PhotoMOS relay 1 Form A, 60 V (isolated dry contact to the mains contactor coil)","SOP-4 (4.4 x 4.3 mm body, 2.54 mm pitch)",SMD
+109,U106,1,Panasonic,AQY212GSZ,"PhotoMOS relay 1 Form A, 60 V (switches the 12 V of the mains contactor coil on J25)","SOP-4 (4.4 x 4.3 mm body, 2.54 mm pitch)",SMD
 110,U107,1,Texas Instruments,SN74AHCT14DR,"Hex inverting Schmitt-trigger, SOIC-14",SOIC-14,SMD
+111,F2,1,Littelfuse,1206L025/24YR,"Resettable PTC fuse 0.25 A hold, 0.55 A trip, 24 V (switched 12 V of J25)",1206,SMD
+112,R218,1,Yageo,RC2512FK-074R7L,"Resistor 4.7 ohm 1 %, 1 W, 2512 (current limit of the switched 12 V of J25)",2512,SMD
