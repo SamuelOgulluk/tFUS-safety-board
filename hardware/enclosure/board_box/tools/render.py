@@ -59,13 +59,14 @@ def render(tris_list, colors, fn, az=35, el=30, W=1500, H=950, title=''):
 
 if __name__ == '__main__':
     d = sys.argv[1]
+    o = sys.argv[2] if len(sys.argv) > 2 else d
     import os
     # the renderer above uses a left-handed frame (depth = +y towards the viewer); the STL files are now right-handed (mirrored in y at export):
     # y is flipped here so that the views match the printed part
     def L(n):
         t = load(os.path.join(d, n + '.stl')).copy(); t[..., 1] *= -1; return t
-    render([L('preview_full')], [(200, 205, 215)], os.path.join(d, 'view_full_iso.png'), 215, 32, title='Complete enclosure (lid in place)')
-    render([L('preview_without_lid')], [(200, 205, 215)], os.path.join(d, 'view_open_iso.png'), 215, 38, title='Open enclosure (board and tall components as a block)')
-    render([L('preview_without_lid')], [(200, 205, 215)], os.path.join(d, 'view_open_top.png'), 180, 89, title='Top view, lid removed')
-    render([L('preview_full')], [(200, 205, 215)], os.path.join(d, 'view_full_front.png'), 0, 14, title='Front')
+    render([L('preview_full')], [(200, 205, 215)], os.path.join(o, 'view_full_iso.png'), 215, 32, title='Complete enclosure (lid in place)')
+    render([L('preview_without_lid')], [(200, 205, 215)], os.path.join(o, 'view_open_iso.png'), 215, 38, title='Open enclosure (board and tall components as a block)')
+    render([L('preview_without_lid')], [(200, 205, 215)], os.path.join(o, 'view_open_top.png'), 180, 89, title='Top view, lid removed')
+    render([L('preview_full')], [(200, 205, 215)], os.path.join(o, 'view_full_front.png'), 0, 14, title='Front')
     print('ok')

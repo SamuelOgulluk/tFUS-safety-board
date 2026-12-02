@@ -187,16 +187,16 @@ function makeBase() {
       for (const h of it.holes || []) holes.push(cylY(wallY - 0.5, wallY + P.wall + 0.5, it.x + h.dx, zc, h.d));
     }
   }
-  // SMA: west wall (J1, J2) and south wall (J25), O11 holes at the socket axis
+  // SMA: west wall (J1, J2), O11 holes at the socket axis
   const zSma = zPcbTop + P.smaAxisZ;
   holes.push(slotX(xW - P.wall - 0.5, xW + 0.5, comp.J1.y, zSma, 11.5, 14));
   holes.push(slotX(xW - P.wall - 0.5, xW + 0.5, comp.J2.y, zSma, 11.5, 14));
-  // paroi sud : M8 J27/J28 (O8,3), jack J29 (O11), SMA J25 (O11) ; hauteurs d'axe supposees (a verifier)
+  // paroi sud : M8 J27/J28 (O8,3), jack J29 (O11), BNC J25 ; hauteurs d'axe supposees (a verifier)
   const zM8 = zPcbTop + 6.0, zJack = zPcbTop + 6.5;   // PJ-102AH jack: axis 6.5 mm above the board (CUI/Same Sky plug)
   holes.push(slotY(yS - 0.5, yS + P.wall + 0.5, comp.J27.x0 + 7.5 + 1.75, zM8, 8.7, 11.5));   // M8 : decoupe 8,1 +0,1, panneau 2 a 4 mm (fiche Amphenol LTW)
   holes.push(slotY(yS - 0.5, yS + P.wall + 0.5, comp.J28.x0 + 7.5 + 1.75, zM8, 8.7, 11.5));
   holes.push(slotY(yS - 0.5, yS + P.wall + 0.5, comp.J29.x, zJack, 14.5, 16.5));   // jack: the plug body must enter the wall
-  holes.push(slotY(yS - 0.5, yS + P.wall + 0.5, comp.J25.x, zSma, 11.5, 14));
+  holes.push(slotY(yS - 0.5, yS + P.wall + 0.5, comp.J25.x, zPcbTop + P.bncAxisZ, 13.6, 16.5));   // J25: horizontal BNC, south wall
   const xSD = comp.J13.x0 + 4.5;   // M8 panel socket (SHUTDOWN, +5 V AUX, GND to the Tomco), facing J13
   // Amphenol LTW 8P-03PMMS-SF7001 (M8 male 3 pole, screw type): recommended hole O8.1 +-0.1 (enlarged to 8.3 for PLA shrinkage), panel 1.9 mm maximum -> O14 pocket from the inside leaving 1.8 mm of wall (10 mm nut across flats)
   holes.push(cylY(yS - 0.5, yS + P.wall + 0.5, xSD, zPcbTop + 8.0, 8.3));
@@ -213,7 +213,7 @@ function makeBase() {
   holes.push(engraveWall('W', 'J1', comp.J1.y, zSmaLab));
   holes.push(engraveWall('W', 'J2', comp.J2.y, zSmaLab));
   holes.push(engraveWall('W', 'J24', bncW.y, zBnc + 11.0));
-  holes.push(engraveWall('S', 'J25', comp.J25.x, zSmaLab + 7));
+  holes.push(engraveWall('S', 'J25', comp.J25.x, zBnc + 11.0));
   holes.push(engraveWall('S', 'shutdown', xSD, zPcbTop + 8.0 + 8.0));
   holes.push(engraveWall('S', 'estop1', comp.J27.x0 + 7.5 + 1.75, zM8 + 9));
   holes.push(engraveWall('S', 'estop2', comp.J28.x0 + 7.5 + 1.75, zM8 + 9));
@@ -444,9 +444,11 @@ stl(lidL, 'lid_left', true);
 stl(lidR, 'lid_right', true);
 // assembly for the renders (board shown as its plate and the component bodies)
 const pcbPlate = union([box(B.x0, B.y0, zPcbBot, B.x1, y1main, zPcbTop), ...(tab ? [box(tab.x0, tab.y0 - 0.1, zPcbBot, tab.x1, tab.y1, zPcbTop)] : [])]);
-const BNCREF = ['J6', 'J7', 'J21', 'J22', 'J23', 'J24'];
+const BNCREF = ['J6', 'J7', 'J21', 'J22', 'J23', 'J24', 'J25'];
 // horizontal BNC: cylindrical barrel along the axis (north: y; west: x) + square body on the board side, instead of a 36 mm box
-const bncShapes = pcb.comps.filter(c => BNCREF.includes(c.ref)).map(c => c.ref === 'J24'
+const bncShapes = pcb.comps.filter(c => BNCREF.includes(c.ref)).map(c => c.ref === 'J25'
+  ? union([cylY(c.y0, c.y1, c.x, zPcbTop + P.bncAxisZ, 12.8), box(c.x - 7.9, c.y0, zPcbTop, c.x + 7.9, c.y0 + 10, zPcbTop + c.h)])
+  : c.ref === 'J24'
   ? union([cylX(c.x0, c.x1, c.y, zPcbTop + P.bncAxisZ, 12.8), box(c.x1 - 10, c.y - 7.9, zPcbTop, c.x1, c.y + 7.9, zPcbTop + c.h)])
   : union([cylY(c.y0, c.y1, c.x, zPcbTop + P.bncAxisZ, 12.8), box(c.x - 7.9, c.y1 - 10, zPcbTop, c.x + 7.9, c.y1, zPcbTop + c.h)]));
 const compBoxes = union([...pcb.comps.filter(c => c.h > 3 && !BNCREF.includes(c.ref)).map(c => box(c.x0, c.y0, zPcbTop, c.x1, c.y1, zPcbTop + c.h)), ...bncShapes]);
@@ -461,7 +463,7 @@ fs.writeFileSync(path.join(OUT, 'plan.json'), JSON.stringify({
   inner: innerRects, outer: outerRects, lugs: lugs.map(l => ({ ...l, ...lugPos(l) })), bncs: [].map(r => ({ r, x: comp[r].x, y: comp[r].y, collar: !noCollar.has(r) })),
   items: placed.map(p => ({ id: p.id, x: p.x, w: p.w, depth: p.depth, label: p.label })), wallY, sw: sw.map(s => ({ name: s.name, cx: s.cx, cy: s.cy, hole: s.hole, sleeve: 0 })),
   posts: BOARD_POSTS.map(r => [comp[r].x, comp[r].y]), board: { ...B, y1: y1main }, tab, seamX: P.seamX,
-  sma: [[comp.J1.x, comp.J1.y], [comp.J2.x, comp.J2.y], [comp.J25.x, comp.J25.y]],
+  sma: [[comp.J1.x, comp.J1.y], [comp.J2.x, comp.J2.y]],
   lidVentsA: [114, 120, 126, 132, 138, 156, 162, 168].map(x => [x, 108, 3, 30]), lidVentsB: [224, 230, 236, 242, 248, 254, 260].map(x => [x, 102, 3, 16]),
   floorVents: [...[114, 120, 126, 132, 156, 162, 168].map(x => [x, 107, 3, 26]), ...[210, 216, 222, 228, 234, 240, 246, 252, 258].map(x => [x, 82, 3, 14])],
   modPosts, inPosts, comps: pcb.comps.filter(c => c.h > 3).map(c => [c.x0, c.y0, c.x1, c.y1, c.h]),

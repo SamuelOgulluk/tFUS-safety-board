@@ -42,6 +42,8 @@ for p_ in P['inPosts']:
 for r in ('J6', 'J7', 'J21', 'J22', 'J23'):
     c = C[r]
     rect([c['x'] - 6.4, c['y0'] - 1, c['x'] + 6.4, c['y1']], outline=(0, 60, 200), width=2)
+c = C['J25']
+rect([c['x'] - 6.4, c['y0'], c['x'] + 6.4, c['y1'] + 1], outline=(0, 60, 200), width=2)
 c = C['J24']
 rect([c['x0'] - 1, c['y'] - 6.4, c['x1'], c['y'] + 6.4], outline=(0, 60, 200), width=2)
 for s in P['sw']:

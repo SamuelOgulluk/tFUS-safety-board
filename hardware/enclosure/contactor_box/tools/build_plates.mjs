@@ -1,14 +1,14 @@
 // Mounting plates for the snap-in mains parts of the Hammond 1554VB2GY box, plus a cutting template.
 // The box walls are 3.5 mm thick; the Schurter outlet snaps into 0.8-1.6 mm only. Each part snaps into a 1.6 mm printed plate,
 // the plate is screwed on the OUTSIDE of the wall over a larger window cut by hand.
-// Usage: node build_plates.mjs <output folder>      (parameters below to be replaced by measurements of the real parts)
+// Usage, from contactor_box/tools: node build_plates.mjs ../models/plates      (parameters below to be replaced by measurements of the real parts)
 import Module from 'manifold-3d';
 import fs from 'fs';
 import path from 'path';
 
 const wasm = await Module(); wasm.setup();
 const { Manifold } = wasm;
-const OUT = process.argv[2] || 'stl_plates'; fs.mkdirSync(OUT, { recursive: true });
+const OUT = process.argv[2] || '../models/plates'; fs.mkdirSync(OUT, { recursive: true });
 
 const T = 1.6;                                   // plate thickness = snap-in panel thickness (1.6 mm = maximum of the Schurter NR020)
 const PLATE = { w: 70, h: 90, r: 5 };            // plate outside size (w along the wall width, h vertical)
