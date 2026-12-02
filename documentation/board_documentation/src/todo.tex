@@ -87,7 +87,7 @@ RF Safety board (STM32F401 / Tomco). List of the measurements that produce coeff
 \textit{Why:} the dead times and the overvoltages were simulated, never measured.
 \begin{items}
 \todo Series/shunt dead times & Series VGS and shunt VGS on the same screen (differential probes) at cut-off and at resume. & Series opens before shunt $\geq$ 150~ns; shunt opens before series $\geq$ 100~ns.\\
-\todo Voltages and temperature & Drain-source peak of Q2/Q3 in steps (5, 20, 50, 100~W); voltage at terminal J22 at resume; temperature of TVS D4. & At 100~W compare with 428~V simulated and the 600~V rating; terminal J22 vs maximum transducer voltage ($\approx$270~V simulated).\\
+\todo Voltages and temperature & Drain-source peak of Q2/Q3 in steps (5, 20, 50, 100~W); voltage at terminal J22 at resume; temperature of TVS D4. & Compare with the 600~V rating and the 269~V simulated at 60~W; terminal J22 vs maximum transducer voltage ($\approx$209~V simulated).\\
 \end{items}
 
 \section*{9. Coupler, cables and transducer}
@@ -123,7 +123,7 @@ Emergency stop and AQZ197 & Measure the J13 $\to$ amplifier stop delay (the Tomc
 Cut-off state feedback & Force a stuck gate, a short-circuited MOSFET and the loss of an isolated supply (single fault). & Behaviour recorded; limits of block C7 documented (short-circuited MOSFET and absent load not detected).\\
 Slow 3.3~V drop & Lower the 3.3~V slowly and record the cut-off: below 3.1~V the STGAP2S datasheet guarantees nothing. & Cut-off obtained before 3.1~V; otherwise adjust R83/R84.\\
 System-level isolation & With all the equipment connected (USB, coaxial grounds, chassis, Tomco, generator, 12~V, contactor): record paths, voltages and leakage currents. & Leakage currents measured, paths documented.\\
-Contactor box & Fit the diode across terminals A1/A2 (cathode on the + side). Measure the inrush current and the amplifier input current with a wattmeter. Note the make of the 10~A time-delay fuse. Wire one pole on the line, one on the neutral. & Inrush $\leq$ 25~A (115~V) / 40~A (230~V) announced by Tomco; continuous current $\leq$ 7.5~A; fuse identified; poles wired.\\
+Contactor box & Fit the diode across terminals A1/A2 (cathode on the + side). Measure the coil voltage; short the J25 cable once and check that F2 trips and that U106 survives. Measure the inrush current and the amplifier input current with a wattmeter. Note the make of the 10~A time-delay fuse. Wire one pole on the line, one on the neutral. & Inrush $\leq$ 25~A (115~V) / 40~A (230~V) announced by Tomco; continuous current $\leq$ 7.5~A; fuse identified; poles wired.\\
 Contactor command & PA\_POWER 0 (RF cut first, then contactor) and loss of the PC link, in all states. & Order respected; contactor open on link loss.\\
 Firmware faults & Inject clock, ADC, DMA, RAM and start-up faults; tick jitter, shifted DMA blocks, bursts, lost measurements. & Watchdog active within 12.65~ms; dose bound per tick (1,500~\textmu s of GATE) respected.\\
 6.5~V budget & Measure inrush, continuous current, drops and brown-out on the 6.5~V rail (eFuse U83: limit 0.41 to 0.50~A; R217 raises it to 0.54--0.66~A). & Real load below the limit; R217 fitted only if the eFuse trips.\\

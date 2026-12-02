@@ -57,7 +57,7 @@ c('P5', r"Protects \net{+5V}: U84 cuts on overvoltage and limits current. \net{F
       r"I_{LIM} \approx \frac{903}{1820}+0.0112 = 0.51\ \mathrm{A}"),
   adj=(r"R170: current limit. R168/R169: overvoltage threshold. C169: ramp.",),
   timing=(r"Charging of the 5 V capacitors at power-up is limited by the dV/dT slope set by C169.",),
-  notes=(r"The ADL5511 detectors, the isolated DC-DC converters and the logic powered from this rail must not operate before the rail is inside its window (supervisors L1/L2).",
+  notes=(r"The ADL5511 detectors, the isolated DC-DC converters and the AHCT gates powered from this rail must not operate before the rail is inside its window (supervisors L1/L2).",
          r"A current limit alone does not assert FLT."))
 
 c('P6', r"3.3 V linear regulator (MIC5239-3.3) fed from the 6.5 V rail, followed by its own eFuse U85.",
@@ -119,7 +119,7 @@ c('L4', r"Voltage window on the 12 V input (TPS3700): a fault is signalled on \n
          r"If the thresholds are changed, recompute both ratios (threshold input 0.4 V)."))
 
 c('L5', r"External emergency stop, channel 1: a normally-closed loop. An open loop (wire cut or button pressed) pulls \net{STOP\_N} low.",
-  [r"The loop runs from J18 (screw terminal) through the M8 socket J27 (pins 1--3, section~\ref{sec:S5}): \net{+3.3V} $\rightarrow$ R162 (\kO{1}) $\rightarrow$ \net{ESTOP1\_B} $\rightarrow$ J27 $\rightarrow$ \net{ESTOP1\_A} $\rightarrow$ J18 $\rightarrow$ node J18 pin 1.",
+  [r"The loop runs from J18 (screw terminal) through the M8 socket J27 (connector pins 1 and 3, section~\ref{sec:S5}): \net{+3.3V} $\rightarrow$ R162 (\kO{1}) $\rightarrow$ \net{ESTOP1\_B} $\rightarrow$ J27 $\rightarrow$ \net{ESTOP1\_A} $\rightarrow$ J18 $\rightarrow$ node J18 pin 1.",
    r"R163 (\kO{10}) and C163 (\nF{100}) pull that node to GND. With the loop closed it sits at about +3.3 V$\times$10/11 = 3.0 V; with the loop open R163 pulls it to GND.",
    r"U81 (74LVC1G07, open drain) senses the node: closed loop $\rightarrow$ output released; open loop $\rightarrow$ output pulls \net{STOP\_N} low. C164 (\nF{100}) decouples U81."],
   timing=(r"Input filter: $R_{163}C_{163} = 10\,\mathrm{k\Omega}\times100\,\mathrm{nF} = 1\ \mathrm{ms}$.",),
@@ -177,4 +177,4 @@ c('L11', r"Configuration interlock: \net{CONFIG\_VALID} is held low by R27.",
 c('L12', r"Safety status header J20 (10 pins) and decoupling of the logic circuits.",
   [r"J20: \net{PWR5\_OK}, \net{HW\_SUPPLY\_OK}, \net{WD\_OK}, \net{GAIN\_J1\_OK}, \net{GAIN\_J2\_OK}, \net{OV\_OK}, \net{CONFIG\_OK}, \net{CLEAR\_N}, 2 $\times$ GND.",
    r"C110, C118, C156, C157, C192 (\nF{100}): one decoupling capacitor per logic circuit."],
-  notes=(r"Each logic circuit needs its 100 nF as close as possible to its VCC pin (placement constraint).",))
+  notes=())

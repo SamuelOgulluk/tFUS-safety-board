@@ -56,7 +56,7 @@ def section(i):
     g = GM[i]
     d = C[i]
     t = '\\Needspace{14\\baselineskip}\n\\section{%s}\\label{sec:%s}\n' % (g['title'].replace('_', '\\_'), i)
-    t += '\\noindent\\textbf{Function.} %s\\hfill{\\footnotesize Block %s, sheet: %s}\\par\\smallskip\n' % (d['role'], i, SHEET[g['sheet']])
+    t += '\\noindent\\textbf{Function.} %s\\unskip\\nobreak\\hfill\\penalty50\\hspace{1em}\\null\\nobreak\\hfill{\\footnotesize Block %s, sheet: %s}\\par\\smallskip\n' % (d['role'], i, SHEET[g['sheet']])
     cr = CROPS.get(i)
     if cr:
         K = 72 / 25.4
@@ -73,6 +73,7 @@ def section(i):
         for r, row in enumerate(rows):
             tot = sum((b[2] - b[0]) / (b[3] - b[1]) for b in row)
             for (x0, y0, x1, y1) in row:
+                x0, y0, x1, y1 = x0 - 2, y0 - 2, x1 + 2, y1 + 2
                 fr = 0.96 * ((x1 - x0) / (y1 - y0)) / tot
                 if len(row) == 1:   # do not blow up a small extract to the full line
                     fr = min(0.96, max(0.45, (x1 - x0) / 120))

@@ -101,7 +101,7 @@ for ax, (name, ev_cut, ev_res, st) in zip(axs, rows):
         c_lo, c_hi = _C['ev_min_ns'][ev] / 1000 + off, _C['ev_max_ns'][ev] / 1000 + off
         ax.axvspan(lo, hi, color=R, alpha=.22, lw=0)                              # 0.1 to 99.9 % of 200 000 boards
         ax.hlines(1.2, c_lo, c_hi, color=K, lw=1.1); ax.vlines([c_lo, c_hi], 1.12, 1.28, color=K, lw=1.1)   # extreme corners
-        ax.text((lo + hi) / 2, -.15, '%.2f--%.2f µs' % (lo - off, hi - off), fontsize=6.3, ha='center', va='center', color=R)
+        ax.text((lo + hi) / 2, -.15, '%.2f–%.2f µs' % (lo - off, hi - off), fontsize=6.3, ha='center', va='center', color=R)
 axs[-1].set_xlabel('Time (µs): cut-off at t = 0, resume at t = %.0f µs (same axis)' % T0)
 axs[0].set_title('Mean (blue), 0.1-99.9 % of 200 000 boards (red), extreme corners (black)', fontsize=8)
 for ax in axs:

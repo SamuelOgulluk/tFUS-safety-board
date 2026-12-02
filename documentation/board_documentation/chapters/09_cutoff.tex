@@ -34,7 +34,7 @@ Order rules, always enforced by the timing network: (1) the series switch \emph{
 \end{keyfact}
 
 \section*{Voltage stress}
-The LTspice campaign with a dummy transducer at 120~W gives up to 276.4~V on the drain-source voltage of the switches and about 270~V at the transducer node behind its matching network (299~V on VDS in the fault cases); the switches are rated 600~V. The TVS D4 (1.5KE200CA) has a stand-off voltage of 171~V, a breakdown of 190--210~V and a clamping voltage of 274~V at 5.5~A. These are not guaranteed limits of the real transducer. A resume delay of 3.4~$\mu$s would lower the simulated maximum VDS to 208.2~V without removing the dummy-transducer overvoltage; the circuit does not include it.
+The full-board LTspice campaign (chapter~\ref{ch:sim}), with a matched network in place of the transducer, gives up to 269~V on the drain-source voltage of the series switches in 60~W bursts (194~V in the 130~W overpower case) and up to 209~V at the transducer node; the switches are rated 600~V. The TVS D4 (1.5KE200CA) has a stand-off voltage of 171~V, a breakdown of 190--210~V and a clamping voltage of 274~V at 5.5~A. These are not guaranteed limits of the real transducer.
 
 \begin{warning}
 R174 (2~W) withstands no RF. The sequence ``blanking first, shunt only after the RF has decayed'' is what protects it. Never shorten the delays C182, C184, C198 without re-running the simulation.

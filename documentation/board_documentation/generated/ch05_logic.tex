@@ -2,25 +2,25 @@
 \input{chapters/05_logic.tex}
 \Needspace{14\baselineskip}
 \section{5 V undervoltage monitor and STOP button}\label{sec:L1}
-\noindent\textbf{Function.} Monitors the 5 V rail and handles the STOP button. Its stop bus \net{STOP\_N} is the common stop signal of the whole board; U18 turns it into \net{PWR5\_OK}.\hfill{\footnotesize Block L1, sheet: Safety logic / shutdown}\par\smallskip
+\noindent\textbf{Function.} Monitors the 5 V rail and handles the STOP button. Its stop bus \net{STOP\_N} is the common stop signal of the whole board; U18 turns it into \net{PWR5\_OK}.\unskip\nobreak\hfill\penalty50\hspace{1em}\null\nobreak\hfill{\footnotesize Block L1, sheet: Safety logic / shutdown}\par\smallskip
 \begin{figure}[H]\centering
-\includegraphics[page=4,trim=2.6 616.3 913.0 40.8,clip,width=0.808\linewidth,height=.32\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
+\includegraphics[page=4,trim=39.7 629.3 907.4 35.1,clip,width=0.716\linewidth,height=.32\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
 \caption{Block L1: schematic extract.}
 \end{figure}
 \noindent Several devices pull the open-drain line \net{STOP\_N} low to request a stop: the STOP buttons, the supply supervisors, the external emergency loop and the eFuses (list in the table of this chapter). U18 watches this line and also the 5~V rail (divider R19/R20, trip at 4.46~V). Its output \net{PWR5\_OK} goes low as soon as \net{STOP\_N} is low or the 5~V is low, and returns high only after a delay of about 0.19~s set by C52. R25 and R21 are the pull-ups of the two lines.
 \begin{gather*}
 V_{5V,\,trip} = 0.405\ \mathrm{V}\times\frac{R_{19}+R_{20}}{R_{20}} = 0.405\times 11 = 4.46\ \mathrm{V}
 \end{gather*}
-\par\noindent R19/R20 set the 5~V undervoltage threshold (4.46~V), and C52 sets the release delay: about 5.7~ms per nF of timing capacitance plus 0.5~ms, so 0.19~s with 33~nF (datasheet tolerance $\pm$40~\%). The 4.46~V threshold is lower than the 4.80~V of block L2, so U18 acts as a second, redundant monitor of the 5~V rail. Because \net{STOP\_N} is shared by many open-drain outputs, any of them can hold it low.
+\par\noindent R19/R20 set the 5~V undervoltage threshold (4.46~V), and C52 sets the release delay: about 5.7~ms per nF of timing capacitance plus 0.5~ms, so 0.19~s with 33~nF (datasheet tolerance $\pm$40\,\%). The 4.46~V threshold is lower than the 4.80~V of block L2, so U18 acts as a second, redundant monitor of the 5~V rail. Because \net{STOP\_N} is shared by many open-drain outputs, any of them can hold it low.
 \Needspace{7\baselineskip}
 \par\smallskip\noindent\textbf{Components.}\nopagebreak
 \input{tables/parts_L1.tex}
 \bigskip
 \Needspace{14\baselineskip}
 \section{5 V supply window}\label{sec:L2}
-\noindent\textbf{Function.} Voltage window on the 5 V rail: two separate supervisors (U63 undervoltage, U64 overvoltage) with outputs on \net{STOP\_N}.\hfill{\footnotesize Block L2, sheet: Safety logic / shutdown}\par\smallskip
+\noindent\textbf{Function.} Voltage window on the 5 V rail: two separate supervisors (U63 undervoltage, U64 overvoltage) with outputs on \net{STOP\_N}.\unskip\nobreak\hfill\penalty50\hspace{1em}\null\nobreak\hfill{\footnotesize Block L2, sheet: Safety logic / shutdown}\par\smallskip
 \begin{figure}[H]\centering
-\includegraphics[page=4,trim=269.6 677.5 584.5 47.9,clip,width=0.960\linewidth,height=.32\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
+\includegraphics[page=4,trim=263.9 671.8 578.8 42.2,clip,width=0.960\linewidth,height=.32\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
 \caption{Block L2: schematic extract.}
 \end{figure}
 \noindent Two comparators watch the 5~V rail through resistor dividers: U63 signals undervoltage below 4.80~V (R146/R147) and U64 overvoltage above 5.18~V (R148/R149). Either one pulls \net{STOP\_N} low. The thresholds are chosen around the normal 5.00~V rail and the 4.75--5.25~V window required by the RF detectors; C134 and C135 decouple the two chips.
@@ -28,16 +28,16 @@ V_{5V,\,trip} = 0.405\ \mathrm{V}\times\frac{R_{19}+R_{20}}{R_{20}} = 0.405\time
 V_{5V,\,UV} = 3.23\times\frac{487+1000}{1000} = 4.80\ \mathrm{V} \\
 V_{5V,\,OV} = 3.37\times\frac{536+1000}{1000} = 5.18\ \mathrm{V}
 \end{gather*}
-\par\noindent The regulated 5~V rail stays between 4.94 and 5.05~V, which leaves about 140~mV below and 120~mV above the nominal thresholds (at least 70 and 50~mV with all tolerances); the thresholds are accurate to about $\pm$1~\% (1~\% upper resistors, 0.1~\% lower resistors). The detection delay ranges from tens of microseconds to milliseconds depending on how far the voltage is past the threshold.
+\par\noindent The regulated 5~V rail stays between 4.94 and 5.05~V, which leaves about 140~mV above the lower and 120~mV below the upper nominal threshold (at least 70 and 50~mV with all tolerances); the thresholds are accurate to about $\pm$1\,\% (1\,\% upper resistors, 0.1\,\% lower resistors). The detection delay ranges from tens of microseconds to milliseconds depending on how far the voltage is past the threshold.
 \Needspace{7\baselineskip}
 \par\smallskip\noindent\textbf{Components.}\nopagebreak
 \input{tables/parts_L2.tex}
 \bigskip
 \Needspace{14\baselineskip}
 \section{3.3 V and 2.5 V reference monitors}\label{sec:L3}
-\noindent\textbf{Function.} Monitors the 3.3 V rail and the 2.5 V reference. A fault drives \net{HW\_SUPPLY\_OK} low.\hfill{\footnotesize Block L3, sheet: Safety logic / shutdown}\par\smallskip
+\noindent\textbf{Function.} Monitors the 3.3 V rail and the 2.5 V reference. A fault drives \net{HW\_SUPPLY\_OK} low.\unskip\nobreak\hfill\penalty50\hspace{1em}\null\nobreak\hfill{\footnotesize Block L3, sheet: Safety logic / shutdown}\par\smallskip
 \begin{figure}[H]\centering
-\includegraphics[page=4,trim=592.7 562.4 354.9 40.8,clip,width=0.714\linewidth,height=.32\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
+\includegraphics[page=4,trim=587.1 556.7 349.2 35.1,clip,width=0.748\linewidth,height=.32\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
 \caption{Block L3: schematic extract.}
 \end{figure}
 \noindent Two supervisors watch the 3.3~V rail (U44, trip at 2.97~V through R83/R84) and the 2.5~V reference (U45, trip at 2.38~V through R85/R86). Their open-drain outputs are joined on \net{HW\_SUPPLY\_OK} (pulled up by R87), which goes low if either voltage is too low. C105 and C108 set the release delay (about 58~ms) and C103/C106 filter the sensed voltages.
@@ -45,16 +45,16 @@ V_{5V,\,OV} = 3.37\times\frac{536+1000}{1000} = 5.18\ \mathrm{V}
 V_{3.3V,\,trip} = 0.405\times\frac{63.4+10}{10} = 2.97\ \mathrm{V} \\
 V_{2.5V,\,trip} = 0.405\times\frac{48.7+10}{10} = 2.38\ \mathrm{V}
 \end{gather*}
-\par\noindent The release delay is about 5.7~ms per nF of timing capacitance plus 0.5~ms, about 58~ms with 10~nF (tolerance $\pm$40~\%). The regulated 3.3~V stays between 3.23 and 3.37~V, so the 2.97~V supervisor threshold and the eFuse lockout leave about 170~mV on each side. The trip level of the 2.5~V reference supervisor is 4.9~\% below the nominal 2.5~V (2.31 to 2.45~V with tolerances): a drift of the REF3025 ($\pm$0.2~\%) does not trip, a drop of more than about 8~\% always does.
+\par\noindent The release delay is about 5.7~ms per nF of timing capacitance plus 0.5~ms, about 58~ms with 10~nF (tolerance $\pm$40\,\%). The regulated 3.3~V stays between 3.23 and 3.37~V, so the 2.97~V supervisor threshold and the eFuse lockout leave at least 170~mV on each side (worst case). The trip level of the 2.5~V reference supervisor is 4.9\,\% below the nominal 2.5~V (2.31 to 2.45~V with tolerances): a drift of the REF3025 ($\pm$0.2\,\%) does not trip, a drop of more than about 8\,\% always does.
 \Needspace{7\baselineskip}
 \par\smallskip\noindent\textbf{Components.}\nopagebreak
 \input{tables/parts_L3.tex}
 \bigskip
 \Needspace{14\baselineskip}
 \section{12 V supply window}\label{sec:L4}
-\noindent\textbf{Function.} Voltage window on the 12 V input (TPS3700): a fault is signalled on \net{STOP\_N} when the 12 V leaves its range.\hfill{\footnotesize Block L4, sheet: Safety logic / shutdown}\par\smallskip
+\noindent\textbf{Function.} Voltage window on the 12 V input (TPS3700): a fault is signalled on \net{STOP\_N} when the 12 V leaves its range.\unskip\nobreak\hfill\penalty50\hspace{1em}\null\nobreak\hfill{\footnotesize Block L4, sheet: Safety logic / shutdown}\par\smallskip
 \begin{figure}[H]\centering
-\includegraphics[page=4,trim=867.1 655.9 51.9 44.5,clip,width=0.798\linewidth,height=.32\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
+\includegraphics[page=4,trim=861.4 650.3 46.2 38.8,clip,width=0.832\linewidth,height=.32\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
 \caption{Block L4: schematic extract.}
 \end{figure}
 \noindent U65 monitors the 12~V input with two comparators sharing a 0.4~V reference: the lower threshold is set by R150/R151 (released at 9.9~V rising, fault at about 9.7~V falling) and the upper one by R152/R153 (14.3~V). Outside this window it pulls \net{STOP\_N} low. The upper threshold stays below the 16~V rating of the input fuse.
@@ -62,16 +62,16 @@ V_{2.5V,\,trip} = 0.405\times\frac{48.7+10}{10} = 2.38\ \mathrm{V}
 V_{12V,\,UV} = \frac{0.4\ \mathrm{V}}{0.0405} \approx 9.9\ \mathrm{V} \\
 V_{12V,\,OV} = \frac{0.4\ \mathrm{V}}{0.0279} \approx 14.3\ \mathrm{V}
 \end{gather*}
-\par\noindent The thresholds are accurate to $\pm$1~\% over temperature. Each comparator has a hysteresis of 5.5~mV on its 0.4~V reference, about 0.14~V on the 12~V rail. The upper threshold (14.3~V) keeps a margin below the 16~V rating of the input fuse. Changing a threshold means recomputing both divider ratios against the 0.4~V comparator reference.
+\par\noindent The thresholds are accurate to $\pm$1\,\% over temperature. Each comparator has a hysteresis of 5.5~mV on its 0.4~V reference, about 0.14~V on the 12~V rail. The upper threshold (14.3~V) keeps a margin below the 16~V rating of the input fuse. Changing a threshold means recomputing both divider ratios against the 0.4~V comparator reference.
 \Needspace{7\baselineskip}
 \par\smallskip\noindent\textbf{Components.}\nopagebreak
 \input{tables/parts_L4.tex}
 \bigskip
 \Needspace{14\baselineskip}
 \section{External emergency stop, channel 1}\label{sec:L5}
-\noindent\textbf{Function.} External emergency stop, channel 1: a normally-closed loop. An open loop (wire cut or button pressed) pulls \net{STOP\_N} low.\hfill{\footnotesize Block L5, sheet: Safety logic / shutdown}\par\smallskip
+\noindent\textbf{Function.} External emergency stop, channel 1: a normally-closed loop. An open loop (wire cut or button pressed) pulls \net{STOP\_N} low.\unskip\nobreak\hfill\penalty50\hspace{1em}\null\nobreak\hfill{\footnotesize Block L5, sheet: Safety logic / shutdown}\par\smallskip
 \begin{figure}[H]\centering
-\includegraphics[page=4,trim=6.0 501.2 883.3 206.4,clip,width=0.886\linewidth,height=.32\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
+\includegraphics[page=4,trim=35.4 495.5 877.6 209.8,clip,width=0.816\linewidth,height=.32\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
 \caption{Block L5: schematic extract.}
 \end{figure}
 \noindent External emergency stop, channel 1. A normally-closed loop runs from +3.3~V through R162, the M8 socket J27 and the screw terminal J18 (where the red button contact is wired) to a sensing node held low by R163. While the loop is closed the node sits at about 3~V; if the loop opens (button pressed, wire cut, plug missing) R163 pulls it to ground and the open-drain buffer U81 pulls \net{STOP\_N} low. C163 filters the node (about 1~ms).
@@ -82,9 +82,9 @@ V_{12V,\,OV} = \frac{0.4\ \mathrm{V}}{0.0279} \approx 14.3\ \mathrm{V}
 \bigskip
 \Needspace{14\baselineskip}
 \section{Hardware watchdog}\label{sec:L6}
-\noindent\textbf{Function.} Hardware watchdog (TPS3430): if the STM32 does not toggle \net{WD} inside the window, \net{WD\_OK} goes low and the board falls back to safe.\hfill{\footnotesize Block L6, sheet: Safety logic / shutdown}\par\smallskip
+\noindent\textbf{Function.} Hardware watchdog (TPS3430): if the STM32 does not toggle \net{WD} inside the window, \net{WD\_OK} goes low and the board falls back to safe.\unskip\nobreak\hfill\penalty50\hspace{1em}\null\nobreak\hfill{\footnotesize Block L6, sheet: Safety logic / shutdown}\par\smallskip
 \begin{figure}[H]\centering
-\includegraphics[page=4,trim=0.0 353.5 930.0 354.0,clip,width=0.766\linewidth,height=.32\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
+\includegraphics[page=4,trim=36.9 347.8 924.4 348.4,clip,width=0.674\linewidth,height=.32\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
 \caption{Block L6: schematic extract.}
 \end{figure}
 \noindent The watchdog U43 expects a falling edge on \net{WD} from the microcontroller every few milliseconds. If edges are too early (before 1.48~ms) or too late (after 12.65~ms) its output \net{WD\_OK} goes low and the board falls back to the safe state; kick periods between 2.22 and 9.35~ms are always accepted. The firmware kicks every 4~ms. R80 sets the window (CWD pin) and R81 the reset delay (CRST pin); R82 is the pull-up of \net{WD\_OK} and R122 isolates its copy \net{WD\_OK\_MON}.
@@ -95,22 +95,22 @@ V_{12V,\,OV} = \frac{0.4\ \mathrm{V}}{0.0279} \approx 14.3\ \mathrm{V}
 \bigskip
 \Needspace{14\baselineskip}
 \section{RF presence and idle check}\label{sec:L7}
-\noindent\textbf{Function.} RF presence: keeps \net{RF\_PRESENT} high for a while after RF activity (LTC6993). Arming is refused while RF is present.\hfill{\footnotesize Block L7, sheet: Safety logic / shutdown}\par\smallskip
+\noindent\textbf{Function.} RF presence: keeps \net{RF\_PRESENT} high for a while after RF activity (LTC6993). Arming is refused while RF is present.\unskip\nobreak\hfill\penalty50\hspace{1em}\null\nobreak\hfill{\footnotesize Block L7, sheet: Safety logic / shutdown}\par\smallskip
 \begin{figure}[H]\centering
-\includegraphics[page=4,trim=284.0 371.6 529.8 320.9,clip,width=0.960\linewidth,height=.32\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
+\includegraphics[page=4,trim=278.4 366.0 419.5 315.2,clip,width=0.960\linewidth,height=.32\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
 \caption{Block L7: schematic extract.}
 \end{figure}
 \noindent U46 is a retriggerable one-shot: each RF event on \net{RF\_EVENTS} restarts a pulse of about 10~$\mu$s (set by R88), so \net{RF\_PRESENT} stays high while RF is being detected. The OR gates of U47 combine \net{RF\_PRESENT}, the real GATE and \net{Out} into \net{HW\_BUSY}: the board can be armed only when nothing is happening on the RF line. R123 isolates the copy sent to the microcontroller.
-\par\noindent R88 sets the pulse width: $t = N_{DIV}\,R_{SET}/50~\mathrm{k\Omega}\times 1~\mu$s with $N_{DIV}=1$ (DIV pin on ground), that is 9.98~$\mu$s $\pm$6~\%. With a 517~kHz carrier the events retrigger the pulse every 2~$\mu$s, so \net{RF\_PRESENT} stays high during a burst and falls about 10~$\mu$s after its last event. It also drives the blue front-panel LED (section~\ref{sec:S4}).
+\par\noindent R88 sets the pulse width: $t = N_{DIV}\,R_{SET}/50~\mathrm{k\Omega}\times 1~\mu$s with $N_{DIV}=1$ (DIV pin on ground), that is 9.98~$\mu$s $\pm$6\,\%. With a 517~kHz carrier the events retrigger the pulse every 2~$\mu$s, so \net{RF\_PRESENT} stays high during a burst and falls about 10~$\mu$s after its last event. It also drives the blue front-panel LED (section~\ref{sec:S4}).
 \Needspace{7\baselineskip}
 \par\smallskip\noindent\textbf{Components.}\nopagebreak
 \input{tables/parts_L7.tex}
 \bigskip
 \Needspace{14\baselineskip}
 \section{Manual arming}\label{sec:L8}
-\noindent\textbf{Function.} Manual arming: the ARM button (SW2 or the external J31) produces a clean edge \net{HW\_ACK} that clocks the arming latch.\hfill{\footnotesize Block L8, sheet: Safety logic / shutdown}\par\smallskip
+\noindent\textbf{Function.} Manual arming: the ARM button (SW2 or the external J31) produces a clean edge \net{HW\_ACK} that clocks the arming latch.\unskip\nobreak\hfill\penalty50\hspace{1em}\null\nobreak\hfill{\footnotesize Block L8, sheet: Safety logic / shutdown}\par\smallskip
 \begin{figure}[H]\centering
-\includegraphics[page=4,trim=20.4 231.0 886.1 512.5,clip,width=0.835\linewidth,height=.32\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
+\includegraphics[page=4,trim=36.9 225.4 822.0 506.8,clip,width=0.960\linewidth,height=.32\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
 \caption{Block L8: schematic extract.}
 \end{figure}
 \noindent Pressing the ARM button (SW2, or the lid button on J31) connects +3.3~V to \net{ARM\_SW}. R124 and C126 filter the contact bounce (time constant 22~ms) and the Schmitt triggers of U53 turn it into a clean edge \net{HW\_ACK}, which clocks the arming latch. Holding the button does not re-arm: a new edge is needed.
@@ -124,9 +124,9 @@ V_{12V,\,OV} = \frac{0.4\ \mathrm{V}}{0.0279} \approx 14.3\ \mathrm{V}
 \bigskip
 \Needspace{14\baselineskip}
 \section{Validation (CLEAR\_N)}\label{sec:L9}
-\noindent\textbf{Function.} Validation: combines all good-operation conditions into \net{CLEAR\_N}, which releases the arming latch.\hfill{\footnotesize Block L9, sheet: Safety logic / shutdown}\par\smallskip
+\noindent\textbf{Function.} Validation: combines all good-operation conditions into \net{CLEAR\_N}, which releases the arming latch.\unskip\nobreak\hfill\penalty50\hspace{1em}\null\nobreak\hfill{\footnotesize Block L9, sheet: Safety logic / shutdown}\par\smallskip
 \begin{figure}[H]\centering
-\includegraphics[page=4,trim=402.0 119.6 452.7 534.0,clip,width=0.960\linewidth,height=.32\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
+\includegraphics[page=4,trim=396.3 114.0 447.0 528.4,clip,width=0.960\linewidth,height=.32\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
 \caption{Block L9: schematic extract.}
 \end{figure}
 \noindent The NAND gate U74 combines the eight good-operation conditions (supplies, watchdog, ranges, cut-off state, comparator trip, configuration). Its output is inverted by U53 into \net{CLEAR\_N}, which is high only when everything is good and is the clear input of the arming latch. A comparator trip (\net{OV\_TRIP}) is stretched by D3, R164 and C165 into \net{OV\_TRIP\_STR} and read back as \net{OV\_OK}.
@@ -140,12 +140,12 @@ V_{12V,\,OV} = \frac{0.4\ \mathrm{V}}{0.0279} \approx 14.3\ \mathrm{V}
 \bigskip
 \Needspace{14\baselineskip}
 \section{Arming latch and GATE enable}\label{sec:L10}
-\noindent\textbf{Function.} Arming latch (U58) and GATE authorisation: Blanking = ARMED AND Out AND WD\_OK AND CLEAR\_N.\hfill{\footnotesize Block L10, sheet: Safety logic / shutdown}\par\smallskip
+\noindent\textbf{Function.} Arming latch (U58) and GATE authorisation: Blanking = ARMED AND Out AND WD\_OK AND CLEAR\_N.\unskip\nobreak\hfill\penalty50\hspace{1em}\null\nobreak\hfill{\footnotesize Block L10, sheet: Safety logic / shutdown}\par\smallskip
 \begin{figure}[H]\centering
-\includegraphics[page=4,trim=758.6 180.9 113.7 508.8,clip,width=0.936\linewidth,height=.32\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
+\includegraphics[page=4,trim=752.9 175.2 108.0 509.1,clip,width=0.960\linewidth,height=.32\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
 \caption{Block L10: schematic extract.}
 \end{figure}
-\noindent U58 is the arming latch: at each ARM edge it stores whether the RF line was idle, and it is cleared immediately whenever \net{CLEAR\_N} drops. The AND gate U75B then produces \net{Blanking} = \net{ARMED} AND \net{Out} AND watchdog good AND \net{CLEAR\_N}; U75A produces \net{CONFIG\_OK} from the configuration signals. \net{Blanking} drives the GATE gate, the cut-off stage, the dummy-load command and the yellow LED. The amplifier shutdown relay U4 follows \net{ARMED} (block T2). TP7 shows \net{ARMED}.
+\noindent U58 is the arming latch: at each ARM edge it stores whether the RF line was idle, and it is cleared immediately whenever \net{CLEAR\_N} drops. The AND gate U75B then produces \net{Blanking} = \net{ARMED} AND \net{Out} AND watchdog good AND \net{CLEAR\_N}; U75A produces \net{CONFIG\_OK} from the configuration signals. \net{Blanking} drives the GATE AND gate, the cut-off stage, the dummy-load command and the yellow LED. The amplifier shutdown relay U4 follows \net{ARMED} (block T2). TP7 shows \net{ARMED}.
 \begin{gather*}
 \mathrm{Blanking} = \mathrm{ARMED}\wedge\mathrm{Out}\wedge\mathrm{WD\_OK}\wedge\mathrm{CLEAR\_N} \\
 \mathrm{CONFIG\_OK} = \mathrm{CONFIG\_VALID}\wedge\mathrm{DAC\_CS\_N}\wedge\mathrm{DAC\_LDAC\_N}
@@ -157,9 +157,9 @@ V_{12V,\,OV} = \frac{0.4\ \mathrm{V}}{0.0279} \approx 14.3\ \mathrm{V}
 \bigskip
 \Needspace{14\baselineskip}
 \section{Configuration interlock}\label{sec:L11}
-\noindent\textbf{Function.} Configuration interlock: \net{CONFIG\_VALID} is held low by R27.\hfill{\footnotesize Block L11, sheet: Safety logic / shutdown}\par\smallskip
+\noindent\textbf{Function.} Configuration interlock: \net{CONFIG\_VALID} is held low by R27.\unskip\nobreak\hfill\penalty50\hspace{1em}\null\nobreak\hfill{\footnotesize Block L11, sheet: Safety logic / shutdown}\par\smallskip
 \begin{figure}[H]\centering
-\includegraphics[page=4,trim=917.6 483.0 142.6 275.0,clip,width=0.450\linewidth,height=.32\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
+\includegraphics[page=4,trim=884.4 477.4 96.4 269.3,clip,width=0.617\linewidth,height=.32\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
 \caption{Block L11: schematic extract.}
 \end{figure}
 \noindent R27 keeps \net{CONFIG\_VALID} low until the microcontroller confirms that the thresholds and ranges are programmed. Without this confirmation \net{CONFIG\_OK} stays low and the board cannot be armed.
@@ -170,9 +170,9 @@ V_{12V,\,OV} = \frac{0.4\ \mathrm{V}}{0.0279} \approx 14.3\ \mathrm{V}
 \bigskip
 \Needspace{14\baselineskip}
 \section{Safety status header J20 and decoupling}\label{sec:L12}
-\noindent\textbf{Function.} Safety status header J20 (10 pins) and decoupling of the logic circuits.\hfill{\footnotesize Block L12, sheet: Safety logic / shutdown}\par\smallskip
+\noindent\textbf{Function.} Safety status header J20 (10 pins) and decoupling of the logic circuits.\unskip\nobreak\hfill\penalty50\hspace{1em}\null\nobreak\hfill{\footnotesize Block L12, sheet: Safety logic / shutdown}\par\smallskip
 \begin{figure}[H]\centering
-\includegraphics[page=4,trim=938.6 321.2 109.4 386.4,clip,width=0.450\linewidth,height=.32\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
+\includegraphics[page=4,trim=932.9 315.5 103.7 380.7,clip,width=0.452\linewidth,height=.32\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
 \caption{Block L12: schematic extract.}
 \end{figure}
 \noindent J20 brings seven of the eight conditions (all but \net{TRX\_CUT\_OK}, available on TP33) and \net{CLEAR\_N} to a header, so a probe or logic analyser can see which condition is missing. C110, C118, C156, C157 and C192 are the 100~nF decoupling capacitors of the logic chips of this sheet; each must sit next to the supply pin of its chip.

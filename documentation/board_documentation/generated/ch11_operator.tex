@@ -2,9 +2,11 @@
 \input{chapters/11_operator.tex}
 \Needspace{14\baselineskip}
 \section{Front-panel indicators}\label{sec:S4}
-\noindent\textbf{Function.} Front-panel indicators: four LEDs driven by a single 74AHCT14, independent of the STM32.\hfill{\footnotesize Block S4, sheet: Nucleo F401RE support}\par\smallskip
+\noindent\textbf{Function.} Front-panel indicators: four LEDs driven by a single 74AHCT14, independent of the STM32.\unskip\nobreak\hfill\penalty50\hspace{1em}\null\nobreak\hfill{\footnotesize Block S4, sheet: Nucleo F401RE support}\par\smallskip
 \begin{figure}[H]\centering
-\includegraphics[page=7,trim=227.1 66.3 735.9 595.3,clip,width=0.669\linewidth,height=.32\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
+\includegraphics[page=7,trim=90.7 80.5 725.7 578.3,clip,width=0.960\linewidth,height=.25\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
+\\[3pt]
+\includegraphics[page=7,trim=527.2 87.9 521.6 623.6,clip,width=0.450\linewidth,height=.25\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
 \caption{Block S4: schematic extract.}
 \end{figure}
 \noindent Four 5~mm LEDs are driven directly by the hardware through the inverters of U107 (no microcontroller): green (D14) is lit when \net{CLEAR\_N} is high, red (D15) when it is low, yellow (D16) when \net{Blanking} is high and blue (D17) when \net{RF\_PRESENT} is high. Each LED has a 470~$\Omega$ resistor (R212--R215) from +5~V. The blue LED stays on during a continuous emission and flickers at the burst duty cycle with pulsed emission.
@@ -18,11 +20,11 @@ I_{LED}\approx\frac{5-V_F-0.1}{470}\approx6\ \mathrm{mA}\ (\text{green, red, yel
 \bigskip
 \Needspace{14\baselineskip}
 \section{Panel buttons, M8 emergency-stop sockets, 12 V jack}\label{sec:S5}
-\noindent\textbf{Function.} Panel buttons, M8 emergency-stop sockets and 12 V jack: all detachable so that the enclosure opens easily.\hfill{\footnotesize Block S5, sheet: Nucleo F401RE support}\par\smallskip
+\noindent\textbf{Function.} Panel buttons, M8 emergency-stop sockets and 12 V jack: all detachable so that the enclosure opens easily.\unskip\nobreak\hfill\penalty50\hspace{1em}\null\nobreak\hfill{\footnotesize Block S5, sheet: Nucleo F401RE support}\par\smallskip
 \begin{figure}[H]\centering
-\includegraphics[page=7,trim=711.8 504.6 239.0 253.1,clip,width=0.705\linewidth,height=.25\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
+\includegraphics[page=7,trim=697.3 496.1 198.4 243.8,clip,width=0.867\linewidth,height=.25\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
 \\[3pt]
-\includegraphics[page=7,trim=852.1 173.5 195.9 541.1,clip,width=0.450\linewidth,height=.25\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
+\includegraphics[page=7,trim=782.4 133.2 187.1 532.9,clip,width=0.650\linewidth,height=.25\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
 \caption{Block S5: schematic extract.}
 \end{figure}
 \noindent All panel controls plug into the board so the enclosure opens without cutting wires. J30 and J31 (STOP and ARM buttons) are wired in parallel with SW1 and SW2. The power button on J32 is in series with the 12~V jack J29 (J4 stays a direct input). The M8 sockets J27 and J28 are in series with the two emergency loops: an external button or a loop-back plug closes the loop, and without a plug the loop is open, which stops the board.

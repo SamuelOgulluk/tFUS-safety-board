@@ -3,7 +3,7 @@ Four elements link the board to the Tomco amplifier: the GATE line, the SHUTDOWN
 \section*{Stop order}
 \begin{figure}[H]\centering
 \includegraphics[width=.98\linewidth]{figures/plot_stop_order.pdf}
-\caption{Stop order on a logarithmic time axis. Each bar spans the time range of one step after the stop event: the GATE AND gate, the cut-off stage (0.1 to 99.9\,\% of 200\,000 random boards), the PhotoMOS U4 (black tick: typical value) and, only when 5~V, the watchdog or the MCU contactor request is lost, the PhotoMOS U106 that opens the contactor coil circuit. A plain disarm leaves the mains on.}
+\caption{Stop order on a logarithmic time axis. Each bar spans the time range of one step after the stop event: the GATE AND gate, the cut-off stage (0.1 to 99.9\,\% of 200\,000 random boards), the PhotoMOS U4 (black tick: typical value) and, only when 5~V, the watchdog or the MCU contactor request is lost, the PhotoMOS U106 that removes the 12~V from the contactor coil. A plain disarm leaves the mains on.}
 \end{figure}
 
 \section*{Tomco connector J13}
@@ -23,18 +23,19 @@ The amplifier is enabled (running) only while the auxiliary 5~V reaches the SHUT
 
 \section*{Amplifier procedure}
 \texttt{PA\_POWER} is the serial command of the firmware that sets the contactor request \net{PA\_PWR\_REQ}: \texttt{PA\_POWER 1} closes the amplifier mains, \texttt{PA\_POWER 0} opens it.
-Stop: RF off (STOP), then enable/disable/shutdown at the amplifier, then \texttt{PA\_POWER 0} (contactor open), then mains. Start-up is the reverse. This is the order recommended by the manufacturer. After \texttt{PA\_POWER 1} the firmware refuses \texttt{START} for 2~s, the time for the amplifier inrush (specified by the manufacturer as 25~A at 115~V and 40~A at 230~V; the actual value varies with the time since the last power-up, the load and the source impedance) to pass.
+Stop: RF off (STOP), then the amplifier is disabled and shut down, then \texttt{PA\_POWER 0} (contactor open), then mains. Start-up is the reverse. This is the order recommended by the manufacturer. After \texttt{PA\_POWER 1} the firmware refuses \texttt{START} for 2~s, the time for the amplifier inrush (specified by the manufacturer as 25~A at 115~V and 40~A at 230~V; the actual value varies with the time since the last power-up, the load and the source impedance) to pass.
 
 
 \section*{Mains contactor box: verification}
-The Finder 22.32.0.012.4320 sits in a box between the wall outlet and the amplifier. Checked against the Finder, Mean Well and Littelfuse datasheets; the amplifier inrush (25~A at 115~V, 40~A at 230~V) comes from Tomco.
+The Finder 22.32.0.012.4320 sits in a Hammond 1554VB2GY polycarbonate box (UL94-5VA) between the wall outlet and the amplifier; one BNC cable from J25 feeds its coil. Checked against the Finder, Mean Well, Panasonic and Littelfuse datasheets; the amplifier inrush (25~A at 115~V, 40~A at 230~V) comes from Tomco.
 
 \begin{tabular}{|L{2.2cm}|L{6.3cm}|L{6.3cm}|}
 \toprule \textbf{Item} & \textbf{Datasheet} & \textbf{Result}\\\midrule
 Contacts & 25~A, 250/440~V AC, AgSnO$_2$ for high inrush, maximum peak current 120~A (duration not stated) & Margin of 3 to 4.8 on the amplifier inrush\\ \hline
 Coil & 12~V, 2.2~W, 9.6 to 13.2~V, operate/release 30/20~ms, internal varistor & Fit a diode across A1/A2 (cathode on the positive terminal): the clamp voltage is not given and U106 withstands 60~V\\ \hline
 12~V supply & Mean Well GSM25U12: $\pm$3\,\% (12.36~V maximum), 120~mV ripple, own overvoltage protection at 12.6 to 17.2~V & Inside the coil range; above 14.3~V U65 opens the contactor\\ \hline
-Fuse & 10~A time-lag 5$\times$20; Littelfuse 0215010: melting I$^2$t 333~A$^2$s (brand of the lab fuse to confirm) & Inrush of 4 to 32~A$^2$s is fine; 75\,\% derating gives 7.5~A, and 1~kVA (BT00250 figure) would draw 8.7~A at 115~V: measure the real current\\ \hline
+Coil feed & F2 1206L025/24 (hold 0.25~A, 0.20~A at 50~\textdegree C, 0.55 to 2.3~$\Omega$), R218 4.7~$\Omega$, U106 1~A continuous, 3~A for 100~ms, 0.7~$\Omega$ maximum & Coil about 0.17~A and 10.2 to 11.4~V. Shorted cable: at most about 2.2~A until F2 trips (about 0.1~s on the average curve, not tested)\\ \hline
+Fuse & 10~A time-lag 5$\times$20; Littelfuse 0215010: melting I$^2$t 333~A$^2$s (brand of the lab fuse to confirm) & Inrush of 4 to 32~A$^2$s is fine; 75\,\% derating gives 7.5~A, and 1~kVA (figure of the 250~W model BT00250) would draw 8.7~A at 115~V: measure the real current\\ \hline
 Wiring & One pole on line, one on neutral & To do in the box\\
 \bottomrule
 \end{tabular}

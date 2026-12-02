@@ -163,7 +163,7 @@ c('C2', r"Timing of the commands derived from Blanking: the dummy load closes at
   adj=(r"C182, C184, C198: delays. The order rules (series open before shunt closed, shunt open before series closed, dummy load last to open) depend on them: any change requires a new tolerance study (chapter~\ref{ch:sim}).",),
   timing=(r"Tolerance study with the datasheet Schmitt thresholds (200\,000 boards): series open \SOrange{} $\mu$s, shunt closed \SCrange{} $\mu$s, smallest margin shunt minus series \GAPmc{} ns (random draws) and \GAPcorner{} ns (extreme corner), no overlap. On resume: shunt open about 0.1 $\mu$s, series closed \SCLrange{} $\mu$s, dummy load open \DOrange{} $\mu$s. The nominal LTspice run (symmetric 1.65 V thresholds, C182 = 1.5 nF) gives 82 / 1136 / 1606 ns.",),
   notes=(r"Unmeasured assumption: driver and MOSFET response 40--120 ns. Measure the gate delays with two differential probes (bench checklist).",
-         r"The LTspice campaign at 120 W gives up to 276.4 V on VDS and about 270 V at the dummy transducer node behind its matching; 299 V on VDS in the fault cases. These are not guaranteed limits of the real transducer.",
+         r"The full-board LTspice campaign (60 W bursts, 130 W overpower) gives up to 269 V on VDS and 209 V at the transducer node behind its matched network. These are not guaranteed limits of the real transducer.",
          r"A resume delay of 3.4 $\mu$s would lower the simulated maximum VDS to 208.2 V without removing the dummy-transducer overvoltage; the circuit does not include it."))
 
 c('C3', r"Isolated driver of the series switch: STGAP2SCM (U86) powered by an isolated 5 V to 12 V DC-DC converter (U87).",
@@ -218,15 +218,16 @@ c('N2', r"2$\times$19 female sockets for the Nucleo F401RE (J14 = CN7, J15 = CN1
   notes=(r"Keep the volume under the Nucleo outline free of tall components (BNC, relays).",
          r"The pad numbers are swapped pairwise with respect to the official CN7/CN10 numbers: use Table~\ref{tab:nucleopins}."))
 
-c('S1', r"Amplifier mains contactor channel (PA\_PWR): the board closes a PhotoMOS dry contact (J25) in series with the 12 V coil of an external 2-pole contactor. No mains voltage enters the board.",
+c('S1', r"Amplifier mains contactor channel (PA\_PWR): the board switches its 12 V onto J25 through a PhotoMOS, to feed the coil of an external 2-pole contactor. No mains voltage enters the board.",
   [r"U104 (74LVC1G11, 3-input AND): \net{PA\_PWR\_REQ} (PC10, J14 pin 2) AND \net{PWR5\_OK} AND \net{WD\_OK}. R192 (\kO{100}) holds \net{PA\_PWR\_REQ} low at start-up; C201 (\nF{100}) decouples U104.",
-   r"U104 output (TP35 = \net{PA\_PWR\_CMD}) $\rightarrow$ R194 (\Om{270}) $\rightarrow$ LED of U106 (Panasonic AQY212GS PhotoMOS, 60 V, about 1.5 kV isolation) $\rightarrow$ contact on the SMA J25 (centre conductor = common, connector shield = normally open).",
-   r"Off the board: the J25 contact is in series with the 12 V coil of the Finder 22.32.0.012.4320 contactor (coil about 2.2 W, 0.18 A). \textbf{Fit a flyback diode across the coil terminals in the mains box} (reverse-biased in normal operation): the Finder coil has an internal varistor, but its clamp voltage is not given and the PhotoMOS withstands 60 V. Board unpowered, in fault, or request removed: the contact opens and the contactor drops."],
+   r"U104 output (TP35 = \net{PA\_PWR\_CMD}) $\rightarrow$ R194 (\Om{270}) $\rightarrow$ LED of U106 (Panasonic AQY212GS PhotoMOS, 60 V, about 1.5 kV isolation) $\rightarrow$ contact of U106.",
+   r"Power path: \net{+12V} $\rightarrow$ F2 (1206L025/24 PTC, 0.25 A hold) $\rightarrow$ R218 (\Om{4.7}, 2512) $\rightarrow$ contact of U106 $\rightarrow$ centre of the BNC J25; the shield is GND. F2 and R218 keep a shorted cable within the rating of U106 (3 A for 100 ms).",
+   r"Off the board: a BNC cable feeds the 12 V coil of the Finder 22.32.0.012.4320 contactor (coil about 2.2 W; centre = A1, shield = A2). \textbf{Fit a flyback diode across the coil terminals in the mains box} (reverse-biased in normal operation): the Finder coil has an internal varistor, but its clamp voltage is not given and the PhotoMOS withstands 60 V. Board unpowered, in fault, or request removed: J25 is no longer fed and the contactor drops."],
   eq=(r"\mathrm{PA\_PWR\_CMD} = \mathrm{PA\_PWR\_REQ}\wedge\mathrm{PWR5\_OK}\wedge\mathrm{WD\_OK}",
       r"I_{LED}\approx\frac{3.3-1.2}{270}\approx7.8\ \mathrm{mA}"),
   timing=(r"No hardware delay: the contactor opens more than 10 ms after the gate blanking and SHUTDOWN (ns to $\mu$s), so the RF is already off.",),
   notes=(r"Amplifier inrush (Tomco): 25 A at 115 V, 40 A at 230 V, 1 kVA maximum, 110--240 V. The contactor making capacity at that inrush must be confirmed on its datasheet.",
-         r"Tomco procedure: stop = RF off (STOP), then enable/disable/shutdown, then \texttt{PA\_POWER 0}, then mains; start-up is the reverse. The firmware refuses \texttt{START} until the request has been active for 2 s.",
+         r"Tomco procedure: stop = RF off (STOP), then the amplifier is disabled and shut down, then \texttt{PA\_POWER 0}, then mains; start-up is the reverse. The firmware refuses \texttt{START} until the request has been active for 2 s.",
          r"U106 footprint SO-4 4.4$\times$3.9 mm: confirm the land pattern on the Panasonic datasheet before ordering."))
 
 c('S2', r"Supply rail monitor: four dividers feed free ADC pins of the STM32, independent of the board regulators.",
@@ -257,5 +258,5 @@ c('S5', r"Panel buttons, M8 emergency-stop sockets and 12 V jack: all detachable
   [r"J30 (JST XH 2-pin) STOP\_BTN in parallel with SW1 (\net{STOP\_N} / GND). J31 ARM\_BTN in parallel with SW2 (+3.3 V / \net{ARM\_SW}).",
    r"J32 PWR\_BTN in series in the jack path: J29 $\rightarrow$ \net{+12V\_JACK} $\rightarrow$ power button $\rightarrow$ \net{+12V\_IN}. Without a mating plug the jack does not power the board (J4 stays in parallel).",
    r"J29 (CUI PJ-102AH): 12 V DC jack, 2.0 mm centre pin, 5.5 mm outer diameter, centre positive.",
-   r"J27, J28 (Amphenol LTW M8S-03PMMR-SF8001): M8 3-pin sockets in series with the emergency loops of channel 1 (\net{ESTOP1\_A}/\net{ESTOP1\_B}) and channel 2 (\net{ESTOP2\_A}/\net{TOMCO\_AUX5\_AU}); pins 1 and 3 are used. A loop-back plug or an external button closes the loop; without a plug the loop is open (stop)."],
+   r"J27, J28 (Amphenol LTW M8S-03PMMR-SF8001): M8 3-pin sockets in series with the emergency loops of channel 1 (\net{ESTOP1\_A}/\net{ESTOP1\_B}) and channel 2 (\net{ESTOP2\_A}/\net{TOMCO\_AUX5\_AU}); footprint pads 1, 2 and 3 are the connector pins 1, 4 and 3; pins 1 and 3 are used and pin 4 is not connected. A loop-back plug or an external button closes the loop; without a plug the loop is open (stop)."],
   notes=(r"Wiring of the push-buttons and of the e-stop head is shown in the wiring figures of this chapter.",))

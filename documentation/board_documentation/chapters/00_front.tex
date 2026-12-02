@@ -28,7 +28,7 @@
 \textbf{Item} & \textbf{Content}\\\midrule
 Purpose & Complete description of the tFUS Safety Board: function, architecture, every circuit block, component values, connectors, firmware interface, operation, test procedure, verification scope and limitations.\\ \hline
 Scope & The board only (schematic, PCB, interface to the STM32 firmware and to the Tomco amplifier). The Tomco amplifier, the ultrasound transducer, the GUI and the MRI system are described only where they touch the board.\\ \hline
-Reference data & Schematic and PCB described here (463 schematic symbols, 421 bill-of-material references); firmware \texttt{stm32f401}, protocol v1.\\ \hline
+Reference data & Schematic and PCB described here (465 schematic symbols, 423 bill-of-material references); firmware \texttt{stm32f401}, protocol v1.\\ \hline
 Validity & Component values, thresholds and equations are computed from the schematic described here.\\ \hline
 Status and disclaimer & Research prototype. It is \textbf{not IRB approved}, not validated for use with human subjects or animals, and not a certified medical device. The exposure limits applied by the firmware are based on the FDA limits for diagnostic ultrasound (mechanical index, $I_{SPPA}$, $I_{SPTA}$); using them does not make this device approved or cleared. Anyone who reuses or adapts this design does so at their own responsibility: they must carry out their own verification, safety analysis, and ethical and regulatory approvals. The author gives no warranty and accepts no liability arising from its use.\\
 \bottomrule
@@ -53,6 +53,7 @@ The document is organised from the general to the particular. Each part can be r
 \textbf{Conventions}
 \begin{itemize}
 \item Signal (net) names are written in \net{typewriter}. A suffix \net{\_N} marks an active-low signal; \net{\_MON} marks a copy sent to the microcontroller through a series resistor.
-\item Reference designators follow the schematic: R resistor, C capacitor, D diode or LED, Q transistor, U integrated circuit, J connector, SW switch, TP test point, H mounting hole.
-\item Block codes name the section that describes a block: P power, L logic, D fast detection, M RMS measurement, A ADC monitoring, T amplifier interface, C cut-off stage, N and S microcontroller and operator interface.\item Units: V, A, W, $\Omega$ (k$\Omega$ = 10$^3$), F; times in ns, $\mu$s, ms.
+\item Reference designators follow the schematic: R resistor, C capacitor, D diode or LED, Q transistor, U integrated circuit, J connector, SW switch, TP test point, H mounting hole, F fuse, RV trimmer.
+\item Block codes name the section that describes a block: P power, L logic, D fast detection, M RMS measurement, A ADC monitoring, T amplifier interface, C cut-off stage, N and S microcontroller and operator interface.
+\item Units: V, A, W, $\Omega$ (k$\Omega$ = 10$^3$~$\Omega$), F, Hz; times in s, ms, $\mu$s, ns.
 \end{itemize}

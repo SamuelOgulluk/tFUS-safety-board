@@ -50,7 +50,7 @@ Meaning, source and destination of the main signals. Logic levels are 3.3~V unle
 \net{GAIN\_J1\_REQ}, \net{GAIN\_J2\_REQ} & Range requests (high = sensitive) & MCU $\to$ U78, U79\\ \hline
 \net{GAIN\_J1\_ACT}, \net{GAIN\_J2\_ACT} & Range latches & U78 $\to$ U77, U79, MCU\\ \hline
 \multicolumn{3}{@{}l}{\textbf{Measurement}}\\ \hline
-\net{VRMS\_J1\_RAW}, \net{VRMS\_J2\_RAW} & ADL5511 outputs & U8, U9 $\to$ dividers\\ \hline
+\net{VRMS\_J1\_RAW}, \net{J11-Pin\_1} & ADL5511 outputs (J1, J2) & U8, U9 $\to$ dividers\\ \hline
 \net{Analog1}, \net{Analog2} & Divided RMS & U29A/B inputs\\ \hline
 \net{RMS\_J1\_BUFFER}, \net{RMS\_J2\_BUFFER} & Buffered RMS & U29A/B $\to$ ADC, MCU\\ \hline
 \net{Analog1\_MCU}, \net{Analog2\_MCU} & RMS to the MCU ADC (PA0, PA1) & R136, R137\\ \hline
@@ -68,7 +68,7 @@ Meaning, source and destination of the main signals. Logic levels are 3.3~V unle
 \net{DUM\_G}, \net{DUM\_SRC}, \net{DUM\_VH}, \net{DUM\_LOAD} & Dummy-load switch and load & U99, U100, J23\\ \hline
 \net{TRX\_BLK\_N} & Inverted Blanking for the shunt & U92\\ \hline
 \net{SER\_ON\_FB\_N}, \net{SHT\_ON\_FB\_N} & Gate-state feedback (active low) & U88, U91\\ \hline
-\net{PA\_PWR\_REQ}, \net{PA\_PWR\_CMD} & Contactor request (MCU) and command (U104 output) & MCU / U104 $\to$ U106\\ \hline
+\net{PA\_PWR\_REQ}, \net{R194-Pad1} (TP35) & Contactor request (MCU) and command (U104 output) & MCU / U104 $\to$ U106\\ \hline
 \multicolumn{3}{@{}l}{\textbf{Monitoring copies (series resistor or divider)}}\\ \hline
 \net{OV\_TRIP\_MON}, \net{OV2\_TRIP\_MON}, \net{WD\_OK\_MON}, \net{ARMED\_MON}, \net{Blanking\_MON}, \net{RF\_PRESENT\_MON} & State copies & $\to$ MCU / J9, J16\\ \hline
 \net{PWR5\_OK\_MON}, \net{HW\_SUPPLY\_OK\_MON}, \net{TRX\_CUT\_OK\_MON}, \net{CLEAR\_N\_MON}, \net{CONFIG\_OK\_MON} & Condition copies & $\to$ MCU\\ \hline

@@ -26,7 +26,7 @@ Frame size & payload + 18 bytes; partial frames expire after 50~ms\\
 6 & HEARTBEAT & The only command that renews the PC timeout\\ \hline
 7 & CLEAR & Requests clearing of the fault if inputs and measurements allow it; does not re-arm\\ \hline
 8 & ESTOP & Latches the STOP fault: Out and CONFIG\_VALID removed, ARMED cleared, watchdog no longer served\\ \hline
-9 & PA\_POWER & 1 byte (0/1) drives \net{PA\_PWR\_REQ}; closing refused in fault, during firing or without the output; opening always accepted and, if a shot is running or \net{Out} is high, preceded by STOP (RF permissions removed)\\
+9 & PA\_POWER & 1 byte (0/1) drives \net{PA\_PWR\_REQ}; closing refused in fault, during firing or if the firmware has no \net{PA\_PWR\_REQ} output; opening always accepted and, if a shot is running or \net{Out} is high, preceded by STOP (RF permissions removed)\\
 \bottomrule
 \end{tabular}
 
@@ -38,9 +38,9 @@ The configuration (48 bytes) contains four u32 (profile\_id, frequency\_hz, dura
 0x80 & STATUS & 96 bytes: state, faults, profile, inputs, requested ranges, digest; 6 floats (RMS powers, short/long averages, instantaneous ceilings); 8 ADC codes CH0--CH7; ages\\ \hline
 0x81 / 0x82 & ACK / ERROR & command, result, digest, state, faults\\ \hline
 0x83 & TR & 20 bytes, at each rising edge of the MRI TR signal: edge number, MCU clock ($\mu$s), interval, rejected and lost edges\\ \hline
-0x84 & RAILS & 28 bytes, about once per second (not during firing): out-of-range mask, Nucleo supply, 12~V, 6.5~V, 5~V, 3.3~V in mV\\ \hline
+0x84 & RAILS & 28 bytes, about once per second (not during firing): out-of-range mask, Nucleo supply, 12~V, 6.5~V, 5~V, 3.3~V in mV, age of the reading in $\mu$s\\ \hline
 0x85 & DETECT & 12 bytes with RAILS: \net{V\_DET\_HI} in mV, half-window in mV (adjusts RV1), age\\ \hline
-0x86 & CONDITIONS & 12 bytes at 10~Hz and on change: bit mask of the eight conditions of U74A (bit 0 \net{PWR5\_OK}, 1 \net{HW\_SUPPLY\_OK}, 2 \net{WD\_OK}, 3 \net{GAIN\_J1\_OK}, 4 \net{GAIN\_J2\_OK}, 5 \net{TRX\_CUT\_OK}, 6 \net{OV\_OK}, 7 \net{CONFIG\_OK}, 8 \net{CLEAR\_N}, 9 \net{ARMED})\\
+0x86 & CONDITIONS & 12 bytes at 10~Hz and on change: bit mask of the eight conditions of U74A (bit 0 \net{PWR5\_OK}, 1 \net{HW\_SUPPLY\_OK}, 2 \net{WD\_OK}, 3 \net{GAIN\_J1\_OK}, 4 \net{GAIN\_J2\_OK}, 5 \net{TRX\_CUT\_OK}, 6 \net{OV\_OK}, 7 \net{CONFIG\_OK}, 8 \net{CLEAR\_N}, 9 \net{ARMED}), number of changes, age of the reading in $\mu$s\\
 \bottomrule
 \end{tabular}
 
@@ -59,10 +59,11 @@ The configuration (48 bytes) contains four u32 (profile\_id, frequency\_hz, dura
 4 & F\_HOST\_LOST & 12 & F\_GATE & 20 & F\_INTEGRITY\\ \hline
 5 & F\_PROTOCOL & 13 & F\_CAPTURE & 21 & F\_FLOW\\ \hline
 6 & F\_RAIL & 14 & F\_UART & 22 & F\_RESET\\ \hline
-7 & F\_DAC & 15 & F\_INTERNAL & & \\
+7 & F\_DAC & 15 & F\_INTERNAL & 23 & F\_RF\_STUCK\\
 \bottomrule
 \end{tabular}
 \end{table}
+\texttt{F\_RF\_STUCK}: \net{RF\_PRESENT} stays high with no gate for 2~ms (the amplifier ignores its GATE input); the amplifier contactor is opened.
 
 \section{Limits checked by the firmware}
 Mechanical index, Isppa and Ispta limits of the profile are applied together (stricter than the FDA rule), together with electrical peak, short- and long-window average powers.

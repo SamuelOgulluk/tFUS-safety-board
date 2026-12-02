@@ -2,9 +2,9 @@
 \input{chapters/08_amp.tex}
 \Needspace{14\baselineskip}
 \section{Amplifier interface: GATE (J6/J7)}\label{sec:T1}
-\noindent\textbf{Function.} Interface with the amplifier: GATE input (J6) and GATE output (J7), ANDed with Blanking.\hfill{\footnotesize Block T1, sheet: Tomco interface}\par\smallskip
+\noindent\textbf{Function.} Interface with the amplifier: GATE input (J6) and GATE output (J7), ANDed with Blanking.\unskip\nobreak\hfill\penalty50\hspace{1em}\null\nobreak\hfill{\footnotesize Block T1, sheet: Tomco interface}\par\smallskip
 \begin{figure}[H]\centering
-\includegraphics[page=5,trim=55.0 387.8 385.8 69.7,clip,width=0.960\linewidth,height=.32\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
+\includegraphics[page=5,trim=49.3 382.1 380.1 64.1,clip,width=0.960\linewidth,height=.32\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
 \caption{Block T1: schematic extract.}
 \end{figure}
 \noindent The generator GATE (J6) goes through the AND gate U27 together with \net{Blanking}, then through the 33~$\Omega$ resistor R35 to the amplifier GATE connector J7. The amplifier is therefore unblanked only when the generator asks for RF \emph{and} the board authorises it. R36, R37, R38 pull the three lines low when unconnected.
@@ -18,12 +18,12 @@
 \bigskip
 \Needspace{14\baselineskip}
 \section{Emergency stop channel 2 and SHUTDOWN (U4)}\label{sec:T2}
-\noindent\textbf{Function.} Emergency stop channel 2 and SHUTDOWN command of the Tomco amplifier: the PhotoMOS relay U4 connects the Tomco auxiliary 5 V to SHUTDOWN through the emergency loop.\hfill{\footnotesize Block T2, sheet: Tomco interface}\par\smallskip
+\noindent\textbf{Function.} Emergency stop channel 2 and SHUTDOWN command of the Tomco amplifier: the PhotoMOS relay U4 connects the Tomco auxiliary 5 V to SHUTDOWN through the emergency loop.\unskip\nobreak\hfill\penalty50\hspace{1em}\null\nobreak\hfill{\footnotesize Block T2, sheet: Tomco interface}\par\smallskip
 \begin{figure}[H]\centering
-\includegraphics[page=5,trim=38.6 146.6 408.8 296.5,clip,width=0.960\linewidth,height=.32\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
+\includegraphics[page=5,trim=32.9 140.9 403.1 290.8,clip,width=0.960\linewidth,height=.32\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
 \caption{Block T2: schematic extract.}
 \end{figure}
-\noindent The amplifier runs only while its auxiliary 5~V reaches its SHUTDOWN pin. That 5~V runs from the DB25 connector (J13) through the NC contact of the channel-2 emergency stop (J19 and the M8 socket J28) and then through the PhotoMOS relay U4 to SHUTDOWN. U4 is closed by the transistor Q1 only while \net{ARMED} is high (R216 sets the LED current at about 13~mA, D1 clamps the turn-off spike). Any open element stops the amplifier; R39 pulls SHUTDOWN low.
+\noindent The amplifier runs only while its auxiliary 5~V reaches its SHUTDOWN pin. That 5~V runs from the amplifier DB25 connector, through the M8 AMP SHUTDOWN socket and J13, through the NC contact of the channel-2 emergency stop (J19 and the M8 socket J28) and then through the PhotoMOS relay U4 to SHUTDOWN. U4 is closed by the transistor Q1 only while \net{ARMED} is high (R216 sets the LED current at about 13~mA, D1 clamps any spike on the drain of Q1 to +5~V). Any open element stops the amplifier; R39 pulls SHUTDOWN low.
 \begin{gather*}
 I_{LED} \approx \frac{5\ \mathrm{V}-V_F}{R_{216}} \approx \frac{5-1.17}{301} \approx 12.7\ \mathrm{mA}
 \end{gather*}
@@ -34,17 +34,17 @@ I_{LED} \approx \frac{5\ \mathrm{V}-V_F}{R_{216}} \approx \frac{5-1.17}{301} \ap
 \bigskip
 \Needspace{14\baselineskip}
 \section{Amplifier mains contactor channel (PA\_PWR)}\label{sec:S1}
-\noindent\textbf{Function.} Amplifier mains contactor channel (PA\_PWR): the board closes a PhotoMOS dry contact (J25) in series with the 12 V coil of an external 2-pole contactor. No mains voltage enters the board.\hfill{\footnotesize Block S1, sheet: Nucleo F401RE support}\par\smallskip
+\noindent\textbf{Function.} Amplifier mains contactor channel (PA\_PWR): the board switches its 12 V onto J25 through a PhotoMOS, to feed the coil of an external 2-pole contactor. No mains voltage enters the board.\unskip\nobreak\hfill\penalty50\hspace{1em}\null\nobreak\hfill{\footnotesize Block S1, sheet: Nucleo F401RE support}\par\smallskip
 \begin{figure}[H]\centering
-\includegraphics[page=7,trim=676.3 321.2 25.2 392.9,clip,width=0.960\linewidth,height=.32\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
+\includegraphics[page=7,trim=670.7 305.3 19.6 387.2,clip,width=0.960\linewidth,height=.32\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
 \caption{Block S1: schematic extract.}
 \end{figure}
-\noindent The AND gate U104 requires three conditions to close the amplifier mains contactor: the microcontroller request \net{PA\_PWR\_REQ}, \net{PWR5\_OK} and \net{WD\_OK}. Its output (test point TP35) drives the LED of the PhotoMOS U106 through R194; the PhotoMOS contact is wired out on the SMA J25 and is in series with the 12~V coil of an external 2-pole contactor (a flyback diode should be fitted across the coil terminals in the mains box). When the board is unpowered, in fault or when the request is removed, the contact opens and the contactor drops. No mains voltage enters the board.
+\noindent The AND gate U104 requires three conditions to close the amplifier mains contactor: the microcontroller request \net{PA\_PWR\_REQ}, \net{PWR5\_OK} and \net{WD\_OK}. Its output (test point TP35) drives the LED of the PhotoMOS U106 through R194; the PhotoMOS connects the board 12~V, through the resettable fuse F2 and R218, to the BNC J25, which feeds the coil of an external 2-pole contactor (a flyback diode must be fitted across the coil terminals in the mains box). When the board is unpowered, on an emergency stop, a lost PC link or the fault \texttt{F\_RF\_STUCK}, or when the request is removed, J25 is no longer fed and the contactor drops. No mains voltage enters the board.
 \begin{gather*}
 \mathrm{PA\_PWR\_CMD} = \mathrm{PA\_PWR\_REQ}\wedge\mathrm{PWR5\_OK}\wedge\mathrm{WD\_OK} \\
 I_{LED}\approx\frac{3.3-1.2}{270}\approx7.8\ \mathrm{mA}
 \end{gather*}
-\par\noindent The contactor is not driven by \net{ARMED}: a plain disarm leaves it closed. It opens when the board is unpowered, when \net{PWR5\_OK} or \net{WD\_OK} falls, or when the microcontroller withdraws \net{PA\_PWR\_REQ} (fault, PC link lost, emergency-stop command). The amplifier inrush is specified by the manufacturer as 25~A at 115~V and 40~A at 230~V (the actual value varies with the time since the last power-up, the load and the source impedance; 1~kVA maximum, 110--240~V), which the contactor must be rated to close. The stop sequence follows the amplifier procedure: RF off (STOP), then enable, disable and shutdown, then \texttt{PA\_POWER 0}, then mains; start-up is the reverse, and the firmware refuses \texttt{START} until the request has been active for 2~s.
+\par\noindent The contactor is not driven by \net{ARMED}: a plain disarm leaves it closed. It opens when the board is unpowered, when \net{PWR5\_OK} or \net{WD\_OK} falls, or when the microcontroller withdraws \net{PA\_PWR\_REQ} (emergency-stop command, lost PC link, or \net{RF\_PRESENT} without gate, fault \texttt{F\_RF\_STUCK}). The amplifier inrush is specified by the manufacturer as 25~A at 115~V and 40~A at 230~V (the actual value varies with the time since the last power-up, the load and the source impedance; 1~kVA maximum, 110--240~V), which the contactor must be rated to close. The stop sequence follows the amplifier procedure: RF off (STOP), then the amplifier is disabled and shut down, then \texttt{PA\_POWER 0}, then mains; start-up is the reverse, and the firmware refuses \texttt{START} until the request has been active for 2~s.
 \Needspace{7\baselineskip}
 \par\smallskip\noindent\textbf{Components.}\nopagebreak
 \input{tables/parts_S1.tex}

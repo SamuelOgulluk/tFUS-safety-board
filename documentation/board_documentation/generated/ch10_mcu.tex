@@ -2,11 +2,12 @@
 \input{chapters/10_mcu.tex}
 \Needspace{14\baselineskip}
 \section{STM32 interface (J5) and observation header (J9)}\label{sec:P7}
-\noindent\textbf{Function.} Interface connectors to the STM32 (J5) and observation header (J9), with pull-downs on the critical signals.\hfill{\footnotesize Block P7, sheet: root sheet}\par\smallskip
+\noindent\textbf{Function.} Interface connectors to the STM32 (J5) and observation header (J9), with pull-downs on the critical signals.\unskip\nobreak\hfill\penalty50\hspace{1em}\null\nobreak\hfill{\footnotesize Block P7, sheet: root sheet}\par\smallskip
 \begin{figure}[H]\centering
-\includegraphics[page=1,trim=607.2 659.6 422.6 47.9,clip,width=0.472\linewidth,height=.25\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
+\includegraphics[page=1,trim=601.5 677.5 417.0 42.2,clip,width=0.524\linewidth,height=.25\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
+\includegraphics[page=1,trim=116.2 548.5 915.6 151.7,clip,width=0.417\linewidth,height=.25\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
 \\[3pt]
-\includegraphics[page=1,trim=117.6 505.1 761.4 141.7,clip,width=0.916\linewidth,height=.25\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
+\includegraphics[page=1,trim=269.3 576.9 810.7 175.7,clip,width=0.450\linewidth,height=.25\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
 \caption{Block P7: schematic extract.}
 \end{figure}
 \noindent J5 is the connector that carries the signals between the board and a microcontroller (the Nucleo plugs into J14/J15, section~\ref{sec:N2}; J5 gives access to the same signals for a separate MCU board). J9 is a header to observe the main signals with a probe. The pull-down resistors R3, R4, R5 keep \net{WD}, \net{Out} and \net{RESERVED\_RESET} low while the microcontroller is not running, which is the safe state.
@@ -17,12 +18,13 @@
 \bigskip
 \Needspace{14\baselineskip}
 \section{Nucleo F401RE sockets (J14, J15)}\label{sec:N2}
-\noindent\textbf{Function.} 2$\times$19 female sockets for the Nucleo F401RE (J14 = CN7, J15 = CN10) and the three M2 nylon standoffs.\hfill{\footnotesize Block N2, sheet: Nucleo F401RE support}\par\smallskip
+\noindent\textbf{Function.} 2$\times$19 female sockets for the Nucleo F401RE (J14 = CN7, J15 = CN10) and the three M2 nylon standoffs.\unskip\nobreak\hfill\penalty50\hspace{1em}\null\nobreak\hfill{\footnotesize Block N2, sheet: Nucleo F401RE support}\par\smallskip
 \begin{figure}[H]\centering
-\includegraphics[page=7,trim=109.4 565.8 908.5 76.8,clip,width=0.465\linewidth,height=.25\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
-\includegraphics[page=7,trim=365.1 565.8 642.0 76.8,clip,width=0.495\linewidth,height=.25\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
+\includegraphics[page=7,trim=76.5 560.1 878.7 71.1,clip,width=0.692\linewidth,height=.19\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
 \\[3pt]
-\includegraphics[page=7,trim=20.4 22.4 923.0 750.0,clip,width=0.727\linewidth,height=.25\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
+\includegraphics[page=7,trim=331.7 560.1 636.4 71.1,clip,width=0.654\linewidth,height=.19\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
+\\[3pt]
+\includegraphics[page=7,trim=36.9 39.7 952.4 762.5,clip,width=0.592\linewidth,height=.19\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
 \caption{Block N2: schematic extract.}
 \end{figure}
 \noindent J14 and J15 are the two 2$\times$19 female sockets that carry the Nucleo F401RE above the board; H1 to H3 are the M2 nylon standoffs that hold it. The pins actually used are listed in Table~\ref{tab:nucleopins}. Keep the area under the Nucleo free of tall parts.
@@ -33,9 +35,9 @@
 \bigskip
 \Needspace{14\baselineskip}
 \section{Supply rail monitor (MCU ADC)}\label{sec:S2}
-\noindent\textbf{Function.} Supply rail monitor: four dividers feed free ADC pins of the STM32, independent of the board regulators.\hfill{\footnotesize Block S2, sheet: Nucleo F401RE support}\par\smallskip
+\noindent\textbf{Function.} Supply rail monitor: four dividers feed free ADC pins of the STM32, independent of the board regulators.\unskip\nobreak\hfill\penalty50\hspace{1em}\null\nobreak\hfill{\footnotesize Block S2, sheet: Nucleo F401RE support}\par\smallskip
 \begin{figure}[H]\centering
-\includegraphics[page=7,trim=49.9 342.7 726.5 383.0,clip,width=0.960\linewidth,height=.32\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
+\includegraphics[page=7,trim=44.2 337.0 765.4 377.3,clip,width=0.960\linewidth,height=.32\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
 \caption{Block S2: schematic extract.}
 \end{figure}
 \noindent Four resistor dividers bring the 12~V, 6.5~V, 5~V and 3.3~V rails to analog inputs of the microcontroller. The monitor does not depend on the board's own regulators, so the firmware can tell which rail failed. Each divider is followed by a 100~nF capacitor that makes a low-pass filter, so the reading is slow and averaged, and it is taken in the idle time of the microcontroller.
@@ -57,14 +59,14 @@
 \bigskip
 \Needspace{14\baselineskip}
 \section{Threshold and condition readback to the MCU}\label{sec:S3}
-\noindent\textbf{Function.} Readback of the RF detection threshold and of the conditions of CLEAR\_N to the MCU (diagnostics only).\hfill{\footnotesize Block S3, sheet: Nucleo F401RE support}\par\smallskip
+\noindent\textbf{Function.} Readback of the RF detection threshold and of the conditions of CLEAR\_N to the MCU (diagnostics only).\unskip\nobreak\hfill\penalty50\hspace{1em}\null\nobreak\hfill{\footnotesize Block S3, sheet: Nucleo F401RE support}\par\smallskip
 \begin{figure}[H]\centering
-\includegraphics[page=7,trim=52.7 565.8 642.0 76.8,clip,width=0.960\linewidth,height=.25\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
+\includegraphics[page=7,trim=47.1 560.1 636.4 71.1,clip,width=0.960\linewidth,height=.25\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
 \\[3pt]
-\includegraphics[page=7,trim=445.9 342.7 589.6 386.4,clip,width=0.456\linewidth,height=.25\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
+\includegraphics[page=7,trim=440.2 337.0 583.9 394.0,clip,width=0.489\linewidth,height=.25\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
 \caption{Block S3: schematic extract.}
 \end{figure}
-\noindent The RF-detection threshold \net{V\_DET\_HI} is read through R206 and C208 on an ADC input, which lets the firmware help adjust the trimmer RV1. Five of the conditions are copied to digital inputs of the microcontroller through 47~k$\Omega$ resistors: \net{PWR5\_OK}, \net{HW\_SUPPLY\_OK}, \net{TRX\_CUT\_OK}, \net{CONFIG\_OK} and the output \net{CLEAR\_N} (R207--R211); \net{WD\_OK} is copied through R122. These copies cut nothing; they tell the PC which condition is missing.
+\noindent The RF-detection threshold \net{V\_DET\_HI} is read through R206 and C208 on an ADC input, which lets the firmware help adjust the trimmer RV1. Four of the conditions and the output \net{CLEAR\_N} are copied to digital inputs of the microcontroller through 47~k$\Omega$ resistors: \net{PWR5\_OK}, \net{HW\_SUPPLY\_OK}, \net{TRX\_CUT\_OK}, \net{CONFIG\_OK} and \net{CLEAR\_N} (R207--R211); \net{WD\_OK} is copied through R122. These copies cut nothing; they tell the PC which condition is missing.
 \par\noindent \net{GAIN\_Jx\_OK} are deduced from the requested and observed ranges and \net{OV\_OK} from \net{OV\_TRIP\_MON}.
 \Needspace{7\baselineskip}
 \par\smallskip\noindent\textbf{Components.}\nopagebreak
@@ -72,9 +74,9 @@
 \bigskip
 \Needspace{14\baselineskip}
 \section{MRI TR input (BNC J24)}\label{sec:N1}
-\noindent\textbf{Function.} BNC input J24 for the MRI TR signal, isolated by an optocoupler, read by timer TIM4\_CH1 of the Nucleo (PB6) and sent to the PC.\hfill{\footnotesize Block N1, sheet: Nucleo F401RE support}\par\smallskip
+\noindent\textbf{Function.} BNC input J24 for the MRI TR signal, isolated by an optocoupler, read by timer TIM4\_CH1 of the Nucleo (PB6) and sent to the PC.\unskip\nobreak\hfill\penalty50\hspace{1em}\null\nobreak\hfill{\footnotesize Block N1, sheet: Nucleo F401RE support}\par\smallskip
 \begin{figure}[H]\centering
-\includegraphics[page=7,trim=675.8 594.7 92.7 112.8,clip,width=0.960\linewidth,height=.32\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
+\includegraphics[page=7,trim=670.1 589.0 87.0 107.1,clip,width=0.960\linewidth,height=.32\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
 \caption{Block N1: schematic extract.}
 \end{figure}
 \noindent The TTL trigger signal from the MRI enters on the BNC J24. It drives the LED of the optocoupler U102 through R190 (about 8~mA), with D13 protecting the LED against reverse voltage. The phototransistor output is pulled up by R191, cleaned by the Schmitt inverter U103 and sent to a timer input of the microcontroller (\net{TR\_IN}, PB6, test point TP34). The optocoupler gives functional isolation of the MRI side.

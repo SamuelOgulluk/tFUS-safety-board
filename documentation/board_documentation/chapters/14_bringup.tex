@@ -18,7 +18,7 @@ Useful test points: TP7 \net{ARMED}, TP9 \net{CLEAR\_N}, TP15 \net{OV\_TRIP}, TP
 \item Laboratory supply 12~V limited to 300~mA, raise progressively.
 \item Measure +6.5~V (U80), +5~V (U7), +3.3~V (U1), 2.5~V reference; values and ripple on an oscilloscope.
 \item +5~V ramp with the scope on +5~V, \net{OV\_OK}, \net{ARMED}, \net{CLEAR\_N}, \net{PWR5\_OK}; repeat with different ramp speeds. Expected: \net{ARMED} stays 0 and no false trip is latched. If \net{OV\_OK} stays low after stabilisation, record the duration.
-\item Quiescent current without and with the Nucleo; compare with the capacity of U80 (1~A), the eFuse limits and the simulated values (about 0.28~A idle and 0.33~A in emission on the 6.5~V rail). Measure the input current of one isolated converter.
+\item Quiescent current without and with the Nucleo; compare with the capacity of U80 (1~A), the eFuse limits and the simulated values (about 0.35~A idle and 0.41~A in emission on the 6.5~V rail, close to the limit of U83). Measure the input current of one isolated converter.
 \item Power by USB only, by 12~V only, then both in both orders: no stuck intermediate state.
 \end{itemize}
 
@@ -36,7 +36,7 @@ Useful test points: TP7 \net{ARMED}, TP9 \net{CLEAR\_N}, TP15 \net{OV\_TRIP}, TP
 \item Watchdog: stop the firmware kicking: \net{WD\_OK} falls, \net{CLEAR\_N} falls.
 \item Arming: full sequence with a 10~s rest, SW2, \net{Out}; check that a new press is needed after each disarm.
 \item \net{TRX\_CUT\_OK} (TP33) high in normal state; force an inconsistency if possible and see \net{CLEAR\_N} fall.
-\item Contactor channel: \net{PA\_PWR\_REQ} low, with \net{WD\_OK} and \net{PWR5\_OK}: contact J25 open; set the request: contact closes; remove \net{WD\_OK}: contact opens. Check the flyback diode on the coil.
+\item Contactor channel: \net{PA\_PWR\_REQ} low, with \net{WD\_OK} and \net{PWR5\_OK}: 0~V on J25; set the request: 12~V on J25 (about 11~V with the coil); remove \net{WD\_OK}: 0~V. Check the flyback diode on the coil.
 \item LEDs: green, red, yellow, blue follow \net{CLEAR\_N}, \net{Blanking}, \net{RF\_PRESENT} as in chapter~\ref{ch:operation}.
 \item Rail monitor: compare the RAILS message with a multimeter on each rail; check the CONDITIONS message against the real states.
 \end{itemize}
@@ -45,8 +45,8 @@ Useful test points: TP7 \net{ARMED}, TP9 \net{CLEAR\_N}, TP15 \net{OV\_TRIP}, TP
 \begin{itemize}
 \item Series and shunt $V_{GS}$ on the same scope screen (differential probes) when Blanking falls: the series switch must open \emph{before} the shunt closes (expected at least \GAPcorner{}~ns apart, corner of the tolerance study). On resume: the shunt opens before the series closes (expected $\geq$550~ns, corner of the tolerance study).
 \item Delay from each fault (Blanking falling, STOP, emergency loops, watchdog, loss of 5~V) to the extinction of the RF at J22 (10\,\% of the amplitude), with the amplifier GATE input honoured and then ignored; this is the figure that defines the residual energy.
-\item Drain-source peak of Q2/Q3 at the cut-off: raise the power in steps (5, 20, 50, 100~W); at 100~W compare with the simulated values of chapter~\ref{ch:ch09_cutoff} and the 600~V rating.
-\item Voltage at J22 on resume with the amplifier active: compare with the maximum transducer voltage (about 270~V simulated).
+\item Drain-source peak of Q2/Q3 at the cut-off: raise the power in steps (5, 20, 50, 100~W); compare with the simulated peak of chapter~\ref{ch:ch09_cutoff} (269~V at 60~W) and the 600~V rating.
+\item Voltage at J22 on resume with the amplifier active: compare with the maximum transducer voltage (about 209~V simulated).
 \item Loss of the 5~V during emission (low power into the dummy): how long the series path stays conducting.
 \item TVS D4 temperature after a series of repeated cut-offs.
 \end{itemize}
@@ -71,7 +71,7 @@ The calibrations below are done once on the finished board, and again after any 
 
 \begin{tabular}{|L{2.9cm}|L{6.7cm}|L{5.0cm}|}
 \toprule \textbf{Calibration} & \textbf{Procedure} & \textbf{Acceptance}\\\midrule
-J1 / J2 orientation & Inject a known CW signal on J1 only; compare the rise of the RMS outputs (J10, J11) and of the thresholds \net{V\_OV\_HI}, \net{V\_OV\_LO} (TP1, TP2). & J1 detector rises by more than 30~mV, J2 by less than a quarter of that.\\ \hline
+J1 / J2 orientation & Inject a known CW signal on J1 only; compare the rise of the RMS outputs (J10, J11) and the RF at the comparator inputs (R10 pad~2 for J1, TP29 for J2). & J1 detector rises by more than 30~mV, J2 by less than a quarter of that.\\ \hline
 Comparator noise & Scope on the comparator inputs (R10 pad~2 for J1, TP29 for J2), RF off; record the RMS value and the peaks. & Peaks below 50~mV.\\ \hline
 RMS detector fit & CW at four or more powers per channel (for example 0.1, 1, 10 and 100~W); detector voltage against the meter. Fit $V_{RMS}=a\sqrt{P}+b$ (block M1). & $a>0$, $b\ge0$; the error includes one ADC step.\\ \hline
 Fast comparator trip & For each channel and range, CW at four or more powers: power at which the comparator trips for the programmed threshold. Gain bounds in V/$\sqrt{\mathrm{W}}$ (block D1). & Trip voltage increases with power; four powers in each of the four groups; at 90\,\% of the threshold there is no trip.\\ \hline

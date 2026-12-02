@@ -143,7 +143,7 @@ FUNC = {
     'J13': 'Tomco DB25 pins 18, 19, 21 (AUX 5 V, SHUTDOWN, GND)', 'J14': 'Nucleo socket CN7', 'J15': 'Nucleo socket CN10',
     'J16': 'Range readback and OV2_TRIP_MON', 'J18': 'External emergency stop, channel 1 (screw terminal)', 'J19': 'External emergency stop, channel 2 (screw terminal)',
     'J20': 'Safety status header', 'J21': 'RF input from the amplifier (BNC)', 'J22': 'RF output to the transducer (BNC)', 'J23': 'Dummy load (BNC)',
-    'J24': 'MRI TR input (BNC)', 'J25': 'Dry contact to the mains contactor coil (SMA used as a two-wire contact)', 'J27': 'M8 socket, external emergency stop 1',
+    'J24': 'MRI TR input (BNC)', 'J25': 'Switched 12 V to the mains contactor coil (BNC, centre = +12 V)', 'J27': 'M8 socket, external emergency stop 1',
     'J28': 'M8 socket, external emergency stop 2', 'J29': '12 V DC jack (centre positive)', 'J30': 'STOP pushbutton (JST XH)', 'J31': 'ARM pushbutton (JST XH)', 'J32': 'Power pushbutton (JST XH)'}
 lines = []
 for r in sorted((x for x in C if x[0] == 'J'), key=nat):

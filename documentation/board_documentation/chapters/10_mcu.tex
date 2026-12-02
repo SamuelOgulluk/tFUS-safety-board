@@ -21,9 +21,8 @@ The copies of the safety signals go to the MCU through series resistors (47~k$\O
 \end{remember}
 
 \section*{Nucleo pin map}
-\begin{table}[H]\centering\caption{Used pins of the Nucleo sockets. ``Pad'' is the pad number of the board socket; ``Pin'' the official Nucleo connector pin (pads are swapped pairwise). USART2 on PA2/PA3 through the ST-LINK is the default serial port; the nets \net{TX}/\net{RX} on J5 serve the optional USART1 build.}\label{tab:nucleopins}
+{\captionof{table}{Used pins of the Nucleo sockets. ``Pad'' is the pad number of the board socket; ``Pin'' the official Nucleo connector pin (pads are swapped pairwise). USART2 on PA2/PA3 through the ST-LINK is the default serial port; the nets \net{TX}/\net{RX} on J5 serve the optional USART1 build.}\label{tab:nucleopins}}
 \input{tables/nucleo_pins.tex}
-\end{table}
 
 \section*{Nucleo power}
 The Nucleo is powered through its ST-LINK USB with jumper JP5 on the U5V position, so it keeps running if a board rail fails and can report the failure. The board +5~V is wired to the E5V pin of the Nucleo (CN7 pin 6), which is not used while JP5 is on U5V; with JP5 on E5V the board would power the Nucleo instead, and a board rail failure would then also silence the microcontroller. The Nucleo supply is measured from its internal reference (VREFINT) by the rail monitor.

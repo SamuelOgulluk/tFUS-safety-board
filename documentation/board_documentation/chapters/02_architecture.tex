@@ -53,7 +53,7 @@ Emission is authorised by a chain of three signals, built with discrete logic (c
 \section{Safety functions and where they are implemented}
 \begin{tabular}{|L{3.4cm}|L{3.9cm}|L{4.4cm}|L{2.4cm}|}
 \toprule \textbf{Hazard} & \textbf{Detection} & \textbf{Reaction} & \textbf{Blocks}\\\midrule
-RF above the threshold (J1 or J2) & Comparators with DAC thresholds & \net{OV\_TRIP} latched, Blanking low & D1--D7, L9, L10\\ \hline
+RF above the threshold (J1 or J2) & Comparators with DAC thresholds & \net{OV\_TRIP} raised, \net{ARMED} cleared (latched fault), Blanking low & D1--D7, L9, L10\\ \hline
 Supply out of range (12, 6.5, 5, 3.3~V, 2.5~V reference) & Supervisors, eFuses, MCU rail monitor & \net{STOP\_N} or \net{HW\_SUPPLY\_OK} low & P3--P6, L1--L4, S2\\ \hline
 Firmware stuck & Hardware watchdog & \net{WD\_OK} low, Blanking low & L6\\ \hline
 PC link lost & Firmware heartbeat & Fault; \net{Out} and contactor request removed & Firmware\\ \hline

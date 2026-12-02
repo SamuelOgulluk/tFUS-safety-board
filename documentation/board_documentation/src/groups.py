@@ -55,7 +55,7 @@ g('C7', C, "State check to TRX_CUT_OK", "U95 U96 U97 U98 D7 D8 R185 C186 C187 C1
 N = 'support_nucleo'
 g('N1', N, "MRI TR input (BNC J24)", "J24 R190 D13 U102 R191 U103 C200 TP34")
 g('N2', N, "Nucleo F401RE sockets (J14, J15)", "J14 J15 H1 H2 H3")
-g('S1', N, "Amplifier mains contactor channel (PA_PWR)", "U104 R192 R194 C201 U106 J25 TP35")
+g('S1', N, "Amplifier mains contactor channel (PA_PWR)", "U104 R192 R194 C201 U106 F2 R218 J25 TP35")
 g('S2', N, "Supply rail monitor (MCU ADC)", "R198 R199 R200 R201 R202 R203 R204 R205 C204 C205 C206 C207")
 g('S3', N, "Threshold and condition readback to the MCU", "J14 J15 R206 C208 R207 R208 R209 R210 R211")
 g('S4', N, "Front-panel indicators", "U107 D14 D15 D16 D17 R212 R213 R214 R215 C209")

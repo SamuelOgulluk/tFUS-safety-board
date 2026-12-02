@@ -2,9 +2,9 @@
 \input{chapters/06_detect.tex}
 \Needspace{14\baselineskip}
 \section{J1 (incident) RF buffer}\label{sec:D1}
-\noindent\textbf{Function.} Amplified buffer of channel J1 (incident wave). It brings the detected RF to the comparators with a switchable gain (range).\hfill{\footnotesize Block D1, sheet: Fast RF detection}\par\smallskip
+\noindent\textbf{Function.} Amplified buffer of channel J1 (incident wave). It brings the detected RF to the comparators with a switchable gain (range).\unskip\nobreak\hfill\penalty50\hspace{1em}\null\nobreak\hfill{\footnotesize Block D1, sheet: Fast RF detection}\par\smallskip
 \begin{figure}[H]\centering
-\includegraphics[page=3,trim=56.4 939.7 1283.0 98.4,clip,width=0.960\linewidth,height=.32\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
+\includegraphics[page=3,trim=50.7 934.0 1289.8 73.7,clip,width=0.960\linewidth,height=.32\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
 \caption{Block D1: schematic extract.}
 \end{figure}
 \noindent The RF sample from J1 (incident wave) is coupled through C40 and centred on 1.25~V by R12 (high-pass corner 127~Hz, far below the carrier). The amplifier U12 (OPA810) buffers it with a gain of 1 or 3 chosen by the analog switch U77A: the sensitive range (gain 3) is used up to about 24~W, the normal range above. R10 isolates the output \net{RF\_CMP}, which feeds the comparators (blocks D3, D5).
@@ -20,9 +20,9 @@ f_{c,\,HP} = \frac{1}{2\pi\,(R_{11}+R_{12})\,C_{40}} = \frac{1}{2\pi\times12.49\
 \bigskip
 \Needspace{14\baselineskip}
 \section{J2 (reflected) RF buffer and range switch}\label{sec:D2}
-\noindent\textbf{Function.} Amplified buffer of channel J2 (reflected wave): same structure as D1 with a higher sensitive gain, and the shared range switch U77.\hfill{\footnotesize Block D2, sheet: Fast RF detection}\par\smallskip
+\noindent\textbf{Function.} Amplified buffer of channel J2 (reflected wave): same structure as D1 with a higher sensitive gain, and the shared range switch U77.\unskip\nobreak\hfill\penalty50\hspace{1em}\null\nobreak\hfill{\footnotesize Block D2, sheet: Fast RF detection}\par\smallskip
 \begin{figure}[H]\centering
-\includegraphics[page=3,trim=1150.9 900.3 144.6 98.4,clip,width=0.960\linewidth,height=.32\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
+\includegraphics[page=3,trim=1145.2 894.6 138.9 82.2,clip,width=0.960\linewidth,height=.32\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
 \caption{Block D2: schematic extract.}
 \end{figure}
 \noindent Same circuit as D1 for J2 (reflected wave): C81 and R60 couple the signal, R61 centres it on 1.25~V, U32 amplifies it with gain 1 or 10.1 (switch U77B, section~B of the same chip as D1) and R62 isolates the output \net{RF2\_CMP}. The sensitive gain is higher than on J1 so that small reflected powers can be detected.
@@ -33,11 +33,11 @@ f_{c,\,HP} = \frac{1}{2\pi\,(R_{11}+R_{12})\,C_{40}} = \frac{1}{2\pi\times12.49\
 \bigskip
 \Needspace{14\baselineskip}
 \section{2.5 V reference, RF bias and RF activity}\label{sec:D3}
-\noindent\textbf{Function.} 2.5 V reference (REF3025), RF bias (\net{VBIAS\_RF}) and the comparator U14 that detects RF activity.\hfill{\footnotesize Block D3, sheet: Fast RF detection}\par\smallskip
+\noindent\textbf{Function.} 2.5 V reference (REF3025), RF bias (\net{VBIAS\_RF}) and the comparator U14 that detects RF activity.\unskip\nobreak\hfill\penalty50\hspace{1em}\null\nobreak\hfill{\footnotesize Block D3, sheet: Fast RF detection}\par\smallskip
 \begin{figure}[H]\centering
-\includegraphics[page=3,trim=636.1 954.1 665.3 87.6,clip,width=0.960\linewidth,height=.25\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
+\includegraphics[page=3,trim=630.4 948.5 659.6 81.9,clip,width=0.960\linewidth,height=.25\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
 \\[3pt]
-\includegraphics[page=3,trim=568.1 702.1 789.7 354.0,clip,width=0.958\linewidth,height=.25\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
+\includegraphics[page=3,trim=549.9 696.5 784.1 337.3,clip,width=0.960\linewidth,height=.25\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
 \caption{Block D3: schematic extract.}
 \end{figure}
 \noindent The reference U38 (REF3025) provides 2.5~V from the 5~V rail; the divider R13/R14 halves it into the 1.25~V bias used by both RF inputs. The comparator U14 compares \net{RF\_CMP} with the window \net{V\_DET\_HI}/\net{V\_DET\_LO} and produces the RF-activity signal \net{RF\_EVENTS} (through the OR gate of D7) that retriggers the presence timer.
@@ -51,9 +51,9 @@ V_{BIAS\_RF} = V_{REF}\,\frac{R_{14}}{R_{13}+R_{14}} = 2.5\times\frac{10}{20} = 
 \bigskip
 \Needspace{14\baselineskip}
 \section{DAC80504: four thresholds}\label{sec:D4}
-\noindent\textbf{Function.} DAC80504: supplies the four high/low thresholds for J1 and J2, programmed by the STM32 over SPI.\hfill{\footnotesize Block D4, sheet: Fast RF detection}\par\smallskip
+\noindent\textbf{Function.} DAC80504: supplies the four high/low thresholds for J1 and J2, programmed by the STM32 over SPI.\unskip\nobreak\hfill\penalty50\hspace{1em}\null\nobreak\hfill{\footnotesize Block D4, sheet: Fast RF detection}\par\smallskip
 \begin{figure}[H]\centering
-\includegraphics[page=3,trim=39.1 194.5 1289.5 813.0,clip,width=0.960\linewidth,height=.32\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
+\includegraphics[page=3,trim=33.4 188.8 1283.8 807.3,clip,width=0.960\linewidth,height=.32\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
 \caption{Block D4: schematic extract.}
 \end{figure}
 \noindent The DAC U17 (DAC80504) generates four voltages (high and low thresholds for J1 and for J2) from the digital codes written by the microcontroller over SPI. The arming rules require its chip-select and update lines to be idle (\net{CONFIG\_OK}). The microcontroller reads the thresholds back through the ADC to check them.
@@ -64,11 +64,11 @@ V_{BIAS\_RF} = V_{REF}\,\frac{R_{14}}{R_{13}+R_{14}} = 2.5\times\frac{10}{20} = 
 \bigskip
 \Needspace{14\baselineskip}
 \section{J1 over-limit detection}\label{sec:D5}
-\noindent\textbf{Function.} Over-limit detection of channel J1: the buffered RF voltage is compared with a high and a low threshold; any crossing asserts \net{OV1\_TRIP}.\hfill{\footnotesize Block D5, sheet: Fast RF detection}\par\smallskip
+\noindent\textbf{Function.} Over-limit detection of channel J1: the buffered RF voltage is compared with a high and a low threshold; any crossing asserts \net{OV1\_TRIP}.\unskip\nobreak\hfill\penalty50\hspace{1em}\null\nobreak\hfill{\footnotesize Block D5, sheet: Fast RF detection}\par\smallskip
 \begin{figure}[H]\centering
-\includegraphics[page=3,trim=471.1 687.7 977.1 247.5,clip,width=0.693\linewidth,height=.25\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
+\includegraphics[page=3,trim=465.4 682.0 958.1 265.0,clip,width=0.765\linewidth,height=.25\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
 \\[3pt]
-\includegraphics[page=3,trim=60.1 644.6 1246.1 303.6,clip,width=0.960\linewidth,height=.25\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
+\includegraphics[page=3,trim=54.4 638.9 1207.6 297.9,clip,width=0.960\linewidth,height=.25\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
 \caption{Block D5: schematic extract.}
 \end{figure}
 \noindent The comparator U13 trips when the buffered J1 signal goes above the upper threshold or below the lower one. Each threshold is built from the DAC voltage, the 2.5~V reference and a resistor divider (R15/R109/R110 for the upper one, R16/R111/R112 for the lower one), so the trip level is $1.2826+0.4566\,V_{DAC}$ (upper) and $0.0758+0.4566\,V_{DAC}$ (lower). The chain R76--R79 with the trimmer RV1 sets the narrower window of the RF-activity detector (TP3, TP4).
@@ -78,18 +78,18 @@ V_{OV\_LO} = 0.0758+0.4566\,V_{DAC\_J1\_LO}
 \end{gather*}
 \par\noindent The upper and lower thresholds are set by the DAC and cover $V_{OV\_HI}$ from 1.28 to 2.42~V and $V_{OV\_LO}$ from 0.08 to 1.22~V for a DAC voltage from 0 to 2.5~V. The trimmer RV1 sets the width of the RF-activity window between $\pm$29 and $\pm$86~mV around the 1.25~V bias. Each threshold is filtered by 1~nF with an equivalent resistance of 0.91~k$\Omega$ (time constant 0.91~$\mu$s).
 
-The simulated noise on \net{RF\_CMP} is 82~$\mu$V RMS in the normal range and 268~$\mu$V in the sensitive range, far below the margin of at least 3~mV that remains at 98~\% of the threshold. Fast interference is the dominant sensitivity: a 100~mV, 20~ns pulse on \net{RF\_CMP} trips the comparator at 90~\% of the threshold, which is why this node is kept short and away from switching circuits.
+The simulated noise on \net{RF\_CMP} is 82~$\mu$V RMS in the normal range and 268~$\mu$V in the sensitive range, far below the margin of at least 3~mV that remains at 98\,\% of the threshold. Fast interference is the dominant sensitivity: a 100~mV, 20~ns pulse on \net{RF\_CMP} trips the comparator at 90\,\% of the threshold, which is why this node is kept short and away from switching circuits.
 \Needspace{7\baselineskip}
 \par\smallskip\noindent\textbf{Components.}\nopagebreak
 \input{tables/parts_D5.tex}
 \bigskip
 \Needspace{14\baselineskip}
 \section{J2 over-limit detection}\label{sec:D6}
-\noindent\textbf{Function.} Over-limit detection of channel J2: same structure as D5.\hfill{\footnotesize Block D6, sheet: Fast RF detection}\par\smallskip
+\noindent\textbf{Function.} Over-limit detection of channel J2: same structure as D5.\unskip\nobreak\hfill\penalty50\hspace{1em}\null\nobreak\hfill{\footnotesize Block D6, sheet: Fast RF detection}\par\smallskip
 \begin{figure}[H]\centering
-\includegraphics[page=3,trim=1392.1 905.1 145.4 211.5,clip,width=0.450\linewidth,height=.25\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
+\includegraphics[page=3,trim=1386.4 899.4 139.7 205.8,clip,width=0.463\linewidth,height=.25\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
 \\[3pt]
-\includegraphics[page=3,trim=1104.1 673.5 87.9 318.0,clip,width=0.960\linewidth,height=.25\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
+\includegraphics[page=3,trim=1098.4 667.8 82.2 312.4,clip,width=0.960\linewidth,height=.25\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
 \caption{Block D6: schematic extract.}
 \end{figure}
 \noindent Same circuit as D5 for J2: the comparator U33 compares \net{RF2\_CMP} with two thresholds built from the J2 DAC outputs (R17/R114/R115 upper, R18/R116/R117 lower, same formulas as D5). R118 isolates the copy of the trip signal sent to the microcontroller.
@@ -97,20 +97,20 @@ The simulated noise on \net{RF\_CMP} is 82~$\mu$V RMS in the normal range and 26
 V_{OV2\_HI} = 1.2826+0.4566\,V_{DAC\_J2\_HI} \\
 V_{OV2\_LO} = 0.0758+0.4566\,V_{DAC\_J2\_LO}
 \end{gather*}
-\par\noindent The thresholds are set by the \net{DAC\_J2\_*} codes. The filtering, noise and fast-pulse behaviour are the same as for D5.
+\par\noindent The thresholds are set by the \net{DAC\_J2\_*} codes. The filtering and fast-pulse behaviour are the same as for D5; in the sensitive range the gain is 10.1 on J2 against 3 on J1, so the noise at the comparator is higher.
 \Needspace{7\baselineskip}
 \par\smallskip\noindent\textbf{Components.}\nopagebreak
 \input{tables/parts_D6.tex}
 \bigskip
 \Needspace{14\baselineskip}
 \section{Fault combination, range latches, OV\_TRIP}\label{sec:D7}
-\noindent\textbf{Function.} Combined fault, range latches and \net{OV\_TRIP}: combines the comparator outputs and memorises the active range.\hfill{\footnotesize Block D7, sheet: Fast RF detection}\par\smallskip
+\noindent\textbf{Function.} Combined fault, range latches and \net{OV\_TRIP}: combines the comparator outputs and memorises the active range.\unskip\nobreak\hfill\penalty50\hspace{1em}\null\nobreak\hfill{\footnotesize Block D7, sheet: Fast RF detection}\par\smallskip
 \begin{figure}[H]\centering
-\includegraphics[page=3,trim=546.0 306.1 890.6 764.5,clip,width=0.727\linewidth,height=.19\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
+\includegraphics[page=3,trim=540.3 300.5 885.0 758.8,clip,width=0.760\linewidth,height=.19\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
 \\[3pt]
-\includegraphics[page=3,trim=1007.4 172.9 306.4 796.8,clip,width=0.960\linewidth,height=.19\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
+\includegraphics[page=3,trim=1001.8 167.2 272.1 791.1,clip,width=0.960\linewidth,height=.19\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
 \\[3pt]
-\includegraphics[page=3,trim=859.2 230.5 681.7 854.4,clip,width=0.450\linewidth,height=.19\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
+\includegraphics[page=3,trim=853.5 224.8 676.1 848.7,clip,width=0.453\linewidth,height=.19\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
 \caption{Block D7: schematic extract.}
 \end{figure}
 \noindent The OR gates of U76 combine the comparator outputs into \net{OV1\_TRIP}, \net{OV2\_TRIP} and \net{OV\_TRIP}, and the activity comparators into \net{RF\_EVENTS}. The flip-flops of U78 store the requested range of each channel (\net{GAIN\_Jx\_REQ}) on the rising edge of \net{CONFIG\_VALID}; they are cleared by \net{PWR5\_OK}, so both channels start in the normal range. U79 compares request and actual range and gives \net{GAIN\_Jx\_OK}. J16 gives access to the range readback.

@@ -37,7 +37,7 @@ The board goes from idle to emission in three steps; a lost condition brings it 
 \toprule \textbf{Event} & \textbf{Result}\\\midrule
 All conditions good, RF line idle & \net{CLEAR\_N} = 1 (green LED); \net{RF\_PRESENT}, \net{HW\_GATE\_ACTUAL} and \net{Out} are 0, so \net{HW\_MASTER\_D} = 1\\ \hline
 ARM pressed (SW2 or J31) & after the 22~ms debounce U58 latches \net{ARMED} = 1 (TP7); a new press is needed after every disarm\\ \hline
-MCU raises \net{Out} & \net{Blanking} = 1 (yellow LED): the GATE gate opens, the series switch closes, the shunt opens, the dummy load is released\\ \hline
+MCU raises \net{Out} & \net{Blanking} = 1 (yellow LED): the GATE AND gate opens; the shunt opens first, then the series switch closes, then the dummy load is released\\ \hline
 Any condition lost & \net{CLEAR\_N} falls, \net{ARMED} and \net{Blanking} fall, and the cut-off sequence runs (chapter~\ref{ch:ch09_cutoff})\\
 \bottomrule
 \end{tabular}

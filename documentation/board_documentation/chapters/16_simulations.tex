@@ -13,7 +13,7 @@ The whole schematic (463 references) was simulated in LTspice at four carrier fr
 
 \begin{tabular}{|L{3.0cm}|L{5.6cm}|L{5.6cm}|}
 \hline \textbf{} & \textbf{Included} & \textbf{Not included}\\ \hline
-Circuit & Every component of the schematic, with the fitted values; the 12~V isolated gate drivers & Vendor models exist only for the OPA810, TLV3501 and LTC6993; all other ICs are simple functional models\\ \hline
+Circuit & Every component of the schematic, with the fitted values; the 12~V isolated gate drivers & Vendor models exist only for the OPA810, the TLV3501 (used for the dual TLV3502) and the LTC6993; all other ICs are simple functional models\\ \hline
 Layout & Capacitance to the planes and coupling of the critical nets (135 capacitors); inductance and resistance of the six gate-driver loops & Parasitics of the other nets (the complete set of 1\,516 capacitors makes LTspice stall)\\ \hline
 Firmware & Scripted STM32 signals: configuration, ARM press, Out, watchdog kicks, DAC thresholds & The firmware itself; the ADCs\\ \hline
 Timing & Real eFuse ramps (about 25~ms to power good) & Supervisor delays shortened 100 times, watchdog window 1~ms, ARM debounce 50~nF instead of 1~$\mu$F\\ \hline
@@ -53,11 +53,11 @@ GATE ignored & 0.05 & 1.3 & 3.2 & none & 3.3--8.8\\ \hline
 \end{tabular}
 
 \begin{keyfact}
-The transducer is isolated in 1 to 4~$\mu$s whenever the cause is detected by the fast logic (Out removed, overpower, short, open). The amplifier itself is switched off after about 51~$\mu$s through the SHUTDOWN relay U4 (AQZ197). The overpower trip comes 20.6 to 20.8~$\mu$s after the start of the burst. The RF at the transducer falls below 10\,\% of its value 3 to 11~$\mu$s after the event (last column, measured in half-carrier-period windows, so the resolution is 1 to 2.5~$\mu$s); the emergency stop is the slow case because the STOP\_N chain takes 821~$\mu$s to blank, and the RF is gone about 3~$\mu$s after that. For a short or an open transducer there is no RF left to extinguish at the transducer, so the value is the time to open the series switch.
+The transducer is isolated in 1 to 4~$\mu$s whenever the cause is detected by the fast logic (Out removed, overpower, short, open). The amplifier itself is switched off after about 51~$\mu$s through the SHUTDOWN relay U4 (AQZ197). The overpower trip comes 20.6 to 20.8~$\mu$s after the start of the burst. The RF at the transducer falls below 10\,\% of its value 3 to 11~$\mu$s after the event (last column, measured in half-carrier-period windows, so the resolution is 0.5 to 2.5~$\mu$s); the emergency stop is the slow case because the STOP\_N chain takes 821~$\mu$s to blank, and the RF is gone about 3~$\mu$s after that. For a short or an open transducer there is no RF left to extinguish at the transducer, so the value is the time to open the series switch.
 \end{keyfact}
 
 \subsection{Stress on the series switches}
-Figure~\ref{fig:fbvds} gives the largest drain-source voltage seen by one series MOSFET (IPA60R360P7, 600~V). The peak depends on where in the RF period the cut happens, which is why the same scenario gives different values at different carriers. The highest value, 269~V, occurs with the GATE ignored at 200~kHz, 45\,\% below the rating. The gate-source voltage stays between $-$0.7 and +14.5~V (series switch) and between $-$0.4 and +11.8~V (shunt switch). The shots are 60~W (130~W for overpower); the 120~W campaign of chapter~\ref{ch:verif} remains the reference for the stress limits.
+Figure~\ref{fig:fbvds} gives the largest drain-source voltage seen by one series MOSFET (IPA60R360P7, 600~V). The peak depends on where in the RF period the cut happens, which is why the same scenario gives different values at different carriers. The highest value, 269~V, occurs with the GATE ignored at 200~kHz, less than half of the 600~V rating. The gate-source voltage stays between $-$0.7 and +14.5~V (series switch) and between $-$0.4 and +11.8~V (shunt switch). The shots are 60~W (130~W for overpower).
 
 \begin{figure}[H]\centering
 \includegraphics[width=.96\linewidth]{figures/plot_fullboard_vds.pdf}
@@ -72,18 +72,18 @@ Figure~\ref{fig:fbvds} gives the largest drain-source voltage seen by one series
 3 & Start-up delays are accelerated in the simulation & Power-up order is validated, not the real delays & Measure on the board (chapter~\ref{ch:bringup})\\ \hline
 \end{tabular}
 
-Results: \texttt{hardware/simulation/results/carte\_complete\_20261130/results\_integrale.csv}.
+Results: \texttt{hardware/simulation/results/full\_board\_20261130/results\_full\_board.csv}.
 
 \section{Tolerance analysis}\label{sec:tolerance}
 \subsection{Method}
-A Monte-Carlo analysis draws 200\,000 random boards for each case. Every resistor, capacitor, reference, threshold and delay is drawn uniformly inside the tolerance band of its actual part number, which is more demanding than a Gaussian draw. A second calculation, the \emph{corner}, takes every parameter at its unfavourable extreme at the same time. The equations are those of chapters~\ref{ch:ch04_power} to~\ref{ch:ch10_mcu}. The timing model reproduces the nominal LTspice cut-off within 2\,\% (series open 1115~ns against 1136~ns; shunt close 1600~ns against 1606~ns).
+A Monte-Carlo analysis draws 200\,000 random boards for each case. Every resistor, capacitor, reference, threshold and delay is drawn uniformly inside the tolerance band of its actual part number, which is more demanding than a Gaussian draw. A second calculation, the \emph{corner}, takes every parameter at its unfavourable extreme at the same time. The equations are those of chapters~\ref{ch:ch04_power} to~\ref{ch:ch10_mcu}.
 
 \begin{warning}
 This study is analytical (Python), not a transient LTspice run. Its results hold only under the assumptions of the table below and do not replace the bench measurements of chapter~\ref{ch:bringup}.
 \end{warning}
 
 \begin{longtable}{|L{4.0cm}|L{10.4cm}|}
-\hline \textbf{Item} & \textbf{Assumption}\\ \hline
+\hline \textbf{Item} & \textbf{Assumption}\\ \hline \endhead
 Resistors & 0.1\,\% (Yageo RT0603, Bourns CRT0603-BY); 1\,\% (Yageo RC0603, AC0603, Vishay CRCW)\\ \hline
 Capacitors & C0G $\pm$5\,\%; X7R $-$25 / +10\,\% (tolerance, temperature, DC bias); 1~$\mu$F X7R $-$35 / +10\,\%\\ \hline
 References & REF3025, REF3030: $\pm$0.2\,\%, drift ignored\\ \hline
@@ -112,10 +112,10 @@ C182 = 1.2 nF, C184 = 3.3 nF, C198 = 3.3 nF & 1330 (1095--1595) & 2830 (2219--35
 \end{figure}
 
 \begin{keyfact}
-\textbf{Result.} The 74LVC1G17 Schmitt trigger is asymmetric (datasheet: VT$-$ about 1.0--1.4~V and VT$+$ about 1.6--2.1~V at 3.3~V). With C182 = 1.2~nF, C184 = 3.3~nF and C198 = 3.3~nF the series switch opens after \SOrange{}~$\mu$s and shunt closed \SCrange{}~$\mu$s (0.1 to 99.9\,\% of the boards); the smallest margin between the two is \GAPmc{}~ns over 200\,000 random boards and \GAPcorner{}~ns at the corner where every parameter is at its unfavourable extreme (resistors $\pm$1\,\%, capacitors $\pm$5\,\%, logic supply 3.135--3.465~V, thresholds and driver delays at their limits). Resume order and dummy-load order hold at every corner.
+\textbf{Result.} The 74LVC1G17 Schmitt trigger is asymmetric (datasheet: VT$-$ about 1.0--1.4~V and VT$+$ about 1.6--2.1~V at 3.3~V). With C182 = 1.2~nF, C184 = 3.3~nF and C198 = 3.3~nF the series switch opens after \SOrange{}~$\mu$s and the shunt closes after \SCrange{}~$\mu$s (0.1 to 99.9\,\% of the boards); the smallest margin between the two is \GAPmc{}~ns over 200\,000 random boards and \GAPcorner{}~ns at the corner where every parameter is at its unfavourable extreme (resistors $\pm$1\,\%, capacitors $\pm$5\,\%, logic supply 3.135--3.465~V, thresholds and driver delays at their limits). Resume order and dummy-load order hold at every corner.
 \end{keyfact}
 
-Tomco GATE (datasheet DS006697C): falling-edge delay 500~ns typical, fall time 150~ns, rising-edge delay 1~ms typical. The RF starts to fall about 0.5~$\mu$s after the GATE input falls (datasheet typical values, no maximum given); this delay is not included in the cut-off sequence below, and on resume the RF appears about 1~ms after Blanking rises, long after the series switch has closed (\SCLrange{}~$\mu$s). The datasheet gives no maximum for the falling-edge delay, so the delay from a fault to the extinction of the RF at the transducer port is a system-level quantity (chapter~\ref{ch:verif}).
+Tomco GATE (datasheet DS006697C): falling-edge delay 500~ns typical, fall time 150~ns, rising-edge delay 1~ms typical. The RF starts to fall about 0.5~$\mu$s after the GATE input falls (datasheet typical values, no maximum given); this delay is not included in the cut-off sequence above, and on resume the RF appears about 1~ms after Blanking rises, long after the series switch has closed (\SCLrange{}~$\mu$s). The datasheet gives no maximum for the falling-edge delay, so the delay from a fault to the extinction of the RF at the transducer port is a system-level quantity (chapter~\ref{ch:verif}).
 
 The shunt closes after \SCrange{}~$\mu$s, so the transducer node stays floating, clamped by the TVS D4, for up to about 2.6~$\mu$s (chapter~\ref{ch:verif}, limitation on transducer stress).
 \subsection{Fast detection thresholds}
@@ -123,11 +123,11 @@ For each operating point the DAC code is computed for the nominal amplitude, the
 
 \begin{tabular}{|>{\raggedright\arraybackslash}p{4.60cm}|>{\raggedright\arraybackslash}p{3.07cm}|>{\raggedright\arraybackslash}p{3.07cm}|>{\raggedright\arraybackslash}p{3.07cm}|}
 \hline \textbf{Operating point} & \textbf{Amplitude (V)} & \textbf{Trip error (mV)} & \textbf{Power error (\%)} \\ \hline
-100 W (J1, normal range) & 0.800 & -11.29--11.44 & -2.8 to +2.9 \\ \hline
-15 W (J1, sensitive range) & 0.930 & -11.52--11.66 & -2.5 to +2.5 \\ \hline
-10 W (J1, sensitive range) & 0.759 & -11.44--11.56 & -3.0 to +3.0 \\ \hline
-1 W (J1, sensitive range) & 0.240 & -11.46--11.53 & -9.6 to +9.6 \\ \hline
-0.1 W (J2, sensitive range) & 0.255 & -11.46--11.55 & -9.0 to +9.1 \\ \hline
+100 W (J1, normal range) & 0.800 & $-11.29$ to $+11.44$ & -2.8 to +2.9 \\ \hline
+15 W (J1, sensitive range) & 0.930 & $-11.52$ to $+11.66$ & -2.5 to +2.5 \\ \hline
+10 W (J1, sensitive range) & 0.759 & $-11.44$ to $+11.56$ & -3.0 to +3.0 \\ \hline
+1 W (J1, sensitive range) & 0.240 & $-11.46$ to $+11.53$ & -9.6 to +9.6 \\ \hline
+0.1 W (J2, sensitive range) & 0.255 & $-11.46$ to $+11.55$ & -9.0 to +9.1 \\ \hline
 \end{tabular}
 
 
@@ -228,18 +228,19 @@ ARM pressed during a fault & 0 & 0 & 0 \\ \hline
 \begin{tabular}{|c|L{5.2cm}|L{5cm}|L{3.2cm}|}
 \hline \textbf{No.} & \textbf{Result} & \textbf{Consequence} & \textbf{Verification}\\ \hline
 1 & Series-open to shunt-close margin: \GAPmc{}~ns (random draws), \GAPcorner{}~ns (extreme corner) & Order of the cut-off holds under the stated assumptions & Bench: $V_{GS}$ order and RF extinction\\ \hline
-2 & 5~V window margins: 53~mV (overvoltage U64), 61~mV (eFuse U84 lockout) & No nuisance trip expected & Measure U7\\ \hline
+2 & 5~V window margins: 56~mV (overvoltage U64), 61~mV (eFuse U84 lockout) & No nuisance trip expected & Measure U7\\ \hline
 3 & Fast trip error about $\pm$3\,\% (high power) to $\pm$10\,\% (low power) & Profile margins must cover it & Calibration\\ \hline
-4 & 6.5~V eFuse limit 0.41--0.50~A, module rated 1~A & The simulated load in emission stays below this limit (chapter 4) & Measure the load; R217 raises the limit if needed\\ \hline
+4 & 6.5~V eFuse limit 0.41--0.50~A, module rated 1~A & The estimated load in emission (0.41~A nominal, chapter~\ref{ch:ch04_power}) is close to this limit; about 12\,\% of the draws exceed it & Measure the load; fit R217 to raise the limit\\ \hline
 5 & Decision chain: no single missing condition lets Blanking go high (4096 cases) & Model of the logic consistent with the stated equations & Fault injection on the bench\\ \hline
 6 & Rail monitor, watchdog, filters, LED and relay currents: positive margins & No issue found & None\\ \hline
 \end{tabular}
 
+\Needspace{10\baselineskip}
 \section{Datasheet values used}
 The following values come from the manufacturer datasheets.
 
 \begin{longtable}{|>{\raggedright\arraybackslash}p{6.00cm}|>{\raggedright\arraybackslash}p{8.40cm}|}
-\hline \textbf{Device} & \textbf{Values used} \\ \hline
+\hline \textbf{Device} & \textbf{Values used} \\ \hline \endhead
 TPS3808G01 (U18, U44, U45) & Threshold 0.405 V, accuracy $\pm$2\,\% (typ. $\pm$1\,\%); reset delay about 5.7~ms/nF $\times C_T$ + 0.5~ms, $\pm$40\,\% \\ \hline
 TPS3702AX33 (U63, U64) & SET high: UV 3.23 V, OV 3.37 V; accuracy $\pm$0.9\,\%; hysteresis 0.55\,\% \\ \hline
 TPS3700 (U65) & Threshold 0.4 V, accuracy $\pm$1\,\% over temperature \\ \hline
@@ -255,7 +256,7 @@ MIC5239-3.3YS (U1) & Output accuracy $\pm$1\,\% at 25 \textdegree C and $\pm$2\,
 LTC6993-2 (U46) & Rising-edge, retriggerable; $t_{OUT}=N_{DIV}\,R_{SET}/50\,\mathrm{k\Omega}\times1\,\mu$s; $N_{DIV}=1$ with DIV on GND: 9.98 $\mu$s $\pm$6\,\%; TSOT-23 pinout matches the schematic \\ \hline
 ADL5511 (U8, U9) & Supply 4.75--5.25 V; ENBL $\geq$ 3.6 V; range $-29$ to +17 dBm; FLT1/2/3/4 equations confirm the capacitors chosen for a 517 kHz carrier (corners 16, 85, 78 and 18 kHz) \\ \hline
 STGAP2S (U86, U89, U99) & Variant with single output and Miller clamp; VDD 3.1--5.5 V; VH 9.6--26 V, UVLO on 9.1 V typ.; propagation 50/75/90 ns at VDD = 5 V; standby only if IN+ and IN$-$ are both high (IN$-$ is grounded here) \\ \hline
-Murata MEJ1S0512SC (U87, U90, U100) & 5 V to 12 V, 83 mA (1 W), unregulated: load regulation 4.5\,\% typ., 7\,\% max from 10 to 100\,\% load; no minimum load; 5.2 kVDC isolation; short-circuit protection 48 h \\ \hline
+Murata MEJ1S0512SC (U87, U90, U100) & 5 V to 12 V, 83 mA (1 W), unregulated: load regulation 4.5\,\% typ., 7\,\% max from 10 to 100\,\% load (minimum load of 8.3~mA provided by R195--R197); 5.2 kVDC isolation; short-circuit protection 48 h \\ \hline
 Panasonic AQZ197 (U4) & LED current 10--30 mA recommended, VF 1.17 V (10 mA), 1.5 V max; turn-on 0.7 ms typ., 3 ms max; turn-off 0.05 ms typ., 1 ms max; maximum 0.5 operations per second; load 200 V, 5 A \\ \hline
 Tomco BT-AlphaS-CW & GATE: logic low = blank; delay rising 1 ms typ., falling 500 ns typ.; GATE rise 300 ns, fall 150 ns; output limited to about 120 W; tolerates VSWR 2:1 at full power \\ \hline
 \end{longtable}

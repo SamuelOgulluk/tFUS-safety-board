@@ -9,7 +9,7 @@ The board therefore enforces, \emph{in hardware and independently of the PC and 
 \item \textbf{Fast over-limit detection.} Two sampled RF channels (incident J1 and reflected J2) are compared against programmable thresholds by fast comparators (propagation time a few ns); any crossing is memorised and removes the permission to emit (chapter~\ref{ch:ch06_detect}).
 \item \textbf{Authorisation chain.} Emission is possible only when every supply, watchdog, range, configuration and cut-off check is good \emph{and} the operator has armed the board with a physical button (chapter~\ref{ch:ch05_logic}).
 \item \textbf{Blanking of the amplifier.} The signal \net{Blanking} gates the GATE line of the amplifier through an AND gate; the SHUTDOWN line is released by a PhotoMOS relay that follows the arming latch \net{ARMED} (chapter~\ref{ch:ch08_amp}).
-\item \textbf{Cut-off of the transducer.} A series switch opens the RF path to the transducer, a damped shunt then closes, and a dummy load takes over the amplifier output, in a timed sequence of about 1 to 4~$\mu$s (chapter~\ref{ch:ch09_cutoff}).
+\item \textbf{Cut-off of the transducer.} A dummy load first takes over the amplifier output, a series switch then opens the RF path to the transducer and a damped shunt closes last, in a timed sequence of about 1 to 4~$\mu$s (chapter~\ref{ch:ch09_cutoff}).
 \item \textbf{Cut-off of the amplifier supply.} The board drives an external mains contactor that removes the amplifier power (chapter~\ref{ch:ch08_amp}, block S1).
 \end{enumerate}
 
@@ -35,7 +35,7 @@ Generator (AWG) & Provides the RF burst and the GATE signal \net{TXgateIn} (BNC 
 Directional coupler & Gives forward and reflected samples to J1 and J2 (SMA).\\ \hline
 Transducer & Connected to J22 (BNC). Tested transducers: BrainSonix 30~mm (0.65~MHz), H-104MR-08 (0.5~MHz).\\ \hline
 Nucleo F401RE & Plugged into the sockets J14/J15; powered from its ST-LINK USB; communicates with the PC over a virtual serial port.\\ \hline
-Mains contactor & External 2-pole contactor (coil 12~V) that cuts the amplifier mains; driven by the dry contact J25.\\ \hline
+Mains contactor & External 2-pole contactor (coil 12~V) in its own box, that cuts the amplifier mains; its coil is fed by the switched 12~V of J25.\\ \hline
 MRI scanner & TR synchronisation signal on J24 (monitoring only).\\ \hline
 Power supply & 12~V DC, 25~W (jack J29 or terminal J4).\\
 \bottomrule
