@@ -1,4 +1,13 @@
-"""Monitoring tab of the STM32 safety board: link, state, faults, inputs, MCP3208 channels and telemetry plots."""
+"""Monitoring tab of the STM32 safety board: link, state, faults, inputs, MCP3208 channels, and plots.
+
+Structure of this file:
+1. Plot definitions and small formatting helpers (`watts`, `lamp`).
+2. `BoardPanel` — read-only telemetry monitor organized into:
+   - UI card and plot grid builders
+   - Serial/simulator link lifecycle and operator commands (STOP, ESTOP, CLEAR, PA_POWER)
+   - Incoming frame handlers, CSV recording, and history controls
+   - Live painting of state, faults, MCP3208 channels, power estimates, and time-series plots
+"""
 
 import csv
 import math
@@ -14,6 +23,7 @@ import pyqtgraph as pg
 
 import board
 import safety
+from firmware_flash import FirmwareFlashDialog
 from widgets import AMBER, RED, FlowLayout, Gauge, PlotGrid, Reflow, card, font, label, pair, repolish, tint
 
 WINDOWS = {"10 s": 10, "1 min": 60, "5 min": 300}
@@ -48,22 +58,29 @@ PLOTS = {
 
 
 def watts(value):
+    """Format a power reading in mW (< 1 W) or W, or `'n/a'` if missing/non-finite."""
     if value is None or not math.isfinite(value):
         return "n/a"
     return f"{value * 1000:.1f} mW" if value < 1 else f"{value:.2f} W"
 
 
 def lamp():
+    """Create a 10x10 px circular status indicator QLabel."""
     widget = QLabel()
     widget.setFixedSize(10, 10)
     return widget
 
+
+# =============================================================================
+# 2. STM32 safety board monitoring panel
+# =============================================================================
 
 class BoardPanel(QWidget):
     """Monitor: never configures nor starts the board. STOP and CLEAR are the operator commands; the amplifier mains
     (PA_POWER) are closed automatically after connecting and opened on disconnecting."""
 
     def __init__(self, scene, log):
+        """Build the monitoring cards and telemetry plots, scan serial ports, and start the 10 Hz clock."""
         super().__init__()
         self.setObjectName("page")
         self.scene = scene
@@ -71,6 +88,9 @@ class BoardPanel(QWidget):
         self.colors = None
         self.link = None
         self.last = None
+        self.rails_info = None
+        self.detect_info = None
+        self.cond_info = None
         self.times = []
         self.rows = []
         self.arrivals = []
@@ -91,7 +111,10 @@ class BoardPanel(QWidget):
         row = QHBoxLayout(self)
         row.setContentsMargins(10, 10, 10, 10)
         row.setSpacing(10)
-        row.addWidget(self.side([self.build_link(), self.build_board(), self.build_inputs(), self.build_faults()]))
+        row.addWidget(self.side([
+            self.build_link(), self.build_board(), self.build_inputs(),
+            self.build_diagnostics(), self.build_faults(),
+        ]))
         right = QVBoxLayout()
         right.setSpacing(10)
         right.addWidget(Reflow([self.build_channels(), self.build_power()], [3, 2]))
@@ -101,8 +124,13 @@ class BoardPanel(QWidget):
         self.clock = QTimer(self, interval=100, timeout=self.on_tick)
         self.clock.start()
 
+    # =========================================================================
+    # 1. UI card and plot grid builders
+    # =========================================================================
+
     @staticmethod
     def side(cards):
+        """Wrap the left-hand status cards in a vertically scrollable sidebar."""
         inner = QWidget()
         inner.setObjectName("page")
         column = QVBoxLayout(inner)
@@ -122,6 +150,7 @@ class BoardPanel(QWidget):
 
     @staticmethod
     def box(frame, title, tip=""):
+        """Create a padded vertical layout with a section title inside `frame`."""
         layout = QVBoxLayout(frame)
         layout.setContentsMargins(16, 12, 16, 12)
         layout.setSpacing(8)
@@ -147,6 +176,7 @@ class BoardPanel(QWidget):
         return values
 
     def build_link(self):
+        """Build the serial/simulator connection card and link health counters."""
         frame = card("blue")
         layout = self.box(frame, "Safety board link", "USART2 through the ST-LINK virtual COM port, 115200 8N1.")
         row = QHBoxLayout()
@@ -161,9 +191,20 @@ class BoardPanel(QWidget):
         scan.setToolTip("List the serial ports again.")
         row.addWidget(scan)
         layout.addLayout(row)
+        actions = QHBoxLayout()
+        actions.setSpacing(6)
         self.connect_button = QPushButton("Connect", clicked=self.toggle_link)
         self.connect_button.setMinimumHeight(30)
-        layout.addWidget(self.connect_button)
+        actions.addWidget(self.connect_button, 1)
+        self.flash_button = QPushButton("Flash firmware...", clicked=self.open_flash_dialog)
+        self.flash_button.setProperty("role", "ghost")
+        self.flash_button.setMinimumHeight(30)
+        self.flash_button.setToolTip(
+            "Build and flash the STM32F401RE firmware directly onto the Nucleo board\n"
+            "(ST-LINK USB Mass Storage, STM32CubeProgrammer, st-flash, or OpenOCD)."
+        )
+        actions.addWidget(self.flash_button)
+        layout.addLayout(actions)
         self.link_note = label("Not connected.", "muted")
         self.link_note.setWordWrap(True)
         layout.addWidget(self.link_note)
@@ -180,6 +221,7 @@ class BoardPanel(QWidget):
         return frame
 
     def build_board(self):
+        """Build the MCU state badge, calibration profile summary, and 10 s dose history bar."""
         frame = card("indigo")
         layout = self.box(frame, "Board state")
         self.state_badge = label("OFFLINE", bold=True, size=12)
@@ -207,6 +249,7 @@ class BoardPanel(QWidget):
         return frame
 
     def build_inputs(self):
+        """Build the digital input lamps (ARMED, OV, GATE, RANGE) and range feedback rows."""
         frame = card("teal")
         layout = self.box(frame, "Inputs", "Logic inputs read by the MCU at each status frame.")
         grid = QGridLayout()
@@ -227,7 +270,52 @@ class BoardPanel(QWidget):
         ])
         return frame
 
+    def build_diagnostics(self):
+        """Build the MCU diagnostics card: 4 rails + VDDA (MSG_RAILS), V_DET_HI (MSG_DETECT), and CLEAR_N (MSG_CONDITIONS)."""
+        frame = card("blue")
+        layout = self.box(
+            frame,
+            "MCU diagnostics",
+            "Independent MCU ADC1 rail measurements (1 Hz), RF activity threshold, and U74A CLEAR_N interlock conditions.",
+        )
+        self.diag_values = self.pairs(layout, [
+            ("v12", "12 V rail", "MCU ADC1 IN15 (10k/47k divider); window 9.0-14.5 V."),
+            ("v6v5", "6.5 V rail", "MCU ADC1 IN6 (10k/22k divider); window 6.0-7.0 V."),
+            ("v5", "5 V rail (MCU)", "MCU ADC1 IN7 (1:2 divider); window 4.75-5.25 V."),
+            ("v3v3", "3.3 V rail (MCU)", "MCU ADC1 IN9 (1:2 divider); window 3.0-3.55 V."),
+            ("vdda", "Nucleo VDDA", "Computed from factory VREFINT calibration; window 3.0-3.6 V."),
+            ("vdet", "RF detect thr.", "V_DET_HI and half-window (V_DET_HI - 1.25 V) on PC4."),
+        ])
+        layout.addWidget(label("CLEAR_N interlocks", "muted", bold=True, size=8,
+                               tip="U74A 8-input AND gate + CLEAR_N + ARMED (green = OK, red = blocking)."))
+        grid = QGridLayout()
+        grid.setHorizontalSpacing(8)
+        grid.setVerticalSpacing(4)
+        self.cond_lamps = []
+        cond_labels = (
+            ("PWR5", "5 V rail OK (PA11)"),
+            ("SUPPLY", "Analog supplies OK (PA12)"),
+            ("WD", "Hardware watchdog OK (PB7)"),
+            ("GAIN J1", "J1 range relay matches request"),
+            ("GAIN J2", "J2 range relay matches request"),
+            ("TRX", "TRX blanking path OK (PC12)"),
+            ("OV", "No over-voltage trip active"),
+            ("CONFIG", "CONFIG_VALID confirmed (PC11)"),
+            ("CLEAR_N", "Arming latch clear line high (PD2)"),
+            ("ARMED", "Physical arming latch active"),
+        )
+        for index, (short, tip) in enumerate(cond_labels):
+            light = lamp()
+            grid.addWidget(light, index // 2, (index % 2) * 2)
+            grid.addWidget(label(short, tip=tip), index // 2, (index % 2) * 2 + 1)
+            self.cond_lamps.append(light)
+        grid.setColumnStretch(1, 1)
+        grid.setColumnStretch(3, 1)
+        layout.addLayout(grid)
+        return frame
+
     def build_faults(self):
+        """Build the 24-bit latched/historical fault lamps and Clear faults button."""
         frame = card("amber")
         layout = self.box(frame, "Faults", "Red: latched now. Amber: seen since connecting. Faults latch until CLEAR.")
         grid = QGridLayout()
@@ -253,6 +341,7 @@ class BoardPanel(QWidget):
         return frame
 
     def build_channels(self):
+        """Build the 8-channel MCP3208 live table (code, pin V, scaled V, min/max, verdict)."""
         frame = card("cyan")
         layout = self.box(frame, "MCP3208 monitor ADC", "External 12-bit ADC, 3.000 V reference, read by the MCU.")
         grid = QGridLayout()
@@ -281,6 +370,7 @@ class BoardPanel(QWidget):
         return frame
 
     def build_power(self):
+        """Build the firmware power estimate summary (RMS, mean, ceilings, reflected ratio)."""
         frame = card("slate")
         layout = self.box(frame, "Firmware power estimate", "Values computed on the board from its calibration profile.")
         self.power_values = self.pairs(layout, [
@@ -296,6 +386,7 @@ class BoardPanel(QWidget):
         return frame
 
     def build_plots(self):
+        """Build the time-window controls, CSV recording toggle, and 6-panel telemetry PlotGrid."""
         frame = card()
         layout = QVBoxLayout(frame)
         layout.setContentsMargins(14, 10, 14, 12)
@@ -356,6 +447,7 @@ class BoardPanel(QWidget):
         return frame
 
     def apply_theme(self, colors):
+        """Apply theme palette to all 6 telemetry plots and force an immediate repaint."""
         self.colors = c = colors
         self.history_gauge.track = pg.mkColor(c["track"])
         for key, plot in self.plots.items():
@@ -376,7 +468,12 @@ class BoardPanel(QWidget):
         self.paint()
         self.draw(force=True)
 
+    # =========================================================================
+    # 2. Serial/simulator link lifecycle and board commands
+    # =========================================================================
+
     def scan(self):
+        """Refresh the serial port dropdown (keeping the current selection if still present)."""
         current = self.port.currentData()
         self.port.clear()
         for device, text in board.ports():
@@ -386,12 +483,14 @@ class BoardPanel(QWidget):
         self.port.setCurrentIndex(max(index, 0))
 
     def toggle_link(self):
+        """Connect to the selected port or close the active connection."""
         if self.link is None:
             self.open_link(self.port.currentData())
         else:
             self.close_link("Disconnected.")
 
     def open_link(self, port):
+        """Start a BoardLink worker thread for `port` and wire its Qt signals."""
         self.reset_stats()
         self.mains_wanted = True
         self.mains_tries = 0
@@ -399,6 +498,9 @@ class BoardPanel(QWidget):
         self.link.status.connect(self.on_status)
         self.link.reply.connect(self.on_reply)
         self.link.tr.connect(self.on_tr)
+        self.link.rails.connect(self.on_rails)
+        self.link.detect.connect(self.on_detect)
+        self.link.conditions.connect(self.on_conditions)
         self.link.failed.connect(self.on_failed)
         self.link.scene = self.scene()
         self.link.start()
@@ -409,6 +511,7 @@ class BoardPanel(QWidget):
         self.paint()
 
     def close_link(self, why):
+        """Request amplifier mains open, stop the worker thread, and restore UI state."""
         link, self.link = self.link, None
         if link is not None:
             if self.last is not None and self.last["inputs"] & board.I_PA_REQ:
@@ -424,15 +527,28 @@ class BoardPanel(QWidget):
         self.port.setEnabled(True)
         self.link_note.setText(why)
         self.last = None
+        self.rails_info = None
+        self.detect_info = None
+        self.cond_info = None
         self.paint()
 
+    def open_flash_dialog(self):
+        """Open the modal STM32F401RE firmware build & flash dialog."""
+        dialog = FirmwareFlashDialog(self, self.colors, self.log, parent=self)
+        dialog.exec()
+
     def reset_stats(self):
+        """Clear arrival rate, TR buffer, seen faults, diagnostics, and last status snapshot."""
         self.arrivals = []
         self.tr_events = []
         self.seen = 0
         self.last = None
+        self.rails_info = None
+        self.detect_info = None
+        self.cond_info = None
 
     def command(self, kind):
+        """Send one operator command (`CLEAR`, etc.) to the connected safety board."""
         if self.link is None:
             self.link_note.setText("Connect the board first.")
             return
@@ -450,6 +566,7 @@ class BoardPanel(QWidget):
         return self.urge(board.ESTOP)
 
     def urge(self, kind):
+        """Send an urgent idempotent stop command and arm retries until acknowledged."""
         if self.link is None:
             self.link_note.setText(f"{board.COMMANDS[kind]}: board not connected, nothing sent.")
             return False
@@ -472,6 +589,7 @@ class BoardPanel(QWidget):
             self.log(f"EMERGENCY {name} NOT ACKNOWLEDGED after 5 tries: use the physical stop and check the link.")
 
     def check_stop(self, status):
+        """Confirm from the first post-stop telemetry frame that GATE_OUT is low and state is safe."""
         if self.stop_check is None or status["received"] <= self.stop_check[0]:
             return
         latched = self.stop_check[1]
@@ -486,6 +604,7 @@ class BoardPanel(QWidget):
                      f"faults=0x{status['faults']:05x}, inputs=0x{status['inputs']:02x}.")
 
     def on_stop_reply(self, reply):
+        """Log latency and confirmation status when the board acknowledges STOP or ESTOP."""
         kind = reply["command"]
         delay = (time.monotonic() - self.pending.pop(kind)[0]) * 1000
         state = board.state_name(reply["state"])
@@ -521,16 +640,35 @@ class BoardPanel(QWidget):
             return "No live telemetry from the safety board: wait for frames, or reconnect the Nucleo."
         return ""
 
+    # =========================================================================
+    # 3. Incoming telemetry handlers, CSV recording, and history controls
+    # =========================================================================
+
     def last_tr_index(self):
+        """Return the index of the latest MRI TR edge received, or -1 if none yet."""
         return self.tr_events[-1]["index"] if self.tr_events else -1
 
     def on_tr(self, tr):
+        """Buffer an incoming MRI TR trigger edge and forward it to `trigger_sink`."""
         self.tr_events.append(tr)
         del self.tr_events[:-1000]
         if self.trigger_sink is not None:
             self.trigger_sink(tr)
 
+    def on_rails(self, info):
+        """Store the latest MCU-measured rail telemetry (MSG_RAILS, 1 Hz)."""
+        self.rails_info = info
+
+    def on_detect(self, info):
+        """Store the latest RF detection threshold readout (MSG_DETECT, 1 Hz)."""
+        self.detect_info = info
+
+    def on_conditions(self, info):
+        """Store the latest hardware CLEAR_N interlock mask (MSG_CONDITIONS)."""
+        self.cond_info = info
+
     def on_reply(self, reply):
+        """Handle ACK/ERROR replies from the safety board."""
         name = board.COMMANDS.get(reply["command"], str(reply["command"]))
         if reply["command"] == board.HEARTBEAT:
             return
@@ -550,10 +688,12 @@ class BoardPanel(QWidget):
         self.log("Safety board: " + text)
 
     def on_failed(self, message):
+        """Close the link cleanly and surface the serial error message."""
         self.close_link(f"Link lost: {message}")
         self.link_note.setText(f"Link lost: {message}")
 
     def on_status(self, status):
+        """Ingest one 10 Hz telemetry frame, update min/max and plot buffers, and log CSV rows."""
         previous = self.last
         self.last = status
         self.arrivals.append(status["received"])
@@ -611,6 +751,7 @@ class BoardPanel(QWidget):
         link.send(board.PA_POWER, b"\x01")
 
     def watch_changes(self, old, new):
+        """Log state transitions, newly raised/cleared faults, mains drops, and MCU resets."""
         if old["inputs"] & board.I_PA_REQ and not new["inputs"] & board.I_PA_REQ and self.link is not None:
             self.log("Safety board: amplifier mains opened by the board (fault, stop or link loss); Clear faults closes them again.")
         if old["state"] != new["state"]:
@@ -624,15 +765,18 @@ class BoardPanel(QWidget):
             self.log("Safety board: MCU clock jumped, the board probably reset.")
 
     def on_window(self, index):
+        """Switch the telemetry plot x-axis window (10 s, 1 min, or 5 min)."""
         self.window = list(WINDOWS.values())[index]
         self.draw(force=True)
 
     def toggle_pause(self):
+        """Freeze or resume telemetry plot redraws while continuing background capture."""
         self.paused = self.pause_button.isChecked()
         self.pause_button.setText("Resume" if self.paused else "Pause")
         self.draw(force=True)
 
     def toggle_record(self):
+        """Start or stop writing incoming telemetry frames to a timestamped CSV in reports/."""
         if self.record is None:
             folder = safety.ROOT / "reports"
             folder.mkdir(exist_ok=True)
@@ -651,6 +795,7 @@ class BoardPanel(QWidget):
         self.record_button.setText("Stop recording" if self.record else "Record CSV")
 
     def stop_record(self):
+        """Flush and close any open telemetry CSV file."""
         if self.record is not None:
             self.log(f"Safety board: recording saved to {self.record.name}")
             self.record.close()
@@ -658,6 +803,7 @@ class BoardPanel(QWidget):
         self.writer = None
 
     def clear_history(self):
+        """Reset plotted telemetry buffers, historical fault lamps, and channel min/max bounds."""
         self.times = []
         self.rows = []
         self.seen = self.last["faults"] if self.last else 0
@@ -665,15 +811,28 @@ class BoardPanel(QWidget):
         self.draw(force=True)
         self.paint()
 
+    # =========================================================================
+    # 4. Live UI painting and plot updates
+    # =========================================================================
+
     def on_tick(self):
+        """10 Hz UI update: retry pending stops, send UI-thread heartbeat if configured, and refresh widgets."""
         self.watch_stop()
         if self.link is not None:
             self.link.scene = self.scene()
+            # Keep the firmware host lease alive strictly from the main UI thread when configured.
+            if (
+                self.last is not None
+                and self.last["configured"]
+                and self.last["sid"] == self.link.session
+            ):
+                self.link.send(board.HEARTBEAT)
         if self.isVisible() and self.colors:
             self.paint()
             self.draw()
 
     def draw(self, force=False):
+        """Slice buffered telemetry to the active window and update all 6 plot curves."""
         if not self.colors or (self.paused and not force) or not self.isVisible():
             return
         now = time.monotonic() if not self.paused or not self.times else self.times[-1]
@@ -691,6 +850,7 @@ class BoardPanel(QWidget):
             plot.setXRange(-self.window, 0, padding=0.01)
 
     def paint(self):
+        """Refresh connection badge, link metrics, board state, faults, channels, and power."""
         if not self.colors:
             return
         c = self.colors
@@ -733,11 +893,13 @@ class BoardPanel(QWidget):
         for key in ("rate", "age"):
             self.link_values[key].setStyleSheet(f"color: {RED}; font-weight: bold" if link and not live else "")
         self.paint_board(status, tones)
+        self.paint_diagnostics(tones)
         self.paint_faults(status, tones)
         self.paint_channels(status, tones)
         self.paint_power(status)
 
     def paint_board(self, s, tones):
+        """Update MCU clock, profile metadata, data ages, dose gauge, inputs, and ranges."""
         v = self.board_values
         if s is None:
             for value in v.values():
@@ -779,7 +941,50 @@ class BoardPanel(QWidget):
             self.range_values[key].setText(text)
             self.range_values[key].setStyleSheet(f"color: {AMBER}; font-weight: bold" if wanted != actual else "")
 
+    def paint_diagnostics(self, tones):
+        """Refresh MCU rail voltages (MSG_RAILS), V_DET_HI threshold (MSG_DETECT), and CLEAR_N lamps."""
+        v = self.diag_values
+        rails = self.rails_info
+        if rails is None:
+            for key in ("v12", "v6v5", "v5", "v3v3", "vdda"):
+                v[key].setText("-")
+                v[key].setStyleSheet("")
+        else:
+            bad = rails["bad_mask"]
+            mapping = (
+                ("v12", "v12_mv", 0, None),
+                ("v6v5", "v6v5_mv", 1, None),
+                ("v5", "v5_mv", 2, 5),
+                ("v3v3", "v3v3_mv", 3, 6),
+                ("vdda", "nucleo_vdda_mv", 4, None),
+            )
+            for key, field, fault_bit, xcheck_bit in mapping:
+                v[key].setText(f"{rails[field] / 1000:.3f} V")
+                if bad >> fault_bit & 1:
+                    v[key].setStyleSheet(f"color: {RED}; font-weight: bold")
+                elif xcheck_bit is not None and (bad >> xcheck_bit & 1):
+                    v[key].setStyleSheet(f"color: {AMBER}; font-weight: bold")
+                else:
+                    v[key].setStyleSheet("")
+
+        det = self.detect_info
+        if det is None:
+            v["vdet"].setText("-")
+        else:
+            v["vdet"].setText(f"{det['v_det_hi_mv']} mV (±{det['half_window_mv']} mV)")
+
+        cond = self.cond_info
+        for bit, light in enumerate(self.cond_lamps):
+            if cond is None:
+                color = tones["idle"]
+            elif cond["ok_mask"] >> bit & 1:
+                color = tones["ok"]
+            else:
+                color = RED if bit < 8 else AMBER
+            light.setStyleSheet(f"background: {color}; border-radius: 5px")
+
     def paint_faults(self, s, tones):
+        """Color each of the 24 fault lamps (red = latched, amber = seen earlier, grey = clean)."""
         active = s["faults"] if s else 0
         for bit, (light, text) in enumerate(self.fault_lamps):
             color = RED if active >> bit & 1 else AMBER if self.seen >> bit & 1 else tones["idle"]
@@ -788,12 +993,13 @@ class BoardPanel(QWidget):
         if s is None:
             self.fault_note.setText("")
         elif active:
-            self.fault_note.setText(f"Latched: 0x{active:05x} ({', '.join(board.fault_names(active))}).")
+            self.fault_note.setText(f"Latched: 0x{active:06x} ({', '.join(board.fault_names(active))}).")
         else:
             seen = board.fault_names(self.seen)
             self.fault_note.setText("No fault latched." + (f" Seen earlier: {', '.join(seen)}." if seen else ""))
 
     def paint_channels(self, s, tones):
+        """Refresh the 8 MCP3208 channel rows with raw codes, voltages, extremes, and rail verdicts."""
         for index, cells in enumerate(self.channel_cells):
             window = board.CHANNELS[index][4]
             if s is None:
@@ -820,6 +1026,7 @@ class BoardPanel(QWidget):
             cells[7].setStyleSheet(f"color: {color}; font-weight: bold")
 
     def paint_power(self, s):
+        """Update forward/reflected RMS, short/10 s means, ceilings, and mismatch ratio."""
         v = self.power_values
         if s is None:
             for value in v.values():
@@ -835,6 +1042,7 @@ class BoardPanel(QWidget):
         v["ratio"].setText(f"{100 * reflected / forward:.1f} %" if rf else "-")
 
     def shutdown(self):
+        """Stop the 10 Hz timer, disconnect the board cleanly, and close any CSV recording."""
         self.clock.stop()
         self.close_link("Console closed.")
         self.stop_record()

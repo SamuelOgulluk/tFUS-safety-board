@@ -1,4 +1,12 @@
-"""Calibration tab: guided bench calibrations of the safety board, recorded in safety/calibrations.json."""
+"""Calibration tab: guided bench calibrations of the safety board, recorded in safety/calibrations.json.
+
+Structure of this file:
+1. `CalibrationPanel` — read-only bench calibration workflow organized into:
+   - Layout construction (step list + scrollable procedure/form/result pane)
+   - Live telemetry averaging and value capture
+   - Step selection and point-table editing
+   - Evaluation, persistence, and firmware profile candidate export
+"""
 
 import collections
 import statistics
@@ -22,6 +30,7 @@ class CalibrationPanel(QWidget):
     """Never configures nor starts the board: it reads telemetry, takes captures and keeps the records."""
 
     def __init__(self, store, get_status, get_profile_id, log):
+        """Initialize the calibration UI, 4 Hz live-readings timer, and select the first step."""
         super().__init__()
         self.setObjectName("page")
         self.store = store
@@ -44,8 +53,12 @@ class CalibrationPanel(QWidget):
         self.refresh_list()
         self.steps.setCurrentRow(0)
 
-    # ---- layout --------------------------------------------------------------------------------------------
+    # =========================================================================
+    # 1. Layout construction
+    # =========================================================================
+
     def build_list(self):
+        """Build the left sidebar showing step statuses and the firmware profile export button."""
         frame = card("indigo")
         frame.setFixedWidth(300)
         layout = QVBoxLayout(frame)
@@ -70,6 +83,7 @@ class CalibrationPanel(QWidget):
         return frame
 
     def build_work(self):
+        """Build the scrollable right workspace with guide, live telemetry, inputs, table, and result."""
         inner = QWidget()
         inner.setObjectName("page")
         column = QVBoxLayout(inner)
@@ -162,19 +176,24 @@ class CalibrationPanel(QWidget):
         scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         return scroll
 
-    # ---- data in -------------------------------------------------------------------------------------------
+    # =========================================================================
+    # 2. Live telemetry averaging and capture
+    # =========================================================================
+
     def feed(self, status):
-        """Telemetry frame from the board panel."""
+        """Append one decoded telemetry frame from the board panel into the 1 s rolling buffer."""
         self.live.append(cal.live_values(status))
         self.last_state = board.state_name(status["state"])
 
     def mean(self, key):
+        """Return `(mean, pstdev)` of live quantity `key` across recent frames, or `(None, 0)`."""
         values = [f[key] for f in self.live]
         if len(values) < 3:
             return None, 0.0
         return statistics.fmean(values), statistics.pstdev(values)
 
     def paint_live(self):
+        """Refresh the monospace live telemetry readout including calibrated power if fitted."""
         if not self.live:
             self.live_label.setText("No telemetry: connect the board (or the simulator) in the Safety board tab.")
             return
@@ -191,10 +210,12 @@ class CalibrationPanel(QWidget):
         self.live_label.setText("\n".join(rows))
 
     def channel(self):
+        """Return the selected coupler channel (1 or 2) in the current step form."""
         edit = self.edits.get("channel")
         return int(edit.currentData()) if edit is not None else 1
 
     def capture(self, key, name):
+        """Copy the 1 s averaged live telemetry value `name` into form field `key`."""
         if name == "channel_rms":
             name = f"ch{self.channel() - 1}_mv"
         elif name == "channel_thr":
@@ -206,8 +227,12 @@ class CalibrationPanel(QWidget):
         self.edits[key].setValue(value)
         self.log(f"Calibration: captured {name} = {value:.4g} (sd {spread:.2g}).")
 
-    # ---- step selection ------------------------------------------------------------------------------------
+    # =========================================================================
+    # 3. Step selection and point-table editing
+    # =========================================================================
+
     def refresh_list(self):
+        """Update pass/fail/todo glyphs and the file summary note in the left sidebar."""
         for index, spec in enumerate(cal.STEPS):
             self.steps.item(index).setText(f"{MARK[self.store.status(spec['id'])]}  {spec['title']}")
         done, total = self.store.counts()
@@ -219,6 +244,7 @@ class CalibrationPanel(QWidget):
         self.file_note.setText(text)
 
     def select(self, index):
+        """Rebuild the input form, point table, and saved record view for `cal.STEPS[index]`."""
         if index < 0:
             return
         self.step = cal.STEPS[index]
@@ -277,6 +303,7 @@ class CalibrationPanel(QWidget):
         self.pending = None
 
     def show_record(self, record):
+        """Display the saved pass/fail badge and summary text for the active step."""
         if not record:
             self.badge.setText("Not done")
             self.result.setText("Not computed.")
@@ -285,13 +312,14 @@ class CalibrationPanel(QWidget):
         self.result.setText("Saved record:\n" + "\n".join(record["summary"]))
 
     def dirty(self, *_):
+        """Mark the active step as uncomputed after any field or point edit."""
         if self.loading:
             return
         self.pending = None
         self.result.setText("Inputs changed: press Compute.")
 
-    # ---- points --------------------------------------------------------------------------------------------
     def current_point(self):
+        """Read one point dictionary from the current form fields."""
         point = {}
         for key in self.step["points"]:
             edit = self.edits[key]
@@ -299,11 +327,13 @@ class CalibrationPanel(QWidget):
         return point
 
     def add_point(self):
+        """Append the current form values to the multi-point table."""
         self.points.append(self.current_point())
         self.paint_table()
         self.dirty()
 
     def remove_point(self):
+        """Delete all currently selected rows from the multi-point table."""
         rows = sorted({i.row() for i in self.table.selectedIndexes()}, reverse=True)
         for r in rows:
             del self.points[r]
@@ -311,19 +341,25 @@ class CalibrationPanel(QWidget):
         self.dirty()
 
     def paint_table(self):
+        """Render `self.points` into the QTableWidget."""
         keys = self.step.get("points") or ()
         self.table.setRowCount(len(self.points))
         for r, point in enumerate(self.points):
             for c, key in enumerate(keys):
                 self.table.setItem(r, c, QTableWidgetItem(f"{point[key]:.5g}"))
 
-    # ---- compute / save ------------------------------------------------------------------------------------
+    # =========================================================================
+    # 4. Evaluation, persistence, and firmware profile export
+    # =========================================================================
+
     def values(self):
+        """Collect scalar form inputs into a dict (empty for multi-point steps)."""
         if self.step.get("points"):
             return {}
         return {k: (float(e.currentData()) if isinstance(e, QComboBox) else e.value()) for k, e in self.edits.items()}
 
     def compute(self):
+        """Evaluate the current step and display the PASS/FAIL verdict and summary lines."""
         try:
             ok, lines, result = self.step["eval"](self.values(), self.points)
         except (ZeroDivisionError, KeyError, ValueError) as err:
@@ -333,6 +369,7 @@ class CalibrationPanel(QWidget):
         return self.pending
 
     def save(self):
+        """Save the evaluated step record to `calibrations.json` (asking confirmation on FAIL)."""
         if self.pending is None:
             self.compute()
         ok, lines, result = self.pending
@@ -350,6 +387,7 @@ class CalibrationPanel(QWidget):
         self.show_record(self.store.record(self.step["id"]))
 
     def clear(self):
+        """Clear the saved record of the active step after operator confirmation."""
         if not self.store.record(self.step["id"]):
             return
         if QMessageBox.question(self, "Clear record", f"Remove the saved record of '{self.step['title']}'?") != QMessageBox.Yes:
@@ -360,6 +398,7 @@ class CalibrationPanel(QWidget):
         self.select(self.steps.currentRow())
 
     def export(self):
+        """Export an unqualified firmware profile candidate JSON from the saved RMS and fast fits."""
         try:
             path = self.store.export_profile()
         except (ValueError, OSError, KeyError) as err:
@@ -369,6 +408,7 @@ class CalibrationPanel(QWidget):
         QMessageBox.information(self, "Export", f"Profile candidate written:\n{path}\n\nIt is unqualified; the firmware rejects it for human use.")
 
     def apply_theme(self, c):
+        """Apply list, table, and header styles matching the active palette."""
         self.setStyleSheet(
             f"QListWidget, QTableWidget {{ background: {c['field']}; color: {c['text']}; border: 1px solid {c['border']}; border-radius: 6px; }}"
             f"QListWidget::item {{ padding: 6px; }} QListWidget::item:selected {{ background: {c['primary']}; color: white; }}"

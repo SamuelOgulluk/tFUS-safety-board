@@ -1,0 +1,21 @@
+{
+  "name": "BrainSonix 30 mm",
+  "f0_mhz": 0.65,
+  "kpa_per_v": 100,
+  "kpa_per_v_measured": false,
+  "focal_mm": 30,
+  "aperture_mm": 48,
+  "source": [
+    "Manufacturer: BrainSonix single-element, air-backed, spherically focused transducers,",
+    "650 kHz (brainsonix.com/transducers).",
+    "Schafer et al. 2021, IEEE TUFFC, doi 10.1109/TUFFC.2020.3006781 (BrainSonix):",
+    "focal pressure linear with drive, e.g. 64 kPa/V; 2.6-3.8 MPa at 50 V (52-76 kPa/V)",
+    "for the 55-80 mm focus models; each transducer is factory calibrated (BX Pulsar file).",
+    "No figure is published for the short-focus model: 100 kPa/V is the 76 kPa/V of the",
+    "55 mm model scaled by the focal gain 2*pi*h/lambda of a 30 mm focus, 48 mm aperture",
+    "cap (99 kPa/V at 30 mm, 85 kPa/V at 33 mm).",
+    "Aperture 48 mm from BabelBrain (BSonix set: 33/55/65/80 mm focus, 48/61/61/61 mm aperture);",
+    "the BrainSonix site lists 61 mm for all models, which cannot fit a 30 mm focus",
+    "and would give about 150 kPa/V with a 35 mm focus."
+  ]
+}

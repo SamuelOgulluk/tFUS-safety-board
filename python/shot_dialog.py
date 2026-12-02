@@ -60,6 +60,7 @@ def facts(rows):
 
 
 def section(title, tone):
+    """Create a titled rounded card and return `(frame, inner_vbox)`."""
     frame = card(tone)
     box = QVBoxLayout(frame)
     box.setContentsMargins(14, 10, 14, 10)
@@ -72,6 +73,7 @@ class ShotDialog(QDialog):
     """Asks whether to fire the shot described by `shot`, built by Console.shot_view."""
 
     def __init__(self, parent, shot, colors):
+        """Populate the confirmation modal with tiles, pulse/experiment previews, and FDA gauges."""
         super().__init__(parent)
         self.setWindowTitle("Start the shot")
         self.setObjectName("shot")
@@ -189,11 +191,13 @@ class ShotDialog(QDialog):
 
     @staticmethod
     def axis_note(text):
+        """Create a small centered axis caption placed under a preview plot."""
         note = label(text, "muted", size=7.5)
         note.setAlignment(Qt.AlignCenter)
         return note
 
 
 def confirm(parent, shot, colors, trigger=False):
+    """Show the modal confirmation dialog and return True if the operator accepted."""
     shot = dict(shot, trigger=trigger)
     return ShotDialog(parent, shot, colors).exec() == QDialog.Accepted

@@ -102,40 +102,45 @@ def test_derating():
 
 def test_safety_metrics_direct():
     # Exact hand-checked values in water (rho = 998 kg/m3, c = 1482 m/s, Z = 1,479,036 Pa*s/m)
-    assert close(safety_metrics.mi(1.0, 0.5), math.sqrt(2))
-    assert close(safety_metrics.mi(0.0, 0.5), 0.0)
+    sm = safety_metrics.SafetyMetrics
+    assert close(sm.calc_mi(1.0, 0.5), math.sqrt(2))
+    assert close(sm.calc_mi(0.0, 0.5), 0.0)
     expected_isppa = (1e6 ** 2) / (2 * 998 * 1482) / 1e4  # 33.80580325... W/cm^2
-    assert close(safety_metrics.isppa(1.0, 998, 1482), expected_isppa)
-    assert close(safety_metrics.isppa(0.0, 998, 1482), 0.0)
+    assert close(sm.calc_isppa(1.0, 998, 1482), expected_isppa)
+    assert close(sm.calc_isppa(0.0, 998, 1482), 0.0)
     # 100 Hz * 1 ms -> duty = 0.1 -> ISPTA = ISPPA * 0.1 * 1000 mW/cm^2
-    assert close(safety_metrics.ispta(1.0, 998, 1482, 100, 1), expected_isppa * 100.0)
-    assert close(safety_metrics.ispta(1.0, 998, 1482, 0, 1), 0.0)
-    assert close(safety_metrics.ispta(1.0, 998, 1482, 100, 0), 0.0)
+    assert close(sm.calc_ispta(1.0, 998, 1482, 100, 1), expected_isppa * 100.0)
+    assert close(sm.calc_ispta(1.0, 998, 1482, 0, 1), 0.0)
+    assert close(sm.calc_ispta(1.0, 998, 1482, 100, 0), 0.0)
+    # Module-level shortcuts point to the exact same methods
+    assert close(safety_metrics.calc_mi(1.0, 0.5), sm.calc_mi(1.0, 0.5))
+    assert close(safety_metrics.calc_isppa(1.0, 998, 1482), sm.calc_isppa(1.0, 998, 1482))
+    assert close(safety_metrics.calc_ispta(1.0, 998, 1482, 100, 1), sm.calc_ispta(1.0, 998, 1482, 100, 1))
     # 3 dB derating check: alpha = 0.3 dB/(cm*MHz), f0 = 1 MHz, z = 10 cm -> -3 dB
     f_3db = 10 ** (-3 / 20)
-    assert close(safety_metrics.mi(1.0, 1.0, depth_cm=10.0), f_3db)
-    assert close(safety_metrics.isppa(1.0, 998, 1482, f0_mhz=1.0, depth_cm=10.0), expected_isppa * (10 ** (-3 / 10)))
-    assert close(safety_metrics.ispta(1.0, 998, 1482, 100, 1, f0_mhz=1.0, depth_cm=10.0),
+    assert close(sm.calc_mi(1.0, 1.0, depth_cm=10.0), f_3db)
+    assert close(sm.calc_isppa(1.0, 998, 1482, f0_mhz=1.0, depth_cm=10.0), expected_isppa * (10 ** (-3 / 10)))
+    assert close(sm.calc_ispta(1.0, 998, 1482, 100, 1, f0_mhz=1.0, depth_cm=10.0),
                  expected_isppa * (10 ** (-3 / 10)) * 100.0)
     # Reject invalid, negative, non-finite, boolean, or inconsistent inputs
     bad_calls = [
-        lambda: safety_metrics.mi(-0.1, 0.5),
-        lambda: safety_metrics.mi(1.0, 0.0),
-        lambda: safety_metrics.mi(1.0, -0.5),
-        lambda: safety_metrics.mi(1.0, 0.5, depth_cm=-1.0),
-        lambda: safety_metrics.mi(1.0, 0.5, alpha_db_cm_mhz=-0.3),
-        lambda: safety_metrics.mi(math.nan, 0.5),
-        lambda: safety_metrics.mi(math.inf, 0.5),
-        lambda: safety_metrics.mi(True, 0.5),
-        lambda: safety_metrics.isppa(-1.0, 998, 1482),
-        lambda: safety_metrics.isppa(1.0, 0, 1482),
-        lambda: safety_metrics.isppa(1.0, 998, 0),
-        lambda: safety_metrics.isppa(1.0, 998, 1482, depth_cm=3.0),  # missing f0_mhz when derating
-        lambda: safety_metrics.isppa(1.0, 998, 1482, f0_mhz=0.0, depth_cm=3.0),
-        lambda: safety_metrics.ispta(1.0, 998, 1482, -10, 1),
-        lambda: safety_metrics.ispta(1.0, 998, 1482, 10, -1),
-        lambda: safety_metrics.ispta(1.0, 998, 1482, 10, 101),  # duty > 1
-        lambda: safety_metrics.ispta(1.0, 998, 1482, math.nan, 1),
+        lambda: sm.calc_mi(-0.1, 0.5),
+        lambda: sm.calc_mi(1.0, 0.0),
+        lambda: sm.calc_mi(1.0, -0.5),
+        lambda: sm.calc_mi(1.0, 0.5, depth_cm=-1.0),
+        lambda: sm.calc_mi(1.0, 0.5, alpha_db_cm_mhz=-0.3),
+        lambda: sm.calc_mi(math.nan, 0.5),
+        lambda: sm.calc_mi(math.inf, 0.5),
+        lambda: sm.calc_mi(True, 0.5),
+        lambda: sm.calc_isppa(-1.0, 998, 1482),
+        lambda: sm.calc_isppa(1.0, 0, 1482),
+        lambda: sm.calc_isppa(1.0, 998, 0),
+        lambda: sm.calc_isppa(1.0, 998, 1482, depth_cm=3.0),  # missing f0_mhz when derating
+        lambda: sm.calc_isppa(1.0, 998, 1482, f0_mhz=0.0, depth_cm=3.0),
+        lambda: sm.calc_ispta(1.0, 998, 1482, -10, 1),
+        lambda: sm.calc_ispta(1.0, 998, 1482, 10, -1),
+        lambda: sm.calc_ispta(1.0, 998, 1482, 10, 101),  # duty > 1
+        lambda: sm.calc_ispta(1.0, 998, 1482, math.nan, 1),
     ]
     for call in bad_calls:
         try:
@@ -158,17 +163,43 @@ def test_errors():
 
 def test_transducers():
     found = safety.load_transducers()
-    assert found and all(item["f0_mhz"] > 0 for item in found)
+    assert len(found) >= 2 and all(item["f0_mhz"] > 0 for item in found)
     assert len({item["name"] for item in found}) == len(found)
+    assert all(item["source"] for item in found)
+
+    # Directory loading (one JSON file per transducer)
     folder = Path(tempfile.mkdtemp())
-    good = {"transducers": [{"name": "A", "f0_mhz": 0.5, "kpa_per_v": 60, "focal_mm": None, "aperture_mm": 0}]}
-    (folder / "good.json").write_text(json.dumps(good))
-    item = safety.load_transducers(folder / "good.json")[0]
-    assert item == {"name": "A", "f0_mhz": 0.5, "kpa_per_v": 60.0, "focal_mm": None, "aperture_mm": None,
-                    "measured": False, "source": ""}
-    for bad in ({"transducers": []}, {"transducers": [{"name": "", "f0_mhz": 1}]},
-                {"transducers": [{"name": "D", "f0_mhz": 1, "kpa_per_v_measured": "yes"}]},
-                {"transducers": [{"name": "B", "f0_mhz": None}]}, {"transducers": [{"name": "C", "f0_mhz": "1"}]}):
+    empty = folder / "empty"
+    empty.mkdir()
+    try:
+        safety.load_transducers(empty)
+        raise AssertionError("empty directory must fail")
+    except ValueError:
+        pass
+
+    good_dir = folder / "good_dir"
+    good_dir.mkdir()
+    (good_dir / "a.json").write_text(json.dumps({
+        "name": "A", "f0_mhz": 0.5, "kpa_per_v": 60, "focal_mm": None, "aperture_mm": 0, "source": ["line 1", "line 2"],
+    }))
+    item = safety.load_transducers(good_dir)[0]
+    assert item == {
+        "name": "A", "f0_mhz": 0.5, "kpa_per_v": 60.0, "focal_mm": None, "aperture_mm": None,
+        "measured": False, "source": "line 1\nline 2",
+    }
+
+    # Duplicate transducer names across two files must fail
+    (good_dir / "a_dup.json").write_text(json.dumps({"name": "A", "f0_mhz": 0.6}))
+    try:
+        safety.load_transducers(good_dir)
+        raise AssertionError("duplicate names must fail")
+    except ValueError:
+        pass
+
+    # Invalid transducer entries must fail
+    for bad in ({"transducers": []}, {"name": "", "f0_mhz": 1},
+                {"name": "D", "f0_mhz": 1, "kpa_per_v_measured": "yes"},
+                {"name": "B", "f0_mhz": None}, {"name": "C", "f0_mhz": "1"}):
         (folder / "bad.json").write_text(json.dumps(bad))
         try:
             safety.load_transducers(folder / "bad.json")
