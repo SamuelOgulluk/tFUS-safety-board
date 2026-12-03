@@ -30,9 +30,10 @@ c('P2', r"Step-down module (TRACO TSR 1-2465) from 12 V to 6.5 V. It reduces the
          r"The three isolated DC-DC converters (U87, U90, U100) are fed from +5 V: their inrush adds to the capacitor inrush."))
 
 c('P3', r"Protects \net{+6V5}: U83 (TPS259630) limits current and cuts the output on overvoltage (OVLO). Its fault output \net{FLT} is wired to \net{STOP\_N}.",
-  [r"U83: OVLO set by R165 (\kO{49.9}) / R166 (\kO{10}); current limit set by R167 (\kO{2.05}) in parallel with R217 (\kO{6.19}) on pin ILM; ramp-up slope set by C167 (\nF{33}) on dV/dT.",
+  [r"U83: OVLO set by R165 (\kO{49.9}) / R166 (\kO{10}); current limit set by R167 (\kO{2.05}) in parallel with R217 (\kO{6.19}) on pin ILM; ramp-up slope set by C167 (\nF{33}) on dV/dT; enable pin EN/UVLO at half of \net{+6V5\_RAW} through R219/R220 (\kO{100} each).",
    r"C168 (\uF{47}, 16 V) on the output."],
   eq=(r"V_{OVLO} = 1.2\,\mathrm{V}\times\frac{R_{165}+R_{166}}{R_{166}} = 1.2\times\frac{59.9}{10} = 7.19\ \mathrm{V}",
+      r"V_{EN} = V_{6V5\_RAW}\times\frac{R_{220}}{R_{219}+R_{220}} = 6.5\times\frac{100}{200} = 3.25\ \mathrm{V}",
       r"I_{LIM} \approx \frac{903}{R_{167}\parallel R_{217}\,[\Omega]} + 0.0112 = \frac{903}{1540} + 0.0112 = 0.60\ \mathrm{A}\quad\text{(matches the TPS2596 datasheet table: 0.247 A at 3.83 k}\Omega\text{, 0.125 A at 7.87 k}\Omega\text{; tolerance }\pm9\,\%\text{)}"),
   adj=(r"R167 and R217: current limit. R165/R166: overvoltage threshold. C167: output ramp time.",),
   timing=(r"Output ramp time is set by C167 (dV/dT table of the datasheet). The inrush of the downstream capacitors, including C168, is limited by this slope.",),

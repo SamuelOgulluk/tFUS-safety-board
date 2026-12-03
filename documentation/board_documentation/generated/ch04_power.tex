@@ -30,15 +30,16 @@
 \section{+6.5 V eFuse (U83)}\label{sec:P3}
 \noindent\textbf{Function.} Protects \net{+6V5}: U83 (TPS259630) limits current and cuts the output on overvoltage (OVLO). Its fault output \net{FLT} is wired to \net{STOP\_N}.\unskip\nobreak\hfill\penalty50\hspace{1em}\null\nobreak\hfill{\footnotesize Block P3, sheet: root sheet}\par\smallskip
 \begin{figure}[H]\centering
-\includegraphics[page=1,trim=785.8 578.3 86.5 107.1,clip,width=0.936\linewidth,height=.32\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
+\includegraphics[page=1,trim=785.8 578.3 52.4 107.1,clip,width=0.960\linewidth,height=.32\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
 \caption{Block P3: schematic extract.}
 \end{figure}
-\noindent U83 is an electronic fuse on the 6.5~V rail. It cuts the output if the voltage exceeds 7.19~V (threshold set by the divider R165/R166), limits the current (R167 and R217 set the limit at 0.54 to 0.66~A, below the rating of the 12~V module) and ramps the output up slowly (C167) so the downstream capacitors do not draw a large inrush. When it trips, its fault output pulls the common stop line \net{STOP\_N} low. C168 smooths the output.
+\noindent U83 is an electronic fuse on the 6.5~V rail. It cuts the output if the voltage exceeds 7.19~V (threshold set by the divider R165/R166), limits the current (R167 and R217 set the limit at 0.54 to 0.66~A, below the rating of the 12~V module) and ramps the output up slowly (C167) so the downstream capacitors do not draw a large inrush. Its enable pin takes half of the input voltage from the divider R219/R220. When it trips, its fault output pulls the common stop line \net{STOP\_N} low. C168 smooths the output.
 \begin{gather*}
 V_{OVLO} = 1.2\,\mathrm{V}\times\frac{R_{165}+R_{166}}{R_{166}} = 1.2\times\frac{59.9}{10} = 7.19\ \mathrm{V} \\
+V_{EN} = V_{6V5\_RAW}\times\frac{R_{220}}{R_{219}+R_{220}} = 6.5\times\frac{100}{200} = 3.25\ \mathrm{V} \\
 I_{LIM} \approx \frac{903}{R_{167}\parallel R_{217}\,[\Omega]} + 0.0112 = \frac{903}{1540} + 0.0112 = 0.60\ \mathrm{A}
 \end{gather*}
-\par\noindent The overvoltage threshold is set by the divider R165/R166 and the current limit by R167 in parallel with R217; the output ramp time is set by C167, which also limits the inrush into the downstream capacitors. With component tolerances the current limit lies between 0.54 and 0.66~A, below the 1~A rating of the module U80, which the eFuse therefore protects. The simulated load of the rail in emission is 0.41~A nominal (0.36 to 0.47~A), below this limit (current budget of this chapter). The fault output pulls \net{STOP\_N} low on an overvoltage (OVLO) or on a thermal shutdown, for example after a sustained short circuit, but not while the device simply limits the current.
+\par\noindent The overvoltage threshold is set by the divider R165/R166 and the current limit by R167 in parallel with R217; the output ramp time is set by C167, which also limits the inrush into the downstream capacitors. The enable pin EN/UVLO is fed by R219/R220 and sits at 3.25~V, above its 1.2~V threshold and below the 6~V recommended maximum of the pin, which a direct connection to the 6.5~V input would exceed. With component tolerances the current limit lies between 0.54 and 0.66~A, below the 1~A rating of the module U80, which the eFuse therefore protects. The simulated load of the rail in emission is 0.41~A nominal (0.36 to 0.47~A), below this limit (current budget of this chapter). The fault output pulls \net{STOP\_N} low on an overvoltage (OVLO) or on a thermal shutdown, for example after a sustained short circuit, but not while the device simply limits the current.
 \Needspace{7\baselineskip}
 \par\smallskip\noindent\textbf{Components.}\nopagebreak
 \input{tables/parts_P3.tex}
@@ -55,7 +56,7 @@ I_{LIM} \approx \frac{903}{R_{167}\parallel R_{217}\,[\Omega]} + 0.0112 = \frac{
 V_{out} = 1.24\,\mathrm{V}\times\left(1+\frac{R_{138}}{R_{139}}\right) = 1.24\times\left(1+\frac{30.9}{10.2}\right) = 5.00\ \mathrm{V} \\
 P_{diss} = (6.5-5.0)\,\mathrm{V}\times I = 0.45\ \mathrm{W}\ \text{at}\ 0.3\ \mathrm{A}
 \end{gather*}
-\par\noindent The output voltage is set by R138/R139. At 0.3~A the regulator dissipates 0.45~W, which its thermal pad dissipates into the copper below it. The regulator needs at least 1~$\mu$F of effective output capacitance; as ceramic capacitors lose capacitance under DC bias, C13 is chosen with margin. Start-up takes a few hundred microseconds.
+\par\noindent The output voltage is set by R138/R139. At 0.3~A the regulator dissipates 0.45~W, which its thermal pad spreads into the ground copper of the top layer and, through vias beside the pad, into the ground plane of the bottom layer. The regulator needs at least 1~$\mu$F of effective output capacitance; as ceramic capacitors lose capacitance under DC bias, C13 is chosen with margin. Start-up takes a few hundred microseconds.
 \Needspace{7\baselineskip}
 \par\smallskip\noindent\textbf{Components.}\nopagebreak
 \input{tables/parts_P4.tex}

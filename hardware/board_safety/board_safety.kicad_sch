@@ -6631,12 +6631,6 @@
 		(uuid "e31f919f-3817-42be-be35-4d56983cc8c7")
 	)
 	(junction
-		(at 316.23 53.34)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "f8ce5645-8cff-429f-b35f-59ebb5b927de")
-	)
-	(junction
 		(at 142.24 149.86)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -7395,16 +7389,6 @@
 			(type default)
 		)
 		(uuid "7db3b7ad-c765-4c08-b796-d6f5cb4a9ac5")
-	)
-	(wire
-		(pts
-			(xy 316.23 58.42) (xy 316.23 53.34)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "7edd8d02-35fd-4957-a0b9-aff2bfde29ec")
 	)
 	(wire
 		(pts
@@ -18595,6 +18579,339 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "348f7192-5949-485a-b658-9e638e174133")
+	)
+	(label "U83_EN"
+		(at 316.23 58.42 180)
+		(effects
+			(font
+				(size 1 1)
+			)
+			(justify right bottom)
+		)
+		(uuid "a9681bf6-869a-4001-91f8-31fb30be9cab")
+	)
+	(wire
+		(pts
+			(xy 386.08 52.07) (xy 391.16 52.07)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "25fd3737-964c-47d2-9381-0fc47b01f670")
+	)
+	(wire
+		(pts
+			(xy 391.16 59.69) (xy 391.16 63.5)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "2b36217a-f205-4994-aa55-f0a15862b147")
+	)
+	(wire
+		(pts
+			(xy 386.08 63.5) (xy 391.16 63.5)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "639e7e5c-6f81-4bc4-8e21-e8c87e322d6d")
+	)
+	(junction
+		(at 391.16 63.5)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "3f97c648-3d78-4e70-909c-837d039b3523")
+	)
+	(label "U83_EN"
+		(at 386.08 63.5 180)
+		(effects
+			(font
+				(size 1 1)
+			)
+			(justify right bottom)
+		)
+		(uuid "eade2595-3916-4f40-8899-c725a58b7d5f")
+	)
+	(global_label "+6V5_RAW"
+		(shape bidirectional)
+		(at 386.08 52.07 180)
+		(effects
+			(font
+				(size 1 1)
+			)
+			(justify right)
+		)
+		(uuid "1e0cc430-7a15-49f6-b1cb-db9d1e460639")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 386.08 52.07 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 391.16 55.88 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "e380add4-fa77-4355-90f4-5a8bc9d7bc09")
+		(property "Reference" "R219"
+			(at 393.7 54.61 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "100k"
+			(at 393.7 57.15 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 391.16 55.88 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 391.16 55.88 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 391.16 55.88 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Tolerance" "1%"
+			(at 391.16 55.88 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "a03bf12f-063f-4728-a24b-99e51b97bfb8")
+		)
+		(pin "2"
+			(uuid "6b7ddd8c-1698-4310-9c20-06a59348ddde")
+		)
+		(instances
+			(project "board_safety"
+				(path "/2472ee6c-2b58-45e1-8d90-f820df896460"
+					(reference "R219")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 391.16 67.31 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "5e77eaab-d9fd-4dec-aa57-8035bf85f267")
+		(property "Reference" "R220"
+			(at 393.7 66.04 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "100k"
+			(at 393.7 68.58 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 391.16 67.31 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 391.16 67.31 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 391.16 67.31 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Tolerance" "1%"
+			(at 391.16 67.31 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "45d876d2-8d32-4746-8762-127e8abd226e")
+		)
+		(pin "2"
+			(uuid "7350e582-1f85-48ac-acfa-c58fa39e2d48")
+		)
+		(instances
+			(project "board_safety"
+				(path "/2472ee6c-2b58-45e1-8d90-f820df896460"
+					(reference "R220")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 391.16 71.12 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "d59285bd-81d3-476f-9388-34ebb1bcaee4")
+		(property "Reference" "#PWR1000201"
+			(at 391.16 50.8 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 391.16 74.93 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 391.16 71.12 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 391.16 71.12 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 391.16 71.12 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "18294a43-92b2-4ef5-8c2c-85ebcb9512e4")
+		)
+		(instances
+			(project "board_safety"
+				(path "/2472ee6c-2b58-45e1-8d90-f820df896460"
+					(reference "#PWR1000201")
+					(unit 1)
+				)
+			)
+		)
 	)
 	(sheet_instances
 		(path "/"

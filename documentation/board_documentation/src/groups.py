@@ -5,7 +5,7 @@ def g(i, sheet, title, refs):
 R = 'board_safety'
 g('P1', R, "12 V input and protections", "J4 F1 D9 Q6 R186 D10 C1 C2")
 g('P2', R, "12 V to 6.5 V pre-regulator", "U80 C161 C162")
-g('P3', R, "+6.5 V eFuse (U83)", "U83 R165 R166 R167 R217 C167 C168")
+g('P3', R, "+6.5 V eFuse (U83)", "U83 R165 R166 R167 R217 R219 R220 C167 C168")
 g('P4', R, "5 V linear regulator (U7)", "U7 R138 R139 C12 C13")
 g('P5', R, "+5 V eFuse (U84)", "U84 R168 R169 R170 C169 C170 C16 C17")
 g('P6', R, "3.3 V regulator and eFuse (U1, U85)", "U1 C6 C5 U85 R171 R172 R173 C171 C172")

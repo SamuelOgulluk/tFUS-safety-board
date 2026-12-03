@@ -40,7 +40,7 @@
 39,"R39, R136, R137, R147, R149, R155, R157, R78",8,Yageo,RT0603BRD071KL,"Resistor 1 kohm 0.1 %, 25 ppm/C, thin film 0603",0603,SMD
 40,"R40, R41, R53",3,Yageo,RC0603FR-07100RL,"Resistor 100 ohm 1 %, thick film 0603",0603,SMD
 41,"R42, R43, R44, R45, R46, R47, R54, R55, R162, R183, R184, R189",12,Yageo,RC0603FR-071KL,"Resistor 1 kohm 1 %, thick film 0603",0603,SMD
-42,"R58, R59, R186, R192",4,Yageo,RC0603FR-07100KL,"Resistor 100 kohm 1 %, thick film 0603",0603,SMD
+42,"R58, R59, R186, R192, R219, R220",6,Yageo,RC0603FR-07100KL,"Resistor 100 kohm 1 %, thick film 0603",0603,SMD
 43,R77,1,Yageo,RT0603BRD07237RL,"Resistor 237 ohm 0.1 %, 25 ppm/C, thin film 0603",0603,SMD
 44,R83,1,Yageo,RT0603BRD0763K4L,"Resistor 63.4 kohm 0.1 %, 25 ppm/C, thin film 0603",0603,SMD
 45,R85,1,Yageo,RT0603BRD0748K7L,"Resistor 48.7 kohm 0.1 %, 25 ppm/C, thin film 0603",0603,SMD
