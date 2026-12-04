@@ -2,6 +2,13 @@
 
 RF safety board for tFUS (STM32F401 Nucleo, Tomco amplifier).
 
+> [!WARNING]
+> **Disclaimer.** This design has **not been reviewed or approved by an Institutional Review Board (IRB)**. It is not a certified medical device and must not be used on human subjects. Anyone who reproduces, builds, modifies or uses any part of this project does so entirely at their own risk: the author accepts no responsibility or liability for any injury, damage or loss that may result.
+
+## Status
+
+The board **has not been manufactured yet**. The design has been checked by simulation and analysis only; nothing has been measured on hardware.
+
 | Folder | Content |
 |---|---|
 | `software/` | `GUI_tfus` graphical interface (Python, MATLAB, tests) |
