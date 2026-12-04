@@ -18,7 +18,7 @@ PAR = D / 'parasitics'              # PCB parasitics
 BANCS = D / 'benches'                # bench netlists
 SYM = CC / 'components/symbols'   # one wrapper symbol per reference (pin order)
 RES = ROOT / 'hardware/simulation/results/full_board_20261130'    # everything LTspice produces
-LT = '~/AppData/Local/Programs/ADI/LTspice/LTspice.exe'
+LT = __import__('os').path.expanduser('~/AppData/Local/Programs/ADI/LTspice/LTspice.exe')
 
 OPTS = sys.argv[sys.argv.index('--opts') + 1] if '--opts' in sys.argv else 'reltol=0.003'
 ACCEL = '--accel-startup' in sys.argv     # default: real dV/dT capacitors (33 nF), real start-up ramps

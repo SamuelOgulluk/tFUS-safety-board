@@ -1,7 +1,7 @@
 (export
 	(version "E")
 	(design
-		(source ".\\hardware\\board_safety\\board_safety.kicad_sch")
+		(source "board_safety.kicad_sch")
 		(date "2026-12-03T15:02:49")
 		(tool "Eeschema 10.0.6")
 		(sheet
@@ -40248,7 +40248,7 @@
 		)
 		(library
 			(logical "LCSC")
-			(uri "~/Documents/KiCad/10.0/LCSC/LCSC.kicad_sym")
+			(uri "${KICAD_USER_DOCUMENTS}/10.0/LCSC/LCSC.kicad_sym")
 		)
 		(library
 			(logical "Mechanical")

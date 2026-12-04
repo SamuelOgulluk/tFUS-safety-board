@@ -2,7 +2,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import {createRequire} from 'node:module';
 import {fileURLToPath,pathToFileURL} from 'node:url';
-const require=createRequire('~/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/runtime.cjs');
+const require=createRequire(import.meta.url);
 const {Workbook,SpreadsheetFile}=await import(pathToFileURL(require.resolve('@oai/artifact-tool')).href);
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const hardware=[],integration=[];

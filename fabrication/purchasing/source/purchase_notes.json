@@ -1,0 +1,263 @@
+{
+ "by_page": {
+  "24": {
+   "title": "JST XH housing + pre-crimped leads",
+   "partline": "XHP-2 + ASXHSXH22K254 JST",
+   "used": "J30, J31, J32 mating cords",
+   "where": "Wire side of the pushbuttons: 3 cords + 1 strap on J32.",
+   "wiring": "Cut each pre-crimped lead in two, insert the contacts in the XHP-2 housings, extend with 22 AWG wire (solder and heat-shrink).",
+   "role": "Mating plug for the external pushbuttons.",
+   "notes": "4 housings and 8 pigtails needed. No crimp tool needed."
+  },
+  "28": {
+   "title": "M8 3-pin female cable connector, screw terminals",
+   "partline": "8P-03BFFB-SL7001 Amphenol LTW",
+   "used": "Cable side of J27, J28",
+   "where": "End of the external emergency-stop cable, or loopback plug (jumper between pins 1 and 3).",
+   "wiring": "Wires on the internal screw terminals; loop between pins 1 and 3.",
+   "role": "Closes the emergency-stop loop when no external button is connected.",
+   "notes": "4 pieces: 2 loop-back plugs and 2 plugs for external emergency-stop buttons."
+  },
+  "29": {
+   "title": "BNC to BNC cable, 1 m",
+   "partline": "115101-19-M1.00 Amphenol RF",
+   "used": "J6, J7, J21, J22, J23, J24, J25",
+   "where": "J6 and J7 (gate), J21, J22, J23, J24 (MRI), and J25 to the contactor box.",
+   "wiring": "BNC male at both ends.",
+   "role": "50 ohm coaxial link.",
+   "notes": "7 cables, one per BNC of the board."
+  },
+  "30": {
+   "title": "Bidirectional coupler, 40 dB, 0.1-500 MHz, 200 W",
+   "partline": "C40-112-481/5N Pulsar Microwave",
+   "used": "Between the Tomco and the transducer",
+   "where": "On the Tomco output, before the transducer.",
+   "wiring": "N connectors: input, output and two coupled ports (to J1/J2).",
+   "role": "Samples the forward and reflected power.",
+   "notes": "Direct purchase from Pulsar."
+  },
+  "31": {
+   "title": "N male to N male cable, 1 m",
+   "partline": "CBA-NM-NM1 RF Solutions",
+   "used": "Tomco to coupler to transducer",
+   "where": "Tomco to coupler, and coupler to transducer.",
+   "wiring": "N male at both ends.",
+   "role": "RF power link.",
+   "notes": "One from the amplifier to the coupler; the second is a spare. Confirm the transducer-side connector (BrainSonix)."
+  },
+  "32": {
+   "title": "Emergency stop, 22 mm, twist-release, 2 NC",
+   "partline": "HW1B-V4F02-R IDEC",
+   "used": "J18, J19",
+   "where": "Enclosure front panel, 22.3 mm hole (panel 0.8-6 mm, depth 50.2 mm).",
+   "wiring": "Two NC contacts: channel 1 to J18, channel 2 to J19.",
+   "role": "Two-channel emergency stop.",
+   "notes": "DigiKey: 128 in stock at $56.39. The Farnell Israel catalogue gave $66.72 and a different contact description for the same code."
+  },
+  "33": {
+   "title": "Pushbutton, 22 mm, flush, momentary, red, 1 NO",
+   "partline": "HW1B-M1F10-R IDEC",
+   "used": "J30 (STOP)",
+   "where": "Front panel: STOP.",
+   "wiring": "NO contact between STOP_N and GND (via JST XHP-2).",
+   "role": "STOP command.",
+   "notes": ""
+  },
+  "34": {
+   "title": "Pushbutton, 22 mm, flush, momentary, green, 1 NO",
+   "partline": "HW1B-M1F10-G IDEC",
+   "used": "J31 (ARM)",
+   "where": "Front panel: ARM.",
+   "wiring": "NO contact between +3.3V and ARM_SW.",
+   "role": "ARM command.",
+   "notes": ""
+  },
+  "35": {
+   "used": "J32 (power on)",
+   "where": "Front panel: power on. Rectangular cut-out 19.2 x 13 mm.",
+   "wiring": "Switch between +12V_JACK and +12V_IN.",
+   "role": "Board power on/off.",
+   "notes": "Replaces R1966ABLKBLKFF (out of stock until February 2027): same R1966 series and quick-connect tabs, the actuator marking may differ."
+  },
+  "36": {
+   "title": "Medical wall-mount power supply, 12 V, 25 W",
+   "partline": "GSM25U12-P1J Mean Well",
+   "used": "J29",
+   "where": "Plugged into J29.",
+   "wiring": "2.1 x 5.5 mm plug, center positive.",
+   "role": "Powers the board; the board feeds the contactor coil through J25.",
+   "notes": ""
+  },
+  "37": {
+   "title": "Nucleo F401RE board",
+   "partline": "NUCLEO-F401RE STMicroelectronics",
+   "used": "J14, J15",
+   "where": "On the board, on sockets J14/J15.",
+   "wiring": "Plugged in.",
+   "role": "Microcontroller.",
+   "notes": "Duties/tariffs not included."
+  },
+  "38": {
+   "title": "20 dB attenuator",
+   "partline": "VAT-20+ Mini-Circuits",
+   "used": "Tomco RF IN",
+   "where": "Between the AD3 output and the Tomco RF IN.",
+   "wiring": "SMA connectors: SMA-BNC adapters or cables are needed.",
+   "role": "Brings +24 dBm (10 Vpp) down to +4 dBm, under the 10 dBm Tomco maximum.",
+   "notes": "Dissipates about 0.25 W: check against the Mini-Circuits datasheet."
+  },
+  "39": {
+   "title": "Dummy load, 100 W, N male (marketplace)",
+   "partline": "100 W Dummy Load N male DC-3GHz BECEN (marketplace) + 242101 Amphenol RF",
+   "used": "J23",
+   "where": "Plugged into J23 (DUM_LOAD) through a BNC male to N female adapter, outside the enclosure.",
+   "wiring": "N male load on the adapter, adapter on the J23 BNC (or at the end of a BNC cable).",
+   "role": "Absorbs the Tomco output power when blanking drops.",
+   "notes": "Marketplace seller. The Tomco can output about 120 W: test at low power first."
+  },
+  "40": {
+   "title": "SMA male to N male cable, RG-316, 30 cm",
+   "partline": "095-902-531-012 Amphenol RF",
+   "used": "Coupler to J1/J2",
+   "where": "Between the coupler coupled ports (N) and J1/J2 (SMA).",
+   "wiring": "SMA male to the board, N male to the coupler.",
+   "role": "RF pick-off to the board.",
+   "notes": "12 inch = 30 cm. Price: $28.03 each."
+  },
+  "41": {
+   "used": "J13 (amplifier interlock output)",
+   "where": "South wall of the enclosure, labelled AMP SHUTDOWN.",
+   "wiring": "Pins 1, 4 and 3: auxiliary +5 V, SHUTDOWN and GND to the amplifier DB25 pins 18, 19 and 21.",
+   "role": "Amplifier interlock output.",
+   "notes": ""
+  },
+  "42": {
+   "title": "Mains box for the contactor (parts list)",
+   "partline": "Mains box + C14 inlet + NEMA 5-15R outlet Schurter / Wieland / lab",
+   "used": "Finder 22.32 contactor (12 V coil)",
+   "where": "Between the wall outlet and the amplifier: wall cord into the box C14 inlet, NEMA 5-15R outlet for the amplifier cord (amplifier: 110-240 V, 1 kVA max, IEC inlet).",
+   "wiring": "Line: C14 inlet (fuse) to contactor pole 1 to the NEMA outlet; neutral the same way through pole 2; earth straight through. Coil A1/A2 (12 V): BNC jack of the box, fed by J25. Mains wiring by a qualified person.",
+   "role": "Houses the contactor and cuts the amplifier mains on the board command.",
+   "notes": "Bought polycarbonate box, drilled and cut by hand (hardware/enclosure/contactor_box); keep it closed with mains terminals covered and a strain relief on the cords."
+  },
+  "43": {
+   "title": "Modular contactor, 2 poles, 25 A, 12 V coil",
+   "partline": "22.32.0.012.4320 Finder",
+   "used": "Commanded by J25",
+   "where": "In the mains box, on a DIN rail, between the mains and the RFPA amplifier.",
+   "wiring": "Coil A1/A2: switched 12 V of J25 (U106, F2, R218) through the BNC cable, A1 = centre. One pole in the line, one in the neutral of the amplifier mains.",
+   "role": "Cuts the amplifier mains when the board commands it. If the 12 V is lost the contactor opens.",
+   "notes": "Coil about 2.2 W (0.18 A). Making capacity on the amplifier inrush (25 A at 115 V) to be confirmed on the Finder datasheet."
+  }
+ },
+ "by_item": {
+  "1N4007-E3/54": {
+   "where": "Mains contactor box, soldered on the coil terminals A1 and A2 of the Finder 22.32.",
+   "wiring": "Cathode (band) on the positive coil terminal, the one fed through J25 and U106; anode on the other terminal.",
+   "role": "Clamps the turn-off voltage of the coil so that U106 (60 V) is never stressed.",
+   "notes": "Finder does not require a diode (coil with internal varistor, clamp voltage not given); it is recommended. 10 pieces: 1 used, spares.",
+   "title": "Flyback diode, 1 A 1000 V, DO-41"
+  },
+  "242121": {
+   "where": "Coupler output port OUT (N female), then a BNC cable to J21 on the board.",
+   "wiring": "Adapter BNC jack to N plug: N plug on the coupler port, BNC cable (1 m, from the cable list) from the adapter to J21.",
+   "role": "Links the coupler output (N) to J21 (BNC female).",
+   "notes": "Amphenol RF, 50 ohm.",
+   "title": "Adapter BNC jack to N plug, 50 ohm"
+  },
+  "61300311821": {
+   "where": "On the J13 header of the board (3 pins, 2.54 mm, Wurth 61300311821 series WR-PHD).",
+   "wiring": "Wires soldered to the socket pins: pin 1 auxiliary +5 V, pin 2 SHUTDOWN, pin 3 GND, running to the AMP SHUTDOWN M8 socket (M8 pins 1, 4 and 3).",
+   "role": "Plug-in connection of J13 to the enclosure wall.",
+   "notes": "2 pieces: 1 used, 1 spare.",
+   "title": "Socket header 3 pins, 2.54 mm"
+  },
+  "171-025-103L001": {
+   "where": "End of the AMP SHUTDOWN cable, plugged on the INTERFACE connector (DB25 female) of the Tomco rear panel.",
+   "wiring": "Only three pins are wired: pin 18 auxiliary +5 V, pin 19 SHUTDOWN, pin 21 GND.",
+   "role": "Tomco side of the interlock cable.",
+   "notes": "The Tomco datasheet gives a DB25 female on the rear panel, so a male plug is needed. Solder cup contacts.",
+   "title": "D-Sub plug (male) 25 positions, solder cup"
+  },
+  "MHDPPK25-DB25P-K": {
+   "where": "Hood of the DB25 plug on the Tomco side.",
+   "wiring": "Snap lock, top cable entry.",
+   "role": "Mechanical protection and strain relief of the DB25 plug.",
+   "notes": "Standard D-Sub hood for 25 positions.",
+   "title": "D-Sub hood 25 positions, plastic, snap lock"
+  },
+  "CDM818-03A-01FRA-3M-67": {
+   "where": "Between the AMP SHUTDOWN socket (M8, 3 pins, male, south wall of the enclosure) and the DB25 plug.",
+   "wiring": "M8 pin 1 to DB25 pin 18 (auxiliary +5 V), M8 pin 4 to DB25 pin 19 (SHUTDOWN), M8 pin 3 to DB25 pin 21 (GND). Check the wire colours of the cordset with a continuity test before soldering.",
+   "role": "Cable of the amplifier interlock, 3 m, screw lock.",
+   "notes": "Replaces one of the 8P-03BFFB screw plugs. 3 A, 60 V, 24 AWG.",
+   "title": "M8 3-pin female cordset, 3 m, flying leads"
+  },
+  "M30X170C": {
+   "where": "Enclosure: posts under the board holes H4 to H13 and the lid posts.",
+   "wiring": "Heat-set into the 4 mm holes of the printed posts.",
+   "role": "Metal threads for the M3 screws.",
+   "notes": "14 inserts used, 6 spare. RAF chevron insert, 0.17 in long.",
+   "title": "M3 brass heat-set inserts"
+  },
+  "MP008236": {
+   "where": "Enclosure: board mounting on the posts H4 to H13.",
+   "wiring": "Screws from above into the heat-set inserts.",
+   "role": "Holds the board.",
+   "notes": "10 screws used; the pack of 100 covers all the M3 x 8 needs.",
+   "title": "M3 x 8 mm pan head Phillips screws, stainless, pack of 100"
+  },
+  "M310 KSSTMCZ100-": {
+   "where": "Enclosure: lid, in the four inner posts.",
+   "wiring": "Countersunk screws, flat screwdriver slot.",
+   "role": "Closes the lid.",
+   "notes": "4 screws used; the pack of 100 covers the need.",
+   "title": "M3 x 10 mm countersunk slotted screws, steel zinc, pack of 100"
+  },
+  "MP006557": {
+   "where": "Enclosure: joint of the two half floors.",
+   "wiring": "Screw and nut through the overlap of the floors.",
+   "role": "Joins the two halves of the base.",
+   "notes": "Stainless, pan head Pozidriv. The pack of 100 covers the need.",
+   "title": "M3 x 12 mm pan head Pozidriv screws, stainless, pack of 100"
+  },
+  "MP007412": {
+   "where": "Enclosure: joint of the two half floors.",
+   "wiring": "Nut on the M3 x 12 screws.",
+   "role": "Joins the two halves of the base.",
+   "notes": "Stainless A2, DIN 934. The pack of 100 covers the need.",
+   "title": "M3 hex nuts, stainless A2, pack of 100"
+  },
+  "MC011464": {
+   "where": "3D printer.",
+   "wiring": "Natural PETG for the light bar indicators_PETG.stl (100 % infill, plate on the bed).",
+   "role": "Transparent light guide of the four status LEDs.",
+   "notes": "One 1 kg spool is enough for many bars.",
+   "title": "PETG filament 1.75 mm, natural, 1 kg"
+  },
+  "SJ-5009 (BLACK)": {
+   "where": "Under the floor of the enclosure, four corners.",
+   "wiring": "Self-adhesive, 22.4 mm diameter, 10.1 mm high.",
+   "role": "Keeps the floor vents free (clearance of at least 4 mm).",
+   "notes": "Sold by pads of 24; 4 used, 20 spare.",
+   "title": "Self-adhesive bumpers, black, 22.4 x 10.1 mm, pad of 24"
+  },
+  "1554VB2GY (polycarbonate, UL94-5VA, 240x160x120 mm)": {
+   "title": "Mains box for the contactor",
+   "used": "Box of the Finder 22.32 contactor, mains inlet and outlet",
+   "notes": "Gasketed polycarbonate, UL94-5VA (datasheet). Inner dimensions and drilling to confirm on the Hammond drawing; Hammond also offers a modification (drilling) service."
+  },
+  "1554VAPL inner panel (galvanized steel, for the DIN rail)": {
+   "title": "Inner panel for the contactor box",
+   "used": "Carries the DIN rail inside the 1554VB2GY",
+   "notes": "Steel plate: keep it away from live parts or bond it to earth."
+  },
+  "031-221-RFX": {
+   "title": "BNC jack of the contactor box",
+   "used": "Coil input of the contactor box",
+   "where": "Front long wall of the contactor box.",
+   "wiring": "Center = coil positive (A1, diode cathode, +12 V from J25), shell = A2 (GND).",
+   "notes": "1 + 1 spare. Hole size and maximum panel thickness to confirm on the Amphenol drawing (box wall 3.5 mm)."
+  }
+ }
+}

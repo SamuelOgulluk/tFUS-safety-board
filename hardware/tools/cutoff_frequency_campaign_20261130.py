@@ -10,7 +10,7 @@ from pathlib import Path
 ROOT = Path('.')
 SRC = ROOT / 'hardware/simulation/ltspice/stress_20261113/ht.net'
 OUT = ROOT / 'hardware/simulation/ltspice/frequency_campaign_20261130'
-LT = '~/AppData/Local/Programs/ADI/LTspice/LTspice.exe'
+LT = __import__('os').path.expanduser('~/AppData/Local/Programs/ADI/LTspice/LTspice.exe')
 OUT.mkdir(exist_ok=True)
 
 CS, CH, CD = 1.2e-9, 3.3e-9, 3.3e-9

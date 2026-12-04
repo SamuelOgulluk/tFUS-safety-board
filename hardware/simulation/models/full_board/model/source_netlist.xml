@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <export version="E">
   <design>
-    <source>.\board_safety\board_safety.kicad_sch</source>
+    <source>board_safety.kicad_sch</source>
     <date>2026-11-30T18:40:47</date>
     <tool>Eeschema 10.0.6</tool>
     <sheet number="1" name="/" tstamps="/">
@@ -15391,7 +15391,7 @@
       <uri>${KICAD10_SYMBOL_DIR}/Isolator.kicad_sym</uri>
     </library>
     <library logical="LCSC">
-      <uri>~/Documents/KiCad/10.0/LCSC/LCSC.kicad_sym</uri>
+      <uri>${KICAD_USER_DOCUMENTS}/10.0/LCSC/LCSC.kicad_sym</uri>
     </library>
     <library logical="Mechanical">
       <uri>${KICAD10_SYMBOL_DIR}/Mechanical.kicad_sym</uri>

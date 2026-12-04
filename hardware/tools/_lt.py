@@ -1,6 +1,6 @@
 import subprocess, os, time
 
-LT = '~/AppData/Local/Programs/ADI/LTspice/LTspice.exe'
+LT = __import__('os').path.expanduser('~/AppData/Local/Programs/ADI/LTspice/LTspice.exe')
 
 
 def _log(base):

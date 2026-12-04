@@ -35,19 +35,19 @@
   },
   {
     "name": "AD734.lib",
-    "source": "~\\AppData\\Local\\LTspice\\lib\\sub\\AD734.lib",
+    "source": "%LOCALAPPDATA%\\LTspice\\lib\\sub\\AD734.lib",
     "sha256": "086eaae156732c13639a8c6120484ab1d6eba881fa4187c6a06ffcebd46954b3",
     "kind": "bundled manufacturer model"
   },
   {
     "name": "LTC3261.sub",
-    "source": "~\\AppData\\Local\\LTspice\\lib\\sub\\LTC3261.sub",
+    "source": "%LOCALAPPDATA%\\LTspice\\lib\\sub\\LTC3261.sub",
     "sha256": "944c3685bcfdedaf95918e265d970011e7b5f222c489856eaf8ea5448dbbb20e",
     "kind": "bundled manufacturer model"
   },
   {
     "name": "LTC6993-2.sub",
-    "source": "~\\AppData\\Local\\LTspice\\lib\\sub\\LTC6993-2.sub",
+    "source": "%LOCALAPPDATA%\\LTspice\\lib\\sub\\LTC6993-2.sub",
     "sha256": "ed467333c40a3ee50c8826a4c1cb30ca4fc4bc4da0fed270df7f6928e13dd936",
     "kind": "bundled manufacturer model"
   },

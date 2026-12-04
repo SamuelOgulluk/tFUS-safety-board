@@ -6,7 +6,7 @@ D=ROOT/'hardware/simulation/ltspice/chain_20261103/decks'
 def t(name,model,div='0',rset='499k',vcc='3.3',tr='PWL(0 0 1000u 0 1000.01u 3.3 1100u 3.3 1100.01u 0 1200u 0 1200.01u 3.3)'):
     (D/(name+'.net')).write_text(f'''* t
 
-.include ~/AppData/Local/LTspice/lib/sub/{model}.sub
+.include LTspice/lib/sub/{model}.sub
 Vs vcc 0 PWL(0 0 100u {vcc})
 Vt trig 0 {tr}
 Rset set 0 {rset}

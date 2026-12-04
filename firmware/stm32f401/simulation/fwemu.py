@@ -2,7 +2,7 @@
 Temps virtuel = cycles / 80 MHz. Les ISR sont injectees aux frontieres de blocs de base.
 """
 import sys, struct, heapq, bisect, zlib, math, collections
-S = r'scratch'
+S = __import__('os').environ.get('FWEMU_DIR', __import__('tempfile').gettempdir())
 sys.path.insert(0, S + r'\libs')
 from unicorn import *
 from unicorn.arm_const import *
@@ -10,7 +10,7 @@ import unicorn.arm_const as uc_arm
 from capstone import Cs, CS_ARCH_ARM, CS_MODE_THUMB, CS_MODE_MCLASS
 from elftools.elf.elffile import ELFFile
 
-FW = r'.\firmware\stm32f401'
+FW = __import__('os').path.dirname(__import__('os').path.dirname(__import__('os').path.abspath(__file__)))
 MAGIC = 0x0807FF00
 MHZ = 80
 # FAULT bits

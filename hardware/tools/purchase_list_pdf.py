@@ -62,12 +62,12 @@ def unit(x):
     try:
         v = float(x)
     except (TypeError, ValueError):
-        return "$0.00"
+        return ""
     return f"${v:.3f}".rstrip("0").rstrip(".") if v < 1 else f"${v:,.2f}"
 
 
 def link(url, text="open"):
-    return f'<a href="{url}" color="#1d4ed8">{text}</a>' if url else "not priced"
+    return f'<a href="{url}" color="#1d4ed8">{text}</a>' if url else "-"
 
 
 def load():
@@ -104,7 +104,7 @@ def item_block(i, n, it):
     rows_info = [
         ["Part", Paragraph(part, bold)],
         ["Used for", Paragraph(used, body)],
-        ["Supplier", Paragraph(sup or "not priced", body)],
+        ["Supplier", Paragraph(sup or "-", body)],
     ]
     for lbl, key in (("Where it goes", "where"), ("Wiring", "wiring"), ("Role", "role"), ("Notes", "notes")):
         if nt.get(key):
@@ -130,12 +130,12 @@ def main():
     tot_by = {g: sum(float(r["line_total_usd"] or 0) for r in rows if r["group"] == g) for g in GROUPS}
     cnt_by = {g: sum(1 for r in rows if r["group"] == g) for g in GROUPS}
     total = sum(tot_by.values())
-    lab = [r for r in rows if r["status"].startswith("not priced")]
+    unpriced = [r for r in rows if r["status"] in ("not priced", "price on request")]
     story = [
         Paragraph("tFUS RF safety board - purchase list (off-board parts)", title),
         Paragraph(
             "Prices are unit prices in US dollars at the order quantity, read on the supplier pages on 2026-12-04; lines marked not re-checked keep an earlier price. Two main carts: Mouser and Newark. Mouser adds import tariffs at checkout; Newark prices include them. "
-            "The assembled board (PCB, all fitted components and assembly) is ordered from PCBWay and is not in this list. Excluding tax, shipping and duties. not priced items are listed at $0. "
+            "The assembled board (PCB, all fitted components and assembly) is ordered from PCBWay and is not in this list. Excluding tax, shipping and duties. Lines marked not priced or price on request are not in the totals. "
             "One page block per part with its supplier link; the same lines, with the links, are in source/purchase_prices.csv.",
             intro,
         ),
@@ -147,7 +147,7 @@ def main():
     stbl = Table(sd, colWidths=[300, 60, 90])
     stbl.setStyle(TableStyle([("BACKGROUND", (0, 0), (-1, 0), RED), ("LINEBELOW", (0, 0), (-1, -1), 0.4, LINE), ("BACKGROUND", (0, len(sd) - 1), (-1, len(sd) - 1), colors.HexColor("#e5e7eb")), ("VALIGN", (0, 0), (-1, -1), "TOP")]))
     story += [stbl, Spacer(1, 8)]
-    story.append(Paragraph(f"{len(lab)} lines are not priced at $0: " + ", ".join(r["line_item"] for r in lab) + ".", intro))
+    story.append(Paragraph(f"{len(unpriced)} lines are not in the totals: " + ", ".join(r["line_item"] for r in unpriced) + ".", intro))
     story.append(PageBreak())
     for i, it in enumerate(items, 1):
         story.append(item_block(i, n, it))

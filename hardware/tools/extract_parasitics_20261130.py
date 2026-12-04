@@ -15,7 +15,7 @@ import json, math, collections
 from pathlib import Path
 import pcbnew
 
-ROOT = Path('.')
+ROOT = Path(__file__).resolve().parents[2]
 CC = ROOT / 'hardware/simulation/models/full_board'
 OUT = CC / 'model'
 PAR = OUT / 'parasitics'

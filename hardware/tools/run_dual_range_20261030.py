@@ -1,6 +1,6 @@
 import subprocess,json,re,time
 from pathlib import Path
-S=Path('hardware/simulation/ltspice/dual_range_20261030').resolve();exe='~/AppData/Local/Programs/ADI/LTspice/LTspice.exe';rs=[]
+S=Path('hardware/simulation/ltspice/dual_range_20261030').resolve();exe=__import__('os').path.expanduser('~/AppData/Local/Programs/ADI/LTspice/LTspice.exe');rs=[]
 for c in json.loads((S/'cases.json').read_text()):
  source=S/(c['name']+'.net');target=S/(c['name']+'.cir');target.write_bytes(source.read_bytes());logpath=S/(c['name']+'.log');old=logpath.read_text(errors='replace') if logpath.exists() else ''
  if 'final:' not in old:

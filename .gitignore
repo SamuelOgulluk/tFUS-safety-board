@@ -26,3 +26,9 @@ firmware/stm32f401/build/hardware_audit_work/
 
 # local settings of the Codex tool
 .codex/
+
+# build outputs and presentations: kept out of the repository
+firmware/stm32f401/build/
+documentation/presentation/
+*.elf
+*.bin

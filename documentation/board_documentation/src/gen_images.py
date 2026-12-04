@@ -5,7 +5,7 @@ from kicad_edit import w, kids, get
 sys.path.insert(0,'documentation/board_documentation/src')
 from groups import G
 ROOT = pathlib.Path('.').resolve()
-W = pathlib.Path('scratch')
+W = pathlib.Path(__import__('tempfile').gettempdir()) / 'docwork'
 IMG = ROOT / 'documentation/board_documentation/images'
 (W / 'svg').mkdir(parents=True, exist_ok=True); IMG.mkdir(exist_ok=True)
 K = 'C:/Program Files/KiCad/10.0/bin/kicad-cli.exe'

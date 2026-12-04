@@ -1,11 +1,11 @@
 import {createRequire} from 'node:module';
-const require=createRequire('~/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/runtime.cjs');
+const require=createRequire(import.meta.url);
 const {chromium}=require('playwright');
 const browser=await chromium.launch({channel:'msedge',headless:true});
 try{
  const page=await browser.newPage({viewport:{width:1440,height:1000}});
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
- await page.goto('./docs/schematics/pipeline-securite.html#system');
+ await page.goto(new URL('../../docs/schematics/pipeline-securite.html#system', import.meta.url).href);
  await page.getByRole('button',{name:'Explore SAFETY1',exact:true}).click();
  await page.getByRole('button',{name:'Explore RF sampling coupler',exact:true}).click();
  await page.getByRole('heading',{name:'Hardware requirements',exact:true}).waitFor();
@@ -29,7 +29,7 @@ try{
  await page.getByRole('heading',{name:'Hardware requirements',exact:true}).waitFor();
  const detector=await page.locator('#content').innerText();
  if(!detector.includes('Forward RF power detector')||detector.includes('Reverse RF power detector'))throw Error('Wrong detector channel: '+detector);
- await page.goto('./docs/schematics/pipeline-securite.html#page-2');
+ await page.goto(new URL('../../docs/schematics/pipeline-securite.html#page-2', import.meta.url).href);
  await page.waitForURL(/#safety1$/);
  if(!page.url().endsWith('#safety1'))throw Error('Legacy route failed');
  await page.getByRole('button',{name:'System',exact:true}).click();

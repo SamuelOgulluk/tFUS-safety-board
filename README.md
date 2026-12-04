@@ -15,7 +15,7 @@ The board **has not been manufactured yet**. The design has been checked by simu
 | `firmware/` | STM32 firmware (`firmware/stm32f401`), calibration profiles, tests |
 | `hardware/` | KiCad board (`board_safety`), enclosure (`enclosure`), simulations (`simulation`), design and verification scripts (`tools`) |
 | `fabrication/` | Fabrication package (Gerbers, BOM, pick and place) and purchasing documents (`purchasing`) |
-| `documentation/` | Board documentation (`board_documentation`, PDF REV 1.0), bench to-do list (`todo.pdf`), references, schematics, presentations |
+| `documentation/` | Board documentation (`board_documentation`, PDF REV 1.0), bench to-do list (`todo.pdf`), references, schematics |
 
 The scripts in `hardware/tools` and `documentation/board_documentation/src` are run from the root of this folder.
 
