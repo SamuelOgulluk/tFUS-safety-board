@@ -3,7 +3,7 @@
 \section{What has been verified}
 \begin{longtable}{|L{3.6cm}|L{11cm}|}
 \hline \textbf{Item} & \textbf{Result}\\ \hline\endhead
-Schematic and bill of materials & The electrical rule check reports no error; its only warnings concern the ground pins (GNDISO) of the three isolated gate drivers, which are floating grounds by design. Every symbol has a footprint and a part number (426 bill-of-material references); the optional footprints C202 and C203 and the unfitted diode D5 are not in the bill of materials.\\ \hline
+Schematic and bill of materials & The electrical rule check reports no error; its only warnings concern the ground pins (GNDISO) of the three isolated gate drivers, which are floating grounds by design. Every symbol has a footprint and a part number (426 bill-of-material references); the unfitted positions C202, C203 and D5 are not in the bill of materials.\\ \hline
 PCB & The design-rule check reports no violation and no unconnected item, and the schematic and the PCB agree (parity check). Copper zones are refilled before every check.\\ \hline
 Cut-off sequence & Full-board LTspice simulation: no window with the amplifier output open-circuited while RF is present. Tolerance study with datasheet thresholds (chapter~\ref{ch:sim}): series open \SOrange{}~$\mu$s, shunt closed \SCrange{}~$\mu$s, smallest margin \GAPmc{}~ns (random draws) and \GAPcorner{}~ns (extreme corner); delays in section~\ref{sec:C2}.\\ \hline
 Worst-case cut-off & Full-board LTspice campaign (60~W bursts, 130~W overpower) with a matched network in place of the transducer: up to 269~V on VDS and 209~V at the transducer node.\\ \hline

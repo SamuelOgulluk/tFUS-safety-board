@@ -16,6 +16,7 @@ Scripts run from the root of `circuit_safety`.
 | `analyse_full_board_20261130.py` | extracts the results of the campaign |
 | `kicad_edit.py`, `spice_raw.py` | helpers (KiCad file editing, LTspice raw reader) |
 | `fabrication_package_20261130.sh` | builds the fabrication package |
+| `assembly_drawing.py` | draws `fabrication/assembly_drawing.pdf` (called by the script above) |
 
 For the firmware: see `firmware/stm32f401/README.md`.
 

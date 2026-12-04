@@ -1,6 +1,6 @@
 """Builds the purchase list PDF from the CSV of prices and the notes of each part.
 
-Inputs  (fabrication/purchasing/):
+Inputs  (fabrication/purchasing/source/):
   purchase_prices.csv   one line per part: supplier code, quantity, unit price, link
   purchase_notes.json              where each part goes, wiring, role, notes (by_page for the first parts, by_item for the later ones)
 Output:
@@ -21,8 +21,8 @@ from reportlab.platypus import KeepTogether, PageBreak, Paragraph, SimpleDocTemp
 
 ROOT = Path(__file__).resolve().parents[2]
 DIR = ROOT / "fabrication" / "purchasing"
-CSV = DIR / "purchase_prices.csv"
-NOTES = DIR / "purchase_notes.json"
+CSV = DIR / "source" / "purchase_prices.csv"
+NOTES = DIR / "source" / "purchase_notes.json"
 OUT = DIR / "Purchase_list_off-board.pdf"
 
 pdfmetrics.registerFont(TTFont("Arial", "C:/Windows/Fonts/arial.ttf"))
@@ -48,7 +48,6 @@ sect = ParagraphStyle("sect", fontName="Arial-Bold", fontSize=10.5, leading=13, 
 GROUPS = [
     "Off-board",
     "Off-board - amplifier power cut",
-    "Board - optional parts (not fitted)",
 ]
 
 
@@ -137,7 +136,7 @@ def main():
         Paragraph(
             "Prices are unit prices in US dollars at the order quantity, read on the supplier pages on 2026-12-04; lines marked not re-checked keep an earlier price. Two main carts: Mouser and Newark. Mouser adds import tariffs at checkout; Newark prices include them. "
             "The assembled board (PCB, all fitted components and assembly) is ordered from PCBWay and is not in this list. Excluding tax, shipping and duties. not priced items are listed at $0. "
-            "One page block per part with its supplier link; the same lines, with the links, are in purchase_prices.csv.",
+            "One page block per part with its supplier link; the same lines, with the links, are in source/purchase_prices.csv.",
             intro,
         ),
     ]

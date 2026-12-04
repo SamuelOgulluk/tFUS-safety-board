@@ -1,29 +1,27 @@
 # Fabrication and purchasing
 
-| Path | Content |
+## Files
+
+| File | Content |
 |---|---|
-| `gerbers_PCBWay.zip` | Gerbers and drill files: the PCB upload |
-| `fabrication.zip` | the whole package (same files as `fabrication/`) |
-| `fabrication/01_Gerbers_and_drill` | Gerbers (4 layers), drill files and maps, IPC-D-356 netlist |
-| `fabrication/02_BOM` | surface-mount BOM (CSV, XLSX), through-hole BOM, BOM of all fitted parts (CSV, XLSX), parts not fitted |
-| `fabrication/03_Assembly` | assembly drawing, pick and place of the surface-mount parts and of all fitted parts |
-| `fabrication/04_Documentation` | schematic, layer prints, 3D views, DRC report |
-| `purchasing/Purchase_list_off-board.pdf` | everything to buy besides the assembled board, one block per part with its link |
-| `purchasing/liste_achat_a_jour.md` | the same lines as a short table per supplier |
-| `purchasing/cart_Mouser.csv`, `cart_Newark.csv` | part numbers and quantities of the two main orders |
-| `purchasing/purchase_prices.csv`, `purchase_notes.json` | source of the purchase list |
-| `purchasing/BOM_*.csv`, `DNP_optional_parts.csv` | source of the BOMs of the package and of the documentation |
+| `gerbers.zip` | Gerbers (4 layers) and drill files |
+| `BOM.csv` | the bill of materials: all fitted parts, surface-mount and through-hole |
+| `pick_and_place.csv` | position of every fitted part (centroid) |
+| `assembly_drawing.pdf` | assembly drawing: overview and six enlarged areas, pin 1 marks, positions not to fit |
+| `reference/` | not needed for the order: schematic, layer prints, drill maps, 3D views, netlist, DRC report |
+| [`purchasing/`](purchasing/README.md) | what to buy besides the assembled board |
+
+`BOM.csv` and `purchasing/` are edited by hand. The other files are generated: from the root of the project, KiCad
+closed:
+
+```
+bash hardware/tools/fabrication_package_20261130.sh
+```
 
 ## Ordering (PCBWay, complete board)
 
-PCBWay makes the PCB and fits every part: surface-mount and through-hole.
-
-| Upload | File |
-|---|---|
-| PCB | `gerbers_PCBWay.zip` |
-| Assembly: BOM | `fabrication/02_BOM/BOM_all.xlsx` |
-| Assembly: pick and place (centroid) | `fabrication/03_Assembly/pick_and_place_all.csv` |
-| Assembly: drawing | `fabrication/03_Assembly/Assembly_drawing_top.pdf` |
+PCBWay makes the PCB and fits every part. Upload `gerbers.zip` for the PCB; `BOM.csv`, `pick_and_place.csv` and
+`assembly_drawing.pdf` for the assembly.
 
 | Board option | Value |
 |---|---|
@@ -47,13 +45,6 @@ Order remark:
 > polarized parts against the drawing. D5, C202 and C203 are not to be fitted. J14 and J15 are empty sockets: no module
 > is supplied or fitted.
 
-Not part of the PCBWay order: the Nucleo module and everything in the off-board purchase list. The parts of the
-not-fitted list are optional and bought with it. Bench acceptance:
+Not part of the PCBWay order: the Nucleo module and everything in the off-board purchase list. The positions D5,
+C202 and C203 stay empty. Bench acceptance:
 [`ACCEPTANCE_BENCH.md`](../firmware/stm32f401/ACCEPTANCE_BENCH.md).
-
-The package is generated: do not edit `fabrication/` by hand. From the root of the project, KiCad closed:
-
-```
-bash hardware/tools/fabrication_package_20261130.sh
-python hardware/tools/purchase_list_pdf.py
-```

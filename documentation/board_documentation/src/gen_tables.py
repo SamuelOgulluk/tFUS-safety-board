@@ -1,4 +1,4 @@
-"""Generates the LaTeX tables of the documentation from the netlist (net.json) and the BOM CSV files."""
+"""Generates the LaTeX tables of the documentation from the netlist (net.json) and fabrication/BOM.csv."""
 import json, csv, re, sys, os
 sys.path.insert(0, os.path.dirname(__file__))
 from groups import G
@@ -8,7 +8,6 @@ OUT = ROOT + 'tables/'
 os.makedirs(OUT, exist_ok=True)
 nl = json.load(open(ROOT + 'src/net.json', encoding='utf8'))
 C, N = nl['comps'], nl['nets']
-ACH = 'fabrication/purchasing/'
 
 
 def esc(s):
@@ -51,17 +50,15 @@ def unit(v):
     return v
 
 
-# --- BOM data (global list: ref ; value ; footprint ; mpn ; manufacturer ; type ; dnp)
-B = {}
-with open(ACH + 'BOM_board_all.csv', encoding='utf-8-sig') as f:
-    for row in csv.DictReader(f, delimiter=';'):
-        B[row['Refs']] = row
-DESC = {}
-for fn in ('BOM_SMD.csv', 'BOM_THT.csv'):
-    with open(ACH + fn, encoding='utf-8-sig') as f:
-        for row in csv.DictReader(f):
-            for r in row['Reference designators'].split(', '):
-                DESC[r.strip()] = row['Description']
+# --- BOM data: the single bill of materials (grouped); value and footprint of each reference come from the netlist
+B, DESC = {}, {}
+with open('fabrication/BOM.csv', encoding='utf-8-sig') as f:
+    for row in csv.DictReader(f):
+        for r in row['Designator'].split(','):
+            r = r.strip()
+            DESC[r] = row['Description']
+            B[r] = {'Refs': r, 'Value': C[r]['value'], 'Footprint': C[r]['fp'], 'MPN': row['Manufacturer part number'],
+                    'Manufacturer': row['Manufacturer'], 'Type': row['Type'], 'DNP': ''}
 
 
 def short_net(n):
@@ -96,7 +93,7 @@ def group_table(g):
     for r in sorted(g['refs'], key=nat):
         if r not in B:
             if r in C and not r.startswith(('H', 'TP')):
-                rows.append('%s & %s (\\textbf{DNP}) & %s & %s \\\\' % (r, esc(unit(C[r]['value'])), '\\emph{optional, not in BOM}', role_cell(r)))
+                rows.append('%s & %s (\\textbf{DNP}) & %s & %s \\\\' % (r, esc(unit(C[r]['value'])), '\\emph{not fitted, not in BOM}', role_cell(r)))
             continue
         b = B[r]
         v = unit(value(b['Value']))

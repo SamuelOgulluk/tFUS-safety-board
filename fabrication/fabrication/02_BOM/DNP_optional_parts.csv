@@ -1,3 +1,0 @@
-Designator,Value,Package,Part ordered,Reason
-D5,BAT43,DO-35 axial (vertical),Vishay BAT43-TAP (Mouser 78-BAT43-TAP); the BAT46 DO-35 is no longer available,Fast opening of the series switch: not fitted
-"C202, C203",10 pF C0G 50 V,Disc 2.5 mm pitch (through-hole),Vishay / Sprague 1C10C0G100J050B (Mouser 75-1C10C0G100J050B),Optional shunt filter on RF_CMP / RF2_CMP: fit only after bench noise measurement

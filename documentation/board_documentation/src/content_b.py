@@ -42,7 +42,7 @@ c('D4', r"DAC80504: supplies the four high/low thresholds for J1 and J2, program
          r"The SPI bus is shared with the MCP3208: the two devices use different SPI modes (the firmware changes CPHA between them)."))
 
 c('D5', r"Over-limit detection of channel J1: the buffered RF voltage is compared with a high and a low threshold; any crossing asserts \net{OV1\_TRIP}.",
-  [r"U13 (TLV3502, two comparators) compares \net{RF\_CMP} with \net{V\_OV\_HI} and \net{V\_OV\_LO}. C202 (\pF{10}) is an optional footprint (not fitted): fit it only if the measured noise on \net{RF\_CMP} requires it; it slows the detection, so re-measure the cut-off delay afterwards.",
+  [r"U13 (TLV3502, two comparators) compares \net{RF\_CMP} with \net{V\_OV\_HI} and \net{V\_OV\_LO}. C202 (\pF{10}) is a shunt filter footprint, not fitted; fitting it would slow the detection.",
    r"Each threshold is a Thevenin combination: high = DAC through R15 (\kO{2}), reference through R109 (\kO{1.78}), GND through R110 (\kO{30.1}); low = DAC through R16 (\kO{2}), reference through R111 (\kO{30.1}), GND through R112 (\kO{1.78}). C47--C50 (\nF{1}) filter the thresholds.",
    r"Activity-detection thresholds \net{V\_DET\_HI}/\net{V\_DET\_LO}: chain R76 (\kO{4.99}) -- R77 (\Om{237}) -- RV1 (\kO{1}) $\parallel$ R78 (\kO{1}) -- R79 (\kO{4.99}) between 2.5 V and GND.",
    r"Test points: TP1 \net{V\_OV\_HI}, TP2 \net{V\_OV\_LO}, TP3 \net{V\_DET\_HI}, TP4 \net{V\_DET\_LO}."],
@@ -55,7 +55,7 @@ c('D5', r"Over-limit detection of channel J1: the buffered RF voltage is compare
          r"A 100 mV, 20 ns pulse on \net{RF\_CMP} trips at 90\,\% of the threshold: coupling of switching noise onto this node is the main risk (see layout)."))
 
 c('D6', r"Over-limit detection of channel J2: same structure as D5.",
-  [r"U33 (TLV3502): thresholds \net{V\_OV2\_HI}/\net{V\_OV2\_LO} from \net{DAC\_J2\_*} through R17, R18 (\kO{2}) and the dividers R114--R117 (\kO{1.78} / \kO{30.1}); C203 (\pF{10}, optional, not fitted); C84--C92 filter and decouple. Outputs combined by U76 into \net{OV2\_TRIP}.",
+  [r"U33 (TLV3502): thresholds \net{V\_OV2\_HI}/\net{V\_OV2\_LO} from \net{DAC\_J2\_*} through R17, R18 (\kO{2}) and the dividers R114--R117 (\kO{1.78} / \kO{30.1}); C203 (\pF{10}, not fitted); C84--C92 filter and decouple. Outputs combined by U76 into \net{OV2\_TRIP}.",
    r"R118 (\kO{47}) isolates the copy \net{OV2\_TRIP\_MON} (STM32 and J16). TP27, TP28 = thresholds, TP29 = \net{RF2\_CMP}, TP30 = \net{OV2\_TRIP}."],
   eq=(r"V_{OV2\_HI} = 1.2826+0.4566\,V_{DAC\_J2\_HI}\qquad V_{OV2\_LO} = 0.0758+0.4566\,V_{DAC\_J2\_LO}",),
   adj=(r"Thresholds: \net{DAC\_J2\_*} codes.",), timing=(r"Same order of magnitude as D5.",),
@@ -173,7 +173,7 @@ c('C3', r"Isolated driver of the series switch: STGAP2SCM (U86) powered by an is
   eq=(r"I_{G,\,peak}\approx\frac{12\ \mathrm{V}}{R_{175}+R_{int}} \approx\frac{12}{4.7+2}\approx1.8\ \mathrm{A}",),
   adj=(r"R175: gate switching speed. R177: LED current of the feedback.",),
   timing=(r"Driver delay: about 75 ns (assumption to verify). Gate charge of the IPD60R360P7: about 20 nC.",),
-  notes=(r"Murata MEJ1 datasheet: unregulated output, load regulation 4.5\,\% typical (7\,\% maximum) between 10\,\% and 100\,\% load; no minimum load. This board loads the converter with only about 1.5 mA (driver quiescent current), about 2\,\% of the 83 mA rating. With the 12 V model (MEJ1S0512SC) the unloaded output stays between about 11.4 and 14 V: inside the driver range (9.6--26 V), above its UVLO (9.6 V maximum turn-on) and far from the 18 V zener D7. The optional R195 does not change this (converter output resistance about 12 $\Omega$). Check voltage and $V_{GS}$ at start-up, no load and operation.",
+  notes=(r"Murata MEJ1 datasheet: unregulated output, load regulation 4.5\,\% typical (7\,\% maximum) between 10\,\% and 100\,\% load; no minimum load. This board loads the converter with only about 1.5 mA (driver quiescent current), about 2\,\% of the 83 mA rating. With the 12 V model (MEJ1S0512SC) the unloaded output stays between about 11.4 and 14 V: inside the driver range (9.6--26 V), above its UVLO (9.6 V maximum turn-on) and far from the 18 V zener D7. The resistor R195 does not change this (converter output resistance about 12 $\Omega$). Check voltage and $V_{GS}$ at start-up, no load and operation.",
          r"The isolated return is the common source of the MOSFETs: any connection of this node to ground outside the intended path creates a dangerous current path."))
 
 c('C4', r"Isolated driver of the damped shunt: same structure as C3 (U89, U90, U91).",

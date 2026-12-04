@@ -5,7 +5,7 @@ The fast detection layer watches the RF samples of the two directional-coupler o
 \toprule \textbf{Step} & \textbf{Stage} & \textbf{Parts (channel J1 / J2)} & \textbf{Output}\\\midrule
 1 & SMA input and AC coupling, bias 1.25~V & C40, R11, R12 / C81, R60, R61 & \net{RF\_SENSE\_BIASED}\\ \hline
 2 & Buffer, gain 1 or 3 (J1), 1 or 10.1 (J2) & U12 / U32 (OPA810), range switch U77 & \net{RF\_BUF}, \net{RF2\_BUF}\\ \hline
-3 & Series resistor and comparator input & R10 / R62, optional C202 / C203 (not fitted) & \net{RF\_CMP}, \net{RF2\_CMP}\\ \hline
+3 & Series resistor and comparator input & R10 / R62, C202 / C203 (not fitted) & \net{RF\_CMP}, \net{RF2\_CMP}\\ \hline
 4 & Window comparators & U13 / U33 (TLV3502), thresholds from the DAC & \net{OV1\_TRIP}, \net{OV2\_TRIP}\\ \hline
 5 & OR (U76), pulse stretching and inverter (D3, U53) & U76, D3, U53 & \net{OV\_OK}\\
 \bottomrule
