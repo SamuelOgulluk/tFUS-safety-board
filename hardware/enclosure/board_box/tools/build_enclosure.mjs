@@ -219,6 +219,14 @@ function makeBase() {
   holes.push(engraveWall('S', 'estop2', comp.J28.x0 + 7.5 + 1.75, zM8 + 9));
   holes.push(engraveWall('S', 'dc', comp.J29.x, zJack + 12));
   for (const it of placed) holes.push(engraveWall('S', it.id, it.x, zc - it.d / 2 - 3.6));
+  // warnings against swapped cables: J25 carries the switched 12 V on a BNC; loop-back plugs only fit the E-STOP sockets
+  const zWarn = zBnc + 17.5;
+  holes.push(engraveWall('S', 'warn12V', comp.J25.x, zWarn));
+  holes.push(engraveWall('N', 'warnJ25', (comp.J6.x + comp.J7.x) / 2, zWarn));
+  holes.push(engraveWall('N', 'warnJ25', comp.J21.x, zWarn));
+  holes.push(engraveWall('W', 'warnJ25', bncW.y, zWarn));
+  holes.push(engraveWall('S', 'warnLoop', comp.J27.x0 + 7.5 + 1.75 + 6.5, zM8 + 16));
+  holes.push(engraveWall('S', 'warnShut', xSD, zPcbTop + 22.5));
   base = base.subtract(union(holes));
   return base;
 }

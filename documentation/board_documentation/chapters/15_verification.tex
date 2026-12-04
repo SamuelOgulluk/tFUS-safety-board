@@ -10,7 +10,7 @@ Worst-case cut-off & Full-board LTspice campaign (60~W bursts, 130~W overpower) 
 Detection robustness & Trip-point error of about $\pm$3\,\% in power at 100~W, 15~W and 10~W and about $\pm$10\,\% at 1~W and 0.1~W, including the comparator offset and the noise budget (chapter~\ref{ch:sim}).\\ \hline
 RMS chain & No transient simulation of the RMS filters with the fitted values; the coefficients of each channel come from the calibration of section~\ref{sec:calibrations}.\\ \hline
 MRI TR input & Rising-edge delay 0.05--0.12~$\mu$s typical, 3.5~$\mu$s worst case.\\ \hline
-Firmware & The three builds, the Python client tests and the resource and hardware-interface audits pass. The native C tests and the C/Python integration tests are not validated: the application control of the build computer blocks the native executables.\\ \hline
+Firmware & The three builds, the native C tests, the Python client tests, the C/Python integration tests and the resource and hardware-interface audits pass. All of these run on the build computer, none on the board.\\ \hline
 Datasheets & The values of chapter~\ref{ch:sim} (section ``Datasheet values used'') come from the manufacturer datasheets.\\ \hline
 \end{longtable}
 
@@ -30,7 +30,7 @@ Limits of the design and their value.
 5 & Detection accuracy & Trip error, provisional until calibration & $\pm$3 to $\pm$10\,\%\\ \hline
 6 & RF\_PRESENT hold & Fixed pulse after a burst & 9.98~$\mu$s\\ \hline
 7 & System isolation & Not set by the PCB clearances & Not quantified\\ \hline
-8 & AQZ197 (U4) & Switching speed & 0.5 operations/s max; turn-off 1~ms max; turn-on 3~ms max\\ \hline
+8 & AQZ192 (U4) & Switching speed & 0.5 operations/s max; turn-off 1~ms max; turn-on 3~ms max\\ \hline
 9 & Watchdog & Stall detection time & 12.65~ms\\ \hline
 10 & Dose bound per tick & GATE time accepted & 1500~$\mu$s\\ \hline
 11 & Contactor & No position feedback & None\\ \hline

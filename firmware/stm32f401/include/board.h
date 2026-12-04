@@ -55,6 +55,12 @@ bool board_deadline_stopped(void);
  * ============================================================================ */
 
 const fw_bus *board_bus(void);
+
+/*
+ * Active les sorties vers la carte (SPI2, chip selects, LDAC, impulsion watchdog)
+ * seulement quand son +3,3 V est present ; haute impedance sinon. A appeler en boucle.
+ */
+void board_io_service(void);
 void board_dac_start(void *user, const uint16_t codes[4]);
 fw_dac_status board_dac_step(void *user);
 

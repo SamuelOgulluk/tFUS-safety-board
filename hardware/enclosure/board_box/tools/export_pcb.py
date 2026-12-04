@@ -6,7 +6,7 @@ def zmax(path):
     t=open(path,encoding='latin-1',errors='ignore').read()
     z=[float(m) for m in re.findall(r"CARTESIAN_POINT\s*\(\s*'[^']*'\s*,\s*\(\s*[-\d.E+]+\s*,\s*[-\d.E+]+\s*,\s*([-\d.E+]+)\s*\)",t)]
     return max(z) if z else None
-fallback=[('AQZ197',20.5),('BNC',16.0),('RECOM',11.0),('TSR0.5',10.2),('TRACO',10.2),('SO-4',2.5),('SOIC-4',2.5),('TestPoint',0.2),('MountingHole',0.0),('TO-220',19.1),('PinSocket',8.5),('SOT-23',1.5),('R_0603',0.6),('C_0603',0.9),('SO-PowerPAD',1.8),('WSON',0.8),('JST_PHD',9.0),('SOIC-14',1.75)]
+fallback=[('AQZ19',20.5),('BNC',16.0),('RECOM',11.0),('TSR0.5',10.2),('TRACO',10.2),('SO-4',2.5),('SOIC-4',2.5),('TestPoint',0.2),('MountingHole',0.0),('TO-220',19.1),('PinSocket',8.5),('SOT-23',1.5),('R_0603',0.6),('C_0603',0.9),('SO-PowerPAD',1.8),('WSON',0.8),('JST_PHD',9.0),('SOIC-14',1.75)]
 comps=[]
 for f in b.GetFootprints():
     h=None

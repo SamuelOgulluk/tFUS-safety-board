@@ -1,0 +1,144 @@
+﻿Item,Designator,Qty,Manufacturer,Manufacturer part number,Description,Package,Type
+1,"C1, C6, C14, C16, C161, C162",6,Murata,GRM31CR71E106KA12L,Capacitor 10 uF 25 V X7R 1206,1206,SMD
+2,"C2, C15, C17, C18, C20, C28, C29, C32, C33, C34, C38, C39, C40, C41, C43, C44, C53, C65, C68, C69, C70, C71, C72, C73, C74, C77, C78, C80, C81, C82, C84, C86, C87, C96, C102, C104, C107, C109, C110, C118, C123, C130, C134, C135, C136, C156, C157, C158, C159, C160, C163, C164, C166, C173, C175, C177, C179, C181, C183, C185, C186, C187, C188, C190, C191, C192, C193, C195, C197, C199, C200, C201, C204, C205, C206, C207",76,YAGEO,CC0603KRX7R9BB104,Capacitor 100 nF 50 V X7R 10 % 0603,0603,SMD
+3,"C3, C4",2,Murata,GRM1885C1H101JA01D,Capacitor 100 pF 50 V C0G 5 % 0603,0603,SMD
+4,C5,1,KEMET,C0805C334K5RACTU,Capacitor 330 nF 50 V X7R 10 % 0805,0805,SMD
+5,C12,1,TDK,C2012X7R1H225K125AC,Capacitor 2.2 uF 50 V X7R 0805,0805,SMD
+6,C13,1,TDK,C2012X7R1C475K125AB,Capacitor 4.7 uF 16 V X7R 0805,0805,SMD
+7,"C19, C21, C47, C48, C49, C50, C51, C66, C67, C91, C92, C103, C106",13,Murata,GRM1885C1H102JA01D,Capacitor 1 nF 50 V C0G 5 % 0603,0603,SMD
+8,"C22, C23",2,KEMET,C0603C223J5RACTU,Capacitor 22 nF 50 V X7R 5 % 0603,0603,SMD
+9,"C24, C27",2,KEMET,C0603C822J5RACTU,Capacitor 8.2 nF 50 V X7R 5 % 0603,0603,SMD
+10,"C25, C26, C189",3,KEMET,C0603C472J5RACTU,Capacitor 4.7 nF 50 V X7R 5 % 0603,0603,SMD
+11,"C30, C31, C35, C36, C37, C42, C45, C46, C75, C76, C79, C83, C85, C97, C126",15,KEMET,C0603C105K4RACTU,Capacitor 1 uF 16 V X7R 10 % 0603,0603,SMD
+12,"C52, C167, C169, C171",4,KEMET,C0603C333K5RACTU,Capacitor 33 nF 50 V X7R 10 % 0603,0603,SMD
+13,"C105, C108",2,KEMET,C0603C103K5RACTU,Capacitor 10 nF 50 V X7R 10 % 0603,0603,SMD
+14,C165,1,Murata,GRM1885C1H220JA01D,Capacitor 22 pF 50 V C0G 5 % 0603,0603,SMD
+15,"C174, C178, C194",3,Murata,GRM188Z71E225KE43D,Capacitor 2.2 uF 25 V X7R 10 % 0603,0603,SMD
+16,"C176, C180, C196",3,Murata,GRM188Z71A475KE15D,Capacitor 4.7 uF 10 V X7R 10 % 0603,0603,SMD
+17,C182,1,KEMET,C0603C122J5GACTU,Capacitor 1.2 nF 50 V C0G 5 % 0603,0603,SMD
+18,"C184, C198",2,KEMET,C0603C332J5GACTU,Capacitor 3.3 nF 50 V C0G 5 % 0603,0603,SMD
+19,"C208, C209",2,Yageo,CC0603KRX7R9BB104,Capacitor 100 nF 50 V X7R 0603,0603,SMD
+20,"D1, D13",2,Diodes Inc,1N4148WS-7-F,Switching diode,SOD-323,SMD
+21,"D3, D6, D12",3,Vishay,BAT54WS-G3-18,Schottky diode 30 V,SOD-323,SMD
+22,"D7, D8, D11",3,Vishay,BZT52C18-G3-08,Zener diode 18 V 410 mW,SOD-123,SMD
+23,D9,1,Littelfuse,SMBJ15A,TVS diode 15 V unidirectional 600 W,SMB,SMD
+24,D10,1,Vishay,BZT52C15-G3-08,Zener diode 15 V 410 mW,SOD-123,SMD
+25,F1,1,Littelfuse,1206L110/16WR,"Resettable PTC fuse 1.1 A hold, 2.2 A trip, 16 V",1206,SMD
+26,Q1,1,Diodes Inc,DMN3404L-7,N-channel MOSFET 30 V,SOT-23,SMD
+27,Q6,1,Diodes Inc,DMP3099L-7,P-channel MOSFET 30 V,SOT-23,SMD
+28,"R1, R2, R76, R79",4,Yageo,RT0603BRD074K99L,"Resistor 4.99 kohm 0.1 %, 25 ppm/C, thin film 0603",0603,SMD
+29,"R3, R4, R5, R52, R56, R57, R163, R176, R180, R188, R199, R201, R202, R203, R204, R205",16,Yageo,AC0603FR-0710KL,"Resistor 10 kohm 1 %, thick film 0603",0603,SMD
+30,"R6, R7",2,Yageo,RC1206FR-0775RL,"Resistor 75 ohm 1 %, thick film 1206",1206,SMD
+31,"R8, R9",2,Yageo,RT0603BRD0720KL,"Resistor 20 kohm 0.1 %, 25 ppm/C, thin film 0603",0603,SMD
+32,"R10, R62",2,Yageo,RT0603BRD07560RL,"Resistor 560 ohm 0.1 %, 25 ppm/C, thin film 0603",0603,SMD
+33,"R11, R60",2,Yageo,RT0603BRD072K49L,"Resistor 2.49 kohm 0.1 %, 25 ppm/C, thin film 0603",0603,SMD
+34,"R12, R13, R14, R20, R21, R25, R27, R28, R29, R30, R31, R32, R34, R36, R37, R38, R48, R49, R50, R51, R61, R80, R81, R82, R84, R86, R87, R105, R113, R160, R161, R166, R169, R172",34,Bourns,CRT0603-BY-1002ELF,"Resistor 10 kohm 0.1 %, 25 ppm/C, thin film 0603",0603,SMD
+35,"R15, R16, R17, R18, R154",5,Yageo,RT0603BRD072KL,"Resistor 2 kohm 0.1 %, 25 ppm/C, thin film 0603",0603,SMD
+36,"R19, R158, R159",3,Yageo,RT0603BRD07100KL,"Resistor 100 kohm 0.1 %, 25 ppm/C, thin film 0603",0603,SMD
+37,R33,1,Yageo,RT0603BRD07100RL,"Resistor 100 ohm 0.1 %, 25 ppm/C, thin film 0603",0603,SMD
+38,R35,1,Yageo,RT0603BRD0733RL,"Resistor 33 ohm 0.1 %, 25 ppm/C, thin film 0603",0603,SMD
+39,"R39, R136, R137, R147, R149, R155, R157, R78",8,Yageo,RT0603BRD071KL,"Resistor 1 kohm 0.1 %, 25 ppm/C, thin film 0603",0603,SMD
+40,"R40, R41, R53",3,Yageo,RC0603FR-07100RL,"Resistor 100 ohm 1 %, thick film 0603",0603,SMD
+41,"R42, R43, R44, R45, R46, R47, R54, R55, R162, R183, R184, R189",12,Yageo,RC0603FR-071KL,"Resistor 1 kohm 1 %, thick film 0603",0603,SMD
+42,"R58, R59, R186, R192, R219, R220",6,Yageo,RC0603FR-07100KL,"Resistor 100 kohm 1 %, thick film 0603",0603,SMD
+43,R77,1,Yageo,RT0603BRD07237RL,"Resistor 237 ohm 0.1 %, 25 ppm/C, thin film 0603",0603,SMD
+44,R83,1,Yageo,RT0603BRD0763K4L,"Resistor 63.4 kohm 0.1 %, 25 ppm/C, thin film 0603",0603,SMD
+45,R85,1,Yageo,RT0603BRD0748K7L,"Resistor 48.7 kohm 0.1 %, 25 ppm/C, thin film 0603",0603,SMD
+46,R88,1,Yageo,RT0603BRD07499KL,"Resistor 499 kohm 0.1 %, 25 ppm/C, thin film 0603",0603,SMD
+47,"R109, R112, R114, R117",4,Yageo,RT0603BRD071K78L,"Resistor 1.78 kohm 0.1 %, 25 ppm/C, thin film 0603",0603,SMD
+48,"R110, R111, R115, R116",4,Yageo,RT0603BRD0730K1L,"Resistor 30.1 kohm 0.1 %, 25 ppm/C, thin film 0603",0603,SMD
+49,"R118, R119, R122, R123, R125, R127",6,Yageo,RT0603BRD0747KL,"Resistor 47 kohm 0.1 %, 25 ppm/C, thin film 0603",0603,SMD
+50,R124,1,Yageo,RT0603BRD0722KL,"Resistor 22 kohm 0.1 %, 25 ppm/C, thin film 0603",0603,SMD
+51,R138,1,Panasonic,ERA-3ARB3092V,"Resistor 30.9 kohm 0.1 %, 10 ppm/C, thin film 0603",0603,SMD
+52,R139,1,Panasonic,ERA-3ARB1022V,"Resistor 10.2 kohm 0.1 %, 10 ppm/C, thin film 0603",0603,SMD
+53,R146,1,Yageo,RT0603BRD07487RL,"Resistor 487 ohm 0.1 %, 25 ppm/C, thin film 0603",0603,SMD
+54,R148,1,Yageo,RT0603BRD07536RL,"Resistor 536 ohm 0.1 %, 25 ppm/C, thin film 0603",0603,SMD
+55,R150,1,TE Connectivity,RN73C1J237KBTD,"Resistor 237 kohm 0.1 %, 10 ppm/C, thin film 0603",0603,SMD
+56,R152,1,TE Connectivity,RN73C1J348KBTD,"Resistor 348 kohm 0.1 %, 10 ppm/C, thin film 0603",0603,SMD
+57,R156,1,Yageo,RT0603BRD079K09L,"Resistor 9.09 kohm 0.1 %, 25 ppm/C, thin film 0603",0603,SMD
+58,"R164, R185, R198, R207, R208, R209, R210, R211",8,Yageo,RC0603FR-0747KL,"Resistor 47 kohm 1 %, thick film 0603",0603,SMD
+59,R165,1,Yageo,RT0603BRD0749K9L,"Resistor 49.9 kohm 0.1 %, 25 ppm/C, thin film 0603",0603,SMD
+60,R167,1,Yageo,RT0603BRD072K05L,"Resistor 2.05 kohm 0.1 %, 25 ppm/C, thin film 0603",0603,SMD
+61,R168,1,Yageo,RT0603BRD0734KL,"Resistor 34 kohm 0.1 %, 25 ppm/C, thin film 0603",0603,SMD
+62,R170,1,Yageo,RT0603BRD071K82L,"Resistor 1.82 kohm 0.1 %, 25 ppm/C, thin film 0603",0603,SMD
+63,R171,1,Yageo,RT0603BRD0720K5L,"Resistor 20.5 kohm 0.1 %, 25 ppm/C, thin film 0603",0603,SMD
+64,R173,1,Yageo,RT0603BRD073K83L,"Resistor 3.83 kohm 0.1 %, 25 ppm/C, thin film 0603",0603,SMD
+65,"R175, R179, R187",3,Yageo,RC0603FR-074R7L,"Resistor 4.7 ohm 1 %, thick film 0603",0603,SMD
+66,"R177, R178, R181, R182, R191",5,Yageo,RC0603FR-072K2L,"Resistor 2.2 kohm 1 %, thick film 0603",0603,SMD
+67,"R190, R212, R213, R214, R215",5,Yageo,RC0603FR-07470RL,"Resistor 470 ohm 1 %, thick film 0603",0603,SMD
+68,R194,1,Yageo,RC0603FR-07270RL,"Resistor 270 ohm 1 %, thick film 0603 (LED series resistor of U106)",0603,SMD
+69,R200,1,Yageo,RC0603FR-0722KL,"Resistor 22 kohm 1 %, thick film 0603 (+6V5 monitor divider)",0603,SMD
+70,R206,1,Yageo,RC0603FR-0710KL,"Resistor 10 kohm 1 %, thick film 0603",0603,SMD
+71,R216,1,Yageo,RC0603FR-07301RL,"Resistor 301 ohm 1 %, thick film 0603 (LED series resistor of U4)",0603,SMD
+72,U1,1,Microchip,MIC5239-3.3YS,3.3 V linear regulator 500 mA +-2 %,SOT-223-3 TabPin2,SMD
+73,U7,1,Texas Instruments,TPS7A2601DRVT,5 V LDO regulator,WSON-6-1EP 2x2mm P0.65mm EP1x1.6mm,SMD
+74,"U8, U9",2,Analog Devices,ADL5511ACPZ-R7,RMS/envelope detector,LFCSP-16-1EP 3x3mm P0.5mm EP1.6x1.6mm,SMD
+75,"U12, U32",2,Texas Instruments,OPA810IDR,Op-amp,SOIC-8 3.9x4.9mm P1.27mm,SMD
+76,"U13, U14, U33",3,Texas Instruments,TLV3502AIDR,Dual comparator,SOIC-8 3.9x4.9mm P1.27mm,SMD
+77,U17,1,Texas Instruments,DAC80504RTET,4-channel DAC,WQFN-16-1EP 3x3mm P0.5mm EP0.8x0.8mm ThermalVias,SMD
+78,"U18, U44, U45",3,Texas Instruments,TPS3808G01QDRVRQ1,Voltage supervisor,WSON-6-1EP 2x2mm P0.65mm EP1x1.6mm,SMD
+79,U27,1,Texas Instruments,SN74AHCT1G08DBVR,Single 2-input AND gate,SOT-23-5,SMD
+80,U28,1,Microchip,MCP3208-CI/SL,12-bit 8-channel ADC,SOIC-16 3.9x9.9mm P1.27mm,SMD
+81,U29,1,Microchip,MCP6004-I/SL,Quad op-amp,SOIC-14 3.9x8.7mm P1.27mm,SMD
+82,U30,1,Texas Instruments,REF3030AIDBZR,3.0 V voltage reference,SOT-23,SMD
+83,U31,1,Texas Instruments,SN74LVC2G17DBVR,Dual Schmitt-trigger buffer,SOT-23-6,SMD
+84,U38,1,Texas Instruments,REF3025AIDBZR,2.5 V voltage reference,SOT-23,SMD
+85,U43,1,Texas Instruments,TPS3430WDRCR,Window watchdog timer,VSON-10-1EP 3x3mm P0.5mm EP1.65x2.4mm,SMD
+86,U46,1,Analog Devices,LTC6993MPS6-2#TRMPBF,Monostable pulse generator (timer),TSOT-23-6,SMD
+87,U47,1,Texas Instruments,SN74HC32DR,Quad 2-input OR gate,SOIC-14 3.9x8.7mm P1.27mm,SMD
+88,U53,1,Texas Instruments,SN74HC14DRG3,Hex Schmitt-trigger inverter,SOIC-14 3.9x8.7mm P1.27mm,SMD
+89,U58,1,Texas Instruments,SN74LVC1G175DCKT,Single D flip-flop with clear,SOT-363 SC-70-6,SMD
+90,"U63, U64",2,Texas Instruments,TPS3702AX33DDCR,Window voltage supervisor,SOT-23-6,SMD
+91,U65,1,Texas Instruments,TPS3700DDCR,Dual window voltage supervisor,SOT-23-6,SMD
+92,U66,1,Texas Instruments,SN74AHCT1G14DBVR,Single Schmitt-trigger inverter,SOT-23-5,SMD
+93,U74,1,Texas Instruments,CD74HC30M96,8-input NAND gate,SOIC-14 3.9x8.7mm P1.27mm,SMD
+94,U75,1,Texas Instruments,SN74HC21DR,Dual 4-input AND gate,SOIC-14 3.9x8.7mm P1.27mm,SMD
+95,U76,1,Texas Instruments,SN74LVC32ADR,Quad 2-input OR gate,SOIC-14 3.9x8.7mm P1.27mm,SMD
+96,U77,1,Texas Instruments,TMUX1136DGSR,Analog switch,MSOP-10 3x3mm P0.5mm,SMD
+97,U78,1,Texas Instruments,SN74HC74DRG4,Dual D flip-flop,SOIC-14 3.9x8.7mm P1.27mm,SMD
+98,U79,1,Texas Instruments,SN74LVC2G86DCUT,Dual 2-input XOR gate,VSSOP-8 2.3x2mm P0.5mm,SMD
+99,U81,1,Texas Instruments,SN74LVC1G07DBVR,"Single buffer, open drain",SOT-23-5,SMD
+100,U82,1,Texas Instruments,SN74LVC2G04DBVT,Dual inverter,SOT-23-6,SMD
+101,"U83, U84, U85",3,Texas Instruments,TPS259630DDAR,eFuse (current limit and over-voltage protection),"SO-PowerPAD-8, thermal vias",SMD
+102,"U86, U89, U99",3,STMicroelectronics,STGAP2SCMTR,Isolated single gate driver 4 A,SOIC-8 3.9x4.9mm P1.27mm,SMD
+103,"U88, U91, U102",3,Toshiba,"TLP291(GB-TP,SE",Optocoupler (transistor output),SOIC-4 4.55x2.6mm P1.27mm,SMD
+104,"U92, U101, U103",3,Texas Instruments,SN74LVC1G14DBVR,Single Schmitt-trigger inverter,SOT-23-5,SMD
+105,"U93, U94, U98",3,Texas Instruments,SN74LVC1G17DBVR,Single Schmitt-trigger buffer,SOT-23-5,SMD
+106,"U95, U96",2,Texas Instruments,SN74LVC1G86DBVR,Single 2-input XOR gate,SOT-23-5,SMD
+107,U97,1,Texas Instruments,SN74LVC1G08DBVR,Single 2-input AND gate,SOT-23-5,SMD
+108,U104,1,Texas Instruments,SN74LVC1G11DBVR,Single 3-input AND gate (PA_PWR_REQ and PWR5_OK and WD_OK),SOT-23-6,SMD
+109,U106,1,Panasonic,AQY212GSZ,"PhotoMOS relay 1 Form A, 60 V (switches the 12 V of the mains contactor coil on J25)","SOP-4 (4.4 x 4.3 mm body, 2.54 mm pitch)",SMD
+110,U107,1,Texas Instruments,SN74AHCT14DR,"Hex inverting Schmitt-trigger, SOIC-14",SOIC-14,SMD
+111,F2,1,Littelfuse,1206L025/24YR,"Resettable PTC fuse 0.25 A hold, 0.55 A trip, 24 V (switched 12 V of J25)",1206,SMD
+112,R218,1,Yageo,RC2512FK-074R7L,"Resistor 4.7 ohm 1 %, 1 W, 2512 (current limit of the switched 12 V of J25)",2512,SMD
+113,"R151, R153",2,Yageo,RT0603BRB0710KL,"Resistor 10 kohm 0.1 %, 10 ppm/C, thin film 0603",0603,SMD
+114,R217,1,Yageo,RC0603FR-076K19L,"Resistor 6.19 kohm 1 %, thick film 0603",0603,SMD
+115,"C168, C170, C172",3,Panasonic,EEUFC1C470H,"Aluminium electrolytic capacitor 47 uF 16 V, radial",CP Radial D5.0mm P2.50mm,THT
+116,D4,1,Littelfuse,1.5KE200CA,"TVS diode 171 V standoff, bidirectional, 1500 W",DO-201AD P15.24mm Horizontal,THT
+117,D14,1,Kingbright,L-7113ZGCK,"LED 5 mm green, through-hole (OK)",LED D5.0mm,THT
+118,D15,1,Kingbright,L-7113SEC-J3,"LED 5 mm red, through-hole (FAULT)",LED D5.0mm,THT
+119,D16,1,Kingbright,L-53LYD,"LED 5 mm yellow, through-hole (ARMED)",LED D5.0mm,THT
+120,D17,1,Pro Signal,PSG91878,"LED 5 mm blue, through-hole (RF)",LED D5.0mm,THT
+121,"J1, J2",2,Amphenol RF,132289,"SMA jack 50 ohm, edge launch",SMA Amphenol 132289 EdgeMount,THT
+122,J4,1,Phoenix Contact,1715721,"Screw terminal block, 2-pole, 5.08 mm, horizontal (MKDS 1,5/ 2-5,08), 17.5 A 400 V","Terminal block 5.08 mm horizontal (footprint: Metz Type 101, same pads)",THT
+123,J5,1,Wurth Elektronik,61303221121,"Pin header 2x16, 2.54 mm",PinHeader 2x16 P2.54mm Vertical,THT
+124,"J6, J7, J21, J22, J23, J24, J25",7,Amphenol RF,B6252HB-NPP3G-50,"BNC jack 50 ohm, right-angle PCB mount, low profile",BNC Amphenol B6252HB-NPP3G-50 Horizontal,THT
+125,J9,1,Wurth Elektronik,61302021121,"Pin header 2x10, 2.54 mm",PinHeader 2x10 P2.54mm Vertical,THT
+126,"J10, J11",2,Wurth Elektronik,61300211121,"Pin header 1x2, 2.54 mm",PinHeader 1x02 P2.54mm Vertical,THT
+127,J13,1,Wurth Elektronik,61300311121,"Pin header 1x3, 2.54 mm",PinHeader 1x03 P2.54mm Vertical,THT
+128,"J14, J15",2,Samtec,SSW-119-02-G-D,"Socket header 2x19, 2.54 mm",PinSocket 2x19 P2.54mm Vertical,THT
+129,J16,1,Wurth Elektronik,61300611121,"Pin header 1x6, 2.54 mm",PinHeader 1x06 P2.54mm Vertical,THT
+130,"J18, J19",2,Phoenix Contact,1727010,"Screw terminal block, 2-pole, 3.81 mm, horizontal (MKDS 1/ 2-3,81)",Terminal block 3.81 mm horizontal,THT
+131,J20,1,Wurth Elektronik,61301011121,"Pin header 1x10, 2.54 mm",PinHeader 1x10 P2.54mm Vertical,THT
+132,"J27, J28",2,Amphenol LTW,M8S-03PMMR-SF8001,"M8 3-pin receptacle, male, right-angle, solder (external emergency stop)",Amphenol M8S-03PMMR-SF8001,THT
+133,J29,1,CUI Devices (Same Sky),PJ-102AH,"DC power jack 2.0 mm center pin, 5.5 mm OD, right-angle (12 V input)",BarrelJack CUI PJ-102AH Horizontal,THT
+134,"J30, J31, J32",3,JST,B2B-XH-A(LF)(SN),"XH header, 2 positions, 2.5 mm, vertical (STOP / ARM / power pushbuttons)",JST XH B2B-XH-A 1x02 P2.50mm Vertical,THT
+135,"Q2, Q3, Q4, Q5, Q7, Q8",6,Infineon,IPA60R360P7XKSA1,"N-channel MOSFET 600 V, TO-220 FullPAK",TO-220F-3 Vertical Staggered HV,THT
+136,R174,1,Multicomp Pro,MCPMR02SJ047JA10,"Resistor 4.7 ohm 2 W 5 % metal film, axial",Axial DIN0414 L11.9mm D4.5mm P15.24mm Horizontal,THT
+137,RV1,1,Bourns,3296W-1-102LF,"Trimmer potentiometer 1 kohm, 25-turn",Potentiometer Bourns 3296W Vertical,THT
+138,SW1,1,Wurth Elektronik,430476085716,"Tactile switch 12 x 12 mm, through-hole",SW PUSH-12mm Wuerth-430476085716,THT
+139,SW2,1,Omron,B3F-1000,"Tactile switch 6 x 6 mm, through-hole",SW PUSH 6mm,THT
+140,U4,1,Panasonic,AQZ192,"PhotoMOS relay 1 Form A, 60 V / 10 A DC, SIL4 (Tomco interlock)",SIL4 24.5 x 4.5 mm,THT
+141,U80,1,TRACO Power,TSR 1-2465,"DC-DC converter module, 6.5 V output",Converter DCDC TRACO TSR0.5-24xx TSR0.5-24xxx THT,THT
+142,"U87, U90, U100",3,Murata,MEJ1S0512SC,"Isolated DC-DC converter 5 V to 12 V, 1 W",RECOM R05P2 SIP7,THT
+143,"R195, R196, R197",3,Yageo,MFR-25FBF52-1K3,"Resistor 1.3 kohm 1 %, 0.25 W, axial 0207 (minimum load of the isolated supplies)",Axial DIN0207 L6.3mm D2.5mm P2.54mm Vertical,THT

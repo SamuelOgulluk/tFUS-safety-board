@@ -442,6 +442,7 @@ int main(void)
 
     for (;;) {
         service_hardware_events();
+        board_io_service();
         service_inputs();
         service_adc_block();
         service_millisecond_tick();

@@ -4,7 +4,7 @@ Inputs  (fabrication/purchasing/):
   purchase_prices.csv   one line per part: supplier code, quantity, unit price, link
   purchase_notes.json              where each part goes, wiring, role, notes (by_page for the first parts, by_item for the later ones)
 Output:
-  fabrication/purchasing/Purchase_list_non-SMD.pdf
+  fabrication/purchasing/Purchase_list_off-board.pdf
 
 Usage from the project root:  python hardware/tools/purchase_list_pdf.py
 """
@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parents[2]
 DIR = ROOT / "fabrication" / "purchasing"
 CSV = DIR / "purchase_prices.csv"
 NOTES = DIR / "purchase_notes.json"
-OUT = DIR / "Purchase_list_non-SMD.pdf"
+OUT = DIR / "Purchase_list_off-board.pdf"
 
 pdfmetrics.registerFont(TTFont("Arial", "C:/Windows/Fonts/arial.ttf"))
 pdfmetrics.registerFont(TTFont("Arial-Bold", "C:/Windows/Fonts/arialbd.ttf"))
@@ -46,11 +46,9 @@ itemtitle = ParagraphStyle("itemtitle", fontName="Arial-Bold", fontSize=11, lead
 sect = ParagraphStyle("sect", fontName="Arial-Bold", fontSize=10.5, leading=13, textColor=INK, spaceBefore=8, spaceAfter=3)
 
 GROUPS = [
-    "Board - through-hole parts",
-    "Board - connectors",
-    "Board - optional parts (not fitted)",
     "Off-board",
     "Off-board - amplifier power cut",
+    "Board - optional parts (not fitted)",
 ]
 
 
@@ -135,10 +133,10 @@ def main():
     total = sum(tot_by.values())
     lab = [r for r in rows if r["status"].startswith("not priced")]
     story = [
-        Paragraph("tFUS RF safety board - purchase list (non-SMD parts)", title),
+        Paragraph("tFUS RF safety board - purchase list (off-board parts)", title),
         Paragraph(
-            "Prices are unit prices in US dollars at the order quantity, read on the supplier pages (Mouser, Newark and the other suppliers named on each line) between 2026-11-24 and 2026-12-02. "
-            "Excluding tax, shipping, duties, SMD parts and PCBs. Quantity = parts on the board plus spares. not priced items are listed at $0. "
+            "Prices are unit prices in US dollars at the order quantity, read on the supplier pages on 2026-12-04; lines marked not re-checked keep an earlier price. Two main carts: Mouser and Newark. Mouser adds import tariffs at checkout; Newark prices include them. "
+            "The assembled board (PCB, all fitted components and assembly) is ordered from PCBWay and is not in this list. Excluding tax, shipping and duties. not priced items are listed at $0. "
             "One page block per part with its supplier link; the same lines, with the links, are in purchase_prices.csv.",
             intro,
         ),
@@ -170,15 +168,15 @@ def main():
     t.setStyle(TableStyle(sty))
     story.append(t)
     story.append(Spacer(1, 6))
-    story.append(Paragraph("Excluding tax, shipping, duties, SMD parts and PCBs.", intro))
+    story.append(Paragraph("Excluding tax, shipping, duties and the assembled board.", intro))
 
     def foot(c, d):
         c.setFont("Arial", 7.5)
         c.setFillColor(GREY)
-        c.drawString(46, 24, "tFUS RF safety board - non-SMD purchases")
+        c.drawString(46, 24, "tFUS RF safety board - off-board purchases")
         c.drawRightString(A4[0] - 46, 24, f"page {d.page}")
 
-    doc = SimpleDocTemplate(str(OUT), pagesize=A4, leftMargin=46, rightMargin=46, topMargin=40, bottomMargin=42, title="tFUS Safety Board – Purchase list", author="S. Ogulluk")
+    doc = SimpleDocTemplate(str(OUT), pagesize=A4, leftMargin=46, rightMargin=46, topMargin=40, bottomMargin=42, title="tFUS Safety Board – Off-board purchase list", author="S. Ogulluk")
     doc.build(story, onFirstPage=foot, onLaterPages=foot)
     print(f"{OUT.name}: {n} items, {len(rows)} lines, total {money(total)}")
 

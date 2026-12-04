@@ -18,7 +18,7 @@ src=src.replace("NETXML = ROOT / 'output/guide_actuel/netlist.xml'", "NETXML = O
 src=src[:src.index("(OUT / 'board.inc').write_text(board()")]
 src=src.replace("lr={'U83':2050,'U84':2320,'U85':7870}[ref]","lr=valnum(value(comps[{'U83':'R167','U84':'R170','U85':'R173'}[ref]]))")
 src=src.replace("'VSET=3.3 DROP=2'","'VSET=3.3 DROP=.35'")
-src=src.replace("X(ref, ['A1', 'A2', '11', '14'], 'SIM_SSR')","X(ref, ['A1', 'A2', '11', '14'], 'SIM_PHOTOMOS', 'RON=.1')")
+src=src.replace("X(ref, ['A1', 'A2', '11', '14'], 'SIM_SSR')","X(ref, ['A1', 'A2', '11', '14'], 'SIM_PHOTOMOS', 'RON=.1 TON=1000u TOFF=110u')")
 extra='''        elif ref in ('D14','D15','D16','D17'):
             add(L,ref,f'{ref} {N(ref,2)} {N(ref,1)} DLEDX','generic LED','Vf about 2 V at 10 mA')
         elif ref == 'U104':

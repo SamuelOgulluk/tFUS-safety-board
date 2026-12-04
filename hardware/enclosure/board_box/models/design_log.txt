@@ -14,8 +14,8 @@ button body power: intersection with the base 0.0 mm3 ; components touched: none
 button body ARM: intersection with the base 0.0 mm3 ; components touched: none ; body bottom at 13.9 mm (floor at 4 mm)
 button body STOP: intersection with the base 0.0 mm3 ; components touched: none ; body bottom at 13.9 mm (floor at 4 mm)
 BNC guide collars omitted (tall components nearby): none
-base_left.stl : 8446 triangles, 152.6 x 153.8 x 63.6 mm, volume 206.6 cm3 (PLA ~256 g plein)
-base_right.stl : 13006 triangles, 182.6 x 153.8 x 63.6 mm, volume 233.9 cm3 (PLA ~290 g plein)
+base_left.stl : 11190 triangles, 152.6 x 153.8 x 63.6 mm, volume 206.5 cm3 (PLA ~256 g plein)
+base_right.stl : 17692 triangles, 182.6 x 153.8 x 63.6 mm, volume 233.8 cm3 (PLA ~290 g plein)
 indicators_PETG.stl : 252 triangles, 43.4 x 9.8 x 39.1 mm, volume 9.5 cm3 (PLA ~12 g plein)
 lid_left.stl : 1824 triangles, 146.6 x 153.8 x 9.5 mm, volume 98.6 cm3 (PLA ~122 g plein)
 lid_right.stl : 7458 triangles, 176.6 x 155.2 x 59.8 mm, volume 154.3 cm3 (PLA ~191 g plein)

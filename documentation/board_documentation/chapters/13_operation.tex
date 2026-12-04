@@ -2,7 +2,7 @@
 
 \section{Operating sequence}
 \begin{enumerate}
-\item \textbf{Check the wiring.} Emergency-stop loop-back plugs (or buttons) in J27 and J28; STOP, ARM and POWER plugs in J30, J31, J32; GATE cables on J6/J7; RF cables on J21/J22; dummy load on J23; J1 = incident, J2 = reflected; BNC cable from J25 to the contactor box; M8 AMP SHUTDOWN cable from the panel socket (J13) to the amplifier DB25; 12~V supply on J29 (or J4); USB cable to the Nucleo.
+\item \textbf{Check the wiring.} Emergency-stop loop-back plugs (or buttons) in J27 and J28; STOP, ARM and POWER plugs in J30, J31, J32; GATE cables on J6/J7; RF cables on J21/J22; dummy load on J23; J1 = incident, J2 = reflected; BNC cable from J25 to the contactor box, and nowhere else (12~V on a BNC); M8 AMP SHUTDOWN cable from the panel socket (J13) to the amplifier DB25; 12~V supply on J29 (or J4); USB cable to the Nucleo.
 \item \textbf{Power the board.} Press POWER (or apply 12~V to J4). The red LED is lit: \net{CLEAR\_N} stays low until the board is configured.
 \item \textbf{Connect the PC.} Start the GUI, open a session, send heartbeats at 10~Hz. The telemetry shows the rails (RAILS message) and the conditions (CONDITIONS message).
 \item \textbf{Close the amplifier mains.} \texttt{PA\_POWER 1}. Wait 2~s (\texttt{PA\_READY} flag). After power-up the firmware also requires 10~s without RF before it leaves the boot state.

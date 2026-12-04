@@ -24,7 +24,7 @@
 23,RV1,1,Bourns,3296W-1-102LF,"Trimmer potentiometer 1 kohm, 25-turn",Potentiometer Bourns 3296W Vertical,THT
 24,SW1,1,Wurth Elektronik,430476085716,"Tactile switch 12 x 12 mm, through-hole",SW PUSH-12mm Wuerth-430476085716,THT
 25,SW2,1,Omron,B3F-1000,"Tactile switch 6 x 6 mm, through-hole",SW PUSH 6mm,THT
-26,U4,1,Panasonic,AQZ197,"PhotoMOS relay 1 Form A, 200 V / 5 A DC, SIL4 (Tomco interlock)",AQZ197 SIL4 24.5 x 4.5 mm,THT
+26,U4,1,Panasonic,AQZ192,"PhotoMOS relay 1 Form A, 60 V / 10 A DC, SIL4 (Tomco interlock)",SIL4 24.5 x 4.5 mm,THT
 27,U80,1,TRACO Power,TSR 1-2465,"DC-DC converter module, 6.5 V output",Converter DCDC TRACO TSR0.5-24xx TSR0.5-24xxx THT,THT
 28,"U87, U90, U100",3,Murata,MEJ1S0512SC,"Isolated DC-DC converter 5 V to 12 V, 1 W",RECOM R05P2 SIP7,THT
 29,"R195, R196, R197",3,Yageo,MFR-25FBF52-1K3,"Resistor 1.3 kohm 1 %, 0.25 W, axial 0207 (minimum load of the isolated supplies)",Axial DIN0207 L6.3mm D2.5mm P2.54mm Vertical,THT

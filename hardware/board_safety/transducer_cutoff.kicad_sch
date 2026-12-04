@@ -13183,7 +13183,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "10k"
+		(property "Value" "2.2k"
 			(at 231.14 139.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18337,7 +18337,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "10k"
+		(property "Value" "2.2k"
 			(at 231.14 63.5 0)
 			(show_name no)
 			(do_not_autoplace no)

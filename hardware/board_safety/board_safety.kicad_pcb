@@ -74613,7 +74613,7 @@
 				)
 			)
 		)
-		(property "Value" "10k"
+		(property "Value" "2.2k"
 			(at 0 1.43 0)
 			(layer "F.Fab")
 			(uuid "4d4dfe45-5a89-4008-ad50-82328337911f")
@@ -86170,11 +86170,11 @@
 			)
 		)
 	)
-	(footprint "Safety:AQZ197_SIL4"
+	(footprint "Safety:AQZ19_SIL4"
 		(layer "F.Cu")
 		(uuid "c872e854-fc87-4099-8436-3f5419de990c")
 		(at 185.37 95.5)
-		(descr "Panasonic AQZ197 PhotoMOS Power SIL4, 24.5 x 4.5 x 20.5 mm, pins 2.54 / 10.16 / 7.62 mm (fiche ASCTB308E-2). Pin order along +y: A2 = LED-, A1 = LED+, 14 = out-, 11 = out+. Marquage cote ouest (-x).")
+		(descr "Panasonic AQZ19 series (AQZ192 / AQZ197) PhotoMOS Power SIL4, 24.5 x 4.5 x 20.5 mm, pins 2.54 / 10.16 / 7.62 mm (fiche ASCTB308E-2). Pin order along +y: A2 = LED-, A1 = LED+, 14 = out-, 11 = out+. Marquage cote ouest (-x).")
 		(tags "photomos relay sil4 aqz197")
 		(property "Reference" "U4"
 			(at -3.37 10.5 90)
@@ -86187,7 +86187,7 @@
 				)
 			)
 		)
-		(property "Value" "AQZ197"
+		(property "Value" "AQZ192"
 			(at -4.5 10 90)
 			(layer "F.Fab")
 			(uuid "52396267-1ea7-4eda-aa9a-d8aec16ec02b")
@@ -97932,7 +97932,7 @@
 				)
 			)
 		)
-		(property "Value" "10k"
+		(property "Value" "2.2k"
 			(at 0 1.43 0)
 			(layer "F.Fab")
 			(uuid "24de4e9a-8b1a-43a1-a8ea-ca5ea7c97fab")
@@ -110789,6 +110789,61 @@
 			(font
 				(size 0.9 0.9)
 				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "! +12V OUT !\nCONTACTOR ONLY"
+		(at 243 119.25 0)
+		(layer "F.SilkS")
+		(uuid "81e16249-ea48-54c8-8eab-770b4d5ab8e3")
+		(effects
+			(font
+				(size 1.2 1)
+				(thickness 0.2)
+			)
+		)
+	)
+	(gr_text "! NEVER J25 CABLE !"
+		(at 179.75 53.75 0)
+		(layer "F.SilkS")
+		(uuid "9173e870-6f16-51c1-8c43-ff2f6cd0d009")
+		(effects
+			(font
+				(size 1.2 1)
+				(thickness 0.2)
+			)
+		)
+	)
+	(gr_text "! NEVER J25 CABLE !"
+		(at 232 49 0)
+		(layer "F.SilkS")
+		(uuid "e6235cb0-d874-5316-9c7c-1e49f07c9768")
+		(effects
+			(font
+				(size 1.2 1)
+				(thickness 0.2)
+			)
+		)
+	)
+	(gr_text "! NEVER J25 CABLE !"
+		(at 50 115.75 0)
+		(layer "F.SilkS")
+		(uuid "b8c94ff6-84bd-5055-bbcd-6a76e03e1e0b")
+		(effects
+			(font
+				(size 1.2 1)
+				(thickness 0.2)
+			)
+		)
+	)
+	(gr_text "LOOP PLUG ONLY"
+		(at 131 128.75 0)
+		(layer "F.SilkS")
+		(uuid "96ddd948-85dd-57e1-bad5-ac161f5f6796")
+		(effects
+			(font
+				(size 1.2 1)
+				(thickness 0.2)
 			)
 		)
 	)

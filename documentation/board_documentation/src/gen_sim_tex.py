@@ -124,7 +124,7 @@ rows = [[esc(k).replace('(us)', '($\\mu$s)').replace('2 us', '2~$\\mu$s').replac
 a(table('lrr', ['Quantity', 'Minimum', 'Maximum'], rows))
 rows = [[esc(k).replace(' ohm', '~$\\Omega$'), '%.2f' % v['min'], '%.2f' % v['max']] for k, v in R['currents'].items()]
 a(table('lrr', ['Current', 'Minimum', 'Maximum'], rows))
-a('The AQZ197 input current meets the 10 to 30~mA recommended operating range of the datasheet over the whole rail range. Current limit of the eFuses with $\\pm$1\\,\\% resistor and $\\pm$9\\,\\% device tolerance (formula 903/R + 0.0112, confirmed by the TPS2596 datasheet table):\n')
+a('The AQZ192 input current meets the 10 to 30~mA recommended operating range of the datasheet over the whole rail range. Current limit of the eFuses with $\\pm$1\\,\\% resistor and $\\pm$9\\,\\% device tolerance (formula 903/R + 0.0112, confirmed by the TPS2596 datasheet table):\n')
 rows = [[k, '%.2f' % v['min'], '%.2f' % v['max']] for k, v in R['efuse_limits_A'].items()]
 a(table('lrr', ['eFuse', 'Minimum (A)', 'Maximum (A)'], rows))
 a('The TRX\\_CUT\\_OK filter keeps a ratio of at least 45 against the longest cut-off step (3.7~$\\mu$s), so no false fault is raised during a normal cut-off. With the minimum TTL high level (2.4~V) the TR input LED still carries 2--3~mA, enough to drive the optocoupler. The 6.5~V eFuse limit (0.41 to 0.50~A) stays below the 1~A rating of the module U80.\n')
@@ -171,7 +171,7 @@ rows_ds = [['TPS3808G01 (U18, U44, U45)', 'Threshold 0.405 V, accuracy $\\pm$2\\
            ['ADL5511 (U8, U9)', 'Supply 4.75--5.25 V; ENBL $\\geq$ 3.6 V; range $-29$ to +17 dBm; FLT1/2/3/4 equations confirm the capacitors chosen for a 517 kHz carrier (corners 16, 85, 78 and 18 kHz)'],
            ['STGAP2S (U86, U89, U99)', 'Variant with single output and Miller clamp; VDD 3.1--5.5 V; VH 9.6--26 V, UVLO on 9.1 V typ.; propagation 50/75/90 ns at VDD = 5 V; standby only if IN+ and IN$-$ are both high (IN$-$ is grounded here)'],
            ['Murata MEJ1S0512SC (U87, U90, U100)', '5 V to 12 V, 83 mA (1 W), unregulated: load regulation 4.5\\,\\% typ., 7\\,\\% max from 10 to 100\\,\\% load; no minimum load; 5.2 kVDC isolation; short-circuit protection 48 h'],
-           ['Panasonic AQZ197 (U4)', 'LED current 10--30 mA recommended, VF 1.17 V (10 mA), 1.5 V max; turn-on 0.7 ms typ., 3 ms max; turn-off 0.05 ms typ., 1 ms max; maximum 0.5 operations per second; load 200 V, 5 A'],
+           ['Panasonic AQZ192 (U4)', 'LED current 10--30 mA recommended, VF 1.17 V (10 mA), 1.5 V max; turn-on 1.0 ms typ., 3 ms max; turn-off 0.11 ms typ., 1 ms max; maximum 0.5 operations per second; load 60 V, 10 A'],
            ['Tomco BT-AlphaS-CW', 'GATE: logic low = blank; delay rising 1 ms typ., falling 500 ns typ.; GATE rise 300 ns, fall 150 ns; output limited to about 120 W; tolerates VSWR 2:1 at full power']]
 tb = table('ll', ['Device', 'Values used'], rows_ds)
 a(tb.replace(BS + 'begin{tabular}', BS + 'begin{longtable}').replace(BS + 'end{tabular}', BS + 'end{longtable}'))

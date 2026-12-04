@@ -24,9 +24,9 @@ PDF files in this folder. Family datasheets cover several BOM references. The fi
 | TRACO_TSR1 | U80 (6.5 V) |
 | Infineon_IPA60R360P7 | Q2, Q3, Q4, Q5, Q7, Q8 |
 | Diodes_DMN3404L, Diodes_DMP3099L, Diodes_1N4148WS | Q1, Q6, D1/D2 |
-| Vishay_BAT54WS, Vishay_BZT52C, Vishay_CRCW0603 | D3, D7/D8/D11/D10, R148 |
+| Vishay_BAT54WS, Vishay_BZT52C | D3, D7/D8/D11/D10 |
 | Toshiba_TLP291 | U88, U91, … (optocouplers) |
-| Panasonic_AQZ19 (AQZ19x series), Panasonic_AQY212GS | U4, U106 |
+| Panasonic_AQZ19 (AQZ19x series) | U4 |
 | Panasonic_EEU-FC (FC and FC-A series) | C168, C170, C172 (EEUFC1C470H) |
 | Littelfuse_1206L_PTC | F1 |
 | Kingbright_L-7113SEC-J3, Kingbright_L-53LYD | D15, D16 |
@@ -50,14 +50,15 @@ PDF files in this folder. Family datasheets cover several BOM references. The fi
 | PhoenixContact_1711725 | Phoenix MKDS 3 terminal block 1711725 |
 | Vishay_1.5KE | 1.5KE TVS family (Vishay) |
 | Kingbright_L-7113ZGCK | D14 (Kingbright L-7113ZGCK) |
-| Vishay_MRS16_MRS25 | R195–R197 (Vishay MRS16) |
 
 ## Still missing
 
 | Component | Where to get it |
 |---|---|
 | SMBJ15A (D9) | https://www.littelfuse.com (SMBJ series) |
-| Phoenix 1727010 (J18) | https://www.phoenixcontact.com/us/products/1727010/pdf |
+| Panasonic AQY212GS (U106). The file Panasonic_AQY212GS.pdf is the datasheet of another part: do not use it | https://industry.panasonic.com/global/en/products/control/relay/photomos/number/aqy212gs |
+| Yageo MFR-25 (R195–R197) | https://www.yageo.com (MFR series) |
+| Phoenix 1727010 (J18, J19) | https://www.phoenixcontact.com/us/products/1727010/pdf |
 | Murata GRM31CR71E106KA12L, GRM1885C1H… (C0G), GRM188R61E225KA12D | https://www.murata.com (Product search, full part number) |
 | KEMET C0603 C0G (C182, C184), C0805C334K5RACTU (C5) | https://www.kemet.com (search by part number) |
 | Panasonic EEUFC1C470H (C168, C170, C172) | https://www.newark.com/panasonic/eeufc1c470h/cap-alu-elec-47uf-16v-radial/dp/39AM8708 |

@@ -9,7 +9,8 @@ TEXTS = [  # (key, text, font size in mm: capital height ~ 0.72 x size)
     ('STOP', 'STOP', 6.0), ('ARM', 'ARM', 6.0),
     ('LED_OK', 'OK', 3.6), ('LED_ERR', 'ERR', 3.6), ('LED_ARM', 'ARM', 3.6), ('LED_RF', 'RF', 3.6),
     ('J6', 'GATE IN', 2.8), ('J7', 'GATE OUT', 2.8), ('J22', 'TRANSDUCER', 2.8), ('J21', 'AMPLIFIER', 2.8), ('J23', 'LOAD', 2.8),
-    ('J1', 'J1 FWD', 3.8), ('J2', 'J2 REV', 3.8), ('J24', 'TR INPUT', 3.8), ('J25', 'AMP POWER', 3.8),
+    ('J1', 'J1 FWD', 3.8), ('J2', 'J2 REV', 3.8), ('J24', 'TR INPUT', 3.8), ('J25', 'CONTACTOR ONLY', 3.2),
+    ('warn12V', '! 12 V OUT !', 4.2), ('warnJ25', '! NEVER J25 CABLE !', 3.0), ('warnLoop', '! LOOP PLUGS ONLY !', 3.0), ('warnShut', '! NO LOOP PLUG !', 3.0),
     ('power', 'POWER', 4.2), ('estopbtn', 'E-STOP', 4.8), ('estop1', 'EXT 1', 4.2), ('estop2', 'EXT 2', 4.2), ('dc', '12 V', 4.2), ('USB', 'USB', 4.8), ('shutdown', 'AMP SHUTDOWN', 3.8),
 ]
 out = {}

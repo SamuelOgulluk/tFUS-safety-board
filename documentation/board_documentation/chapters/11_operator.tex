@@ -6,7 +6,7 @@ The operator interface is made of panel buttons connected to the board by detach
 Emergency stop & IDEC HW1B-V4F02-R (22~mm, 2 NC contacts) & Contact 1 in loop J18 (channel 1), contact 2 in loop J19 (channel 2) & Opens both loops: \net{STOP\_N} low, SHUTDOWN opened\\ \hline
 STOP & IDEC HW1B-M1F10-R (red) & J30, in parallel with SW1 & \net{STOP\_N} low\\ \hline
 ARM & IDEC HW1B-M1F10-G (green) & J31, in parallel with SW2 & Arms the latch (if all conditions good)\\ \hline
-POWER & E-Switch R1966ABLKBLKFF (rocker, SPST, I/O marking, 19.2 $\times$ 13~mm cut-out) & J32, in series on the jack path & Powers the board from J29 (not from J4)\\ \hline
+POWER & E-Switch R1966ABLKBLKIF (rocker, SPST on-off, 19.2 $\times$ 13~mm cut-out) & J32, in series on the jack path & Powers the board from J29 (not from J4)\\ \hline
 External stop 1, 2 & M8 sockets & J27, J28 & Loop-back plug or external button\\ \hline
 Amplifier interlock & Amphenol LTW 8P-03PMMS-SF7001 (M8, 3 pins, male, panel mount; south wall) & Wired to J13 (+5~V AUX, SHUTDOWN, GND) & Cable to the Tomco DB25, pins 18, 19, 21\\ \hline
 12~V input & DC jack 5.5/2.0~mm & J29 & Centre positive\\
@@ -42,6 +42,8 @@ The POWER rocker is in series with the 12~V jack; the J4 screw terminal enters a
 
 \section*{Enclosure}
 The board sits in a printed PLA enclosure; the mains contactor has its own box (chapter~\ref{ch:ch08_amp}). The industrial drawings of both are in Appendix~\ref{app:drawings}.
+
+\medskip\textbf{Do not swap cables.} J25 carries the switched 12~V on a BNC identical to the RF and gate connectors: its cable goes to the contactor box only. On J6 or J7 it would damage the gate output. The loop-back plugs go in J27 and J28 only: in the AMP SHUTDOWN socket, which has the same M8 format, a plug shorts the auxiliary 5~V of the amplifier. Warnings are printed on the board and engraved on the enclosure; labels for the contactor box and for both ends of the J25 cable are printed from \texttt{warning\_labels.pdf} and stuck on.
 
 \begin{figure}[H]\centering
 \includegraphics[width=.48\linewidth]{figures/view_full_iso.png}

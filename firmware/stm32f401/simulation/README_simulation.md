@@ -16,7 +16,7 @@ Dépendances : `pip install unicorn capstone pyelftools`. Les chemins en tête d
 | `fuzz.c` | fuzz structuré du cœur, du protocole et de l'application, sous UBSan |
 | `s6.py` | vérifie que les nouvelles protections se déclenchent |
 
-## Résultats sur le firmware actuel
+## Défauts trouvés par la simulation (avant correctifs)
 
 1. **Les flottants sont logiciels.** Le compilateur ignore `-mfpu=fpv4-sp-d16` (Zig veut `-mcpu=cortex_m4+vfp4d16sp`). Aucune instruction VFP n'est générée : tout passe par `__aeabi_fmul/fadd/fdiv`. Avec un profil valide, une boucle de traitement ADC prend **2,75 ms pour 0,5 ms de budget** : `ADC_OVERRUN` permanent, aucun tir possible. La version de production actuelle ne le voit pas parce que son profil d'exemple est refusé et saute ce calcul.
 2. **Démarrage en défaut.** L'ADC et le DMA démarrent dans `board_init()`, puis `fw_init()` met 2,9 ms (memset octet par octet de 42 Ko). Le premier bloc n'est pas consommé à temps : la carte démarre en `FAULT` (`ADC_OVERRUN`, `TIMING`) et demande un CLEAR à chaque mise sous tension.

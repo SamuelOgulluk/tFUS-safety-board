@@ -20508,7 +20508,7 @@
 				)
 			)
 		)
-		(property "Value" "AQZ197"
+		(property "Value" "AQZ192"
 			(at 80.01 110.998 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20518,7 +20518,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Safety:AQZ197_SIL4"
+		(property "Footprint" "Safety:AQZ19_SIL4"
 			(at 74.93 124.46 0)
 			(hide yes)
 			(show_name no)

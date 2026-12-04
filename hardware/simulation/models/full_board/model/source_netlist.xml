@@ -8443,12 +8443,12 @@
       </units>
     </comp>
     <comp ref="U4">
-      <value>AQZ197</value>
-      <footprint>Safety:AQZ197_SIL4</footprint>
+      <value>AQZ192</value>
+      <footprint>Safety:AQZ19_SIL4</footprint>
       <datasheet>https://industry.panasonic.com/global/en/products/control/relay/photomos/number/aqz197</datasheet>
       <description>PhotoMOS Power SIL4 1 Form A, 200 V / 5 A DC output, LED input 10-30 mA (R216 in series)</description>
       <fields>
-        <field name="Footprint">Safety:AQZ197_SIL4</field>
+        <field name="Footprint">Safety:AQZ19_SIL4</field>
         <field name="Datasheet">https://industry.panasonic.com/global/en/products/control/relay/photomos/number/aqz197</field>
         <field name="Description">PhotoMOS Power SIL4 1 Form A, 200 V / 5 A DC output, LED input 10-30 mA (R216 in series)</field>
       </fields>

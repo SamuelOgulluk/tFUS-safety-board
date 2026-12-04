@@ -9,11 +9,11 @@ Tolerance analysis (section~\ref{sec:tolerance}) & Do the margins survive compon
 
 \section{Full-board LTspice campaign}\label{sec:fullboard}
 \subsection{What was simulated}
-The schematic (463 symbols, without the J25 feed F2 and R218) was simulated in LTspice at four carrier frequencies, 200, 400, 800 and 1000~kHz, with seven fault scenarios per frequency: 28 runs in all. The board is connected to a model of its surroundings: the Tomco amplifier as a 50~$\Omega$ source with its GATE and SHUTDOWN inputs, the directional couplers to J1 and J2, a matched network standing in for the transducer, and the STM32 as scripted signals.
+The schematic (463 symbols, without the J25 feed F2 and R218 and the U83 enable divider R219 and R220) was simulated in LTspice at four carrier frequencies, 200, 400, 800 and 1000~kHz, with seven fault scenarios per frequency: 28 runs in all. The board is connected to a model of its surroundings: the Tomco amplifier as a 50~$\Omega$ source with its GATE and SHUTDOWN inputs, the directional couplers to J1 and J2, a matched network standing in for the transducer, and the STM32 as scripted signals.
 
 \begin{tabular}{|L{3.0cm}|L{5.6cm}|L{5.6cm}|}
 \hline \textbf{} & \textbf{Included} & \textbf{Not included}\\ \hline
-Circuit & Every component of the schematic except F2 and R218 (J25 feed), with the fitted values except C6 (4.7~$\mu$F simulated, 10~$\mu$F fitted) and the U83 current limit (0.45~A simulated, without R217); the 12~V isolated gate drivers & Vendor models exist only for the OPA810, the TLV3501 (used for the dual TLV3502) and the LTC6993; all other ICs are simple functional models\\ \hline
+Circuit & Every component of the schematic except F2 and R218 (J25 feed) and R219 and R220 (U83 enable divider), with the fitted values except C6 (4.7~$\mu$F simulated, 10~$\mu$F fitted) the U83 current limit (0.45~A simulated, without R217) and the optocoupler pull-ups R178 and R182 (10~k$\Omega$ simulated, 2.2~k$\Omega$ fitted, and the optocoupler model has no storage time); the 12~V isolated gate drivers & Vendor models exist only for the OPA810, the TLV3501 (used for the dual TLV3502) and the LTC6993; all other ICs are simple functional models\\ \hline
 Layout & Capacitance to the planes and coupling of the critical nets (135 capacitors); inductance and resistance of the six gate-driver loops & Parasitics of the other nets (the complete set of 1\,516 capacitors makes LTspice stall)\\ \hline
 Firmware & Scripted STM32 signals: configuration, ARM press, Out, watchdog kicks, DAC thresholds & The firmware itself; the ADCs\\ \hline
 Timing & Real eFuse ramps (about 25~ms to power good) & Supervisor delays shortened 100 times, watchdog window 1~ms, ARM debounce 50~nF instead of 1~$\mu$F\\ \hline
@@ -30,7 +30,7 @@ Emergency stop & Stop loop opened during a burst & Blanking falls, SHUTDOWN, ARM
 12~V dip & 12~V down to 7~V for 1~ms & Same as emergency stop & As expected\\ \hline
 Transducer short & Short circuit during a burst & Comparator trips, cut-off, SHUTDOWN & As expected\\ \hline
 Transducer open & Open circuit during a burst & Same as short & As expected\\ \hline
-GATE ignored & Amplifier keeps emitting after Out falls & Transducer isolated; amplifier stopped by the firmware & Transducer isolated; the firmware then opens the mains contactor after 2~ms\\ \hline
+GATE ignored & Amplifier keeps emitting after Out falls & Transducer isolated; amplifier stopped by the firmware & Transducer isolated; a firmware fault (not simulated) requests the contactor opening after 2~ms\\ \hline
 \end{tabular}
 
 \subsection{How fast the board reacts}
@@ -44,16 +44,16 @@ Figure~\ref{fig:fbtimes} gives the time from the event to each action. The bar i
 \begin{tabular}{|L{2.6cm}|L{2.0cm}|L{2.0cm}|L{2.0cm}|L{2.6cm}|L{3.1cm}|}
 \hline \textbf{Scenario} & \textbf{Blanking falls ($\mu$s)} & \textbf{Series open ($\mu$s)} & \textbf{Shunt closed ($\mu$s)} & \textbf{SHUTDOWN falls ($\mu$s)} & \textbf{RF at transducer off ($\mu$s)}\\ \hline
 Out removed & 0.05 & 1.3 & 3.2 & none & 3.3--11.3\\ \hline
-Overpower trip & 0.1 & 1.3 & 3.3 & 51 & 3.3--3.8\\ \hline
-Transducer short & 1.3--3.0 & 2.5--4.2 & 4.5--6.1 & 52--54 & 2.5--4.2\\ \hline
-Transducer open & 0.5--1.5 & 1.7--2.7 & 3.7--4.6 & 51--52 & 1.7--2.7\\ \hline
-12~V dip & 32 & 33 & 35 & 82 & 35--40\\ \hline
-Emergency stop & 821 & 822 & 824 & 872 & 824--830\\ \hline
+Overpower trip & 0.1 & 1.3 & 3.3 & 111 & 3.3--3.8\\ \hline
+Transducer short & 1.3--3.0 & 2.5--4.2 & 4.5--6.1 & 112--114 & 2.5--4.2\\ \hline
+Transducer open & 0.5--1.5 & 1.7--2.7 & 3.7--4.6 & 111--112 & 1.7--2.7\\ \hline
+12~V dip & 32 & 33 & 35 & 142 & 35--40\\ \hline
+Emergency stop & 821 & 822 & 824 & 932 & 824--830\\ \hline
 GATE ignored & 0.05 & 1.3 & 3.2 & none & 3.3--8.8\\ \hline
 \end{tabular}
 
 \begin{keyfact}
-The transducer is isolated in 1 to 4~$\mu$s whenever the cause is detected by the fast logic (Out removed, overpower, short, open). The amplifier itself is switched off after about 51~$\mu$s through the SHUTDOWN relay U4 (AQZ197). The overpower trip comes 20.6 to 20.8~$\mu$s after the start of the burst. The RF at the transducer falls below 10\,\% of its value 3 to 11~$\mu$s after the event (last column, measured in half-carrier-period windows, so the resolution is 0.5 to 2.5~$\mu$s); the emergency stop is the slow case because the STOP\_N chain takes 821~$\mu$s to blank, and the RF is gone about 3~$\mu$s after that. For a short or an open transducer there is no RF left to extinguish at the transducer, so the value is the time to open the series switch.
+The transducer is isolated in 1 to 4~$\mu$s whenever the cause is detected by the fast logic (Out removed, overpower, short, open). The amplifier itself is switched off after about 111~$\mu$s through the SHUTDOWN relay U4 (AQZ192). The overpower trip comes 20.6 to 20.8~$\mu$s after the start of the burst. The RF at the transducer falls below 10\,\% of its value 3 to 11~$\mu$s after the event (last column, measured in half-carrier-period windows, so the resolution is 0.5 to 2.5~$\mu$s); the emergency stop is the slow case because the STOP\_N chain takes 821~$\mu$s to blank, and the RF is gone about 3~$\mu$s after that. For a short or an open transducer there is no RF left to extinguish at the transducer, so the value is the time to open the series switch.
 \end{keyfact}
 
 \subsection{Stress on the series switches}
@@ -116,6 +116,21 @@ C182 = 1.2 nF, C184 = 3.3 nF, C198 = 3.3 nF & 1330 (1095--1595) & 2830 (2219--35
 Tomco GATE (datasheet DS006697C): falling-edge delay 500~ns typical, fall time 150~ns, rising-edge delay 1~ms typical. The RF starts to fall about 0.5~$\mu$s after the GATE input falls (datasheet typical values, no maximum given); this delay is not included in the cut-off sequence above, and on resume the RF appears about 1~ms after Blanking rises, long after the series switch has closed (\SCLrange{}~$\mu$s). The datasheet gives no maximum for the falling-edge delay, so the delay from a fault to the extinction of the RF at the transducer port is a system-level quantity (chapter~\ref{ch:verif}).
 
 The shunt closes after \SCrange{}~$\mu$s, so the transducer node stays floating, clamped by the TVS D4, for up to about 2.6~$\mu$s (chapter~\ref{ch:verif}, limitation on transducer stress).
+\subsection{Drive of the Blanking line}\label{sec:blkdrive}
+\net{Blanking} is driven by the SN74HC21 U75, which also charges C182 and C198. A separate calculation on 20\,000 random boards replaces the stiff source by the output resistance deduced from the datasheet limits (45 to 80~$\Omega$ typical, 70 to 200~$\Omega$ worst case). Delays in nanoseconds, minimum to maximum:
+
+\begin{tabular}{|l|c|c|}
+\hline \textbf{Event after the Blanking edge} & \textbf{Typical drive} & \textbf{Worst-case drive}\\ \hline
+Amplifier gate input of U27 falls & 40--360 & 80--690\\ \hline
+Dummy load closes & 270--610 & 390--1030\\ \hline
+Series switch opens & 1240--1930 & 1350--2260\\ \hline
+Shunt closes & 2290--3880 & 2410--4180\\ \hline
+Dummy load opens (resume) & 2320--3680 & 2450--4240\\ \hline
+Smallest margin, series open to shunt closed & 550 & 460\\ \hline
+\end{tabular}
+
+\medskip The three order rules hold on every simulated board. The output current of U75 reaches 38 to 55~mA for a few hundred nanoseconds while C198 discharges, above the $\pm$25~mA continuous rating of the part. The delays and this current are read on the bench with an oscilloscope on \net{Blanking}, \net{DUM\_N} and the gates.
+
 \subsection{Fast detection thresholds}
 For each operating point the DAC code is computed for the nominal amplitude, then the trip amplitude is evaluated on random boards: Thevenin network resistors (0.1\,\%), reference (0.2\,\%), DAC error (2.5~mV), comparator offset (6.5~mV) with 6~mV hysteresis (total budget $\pm$9.5~mV), buffer gain (0.1\,\% resistors). The error is expressed on the amplitude and on the power ($P\propto V^2$). The lower threshold, directivity, carrier phase and dynamic errors are not included.
 
@@ -187,7 +202,7 @@ LED blue & 2.64 & 5.04 \\ \hline
 \end{tabular}
 
 
-The AQZ197 input current meets the 10 to 30~mA recommended operating range of the datasheet over the whole rail range. Current limit of the eFuses with $\pm$1\,\% resistor and $\pm$9\,\% device tolerance (formula 903/R + 0.0112, confirmed by the TPS2596 datasheet table):
+The AQZ192 input current meets the 10 to 30~mA recommended operating range of the datasheet over the whole rail range. Current limit of the eFuses with $\pm$1\,\% resistor and $\pm$9\,\% device tolerance (formula 903/R + 0.0112, confirmed by the TPS2596 datasheet table):
 
 \begin{tabular}{|>{\raggedright\arraybackslash}p{6.00cm}|>{\raggedright\arraybackslash}p{4.05cm}|>{\raggedright\arraybackslash}p{4.05cm}|}
 \hline \textbf{eFuse} & \textbf{Minimum (A)} & \textbf{Maximum (A)} \\ \hline
@@ -255,7 +270,7 @@ LTC6993-2 (U46) & Rising-edge, retriggerable; $t_{OUT}=N_{DIV}\,R_{SET}/50\,\mat
 ADL5511 (U8, U9) & Supply 4.75--5.25 V; ENBL $\geq$ 3.6 V; range $-29$ to +17 dBm; FLT1/2/3/4 equations confirm the capacitors chosen for a 517 kHz carrier (corners 16, 85, 78 and 18 kHz) \\ \hline
 STGAP2S (U86, U89, U99) & Variant with single output and Miller clamp; VDD 3.1--5.5 V; VH 9.6--26 V, UVLO on 9.1 V typ.; propagation 50/75/90 ns at VDD = 5 V; standby only if IN+ and IN$-$ are both high (IN$-$ is grounded here) \\ \hline
 Murata MEJ1S0512SC (U87, U90, U100) & 5 V to 12 V, 83 mA (1 W), unregulated: load regulation 4.5\,\% typ., 7\,\% max from 10 to 100\,\% load (minimum load of 8.3~mA provided by R195--R197); 5.2 kVDC isolation; short-circuit protection 48 h \\ \hline
-Panasonic AQZ197 (U4) & LED current 10--30 mA recommended, VF 1.17 V (10 mA), 1.5 V max; turn-on 0.7 ms typ., 3 ms max; turn-off 0.05 ms typ., 1 ms max; maximum 0.5 operations per second; load 200 V, 5 A \\ \hline
+Panasonic AQZ192 (U4) & LED current 10--30 mA recommended, VF 1.17 V (10 mA), 1.5 V max; turn-on 1.0 ms typ., 3 ms max; turn-off 0.11 ms typ., 1 ms max; maximum 0.5 operations per second; load 60 V, 10 A \\ \hline
 Tomco BT-AlphaS-CW & GATE: logic low = blank; delay rising 1 ms typ., falling 500 ns typ.; GATE rise 300 ns, fall 150 ns; output limited to about 120 W; tolerates VSWR 2:1 at full power \\ \hline
 \end{longtable}
 

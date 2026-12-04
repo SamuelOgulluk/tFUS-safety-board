@@ -12,6 +12,8 @@ La compilation produit les images `circuit_safety.elf` et `.bin` dans `build/pro
 
 ## Fonctionnement
 
+Le MCU ne pilote le bus SPI2, les chip selects, LDAC et l’impulsion du watchdog externe que si le +3,3 V de la carte est présent (mesure sur PB1, toutes les 100 ms hors tir) ; sinon ces broches restent en haute impédance, pour qu’une Nucleo alimentée seule par USB n’alimente pas la carte par ses entrées.
+
 Au démarrage, Out et CONFIG_VALID restent bas. Les demandes de gamme restent à zéro. La carte échantillonne PA0 et PA1 en continu, avec ADC1 déclenché par TIM2 et transfert DMA. La cible est 200 000 paires par seconde, donc dix paires pendant une impulsion de 50 µs. Les deux conversions sont successives, pas simultanées.
 
 La fenêtre courte est configurable de 1 à 1 000 ms ; la fenêtre longue couvre 10 000 ms. L’historique est conservé entre tirs, après STOP et après effacement d’un défaut. Au démarrage, l’exposition antérieure est inconnue : le calcul impose dix secondes de mesure sans activité avant d’autoriser une configuration. Une perte de données impose à nouveau cette période de reconstitution ; un arrêt normal n’impose pas dix secondes de pause, mais un établissement calme de 20 ms et le respect du budget restant.
@@ -75,7 +77,7 @@ Le compilateur portable Zig 0.14.1 est téléchargé depuis le site officiel et 
 
 Pour intégrer des mesures réelles, copier le JSON d’exemple et remplacer tous les coefficients. `--profile chemin.json` génère l’objet de calibration en lecture seule dans l’image. Un profil marqué qualifié exige tous les enregistrements de qualification ; ces déclarations ne remplacent pas les mesures et la revue. La fréquence du tir doit correspondre exactement au profil dans cette première version. Une table multifréquence pourra être ajoutée en logiciel, sans nouvelle broche.
 
-`run_checks.py` enchaîne les trois compilations, les tests C natifs, les tests Python, l’intégration Python ↔ serveur C et les audits de ressources et d’interface matérielle ; le bilan est écrit dans `build/check_results.json`. Les compilations, les 12 tests Python de l’adaptateur et les deux audits passent. **Les tests C natifs et l’intégration ne sont pas validés** : le contrôle d’application Windows de cette machine bloque les exécutables (erreur 4551). Il n’a pas été désactivé ; lancer en administrateur ne résout pas ce blocage.
+`run_checks.py` enchaîne les trois compilations, les tests C natifs, les tests Python, l’intégration Python ↔ serveur C et les audits de ressources et d’interface matérielle ; le bilan est écrit dans `build/check_results.json`. Les trois compilations, les tests C natifs, les 12 tests Python de l’adaptateur, les 9 tests d’intégration et les deux audits passent sur PC ; rien de cela n’est exécuté sur la carte. Le contrôle d’application Windows peut bloquer par moments les exécutables de test (erreur 4551) : relancer, sans le désactiver.
 
 ## Limites
 

@@ -1,4 +1,4 @@
-﻿Item,Reference designators,Qty,Manufacturer,Manufacturer part number,Description,Package,Type
+﻿Item,Designator,Qty,Manufacturer,Manufacturer part number,Description,Package,Type
 1,"C1, C6, C14, C16, C161, C162",6,Murata,GRM31CR71E106KA12L,Capacitor 10 uF 25 V X7R 1206,1206,SMD
 2,"C2, C15, C17, C18, C20, C28, C29, C32, C33, C34, C38, C39, C40, C41, C43, C44, C53, C65, C68, C69, C70, C71, C72, C73, C74, C77, C78, C80, C81, C82, C84, C86, C87, C96, C102, C104, C107, C109, C110, C118, C123, C130, C134, C135, C136, C156, C157, C158, C159, C160, C163, C164, C166, C173, C175, C177, C179, C181, C183, C185, C186, C187, C188, C190, C191, C192, C193, C195, C197, C199, C200, C201, C204, C205, C206, C207",76,YAGEO,CC0603KRX7R9BB104,Capacitor 100 nF 50 V X7R 10 % 0603,0603,SMD
 3,"C3, C4",2,Murata,GRM1885C1H101JA01D,Capacitor 100 pF 50 V C0G 5 % 0603,0603,SMD
@@ -27,7 +27,7 @@
 26,Q1,1,Diodes Inc,DMN3404L-7,N-channel MOSFET 30 V,SOT-23,SMD
 27,Q6,1,Diodes Inc,DMP3099L-7,P-channel MOSFET 30 V,SOT-23,SMD
 28,"R1, R2, R76, R79",4,Yageo,RT0603BRD074K99L,"Resistor 4.99 kohm 0.1 %, 25 ppm/C, thin film 0603",0603,SMD
-29,"R3, R4, R5, R52, R56, R57, R163, R176, R178, R180, R182, R188, R199, R201, R202, R203, R204, R205",18,Yageo,AC0603FR-0710KL,"Resistor 10 kohm 1 %, thick film 0603",0603,SMD
+29,"R3, R4, R5, R52, R56, R57, R163, R176, R180, R188, R199, R201, R202, R203, R204, R205",16,Yageo,AC0603FR-0710KL,"Resistor 10 kohm 1 %, thick film 0603",0603,SMD
 30,"R6, R7",2,Yageo,RC1206FR-0775RL,"Resistor 75 ohm 1 %, thick film 1206",1206,SMD
 31,"R8, R9",2,Yageo,RT0603BRD0720KL,"Resistor 20 kohm 0.1 %, 25 ppm/C, thin film 0603",0603,SMD
 32,"R10, R62",2,Yageo,RT0603BRD07560RL,"Resistor 560 ohm 0.1 %, 25 ppm/C, thin film 0603",0603,SMD
@@ -64,7 +64,7 @@
 63,R171,1,Yageo,RT0603BRD0720K5L,"Resistor 20.5 kohm 0.1 %, 25 ppm/C, thin film 0603",0603,SMD
 64,R173,1,Yageo,RT0603BRD073K83L,"Resistor 3.83 kohm 0.1 %, 25 ppm/C, thin film 0603",0603,SMD
 65,"R175, R179, R187",3,Yageo,RC0603FR-074R7L,"Resistor 4.7 ohm 1 %, thick film 0603",0603,SMD
-66,"R177, R181, R191",3,Yageo,RC0603FR-072K2L,"Resistor 2.2 kohm 1 %, thick film 0603",0603,SMD
+66,"R177, R178, R181, R182, R191",5,Yageo,RC0603FR-072K2L,"Resistor 2.2 kohm 1 %, thick film 0603",0603,SMD
 67,"R190, R212, R213, R214, R215",5,Yageo,RC0603FR-07470RL,"Resistor 470 ohm 1 %, thick film 0603",0603,SMD
 68,R194,1,Yageo,RC0603FR-07270RL,"Resistor 270 ohm 1 %, thick film 0603 (LED series resistor of U106)",0603,SMD
 69,R200,1,Yageo,RC0603FR-0722KL,"Resistor 22 kohm 1 %, thick film 0603 (+6V5 monitor divider)",0603,SMD

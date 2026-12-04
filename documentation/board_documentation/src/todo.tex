@@ -119,7 +119,7 @@ RF Safety board (STM32F401 / Tomco). List of the measurements that produce coeff
 \section*{12. Additions from the review of the limitations}
 \textit{Why:} points raised in chapter 15 of the documentation (``Limitations'') that are not in the sections above.
 \begin{items}
-\todo Emergency stop and AQZ197 & Measure the J13 $\to$ amplifier stop delay (the Tomco datasheet does not give it). Test the two loops (J27, J28) with open cables, then with a short circuit. & Maximum delay measured (AQZ197: opening $\leq$ 1~ms). Open loop = stop; a short circuit does not prevent the stop.\\
+\todo Emergency stop and AQZ192 & Measure the J13 $\to$ amplifier stop delay (the Tomco datasheet does not give it). Test the two loops (J27, J28) with open cables, then with a short circuit. & Maximum delay measured (AQZ192: opening $\leq$ 1~ms). Open loop = stop; a short circuit does not prevent the stop.\\
 \todo Cut-off state feedback & Force a stuck gate, a short-circuited MOSFET and the loss of an isolated supply (single fault). & Behaviour recorded; limits of block C7 documented (short-circuited MOSFET and absent load not detected).\\
 \todo Slow 3.3~V drop & Lower the 3.3~V slowly and record the cut-off: below 3.1~V the STGAP2S datasheet guarantees nothing. & Cut-off obtained before 3.1~V; otherwise adjust R83/R84.\\
 \todo System-level isolation & With all the equipment connected (USB, coaxial grounds, chassis, Tomco, generator, 12~V, contactor): record paths, voltages and leakage currents. & Leakage currents measured, paths documented.\\

@@ -83,7 +83,7 @@ The Murata converter output is unregulated. The datasheet gives its specificatio
 \caption{Block C5: schematic extract.}
 \end{figure}
 \noindent The dummy-load switch (Q7, Q8) connects the amplifier output to the external 50~$\Omega$ / 100~W load on J23. It closes at once when \net{Blanking} falls (the diode D12 discharges C198 quickly) and opens late on resume (R189 and C198). The inverter U101 produces its command, the isolated driver U99 drives the gates through R187; R188 and the zener D11 protect them. R197 (1.3~k$\Omega$) is the minimum load of the converter U100.
-\par\noindent C198 sets the opening delay at resume (3.3~nF). The dummy load closes 0.10--0.27~$\mu$s after \net{Blanking} falls and opens \DOrange{}~$\mu$s after it rises. It is rated 100~W while the Tomco amplifier can deliver about 120~W, so its dissipation depends on the duty cycle.
+\par\noindent C198 sets the opening delay at resume (3.3~nF). The dummy load closes 0.10--0.27~$\mu$s after \net{Blanking} falls and opens \DOrange{}~$\mu$s after it rises. It is rated 100~W while the Tomco amplifier can deliver about 120~W, so its dissipation depends on the duty cycle. These figures assume a stiff \net{Blanking} source. With the output resistance of the SN74HC21 (up to about 200~$\Omega$ at 3.3~V, from its datasheet limits) the dummy load closes 0.27 to 1.0~$\mu$s after \net{Blanking} falls (section~\ref{sec:blkdrive}).
 \Needspace{7\baselineskip}
 \par\smallskip\noindent\textbf{Components.}\nopagebreak
 \input{tables/parts_C5.tex}
@@ -111,7 +111,7 @@ The Murata converter output is unregulated. The datasheet gives its specificatio
 \includegraphics[page=8,trim=65.2 130.4 648.9 506.8,clip,width=0.960\linewidth,height=.25\textheight,keepaspectratio]{figures/schematic_all.pdf}\hfill
 \caption{Block C7: schematic extract.}
 \end{figure}
-\noindent The XOR gates U95 and U96 compare the gate-state feedback of the series and shunt switches with the state expected from \net{Blanking}; the AND gate U97 combines the two results. R185 and C189 filter this signal (about 0.2~ms, so a normal switch-over does not raise a fault) and the Schmitt trigger U98 produces \net{TRX\_CUT\_OK}, one of the eight conditions of \net{CLEAR\_N}. The zeners D7 and D8 protect the gates.
+\noindent The filter time constant is R185 $\times$ C189 = 221~$\mu$s (164 to 245~$\mu$s with tolerances). The slowest element in front of it is the turn-off of the feedback optocouplers U88 and U91: about 70~$\mu$s with the 2.2~k$\Omega$ pull-ups R178 and R182 (datasheet curve at an LED current of 16~mA, higher than on this board), against roughly 200~$\mu$s with 10~k$\Omega$. The margin against a false fault at arming is therefore a factor of about two in the worst case and is confirmed by measurement at C189 and TP33. Both the on and off states of the series and shunt switches are checked after filtering; a lost supply is detected only if it prevents the expected state. The feedback observes the gate voltage: it does not prove that the drain--source path has opened, and the dummy load has no state feedback.
 \begin{gather*}
 \tau = R_{185}C_{189} = 47\,\mathrm{k\Omega}\times4.7\,\mathrm{nF} = 221\ \mu\mathrm{s}
 \end{gather*}

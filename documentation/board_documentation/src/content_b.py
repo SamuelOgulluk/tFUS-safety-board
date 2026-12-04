@@ -135,11 +135,11 @@ c('T1', r"Interface with the amplifier: GATE input (J6) and GATE output (J7), AN
 
 c('T2', r"Emergency stop channel 2 and SHUTDOWN command of the Tomco amplifier: the PhotoMOS relay U4 connects the Tomco auxiliary 5 V to SHUTDOWN through the emergency loop.",
   [r"Q1 (DMN3404L) switches the LED of U4 from \net{ARMED}: R33 (\Om{100}) gate series, R34 (\kO{10}) gate pull-down; the LED path is +5 V $\rightarrow$ U4 anode, U4 cathode $\rightarrow$ R216 (\Om{301}) $\rightarrow$ \net{SSR\_RETURN} (Q1 drain). D1 (1N4148WS) clamps the node to +5 V.",
-   r"U4 (Panasonic AQZ197 PhotoMOS, 1 Form A): output pin 11 = \net{TOMCO\_AUX5\_AU} (+), pin 14 = \net{TOMCO\_SHUTDOWN\_N} ($-$).",
+   r"U4 (Panasonic AQZ192 PhotoMOS, 1 Form A): output pin 11 = \net{TOMCO\_AUX5\_AU} (+), pin 14 = \net{TOMCO\_SHUTDOWN\_N} ($-$).",
    r"Loop: Tomco auxiliary 5 V (J13 pin 1, DB25 pin 18) $\rightarrow$ J19 (NC contact, channel 2) $\rightarrow$ \net{ESTOP2\_A} $\rightarrow$ M8 socket J28 $\rightarrow$ \net{TOMCO\_AUX5\_AU} $\rightarrow$ U4 $\rightarrow$ \net{TOMCO\_SHUTDOWN\_N} $\rightarrow$ J13 pin 2 (DB25 pin 19). R39 (\kO{1}) pulls SHUTDOWN to the Tomco ground (J13 pin 3): an open path = stop.",
    r"C14 (\uF{10}) and C15 (\nF{100}) decouple the +5 V of the LED."],
   eq=(r"I_{LED} \approx \frac{5\ \mathrm{V}-V_F}{R_{216}} \approx \frac{5-1.17}{301} \approx 12.7\ \mathrm{mA}\quad(10.7\text{ to }14.2\ \mathrm{mA}\ \text{over rail and }V_F\text{; datasheet range }10\text{ to }30\ \mathrm{mA})",),
-  timing=(r"AQZ197 (datasheet): turn-on 0.7 ms typical (3 ms maximum), turn-off 0.05 ms typical (1 ms maximum), at most 0.5 operations per second. The SHUTDOWN response of the amplifier itself is not given in its datasheet.",),
+  timing=(r"AQZ192 (datasheet): turn-on 1.0 ms typical (3 ms maximum), turn-off 0.11 ms typical (1 ms maximum), at most 0.5 operations per second. The SHUTDOWN response of the amplifier itself is not given in its datasheet.",),
   notes=(r"If \net{ARMED} falls, U4 opens: SHUTDOWN falls and the Tomco stops (positive safety). Without a plug in J28 the path is open.",
          r"D1 must be oriented with its cathode to +5 V (check on the board)."))
 
@@ -169,7 +169,7 @@ c('C2', r"Timing of the commands derived from Blanking: the dummy load closes at
 c('C3', r"Isolated driver of the series switch: STGAP2SCM (U86) powered by an isolated 5 V to 12 V DC-DC converter (U87).",
   [r"U86: IN+ driven by U93, output through R175 (\Om{4.7}) to \net{SER\_G}; R176 (\kO{10}) pulls the gate to the source; R195 (\kO{1.3}) loads \net{SER\_VH} with the minimum load of the converter; D7 (18 V zener) protects the gate.",
    r"U87 (Murata MEJ1S0512SC): 5 V $\rightarrow$ 12 V, 1 W, 83 mA; C174 (\uF{2.2}) + C175 (\nF{100}) on \net{SER\_VH}; C176 (\uF{4.7}) + C173 (\nF{100}) on the 5 V side.",
-   r"U88 (TLP291): gate-state feedback; R177 (\kO{2.2}) on the LED, R178 (\kO{10}) pull-up of \net{SER\_ON\_FB\_N}."],
+   r"U88 (TLP291): gate-state feedback; R177 (\kO{2.2}) on the LED, R178 (\kO{2.2}) pull-up of \net{SER\_ON\_FB\_N}."],
   eq=(r"I_{G,\,peak}\approx\frac{12\ \mathrm{V}}{R_{175}+R_{int}} \approx\frac{12}{4.7+2}\approx1.8\ \mathrm{A}",),
   adj=(r"R175: gate switching speed. R177: LED current of the feedback.",),
   timing=(r"Driver delay: about 75 ns (assumption to verify). Gate charge of the IPD60R360P7: about 20 nC.",),
@@ -177,7 +177,7 @@ c('C3', r"Isolated driver of the series switch: STGAP2SCM (U86) powered by an is
          r"The isolated return is the common source of the MOSFETs: any connection of this node to ground outside the intended path creates a dangerous current path."))
 
 c('C4', r"Isolated driver of the damped shunt: same structure as C3 (U89, U90, U91).",
-  [r"U89 STGAP2SCM; U90 Murata MEJ1S0512SC; U91 TLP291; R179 (\Om{4.7}), R180 (\kO{10}), R181 (\kO{2.2}), R182 (\kO{10}), R196 (\kO{1.3}, minimum load of the converter); D8 (18 V zener); C177--C180."],
+  [r"U89 STGAP2SCM; U90 Murata MEJ1S0512SC; U91 TLP291; R179 (\Om{4.7}), R180 (\kO{10}), R181 (\kO{2.2}), R182 (\kO{2.2}), R196 (\kO{1.3}, minimum load of the converter); D8 (18 V zener); C177--C180."],
   adj=(r"As C3.",), timing=(r"As C3.",), notes=(r"As C3.",))
 
 c('C5', r"Dummy load: closes immediately on Blanking so that the amplifier sees a load during the switching; switch (Q7/Q8) toward BNC J23, command U101 + R189/D12/C198, driver U99.",
@@ -185,7 +185,7 @@ c('C5', r"Dummy load: closes immediately on Blanking so that the amplifier sees 
    r"U99 (STGAP2SCM): drives \net{DUM\_G} through R187 (\Om{4.7}); R188 (\kO{10}) gate pull-down, R197 (\kO{1.3}) converter minimum load, D11 (18 V zener), C197 (\nF{100}).",
    r"Q7, Q8 (IPA60R360P7): switch between \net{RF\_AMP\_IN} and \net{DUM\_LOAD} (J23)."],
   adj=(r"C198: opening delay at resume (\nF{3.3}).",),
-  timing=(r"Closes at 82 ns after Blanking falls; opens at 1616 ns after it rises (simulation).",),
+  timing=(r"Closes at 82 ns after Blanking falls and opens at 1616 ns after it rises in the nominal simulation, which assumes a stiff Blanking source.",),
   notes=(r"The dummy load is rated 100 W while the Tomco can deliver about 120 W: check dissipation and duty."))
 
 c('C6', r"Isolated 12 V supply of the dummy-load driver: DC-DC U100 (Murata) and its capacitors.",
@@ -197,7 +197,7 @@ c('C7', r"State check of the switches: \net{TRX\_CUT\_OK} = 1 when the series an
   [r"U95 and U96 (74LVC1G86 XOR) compare each active-low feedback with the expected command; U97 (AND) combines them; R185 (\kO{47}) + C189 (\nF{4.7}) filter; U98 (Schmitt) produces \net{TRX\_CUT\_OK}.",
    r"D7, D8 (BZT52C18): 18 V gate zeners on \net{SER\_G}, \net{SHT\_G}; C186--C188, C190 decoupling. TP33 = \net{TRX\_CUT\_OK}."],
   eq=(r"\tau = R_{185}C_{189} = 47\,\mathrm{k\Omega}\times4.7\,\mathrm{nF} = 221\ \mu\mathrm{s}",),
-  timing=(r"Filter 221 $\mu$s (avoids a false fault during the 2 $\mu$s switchover).",),
+  timing=(r"Filter 221 $\mu$s: longer than the switch-over and than the turn-off time of the feedback optocouplers (about 70 $\mu$s with the 2.2 k$\Omega$ pull-ups R178 and R182, datasheet curve).",),
   notes=(r"Both ON and OFF states of the series and shunt switches are checked after filtering. A supply loss is detected only if it prevents the expected state.",
          r"The feedback observes the gate voltage: it does not prove drain-source opening, and it does not cover the dummy load, which has no state feedback."))
 

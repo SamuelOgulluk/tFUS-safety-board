@@ -195,7 +195,7 @@ _so = _R['series_open']
 so_lo, so_hi = _so['p001'] / 1000, _so['p999'] / 1000      # us
 steps = [('1  RF gated off', 'GATE AND gate (T1)', 0.05, 0.65, None, 'RF at 10 % after 0.5 µs, GATE fall 0.15 µs (typ.)', B),
          ('2  Transducer isolated', 'series switch opens, shunt closes (C)', so_lo, so_hi, None, 'series open after %.2f to %.2f µs' % (so_lo, so_hi), G_),
-         ('3  Amplifier shutdown', 'PhotoMOS U4 (T2)', 50, 1000, 50, 'turn-off 0.05 ms typ., 1 ms max.', P),
+         ('3  Amplifier shutdown', 'PhotoMOS U4 (T2)', 110, 1000, 110, 'turn-off 0.11 ms typ., 1 ms max.', P),
          ('4  Supply removed', 'PhotoMOS U106, contactor (S1)', 1e4, 1e5, None, 'after more than 10 ms, only if 5 V, watchdog or MCU request is lost', R)]
 fig, ax = plt.subplots(figsize=(7.0, 3.0))
 for i, (name, how, t0, t1, typ, note, col) in enumerate(steps):

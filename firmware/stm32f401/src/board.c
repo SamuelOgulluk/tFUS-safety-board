@@ -143,6 +143,16 @@
 /* Sequences injectees ADC1 (voir RM0368 : JL = N - 1, demarre a JSQ(4 - JL)) */
 #define ADC_JSQR_RAILS_4CH         ((3u << 20) | (15u << 0) | (6u << 5) | (7u << 10) | (9u << 15))
 #define ADC_JSQR_VDET_VREF_2CH     ((1u << 20) | (14u << 10) | (17u << 15))
+#define ADC_JSQR_RAIL_3V3_1CH      (9u << 15)
+
+/*
+ * Presence du +3,3 V de la carte, lu sur PB1 (pont 1/2) avec VDDA = 3,3 V environ :
+ * 1737 pts = 2,8 V (mise en service), 1551 pts = 2,5 V (retrait).
+ */
+#define IO_RAIL_ON_RAW             1737u
+#define IO_RAIL_OFF_RAW            1551u
+#define IO_RAIL_PERIOD_US          100000u
+#define IO_ADC_STABILISATION_US    10u
 
 /* Watchdog interne IWDG (LSI ~32 kHz / 32 = 1 kHz ; RLR=63 -> ~64 ms) */
 #define IWDG_KEY_START             0xCCCCu
@@ -180,6 +190,8 @@ uint32_t SystemCoreClock = SYSCLK_HZ;
 static volatile uint32_t kill_flags;
 static volatile uint32_t stop_event;
 static volatile bool permitting;
+static bool io_powered;          /* Les sorties vers la carte sont actives          */
+static uint32_t io_checked_us;
 static uint32_t shot_duration_us;
 
 /* Double tampon DMA circulaire : 2 moities de 100 paires (FWD, REF). */
@@ -358,6 +370,8 @@ static bool clock_init(void)
     return true;
 }
 
+static bool adc_read_injected(uint32_t jsqr, uint16_t *dst, unsigned count);
+
 static void gpio_init_safe_defaults(void)
 {
     RCC->AHB1ENR |= RCC_AHB1ENR_GPIOAEN | RCC_AHB1ENR_GPIOBEN
@@ -375,11 +389,11 @@ static void gpio_init_safe_defaults(void)
 
     /* Sorties numeriques */
     gpio_mode(GPIOB, PIN_OUT,          GPIO_MODE_OUTPUT, GPIO_PULL_DOWN);
-    gpio_mode(GPIOB, PIN_WD_PULSE,     GPIO_MODE_OUTPUT, GPIO_PULL_DOWN);
-    gpio_mode(GPIOB, PIN_DAC_CS,       GPIO_MODE_OUTPUT, GPIO_PULL_UP);
+    gpio_mode(GPIOB, PIN_WD_PULSE,     GPIO_MODE_INPUT,  GPIO_PULL_NONE);
+    gpio_mode(GPIOB, PIN_DAC_CS,       GPIO_MODE_INPUT,  GPIO_PULL_NONE);
     gpio_mode(GPIOC, PIN_CONFIG_VALID, GPIO_MODE_OUTPUT, GPIO_PULL_DOWN);
-    gpio_mode(GPIOC, PIN_ADC_CS,       GPIO_MODE_OUTPUT, GPIO_PULL_UP);
-    gpio_mode(GPIOC, PIN_DAC_LDAC,     GPIO_MODE_OUTPUT, GPIO_PULL_UP);
+    gpio_mode(GPIOC, PIN_ADC_CS,       GPIO_MODE_INPUT,  GPIO_PULL_NONE);
+    gpio_mode(GPIOC, PIN_DAC_LDAC,     GPIO_MODE_INPUT,  GPIO_PULL_NONE);
     gpio_mode(GPIOC, PIN_PA_PWR_REQ,   GPIO_MODE_OUTPUT, GPIO_PULL_DOWN);
     gpio_mode(GPIOA, PIN_RANGE1_CMD,   GPIO_MODE_OUTPUT, GPIO_PULL_DOWN);
     gpio_mode(GPIOB, PIN_RANGE2_CMD,   GPIO_MODE_OUTPUT, GPIO_PULL_DOWN);
@@ -534,6 +548,48 @@ static bool iwdg_init(void)
     return true;
 }
 
+static void io_set(bool powered)
+{
+    if (powered) {
+        gpio_mode(GPIOB, PIN_WD_PULSE, GPIO_MODE_OUTPUT, GPIO_PULL_DOWN);
+        gpio_mode(GPIOB, PIN_DAC_CS,   GPIO_MODE_OUTPUT, GPIO_PULL_UP);
+        gpio_mode(GPIOC, PIN_ADC_CS,   GPIO_MODE_OUTPUT, GPIO_PULL_UP);
+        gpio_mode(GPIOC, PIN_DAC_LDAC, GPIO_MODE_OUTPUT, GPIO_PULL_UP);
+        gpio_af(GPIOB, PIN_SPI2_SCK,  GPIO_AF_SPI2);
+        gpio_af(GPIOB, PIN_SPI2_MISO, GPIO_AF_SPI2);
+        gpio_af(GPIOB, PIN_SPI2_MOSI, GPIO_AF_SPI2);
+    } else {
+        gpio_mode(GPIOB, PIN_SPI2_SCK,  GPIO_MODE_INPUT, GPIO_PULL_NONE);
+        gpio_mode(GPIOB, PIN_SPI2_MISO, GPIO_MODE_INPUT, GPIO_PULL_NONE);
+        gpio_mode(GPIOB, PIN_SPI2_MOSI, GPIO_MODE_INPUT, GPIO_PULL_NONE);
+        gpio_mode(GPIOB, PIN_WD_PULSE,  GPIO_MODE_INPUT, GPIO_PULL_NONE);
+        gpio_mode(GPIOB, PIN_DAC_CS,    GPIO_MODE_INPUT, GPIO_PULL_NONE);
+        gpio_mode(GPIOC, PIN_ADC_CS,    GPIO_MODE_INPUT, GPIO_PULL_NONE);
+        gpio_mode(GPIOC, PIN_DAC_LDAC,  GPIO_MODE_INPUT, GPIO_PULL_NONE);
+    }
+    io_powered = powered;
+}
+
+void board_io_service(void)
+{
+    const uint32_t now = board_now_us();
+    uint16_t raw;
+
+    /* Jamais en tir : la conversion injectee retarde l'acquisition rapide. */
+    if (permitting || (uint32_t)(now - io_checked_us) < IO_RAIL_PERIOD_US) {
+        return;
+    }
+    io_checked_us = now;
+    if (!adc_read_injected(ADC_JSQR_RAIL_3V3_1CH, &raw, 1u)) {
+        raw = 0u;
+    }
+    if (!io_powered && raw >= IO_RAIL_ON_RAW) {
+        io_set(true);
+    } else if (io_powered && raw < IO_RAIL_OFF_RAW) {
+        io_set(false);
+    }
+}
+
 bool board_init(void)
 {
     gpio_init_safe_defaults();
@@ -565,9 +621,6 @@ bool board_init(void)
 
     /* SPI2 (DAC80504 + MCP3208) : PB13 SCK, PB14 MISO, PB15 MOSI en haute vitesse. */
     RCC->APB1ENR |= RCC_APB1ENR_SPI2EN;
-    gpio_af(GPIOB, PIN_SPI2_SCK,  GPIO_AF_SPI2);
-    gpio_af(GPIOB, PIN_SPI2_MISO, GPIO_AF_SPI2);
-    gpio_af(GPIOB, PIN_SPI2_MOSI, GPIO_AF_SPI2);
     const uint32_t spi_speed_mask = (3u << (PIN_SPI2_SCK * 2u))
                                   | (3u << (PIN_SPI2_MISO * 2u))
                                   | (3u << (PIN_SPI2_MOSI * 2u));
@@ -578,6 +631,9 @@ bool board_init(void)
 
     capture_init();
     adc_init();
+    board_delay_us(IO_ADC_STABILISATION_US);
+    io_checked_us = board_now_us() - IO_RAIL_PERIOD_US;
+    board_io_service();
     uart_init();
 
     return iwdg_init();
@@ -1068,7 +1124,7 @@ static bool bus_prepare(void *user, unsigned mode, unsigned divider)
     const bool idle_lines = ((GPIOB->ODR & GPIO_PIN_MASK(PIN_DAC_CS)) != 0u)
                          && ((GPIOC->ODR & GPIO_PIN_MASK(PIN_ADC_CS)) != 0u)
                          && ((GPIOC->ODR & GPIO_PIN_MASK(PIN_DAC_LDAC)) != 0u);
-    if (!idle_lines || !spi_wait_flag(SPI_SR_BSY, 0u)) {
+    if (!io_powered || !idle_lines || !spi_wait_flag(SPI_SR_BSY, 0u)) {
         return false;
     }
 
@@ -1205,10 +1261,12 @@ void board_watchdog_service(void)
         return;
     }
 
-    /* Impulsion watchdog materiel (PB10) + rechargement IWDG interne. */
-    GPIOB->BSRR = GPIO_BSRR_SET(PIN_WD_PULSE);
-    board_delay_us(WD_EXT_PULSE_WIDTH_US);
-    GPIOB->BSRR = GPIO_BSRR_RESET(PIN_WD_PULSE);
+    /* Impulsion watchdog materiel (PB10, carte alimentee) + rechargement IWDG interne. */
+    if (io_powered) {
+        GPIOB->BSRR = GPIO_BSRR_SET(PIN_WD_PULSE);
+        board_delay_us(WD_EXT_PULSE_WIDTH_US);
+        GPIOB->BSRR = GPIO_BSRR_RESET(PIN_WD_PULSE);
+    }
     IWDG->KR    = IWDG_KEY_RELOAD;
 }
 

@@ -10,7 +10,7 @@ Wiring: inlet line (after the fuse) to contactor pole 1 to outlet line; neutral 
 
 | Folder | Content |
 |---|---|
-| `drawings/` | `contactor_box_drawing.pdf` (A3, 4 sheets: general views, inside layout, drilling, plates) |
+| `drawings/` | `contactor_box_drawing.pdf` (A3, 4 sheets: general views, inside layout, drilling, plates); `warning_labels.pdf` (A4 at 100 %: label for the 12 V BNC and flags for both ends of the J25 cable, from `tools/labels.py`) |
 | `previews/` | colour 3D views (PNG) |
 | `models/plates/` | printable parts: two snap-in plates and the cutting template |
 | `models/assembly/` | 3D model, one STL per component; `_assembly_without_lid.stl` is the whole thing |
@@ -26,6 +26,7 @@ The outlet snaps into a panel of 0.8 to 1.6 mm, the wall is 3.5 mm. Each snap-in
 2. Mark each end wall with `cutting_template.stl`, drill the 4 screw holes and the corners of the window, cut with a rotary tool or a fine jigsaw, file. Low speed.
 3. Drill the hole of the BNC jack (9.7 mm assumed) and fit the jack; solder two wires from it to the coil.
 4. Rail on the steel panel, contactor on the rail, panel on the box inserts. Keep the panel away from live terminals or earth it.
+5. Stick the labels of `drawings/warning_labels.pdf` next to the BNC jack and on both ends of the J25 cable.
 
 ## To check
 
