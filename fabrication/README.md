@@ -10,6 +10,7 @@
 | `assembly_drawing.pdf` | assembly drawing: overview and six enlarged areas, pin 1 marks, positions not to fit |
 | `reference/` | not needed for the order: schematic, layer prints, drill maps, 3D views, netlist, DRC report |
 | [`purchasing/`](purchasing/README.md) | what to buy besides the assembled board |
+| [`order_local/`](order_local/README.md) | the part of that list ordered for this build |
 
 `BOM.csv` and `purchasing/` are edited by hand. The other files are generated: from the root of the project, KiCad
 closed:
