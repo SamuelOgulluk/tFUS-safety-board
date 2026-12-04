@@ -2,7 +2,7 @@
 
 La carte complète est commandée chez PCBWay : elle n'est pas dans cette liste.
 
-Total : **$809.59** (43 lignes), hors lignes sans prix ou à prix sur demande. Mouser ajoute les droits de douane à la commande ; les prix Newark les incluent. Hors taxes et livraison.
+Total : **$841.41** (42 lignes), hors lignes sans prix ou à prix sur demande. Mouser ajoute les droits de douane à la commande ; les prix Newark les incluent. Hors taxes et livraison.
 
 ## Mouser — $542.13
 
@@ -35,7 +35,7 @@ Total : **$809.59** (43 lignes), hors lignes sans prix ou à prix sur demande. M
 | 031-221-RFX | 2 | 3.5 | 7.0 | [ouvrir](https://www.mouser.com/c/?q=031-221-RFX) |
 | 1N4007-E3/54 | 10 | 0.248 | 2.48 | [ouvrir](https://www.mouser.com/c/?q=1N4007-E3%2F54) |
 
-## Newark — $221.21
+## Newark — $253.03
 
 | Pièce | Qté | PU | Total | Lien |
 |---|---|---|---|---|
@@ -49,6 +49,7 @@ Total : **$809.59** (43 lignes), hors lignes sans prix ou à prix sur demande. M
 | 3051 BK005 | 1 | 82.89 | 82.89 | [ouvrir](https://www.newark.com/alpha-wire/3051-bk005/hook-up-wire/dp/86K9034) |
 | DIN rail Wieland WS.005.3542, 0.5 m, 35 mm | 1 | 4.15 | 4.15 | [ouvrir](https://www.newark.com/wieland-electric/ws-005-3542/din-mount-rail-din-rail-mount/dp/09WX8328) |
 | 22.32.0.012.4320 | 1 | 59.14 | 59.14 | [ouvrir](https://www.newark.com/finder/22-32-0-012-4320/relay-dpst-no-250vac-25a/dp/43T7443) |
+| 312019-01 (cordon secteur NEMA 5-15P vers C13, 14 AWG, 3 m) | 2 | 15.91 | 31.82 | [ouvrir](https://www.newark.com/qualtek-electronics/312019-01/power-cord-nema-5-15p-iec-c13/dp/17B6544) |
 
 ## Pulsar — prix sur demande
 
@@ -69,5 +70,3 @@ Total : **$809.59** (43 lignes), hors lignes sans prix ou à prix sur demande. M
 | VAT-20+ | 1 |
 | C14 inlet with fuse drawer, 10 A 250 V | 1 |
 | Fuse 5x20 mm, 10 A time-lag, 250 V | 2 |
-| Mains cord NEMA 5-15P to C13 | 1 |
-| 14 AWG wire, stripped from a mains cord | 1 |
