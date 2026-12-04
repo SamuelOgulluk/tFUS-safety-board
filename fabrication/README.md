@@ -7,7 +7,7 @@
 | `gerbers.zip` | Gerbers (4 layers) and drill files |
 | `BOM.csv` | the bill of materials: all fitted parts, surface-mount and through-hole |
 | `pick_and_place.csv` | position of every fitted part (centroid) |
-| `assembly_drawing.pdf` | assembly drawing: overview and six enlarged areas, pin 1 marks, positions not to fit |
+| `assembly_drawing.pdf` | assembly notes and 3D view (pages 1 and 2), then the assembly drawing: overview and six enlarged areas, pin 1 marks, positions not to fit |
 | `reference/` | not needed for the order: schematic, layer prints, drill maps, 3D views, netlist, DRC report |
 | [`purchasing/`](purchasing/README.md) | what to buy besides the assembled board |
 | [`order_local/`](order_local/README.md) | the part of that list ordered for this build |
@@ -18,6 +18,8 @@ closed:
 ```
 bash hardware/tools/fabrication_package_20261130.sh
 ```
+
+This script rewrites `assembly_drawing.pdf` with the drawing alone: restore the two notes pages afterwards.
 
 ## Ordering (PCBWay, complete board)
 

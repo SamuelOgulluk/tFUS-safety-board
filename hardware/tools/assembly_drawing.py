@@ -4,6 +4,7 @@ Usage from the project root:  python hardware/tools/assembly_drawing.py
 The geometry is read from the PCB with the KiCad Python (the board is not modified), the PDF is drawn with reportlab.
 """
 import json
+import math
 import subprocess
 import sys
 import tempfile
@@ -13,6 +14,8 @@ ROOT = Path(__file__).resolve().parents[2]
 PCB = ROOT / "hardware" / "board_safety" / "board_safety.kicad_pcb"
 BOM = ROOT / "fabrication" / "BOM.csv"
 OUT = ROOT / "fabrication" / "assembly_drawing.pdf"
+# side of the wire openings of the screw terminals, as seen on the drawing (+1 right, -1 left)
+WIRE_SIDE = {"J4": 1, "J18": 1, "J19": -1}
 KICAD_PYTHON = "C:/Program Files/KiCad/10.0/bin/python.exe"
 
 
@@ -64,6 +67,23 @@ def bbox(pts):
     return [min(xs), min(ys), max(xs), max(ys)]
 
 
+def arc_points(start, mid, end, steps=48):
+    """Polyline along the circular arc through the three points."""
+    (ax, ay), (bx, by), (cx, cy) = start, mid, end
+    d = 2 * (ax * (by - cy) + bx * (cy - ay) + cx * (ay - by))
+    if abs(d) < 1e-9:
+        return [start, mid, end]
+    sa, sb, sc = ax * ax + ay * ay, bx * bx + by * by, cx * cx + cy * cy
+    ox = (sa * (by - cy) + sb * (cy - ay) + sc * (ay - by)) / d
+    oy = (sa * (cx - bx) + sb * (ax - cx) + sc * (bx - ax)) / d
+    r = math.hypot(ax - ox, ay - oy)
+    t0, t1, t2 = (math.atan2(y - oy, x - ox) for x, y in (start, mid, end))
+    sweep = (t2 - t0) % (2 * math.pi)
+    if (t1 - t0) % (2 * math.pi) > sweep:
+        sweep -= 2 * math.pi
+    return [[ox + r * math.cos(t0 + sweep * i / steps), oy + r * math.sin(t0 + sweep * i / steps)] for i in range(steps + 1)]
+
+
 def draw(data):
     import csv
     from reportlab.lib import colors
@@ -113,18 +133,14 @@ def draw(data):
             if g["k"] == "circle":
                 c.circle(X(g["c"][0]), Y(g["c"][1]), g["r"] * s, stroke=1, fill=0)
                 return
-            q = [(X(a), Y(b)) for a, b in g["p"]]
+            pts = arc_points(*g["p"]) if g["k"] == "arc" else g["p"]
+            q = [(X(a), Y(b)) for a, b in pts]
             path = c.beginPath()
             path.moveTo(*q[0])
-            if g["k"] == "arc":
-                (ax, ay), (bx, by), (cx_, cy_) = q
-                path.curveTo((4 * bx - ax - cx_) / 2 * 2 / 3 + ax / 3, (4 * by - ay - cy_) / 2 * 2 / 3 + ay / 3,
-                             (4 * bx - ax - cx_) / 2 * 2 / 3 + cx_ / 3, (4 * by - ay - cy_) / 2 * 2 / 3 + cy_ / 3, cx_, cy_)
-            else:
-                for v in q[1:]:
-                    path.lineTo(*v)
-                if g["k"] == "poly":
-                    path.close()
+            for v in q[1:]:
+                path.lineTo(*v)
+            if g["k"] == "poly":
+                path.close()
             c.drawPath(path, stroke=1, fill=0)
 
         c.setStrokeColor(colors.black)
@@ -189,6 +205,27 @@ def draw(data):
             c.setFont(font, size)
             c.drawCentredString(0, -size * 0.36, label)
             c.restoreState()
+        c.setStrokeColor(colors.HexColor("#c0392b"))
+        c.setFillColor(colors.HexColor("#c0392b"))
+        c.setLineWidth(0.35 * s)
+        for p in parts:
+            side = WIRE_SIDE.get(p["ref"])
+            if not side:
+                continue
+            a = p["body"]
+            x, y = a[2] if side > 0 else a[0], (a[1] + a[3]) / 2
+            if p["ref"] == "J4":  # arrow inside the body, the neighbours are close
+                x -= side * 3.4
+            tip = x + side * 3.6
+            c.line(X(x), Y(y), X(tip - side * 1.4), Y(y))
+            head = c.beginPath()
+            head.moveTo(X(tip), Y(y))
+            head.lineTo(X(tip - side * 1.6), Y(y - 0.9))
+            head.lineTo(X(tip - side * 1.6), Y(y + 0.9))
+            head.close()
+            c.drawPath(head, stroke=0, fill=1)
+            c.setFont(font, 1.1 * s)
+            c.drawCentredString(X(x + side * 1.8), Y(y) + 1.1 * s, "WIRES")
         c.restoreState()
         return X, Y
 
@@ -215,9 +252,10 @@ def draw(data):
     c.setFont("Helvetica", 9)
     notes = ["Q2, Q3, Q4, Q5, Q7, Q8 (TO-220): form the middle lead to fit the staggered holes (offset 3.81 mm).",
              "J1, J2: end-launch SMA, solder on both sides of the board edge.   J14, J15: empty sockets, no module.",
-             "D14 to D17 (LEDs): top of the lens 11.6 mm above the board surface (+/- 0.5 mm)."]
+             "D14 to D17 (LEDs): top of the lens 11.6 mm above the board surface (+/- 0.5 mm).",
+             "J4, J18, J19 (screw terminals): wire openings toward the red arrow."]
     for i, t in enumerate(notes):
-        c.drawString(M, M + 24 - 12 * i, t)
+        c.drawString(M, M + 32 - 12 * i, t)
     c.showPage()
     for i, n in enumerate(names):
         k, r = i % cols, i // cols
