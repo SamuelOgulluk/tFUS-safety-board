@@ -2,9 +2,9 @@
 
 La carte complète est commandée chez PCBWay : elle n'est pas dans cette liste.
 
-Total : **$1,274.41** (42 lignes), hors les trois articles sans prix. Mouser ajoute les droits de douane à la commande ; les prix Newark les incluent. Hors taxes et livraison.
+Total : **$1,194.47** (42 lignes), hors les trois articles sans prix. Mouser ajoute les droits de douane à la commande ; les prix Newark les incluent. Hors taxes et livraison.
 
-## Mouser — $542.13
+## Mouser — $545.08
 
 | Pièce | Qté | PU | Total | Lien |
 |---|---|---|---|---|
@@ -34,8 +34,9 @@ Total : **$1,274.41** (42 lignes), hors les trois articles sans prix. Mouser ajo
 | NEMA 5-15R panel outlet, Schurter 3-119-051 | 1 | 1.34 | 1.34 | [ouvrir](https://www.mouser.com/c/?q=3-119-051) |
 | 031-221-RFX | 2 | 3.5 | 7.0 | [ouvrir](https://www.mouser.com/c/?q=031-221-RFX) |
 | 1N4007-E3/54 | 10 | 0.248 | 2.48 | [ouvrir](https://www.mouser.com/c/?q=1N4007-E3%2F54) |
+| 2976 | 1 | 2.95 | 2.95 | [ouvrir](https://www.mouser.com/c/?q=Adafruit%202976) |
 
-## Newark — $253.03
+## Newark — $170.14
 
 | Pièce | Qté | PU | Total | Lien |
 |---|---|---|---|---|
@@ -46,7 +47,6 @@ Total : **$1,274.41** (42 lignes), hors les trois articles sans prix. Mouser ajo
 | MP007412 | 1 | 2.2 | 2.2 | [ouvrir](https://www.newark.com/multicomp-pro/mp007412/nut-hex-stainless-steel-a2-m3/dp/95AJ8949) |
 | MC011464 | 1 | 29.4 | 29.4 | [ouvrir](https://www.newark.com/multicomp-pro/mc011464/3d-printer-filament-petg-1-75mm/dp/01AH7233) |
 | MC002547 | 1 | 22.89 | 22.89 | [ouvrir](https://www.newark.com/search?st=MC002547) |
-| 3051 BK005 | 1 | 82.89 | 82.89 | [ouvrir](https://www.newark.com/alpha-wire/3051-bk005/hook-up-wire/dp/86K9034) |
 | DIN rail Wieland WS.005.3542, 0.5 m, 35 mm | 1 | 4.15 | 4.15 | [ouvrir](https://www.newark.com/wieland-electric/ws-005-3542/din-mount-rail-din-rail-mount/dp/09WX8328) |
 | 22.32.0.012.4320 | 1 | 59.14 | 59.14 | [ouvrir](https://www.newark.com/finder/22-32-0-012-4320/relay-dpst-no-250vac-25a/dp/43T7443) |
 | 312019-01 (cordon secteur NEMA 5-15P vers C13, 14 AWG, 3 m) | 2 | 15.91 | 31.82 | [ouvrir](https://www.newark.com/qualtek-electronics/312019-01/power-cord-nema-5-15p-iec-c13/dp/17B6544) |
