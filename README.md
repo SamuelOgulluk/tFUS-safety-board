@@ -2,6 +2,10 @@
 
 RF safety board for tFUS (STM32F401 Nucleo, Tomco amplifier).
 
+![3D render of the safety board, top view](documentation/board_documentation/figures/pcb3d_top_crop.png)
+
+*3D render of the board from the KiCad model (top view, with the Nucleo in place).*
+
 > [!WARNING]
 > **Disclaimer.** This design has **not been reviewed or approved by an Institutional Review Board (IRB)**. It is not a certified medical device and must not be used on human subjects. Anyone who reproduces, builds, modifies or uses any part of this project does so entirely at their own risk: the author accepts no responsibility or liability for any injury, damage or loss that may result.
 
