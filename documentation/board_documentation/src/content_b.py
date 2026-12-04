@@ -163,7 +163,7 @@ c('C2', r"Timing of the commands derived from Blanking: the dummy load closes at
   adj=(r"C182, C184, C198: delays. The order rules (series open before shunt closed, shunt open before series closed, dummy load last to open) depend on them: any change requires a new tolerance study (chapter~\ref{ch:sim}).",),
   timing=(r"Tolerance study with the datasheet Schmitt thresholds (200\,000 boards): series open \SOrange{} $\mu$s, shunt closed \SCrange{} $\mu$s, smallest margin shunt minus series \GAPmc{} ns (random draws) and \GAPcorner{} ns (extreme corner), no overlap. On resume: shunt open about 0.1 $\mu$s, series closed \SCLrange{} $\mu$s, dummy load open \DOrange{} $\mu$s. The nominal LTspice run (symmetric 1.65 V thresholds, C182 = 1.5 nF) gives 82 / 1136 / 1606 ns.",),
   notes=(r"Unmeasured assumption: driver and MOSFET response 40--120 ns. Measure the gate delays with two differential probes (bench checklist).",
-         r"The full-board LTspice campaign (60 W bursts, 130 W overpower) gives up to 269 V on VDS and 209 V at the transducer node behind its matched network. These are not guaranteed limits of the real transducer.",
+         r"The full-board LTspice campaign (60 W bursts, 130 W overpower) gives up to 270 V on VDS and 209 V at the transducer node behind its matched network. These are not guaranteed limits of the real transducer.",
          r"A resume delay of 3.4 $\mu$s would lower the simulated maximum VDS to 208.2 V without removing the dummy-transducer overvoltage; the circuit does not include it."))
 
 c('C3', r"Isolated driver of the series switch: STGAP2SCM (U86) powered by an isolated 5 V to 12 V DC-DC converter (U87).",

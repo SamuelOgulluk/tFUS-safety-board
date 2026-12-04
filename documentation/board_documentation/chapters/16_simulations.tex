@@ -57,7 +57,7 @@ The transducer is isolated in 1 to 4~$\mu$s whenever the cause is detected by th
 \end{keyfact}
 
 \subsection{Stress on the series switches}
-Figure~\ref{fig:fbvds} gives the largest drain-source voltage seen by one series MOSFET (IPA60R360P7, 600~V). The peak depends on where in the RF period the cut happens, which is why the same scenario gives different values at different carriers. The highest value, 269~V, occurs with the GATE ignored at 200~kHz, less than half of the 600~V rating. The gate-source voltage stays between $-$0.7 and +14.5~V (series switch) and between $-$0.4 and +11.8~V (shunt switch). The shots are 60~W (130~W for overpower).
+Figure~\ref{fig:fbvds} gives the largest drain-source voltage seen by one series MOSFET (IPA60R360P7, 600~V). The peak depends on where in the RF period the cut happens, which is why the same scenario gives different values at different carriers. The highest value, 270~V, occurs with the GATE ignored at 200~kHz, less than half of the 600~V rating. The gate-source voltage stays between $-$0.7 and +14.6~V (series switch) and between $-$0.5 and +11.8~V (shunt switch). The shots are 60~W (130~W for overpower).
 
 \begin{figure}[H]\centering
 \includegraphics[width=.96\linewidth]{figures/plot_fullboard_vds.pdf}
@@ -121,15 +121,15 @@ The shunt closes after \SCrange{}~$\mu$s, so the transducer node stays floating,
 
 \begin{tabular}{|l|c|c|}
 \hline \textbf{Event after the Blanking edge} & \textbf{Typical drive} & \textbf{Worst-case drive}\\ \hline
-Amplifier gate input of U27 falls & 40--360 & 80--690\\ \hline
-Dummy load closes & 270--610 & 390--1030\\ \hline
-Series switch opens & 1240--1930 & 1350--2260\\ \hline
-Shunt closes & 2290--3880 & 2410--4180\\ \hline
-Dummy load opens (resume) & 2320--3680 & 2450--4240\\ \hline
-Smallest margin, series open to shunt closed & 550 & 460\\ \hline
+Amplifier gate input of U27 falls & 40--400 & 70--1100\\ \hline
+Dummy load closes & 250--630 & 350--1390\\ \hline
+Series switch opens & 1290--1990 & 1410--2610\\ \hline
+Shunt closes & 2340--3840 & 2450--4310\\ \hline
+Dummy load opens (resume) & 2390--3870 & 2510--4480\\ \hline
+Smallest margin, series open to shunt closed & 540 & 360\\ \hline
 \end{tabular}
 
-\medskip The three order rules hold on every simulated board. The output current of U75 reaches 38 to 55~mA for a few hundred nanoseconds while C198 discharges, above the $\pm$25~mA continuous rating of the part. The delays and this current are read on the bench with an oscilloscope on \net{Blanking}, \net{DUM\_N} and the gates.
+\medskip The three order rules hold on every simulated board. The output current of U75 peaks at 33 to 63~mA with the typical drive (14 to 41~mA with the worst-case drive) for a few hundred nanoseconds while C198 discharges, which can exceed the $\pm$25~mA continuous rating of the part. The delays and this current are read on the bench with an oscilloscope on \net{Blanking}, \net{DUM\_N} and the gates.
 
 \subsection{Fast detection thresholds}
 For each operating point the DAC code is computed for the nominal amplitude, then the trip amplitude is evaluated on random boards: Thevenin network resistors (0.1\,\%), reference (0.2\,\%), DAC error (2.5~mV), comparator offset (6.5~mV) with 6~mV hysteresis (total budget $\pm$9.5~mV), buffer gain (0.1\,\% resistors). The error is expressed on the amplitude and on the power ($P\propto V^2$). The lower threshold, directivity, carrier phase and dynamic errors are not included.

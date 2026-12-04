@@ -6,7 +6,7 @@
 Schematic and bill of materials & The electrical rule check reports no error; its only warnings concern the ground pins (GNDISO) of the three isolated gate drivers, which are floating grounds by design. Every symbol has a footprint and a part number (426 bill-of-material references); the unfitted positions C202, C203 and D5 are not in the bill of materials.\\ \hline
 PCB & The design-rule check reports no violation and no unconnected item, and the schematic and the PCB agree (parity check). Copper zones are refilled before every check.\\ \hline
 Cut-off sequence & Full-board LTspice simulation: no window with the amplifier output open-circuited while RF is present. Tolerance study with datasheet thresholds (chapter~\ref{ch:sim}): series open \SOrange{}~$\mu$s, shunt closed \SCrange{}~$\mu$s, smallest margin \GAPmc{}~ns (random draws) and \GAPcorner{}~ns (extreme corner); delays in section~\ref{sec:C2}.\\ \hline
-Worst-case cut-off & Full-board LTspice campaign (60~W bursts, 130~W overpower) with a matched network in place of the transducer: up to 269~V on VDS and 209~V at the transducer node.\\ \hline
+Worst-case cut-off & Full-board LTspice campaign (60~W bursts, 130~W overpower) with a matched network in place of the transducer: up to 270~V on VDS and 209~V at the transducer node.\\ \hline
 Detection robustness & Trip-point error of about $\pm$3\,\% in power at 100~W, 15~W and 10~W and about $\pm$10\,\% at 1~W and 0.1~W, including the comparator offset and the noise budget (chapter~\ref{ch:sim}).\\ \hline
 RMS chain & No transient simulation of the RMS filters with the fitted values; the coefficients of each channel come from the calibration of section~\ref{sec:calibrations}.\\ \hline
 MRI TR input & Rising-edge delay 0.05--0.12~$\mu$s typical, 3.5~$\mu$s worst case.\\ \hline
@@ -25,7 +25,7 @@ Limits of the design and their value.
 \hline \textbf{No.} & \textbf{Topic} & \textbf{Limit} & \textbf{Value}\\ \hline\endhead
 1 & Fault-to-RF delay & Amplifier response to GATE, no maximum given & 500~ns typ. (Tomco); simulated cut: series open 1.3~$\mu$s, shunt closed 3.2~$\mu$s\\ \hline
 2 & Cut-off feedback & Only the gate voltages are observed & Shorted MOSFET and absent dummy load not detected\\ \hline
-3 & Voltage peaks & Transducer node and series switch & 209~V node, 269~V VDS in simulation (rating 600~V); D4 clamps at 274~V\\ \hline
+3 & Voltage peaks & Transducer node and series switch & 209~V node, 270~V VDS in simulation (rating 600~V); D4 clamps at 274~V\\ \hline
 4 & Dummy load & Below the amplifier peak & 100~W load against about 120~W; R174 rated 2~W\\ \hline
 5 & Detection accuracy & Trip error, provisional until calibration & $\pm$3 to $\pm$10\,\%\\ \hline
 6 & RF\_PRESENT hold & Fixed pulse after a burst & 9.98~$\mu$s\\ \hline

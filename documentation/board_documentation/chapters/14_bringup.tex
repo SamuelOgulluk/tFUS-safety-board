@@ -43,7 +43,7 @@ Useful test points: TP7 \net{ARMED}, TP9 \net{CLEAR\_N}, TP15 \net{OV\_TRIP}, TP
 
 \section{Step 4: cut-off stage (50~$\Omega$ dummy load, 5--10~W first, never the transducer)}
 \begin{itemize}
-\item Series and shunt $V_{GS}$ on the same scope screen (differential probes) when Blanking falls: the series switch must open \emph{before} the shunt closes (expected at least \GAPcorner{}~ns apart, corner of the tolerance study). On resume: the shunt opens before the series closes (expected $\geq$550~ns, corner of the tolerance study).
+\item Series and shunt $V_{GS}$ on the same scope screen (differential probes) when Blanking falls: the series switch must open \emph{before} the shunt closes (expected at least \GAPcorner{}~ns apart, or 360~ns with the weakest drive of section~\ref{sec:blkdrive}; corner of the tolerance study). On resume: the shunt opens before the series closes (expected $\geq$550~ns, corner of the tolerance study).
 \item Delay from each fault (Blanking falling, STOP, emergency loops, watchdog, loss of 5~V) to the extinction of the RF at J22 (10\,\% of the amplitude), with the amplifier GATE input honoured and then ignored; this is the figure that defines the residual energy.
 \item Drain-source peak of Q2/Q3 at the cut-off: raise the power in steps (5, 20, 50, 100~W); compare with the simulated peak of chapter~\ref{ch:ch09_cutoff} (269~V at 60~W) and the 600~V rating.
 \item Voltage at J22 on resume with the amplifier active: compare with the maximum transducer voltage (about 209~V simulated).
