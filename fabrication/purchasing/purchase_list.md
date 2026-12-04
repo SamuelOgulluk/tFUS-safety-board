@@ -2,7 +2,7 @@
 
 La carte complète est commandée chez PCBWay : elle n'est pas dans cette liste.
 
-Total : **$841.41** (42 lignes), hors lignes sans prix ou à prix sur demande. Mouser ajoute les droits de douane à la commande ; les prix Newark les incluent. Hors taxes et livraison.
+Total : **$1,274.41** (42 lignes), hors les trois articles sans prix. Mouser ajoute les droits de douane à la commande ; les prix Newark les incluent. Hors taxes et livraison.
 
 ## Mouser — $542.13
 
@@ -51,11 +51,11 @@ Total : **$841.41** (42 lignes), hors lignes sans prix ou à prix sur demande. M
 | 22.32.0.012.4320 | 1 | 59.14 | 59.14 | [ouvrir](https://www.newark.com/finder/22-32-0-012-4320/relay-dpst-no-250vac-25a/dp/43T7443) |
 | 312019-01 (cordon secteur NEMA 5-15P vers C13, 14 AWG, 3 m) | 2 | 15.91 | 31.82 | [ouvrir](https://www.newark.com/qualtek-electronics/312019-01/power-cord-nema-5-15p-iec-c13/dp/17B6544) |
 
-## Pulsar — prix sur demande
+## Pulsar — $433.00 (prix approximatif)
 
-| Pièce | Qté | Lien |
-|---|---|---|
-| C40-112-481/5N | 1 |  |
+| Pièce | Qté | PU | Total | Lien |
+|---|---|---|---|---|
+| C40-112-481/5N | 1 | 433.0 | 433.0 |  |
 
 ## Walmart — $46.25
 
