@@ -57,7 +57,7 @@ The tolerance study is analytical (Python), not a transient LTspice run, and it 
 
 \\begin{itemize}''')
 for s in R['assumptions']:
-    a('\\item ' + esc(s.replace(' (read in the PDF)', '').replace('TSR 0.5-2465 output +-3 %', 'U80 output taken as +-3 % (TSR 1-2465: +-2 %)').replace('Yageo RC0603FR /', 'Yageo RC0603FR, AC0603FR /')).replace('+-', '$\\pm$').replace(' uF', '~$\\mu$F').replace('1 uF', '1~$\\mu$F').replace('25 C', '25~\\textdegree C'))
+    a('\\item ' + esc(s.replace(' (read in the PDF)', '').replace('TSR 1-2465 output +-3 %', 'U80 output taken as +-3 % (TSR 1-2465: +-2 %)').replace('Yageo RC0603FR /', 'Yageo RC0603FR, AC0603FR /')).replace('+-', '$\\pm$').replace(' uF', '~$\\mu$F').replace('1 uF', '1~$\\mu$F').replace('25 C', '25~\\textdegree C'))
 a(BS + 'end{itemize}')
 
 # ---- cut-off

@@ -46,7 +46,7 @@ ASSUMPTIONS = [
     "Isolated gate driver + MOSFET response: STGAP2S propagation 50 to 90 ns (datasheet, measured at VDD = 5 V) plus 10 to 40 ns for the MOSFET gate (assumption); 60 to 130 ns in total, independent for each switch.",
     "Fast diode discharge of D6 / D12 (shunt opens, dummy closes): 40 to 140 ns (LTspice nominal 98 and 82 ns).",
     "TLV3502 input offset +-6.5 mV max and 6 mV hysteresis (datasheet; +-3 mV added to the offset budget, total +-9.5 mV); DAC80504 total unadjusted error +-0.1 % FSR max (+-2.5 mV, datasheet).",
-    "Regulators (datasheets): TSR 0.5-2465 output +-3 %; U7 feedback voltage 1.228 to 1.252 V; MIC5239-3.3 output +-1 % at 25 C and +-2 % over -40 to 125 C (+-2 %, used here); Nucleo ADC reference corrected by VREFINT (+-0.5 %).",
+    "Regulators (datasheets): TSR 1-2465 output +-3 %; U7 feedback voltage 1.228 to 1.252 V; MIC5239-3.3 output +-1 % at 25 C and +-2 % over -40 to 125 C (+-2 %, used here); Nucleo ADC reference corrected by VREFINT (+-0.5 %).",
 ]
 R_['assumptions'] = ASSUMPTIONS
 
